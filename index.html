@@ -193,6 +193,7 @@
   #resume .titre-victoire { font-size: 30px !important; }
   #resume .stats { margin: 10px 0 4px; } #resume .stat { padding: 7px 4px 6px; } #resume .stat .v { font-size: 20px; }
   #resume .gain-heros { margin-top: 8px !important; font-size: 15px; padding: 4px 14px 5px; }
+  .gain-bonus { margin: 6px 0 0 !important; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); }
   #fin-actions .panel { margin-top: 14px; } #fin-actions .suite-rapide, #fin-actions .actions-fin { margin-top: 0; }
   #fin-partage h2 { margin-bottom: 8px; }
   .summary-grid { font-size: 20px; line-height: 1.15; letter-spacing: 2px; margin: 4px 0 14px; text-align: center; }
@@ -682,7 +683,7 @@
   </section>
 
   <footer>
-    Test anonyme : tes parties sont enregistrées avec un identifiant aléatoire, sans nom ni contact.
+    Tes parties sont enregistrées avec un identifiant aléatoire, sans nom ni contact.
     <button id="btn-vie-privee">En savoir plus</button>
   </footer>
 </main>
@@ -727,7 +728,7 @@
       <p class="regle-ligne" style="margin:0"><span class="bulle faux" style="display:inline-block;font-size:14px;padding:5px 12px">Ce n'est pas un groupe.</span> = au moins 2 mots sont à revoir.</p>
     </div>
     <p class="regle-ligne" style="margin-top:12px">Bloqué ? Le bouton <b>💡 Indice</b> met en évidence deux mots qui vont ensemble (il coûte un peu d'XP). Le chronomètre ⏱ mesure ton temps de réflexion, sans limite : prends ton temps.</p>
-    <p class="regle-ligne">Au bout de 4 erreurs, la partie s'arrête. <b>La solution ne s'affiche que si tu réussis la grille</b>, avec les explications. Une nouvelle grille chaque jour.</p>
+    <p class="regle-ligne">Au bout de 4 erreurs, la partie s'arrête. <b id="tuto-solution">La solution s'affiche à la fin, que tu aies réussi ou non</b>, avec les explications. Une nouvelle grille chaque jour.</p>
   </div>
   <div class="actions" style="margin-top:14px">
     <button class="btn" id="tuto-prec" type="button">Précédent</button>
@@ -903,6 +904,8 @@
       return;
     }
     if (DEMO) {
+      // En démo, une grille ratée se retente (avec d'autres mots) : sa solution reste cachée après un échec.
+      $("tuto-solution").textContent = "La solution ne s'affiche que si tu réussis la grille";
       $("banniere-demo").classList.remove("hidden");
       // En démo, les grilles se débloquent dans l'ordre : la grille n+1 s'ouvre quand la grille n est résolue.
       const { deverrouillee, resolues } = etatDemo();
@@ -1042,6 +1045,9 @@
     // 2. En démo, le sélecteur de grille n'apparaît que sur l'accueil
     if (DEMO) $("banniere-demo").classList.toggle("hidden", nom !== "accueil");
     document.querySelector("main").classList.toggle("avec-nav", !partieEnCours && nom !== "defi-jeu" && !visiteurDefi);
+    // La mention d'enregistrement n'est affichée que sur l'accueil (et partout pour un visiteur venu seulement pour le
+    // Défi, dont le bas de page décrit ce que voient les membres du groupe).
+    document.querySelector("footer").classList.toggle("hidden", nom !== "accueil" && !visiteurDefi);
     window.scrollTo(0, 0);
   }
 
@@ -1595,7 +1601,7 @@
       bouton: "Voir toutes mes stats", action: () => naviguer("stats") });
     const section = (cle, titre, sous) => cartes[cle].length ? `<h2 class="titre-ecran jeux-section">${titre}</h2><p class="sous-ecran">${sous}</p>${cartes[cle].map(carteJeu).join("")}` : "";
     el.innerHTML = `<h2 class="titre-ecran">Jeux</h2>
-      <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour et ne comptent pas dans le test."}</p>
+      <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
       ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
@@ -2118,7 +2124,7 @@
       <h3 class="titre-stats"><span class="mode-badge jour">${DEMO ? "Grilles de démo" : "Grilles du jour"}</span></h3>
       <div class="stats-grille">
         <div class="stat-c"><div class="v">${q.terminees}</div><div class="l">Grilles terminées</div><div class="note">dont ${q.resolues} résolue${q.resolues > 1 ? "s" : ""}</div></div>
-        <div class="stat-c"><div class="v">${s.taux == null ? "–" : Math.round(100 * s.taux) + " %"}</div><div class="l">Taux de réussite</div><div class="note">grilles résolues ÷ grilles terminées</div></div>
+        <div class="stat-c"><div class="v">${s.taux == null ? "–" : Math.round(100 * s.taux) + " %"}</div><div class="l">Taux de réussite</div><div class="note">des grilles terminées</div></div>
         <div class="stat-c"><div class="v">${q.groupes}</div><div class="l">Groupes trouvés</div></div>
         <div class="stat-c"><div class="v">${q.erreurs}</div><div class="l">Erreurs</div><div class="note">${q.terminees ? (q.erreurs / q.terminees).toFixed(1) + " par grille" : ""}</div></div>
       </div>
@@ -2149,7 +2155,7 @@
         <div class="stat-c"><div class="v">${p.xp}</div><div class="l">XP</div><div class="note">Niveau ${p.niveau.n} — ${p.niveau.nom}</div></div>
         <div class="stat-c"><div class="v">${m ? m.erreurs + " err." : "–"}</div><div class="l">Meilleur résultat</div><div class="note">${m ? `${m.grille.replace("g", "grille ")} · ${fmt(m.duree_s)}` : "aucune grille résolue"}</div></div>
         <div class="stat-c"><div class="v">${s.serie.actuelle}</div><div class="l">Série actuelle</div><div class="note">jours consécutifs avec une grille du jour terminée</div></div>
-        <div class="stat-c"><div class="v">${s.serie.record}</div><div class="l">Record de série</div><div class="note">la série est affichée, pas récompensée</div></div>
+        <div class="stat-c"><div class="v">${s.serie.record}</div><div class="l">Record de série</div><div class="note">ta plus longue série de jours</div></div>
       </div>
       <p class="small" style="color:var(--muted);margin-top:12px">La progression est enregistrée dans ce navigateur uniquement : elle ne se synchronise pas avec un autre appareil.</p>
       ${DEMO ? boutonReinit() : ""}`;
@@ -2207,6 +2213,17 @@
     dernierGain = res.gains;
   }
 
+  // XP annoncée dans le résultat : celle de la partie elle-même (le même chiffre que sur la carte de l'accueil), puis,
+  // à part, les bonus d'objectifs et de badges qu'elle a débloqués. Le total reste dans « Plus de détails ».
+  function htmlGainHeros(g) {
+    if (!g) return "";
+    const bonus = g.xp - g.xpPartie, quoi = [];
+    if (g.objectifs.length) quoi.push(`${g.objectifs.length} objectif${g.objectifs.length > 1 ? "s" : ""}`);
+    if (g.badges.length) quoi.push(`${g.badges.length} badge${g.badges.length > 1 ? "s" : ""}`);
+    return `<p class="gain-heros">+${g.xpPartie} XP${g.montee ? " · niveau supérieur !" : ""}</p>`
+      + (bonus > 0 ? `<p class="gain-bonus">+${bonus} XP de bonus${quoi.length ? " : " + quoi.join(" et ") : ""}</p>` : "");
+  }
+
   function htmlRecompenses(g) {
     if (!g) return "";
     const lignes = [];
@@ -2214,7 +2231,7 @@
     g.objectifs.forEach(o => lignes.push(`<li><span class="ico">🎯</span>Objectif : ${o.titre}<span class="plus">+${o.xp} XP</span></li>`));
     g.badges.forEach(b => lignes.push(`<li><span class="ico">${b.icone}</span>Badge : ${b.nom}<span class="plus">+${PROG.BAREME.badge} XP</span></li>`));
     const p = progression(); const b = barreXp(p);
-    return `<div class="recompenses" id="bloc-recompenses"><div class="gain-xp">+${g.xp} <small>XP</small></div>
+    return `<div class="recompenses" id="bloc-recompenses"><div class="gain-xp">+${g.xp} <small>XP au total</small></div>
       ${g.montee ? `<div class="montee">Niveau supérieur ! <b>${g.niveauApres.n} — ${g.niveauApres.nom}</b></div>` : ""}
       <ul>${lignes.join("")}</ul>
       <div class="barre" style="margin-top:12px"><i style="width:0"></i></div><div class="sous" style="font-size:12.5px;font-weight:700;color:var(--muted)">${b.txt}</div></div>`;
@@ -2508,7 +2525,7 @@
 
   // ---------- Grille servie par le serveur (interrupteur grilleServeur, voir README) ----------
   // Une grille « distante » est une grille dont le navigateur ne reçoit que l'identifiant et les 16 mots. Ses groupes
-  // arrivent un par un, quand le joueur les trouve ; la solution complète n'arrive qu'après une réussite, et le niveau
+  // arrivent un par un, quand le joueur les trouve ; la solution complète n'arrive qu'à la fin de la partie (réussie ou non), et le niveau
   // (barème d'XP) à la fin seulement. C'est le serveur qui juge chaque essai (q_essai), choisit les indices (q_indice)
   // et garde la partie : il est la source de vérité. Le navigateur garde en plus ce que le serveur ignore (ordre après
   // « Mélanger », temps actif, questionnaire, demande de la prochaine grille).
@@ -2630,7 +2647,8 @@
   function terminer(gagne) {
     chronoPause();
     etat.fin = Date.now(); etat.gagne = gagne;
-    // Règle : la solution n'est JAMAIS révélée après un échec, dans aucun mode. Elle ne s'affiche qu'une fois la grille réussie.
+    // Règle (depuis le 20/12/2026) : la grille du jour d'un participant montre sa solution à la fin, réussie ou non,
+    // parce qu'elle ne se rejoue pas. La démo et l'entraînement, qui se retentent, ne la révèlent pas après un échec.
     const trouvesParJoueur = etat.trouves.slice();
     etat.trouvesParJoueur = trouvesParJoueur;
     sauver();
@@ -2659,8 +2677,8 @@
 
   function grilleEmoji() {
     // une ligne par essai, couleur du groupe de chaque mot
-    // Grille distante perdue : le client ne connaît que les groupes trouvés. Un mot dont le groupe est resté secret
-    // est représenté par un carré neutre (⬜) : le partage reste possible sans rien révéler.
+    // Grille distante : un mot dont le groupe n'est pas connu du navigateur (solution non reçue) est représenté par
+    // un carré neutre (⬜). Depuis le 20/12/2026, le serveur envoie la solution à la fin, réussie ou non.
     return etat.essais.map(e => e.signature.split("|").map(m => EMOJI[couleurDe(groupeDe(m))] || "⬜").join("")).join("\n");
   }
 
@@ -2699,7 +2717,7 @@
     // En démo, rien n'est envoyé : pas de questionnaire, et la suite est proposée tout de suite sous le résultat.
     if (DEMO) ["questionnaire-panel", "suite", "actions-demo"].forEach(id => $(id).classList.add("hidden"));
     $("recompenses").innerHTML = htmlRecompenses(dernierGain);
-    const gainHeros = dernierGain ? `<p class="gain-heros">+${dernierGain.xp} XP${dernierGain.montee ? " · niveau supérieur !" : ""}</p>` : "";
+    const gainHeros = htmlGainHeros(dernierGain);
     if (dernierGain) { const p = progression(), b = barreXp(p); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.querySelector("#bloc-recompenses .barre i"); if (i) i.style.width = b.pct + "%"; })); vibrer(20); }
     dernierGain = null;
     rendreEntete();
@@ -2711,7 +2729,7 @@
     $("resume").innerHTML = `
       <div class="heros">
         <h2 class="titre-victoire ${etat.gagne ? "gagne" : ""}">${etat.gagne ? "Bravo !" : "Partie terminée"}</h2>
-        <p>${etat.gagne ? `Grille résolue${etat.erreurs ? ` avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}` : " sans aucune erreur"} !` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. La solution reste cachée : elle ne s'affiche que sur une grille réussie.`}</p>
+        <p>${etat.gagne ? `Grille résolue${etat.erreurs ? ` avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}` : " sans aucune erreur"} !` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. ${solutionVisible() ? "La solution est juste en dessous." : DEMO ? "La solution reste cachée : elle ne s'affiche que sur une grille réussie." : "La solution n'a pas pu être chargée : rouvre la page pour la voir."}`}</p>
       </div>
       <div class="stats">
         <div class="stat"><div class="v">${tp.length}/4</div><div class="l">Groupes</div></div>
@@ -2795,15 +2813,23 @@
     return `<span class="tag serie-tag"><span aria-hidden="true">🔥</span> Série : ${jours}</span>`;
   }
 
-  // Panneau de fin : la solution complète seulement après une réussite ; après un échec, uniquement les groupes
-  // que le joueur a lui-même trouvés (rien de ce qu'il n'a pas trouvé n'est montré).
+  // La solution complète est-elle montrée sur l'écran de fin ? Toujours après une réussite. Après un échec : oui pour
+  // la grille du jour d'un participant, qui ne se rejoue pas ; non en démo ni en entraînement, où l'on retente.
+  // Grille distante : il faut en plus que le serveur ait envoyé les 4 groupes.
+  function solutionVisible() {
+    return !!etat.gagne || (!DEMO && mode !== "entr" && grille.groupes.filter(Boolean).length === 4);
+  }
+
+  // Panneau de fin : la solution complète quand solutionVisible() ; sinon (échec en démo ou en entraînement),
+  // uniquement les groupes que le joueur a lui-même trouvés.
   function rendreSolution(gagne, trouvesJoueur, astuce) {
     const el = $("solution");
-    const idx = (gagne ? grille.groupes.map((g, i) => g ? i : -1).filter(i => i >= 0) : trouvesJoueur.slice()).sort((a, b) => couleurDe(a) - couleurDe(b));
+    const tout = gagne || solutionVisible();
+    const idx = (tout ? grille.groupes.map((g, i) => g ? i : -1).filter(i => i >= 0) : trouvesJoueur.slice()).sort((a, b) => couleurDe(a) - couleurDe(b));
     el.classList.toggle("hidden", !idx.length);
     if (!idx.length) { el.innerHTML = ""; return; }
-    el.innerHTML = `<h2>${gagne ? (mode === "entr" ? "Les explications" : "La solution") : `Tes groupes trouvés`}</h2>
-      ${gagne ? "" : `<p class="small" style="margin:0 0 8px">Les autres groupes restent secrets : réussis la grille pour les découvrir.</p>`}
+    el.innerHTML = `<h2>${tout ? (mode === "entr" ? "Les explications" : "La solution") : `Tes groupes trouvés`}</h2>
+      ${tout ? "" : `<p class="small" style="margin:0 0 8px">Les autres groupes restent secrets : réussis la grille pour les découvrir.</p>`}
       <div class="found solution">${idx.map(i => htmlGroupe(i, couleurDe(i))).join("")}</div>
       ${gagne && astuce ? `<p class="small" style="margin-top:10px">💡 ${astuce}</p>` : ""}`;
   }
@@ -2880,7 +2906,7 @@
         <div class="stat"><div class="v">${tp.length}/4</div><div class="l">Groupes</div></div>
         <div class="stat"><div class="v">${etat.erreurs}</div><div class="l">Erreur${etat.erreurs > 1 ? "s" : ""}</div></div>
         <div class="stat"><div class="v">${tempsCourt}</div><div class="l">Temps</div></div>
-      </div>${gagne && dernierGainEntr ? `<p class="gain-heros">+${dernierGainEntr.xp} XP</p>` : ""}`;
+      </div>${gagne ? htmlGainHeros(dernierGainEntr) : ""}`;
     $("fin-actions").innerHTML = `<div class="panel" id="suite-entr"></div>`;
     $("fin-partage").classList.add("hidden");
     rendreSolution(gagne, tp, chapitreDe(grille).astuce);

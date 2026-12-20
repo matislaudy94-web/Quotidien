@@ -77,7 +77,7 @@ const F = {
     const x = gsPartie(p, id) || { trouves: [], essais: [], erreurs: 0, indices: [], terminee: false, gagnee: false }, pub = gsPublics(g.groupes);
     const r = { ok: true, serveur: true, id, mots: gsOrdre(p.id, id, g.groupes),
       partie: { trouves: x.trouves.map(i => pub[i]), erreurs: x.erreurs, essais: x.essais, terminee: x.terminee, gagnee: x.gagnee, indices: x.indices.map(i => ({ mots: i.mots })) } };
-    if (x.terminee) { r.niveau = g.niveau; if (x.gagnee) r.solution = pub; } // jamais de solution ni de niveau avant la fin, jamais de solution après un échec
+    if (x.terminee) { r.niveau = g.niveau; r.solution = pub; } // jamais de solution ni de niveau avant la fin ; à la fin, la solution part, réussie ou non (20/12/2026)
     return r; },
   q_essai({ p_id, p_mots, p_grille }) { const p = gsParticipant(p_id); if (!p) return { ok: false, raison: "inconnu" };
     const id = gsIdEnJeu(p, p_grille), g = db.grilles_serveur.find(x => x.id === id); if (!g) return { ok: false, raison: "grille" };
@@ -95,7 +95,7 @@ const F = {
     if (x.terminee) x.fin = maintenant().toISOString();
     const pub = gsPublics(g.groupes), r = { ok: true, juste, presque, erreurs: x.erreurs, terminee: x.terminee, gagnee: x.gagnee };
     if (juste) r.groupe = pub[gi];
-    if (x.terminee) { r.niveau = g.niveau; if (x.gagnee) r.solution = pub; }
+    if (x.terminee) { r.niveau = g.niveau; r.solution = pub; }
     return r; },
   q_indice({ p_id, p_grille }) { const p = gsParticipant(p_id); if (!p) return { ok: false };
     const id = gsIdEnJeu(p, p_grille), g = db.grilles_serveur.find(x => x.id === id); if (!g) return { ok: false };

@@ -101,6 +101,22 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pa.locator("#resume h2").innerText() === "Bravo !", "écran de victoire");
     ok((await pa.locator("#resume").innerText()).includes("1 erreur"), "résumé : 1 erreur");
     ok(await pa.locator("#solution .expl").count() === 4, "explications des 4 groupes affichées");
+    // XP (depuis le 20/12/2026) : le résultat annonce l'XP de la partie elle-même, les bonus à part ; le total est dans le détail.
+    const xpA = await pa.evaluate(() => ({ heros: document.querySelector("#resume .gain-heros").textContent.trim(), bonus: (document.querySelector("#resume .gain-bonus") || {}).textContent || "",
+      total: document.querySelector("#bloc-recompenses .gain-xp").textContent.replace(/\s+/g, " ").trim(), lignes: [...document.querySelectorAll("#bloc-recompenses li .plus")].map(e => parseInt(e.textContent.replace("+", ""), 10)) }));
+    const nb = t => parseInt((t.match(/\+(\d+)/) || [0, "-1"])[1], 10);
+    ok(xpA.heros === "+50 XP", "résultat : XP de la partie seule (grille facile résolue avec 1 erreur = +50 XP), reçu « " + xpA.heros + " »");
+    ok(/^\+\d+ XP de bonus : 1 objectif et \d badges?$/.test(xpA.bonus), "les bonus d'objectif et de badge sont annoncés à part : « " + xpA.bonus + " »");
+    ok(/XP au total/.test(xpA.total) && nb(xpA.total) === nb(xpA.heros) + nb(xpA.bonus) && nb(xpA.total) === xpA.lignes.reduce((x, y) => x + y, 0), "détail : total = partie + bonus = somme des lignes (" + xpA.total + ")");
+    await pa.click('#nav-bas [data-ecran="accueil"]');
+    ok((await pa.locator("#carte-jour .meta").innerText()).includes("+50 XP gagnés"), "accueil : la carte du jour affiche le même chiffre que le résultat (+50 XP gagnés)");
+    ok(await pa.locator("footer").isVisible() && !/Test anonyme/.test(await pa.locator("footer").innerText()), "accueil : la mention d'enregistrement est visible, sans « Test anonyme »");
+    await pa.click('#nav-bas [data-ecran="jeux"]');
+    ok(await pa.locator("footer").isHidden() && !/dans le test/.test(await pa.locator("#ecran-jeux").innerText()), "onglet Jeux : plus de mention d'enregistrement ni de « ne comptent pas dans le test »");
+    await pa.click('#nav-bas [data-ecran="stats"]');
+    ok(await pa.locator("footer").isHidden() && !/÷|pas récompensée/.test(await pa.locator("#ecran-stats").innerText()), "onglet Stats : notes en langage courant");
+    await pa.click('#nav-bas [data-ecran="jeu"]'); await pa.waitForSelector("#fin:not(.hidden)");
+    ok(await pa.locator("footer").isHidden(), "écran de fin : plus de mention d'enregistrement");
     ok(/Prochaine grille dans\s+\d{2}h \d{2}min \d{2}s/i.test((await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " ")), "compte à rebours affiché : " + (await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " "));
     const cible = await pa.evaluate(() => { const t = document.querySelector("#compte-a-rebours").innerText.match(/(\d{2})h (\d{2})min (\d{2})s/); return t ? (+t[1] * 3600 + +t[2] * 60 + +t[3]) : -1; });
     const attendu = Math.round((new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })).setHours(24, 0, 0, 0) - new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })).getTime()) / 1000);
@@ -155,8 +171,11 @@ async function jouer(page, groupesAJouer, faux = 0) {
     }
     await pb.waitForSelector("#fin:not(.hidden)");
     ok(await pb.locator("#resume h2").innerText() === "Partie terminée", "défaite après 4 erreurs");
-    ok((await pb.locator("#resume").innerText()).includes("1 groupe trouvé sur 4") && /solution reste cachée/.test(await pb.locator("#resume").innerText()), "résumé : 1 groupe sur 4, solution non révélée");
-    ok(await pb.locator("#solution .group").count() === 1, "seul le groupe trouvé par le joueur est rappelé, les 3 autres restent secrets");
+    ok((await pb.locator("#resume").innerText()).includes("1 groupe trouvé sur 4") && /La solution est juste en dessous/.test(await pb.locator("#resume").innerText()), "résumé : 1 groupe sur 4, la solution est annoncée");
+    // Depuis le 20/12/2026 : la grille du jour ne se rejoue pas, sa solution s'affiche donc aussi après un échec.
+    ok(await pb.locator("#solution .group").count() === 4 && /^La solution/.test(await pb.locator("#solution h2").innerText()) && !/restent secrets/.test(await pb.locator("#solution").innerText()), "défaite : la solution complète (4 groupes) est affichée");
+    ok(await pb.locator("#solution .expl").count() === 4 && await pb.locator("#solution .expl").first().isHidden() && await pb.locator("#btn-expl").isVisible(), "défaite : explications des 4 groupes repliées derrière « Voir les explications »");
+    ok(/\+15 XP/.test(await pb.locator("#resume .gain-heros").innerText()), "défaite : le résultat annonce l'XP de la partie seule (+15 XP)");
     ok(await pb.locator("#btn-indice").count() === 1, "après 2 erreurs un 2e indice s'était débloqué (bouton présent)");
     d = await db();
     const indB = d.evenements.filter(e => e.participant_id === B && e.type === "indice");

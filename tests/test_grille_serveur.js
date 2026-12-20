@@ -271,7 +271,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     ok((await evts(A)).every(e => e.grille === "t01") && (await db()).evenements.some(e => e.participant_id === A && e.type === "visite" && e.grille === "t01"), "tous les événements et la visite portent l'identifiant de la grille servie");
     await l.ctx.close();
 
-    console.log("5. Joueur B (iPhone SE) : défaite, la solution n'arrive jamais");
+    console.log("5. Joueur B (iPhone SE) : défaite, la solution n'arrive qu'à la fin");
     const b = await nouveau("iPhone SE");
     await aller(b.page, `${BASE}/?p=${B}`);
     await b.page.waitForSelector(".tile");
@@ -281,23 +281,25 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     for (let i = 0; i < 3; i++) { const t = await essai(b.page, fauxT1[i], "pas un groupe"); if (!/pas un groupe/.test(t)) ok(false, "essai faux n° " + (i + 1) + " : message attendu, reçu « " + t + " »"); }
     ok(await coeurs(b.page) === 1, "3 erreurs : il reste 1 cœur");
     ok(await b.page.locator("#indice-restant").innerText() === "2", "après 2 erreurs, un second indice est disponible (2 indices)");
+    const fuAvantB = await fuites(b, secrets(T1, [0, 1, 3]));
+    ok(fuAvantB.length === 0 && jsonRecus(b, "q_essai").every(r => !("solution" in r) && !("niveau" in r)), "après 3 erreurs, avant la fin : aucune catégorie ni explication des 3 groupes non trouvés (réseau, page, stockage) " + fuAvantB.join(" ; "));
     await choisir(b.page, fauxT1[3]); await b.page.click("#btn-valider");
     await b.page.waitForSelector("#fin:not(.hidden)");
-    ok(await b.page.locator("#resume h2").innerText() === "Partie terminée" && /1 groupe trouvé sur 4/.test(await b.page.locator("#resume").innerText()), "écran de défaite : « Partie terminée », 1 groupe trouvé sur 4");
-    ok(await b.page.locator("#solution .group").count() === 1 && (await b.page.locator("#solution .cat").textContent()) === T1.groupes[2].categorie && /restent secrets/.test(await b.page.locator("#solution").innerText()), "défaite : seul le groupe trouvé est rappelé, « les autres groupes restent secrets »");
+    ok(await b.page.locator("#resume h2").innerText() === "Partie terminée" && /1 groupe trouvé sur 4/.test(await b.page.locator("#resume").innerText()) && /La solution est juste en dessous/.test(await b.page.locator("#resume").innerText()), "écran de défaite : « Partie terminée », 1 groupe trouvé sur 4, solution annoncée");
+    // Depuis le 20/12/2026 : la solution part à la fin de la partie, réussie ou non (la grille du jour ne se rejoue pas).
+    const solB = await b.page.evaluate(() => document.querySelector("#solution").textContent);
+    ok(await b.page.locator("#solution .group").count() === 4 && T1.groupes.every(g => solB.includes(g.categorie) && solB.includes(g.explication)) && !/restent secrets/.test(solB), "défaite : la solution complète est affichée (4 groupes, catégories et explications)");
     const finB = jsonRecus(b, "q_essai").filter(r => r.terminee)[0];
-    ok(finB && finB.gagnee === false && finB.niveau === "difficile" && !("solution" in finB) && !("groupe" in finB), "réponse finale après 4 erreurs : terminee, niveau, mais PAS de solution");
+    ok(finB && finB.gagnee === false && finB.niveau === "difficile" && Array.isArray(finB.solution) && finB.solution.length === 4 && !("groupe" in finB), "réponse finale après 4 erreurs : terminee, niveau et solution");
     await b.page.click("#btn-partager"); await b.page.waitForSelector("#partage-ok:not(.hidden)");
     const partageB = await b.page.evaluate(() => navigator.clipboard.readText());
     const lignesB = partageB.split("\n").filter(l => /^[🟨🟩🟦🟪⬜]+$/u.test(l));
-    ok(/❌ 1\/4 groupe/.test(partageB) && lignesB.length === 5 && lignesB[0] === "🟩🟩🟩🟩" && lignesB.slice(1).every(l => l === "⬜⬜⬜⬜"), "partage après un échec : le groupe trouvé en couleur, les mots des groupes secrets en carrés neutres ⬜");
+    ok(/❌ 1\/4 groupe/.test(partageB) && lignesB.length === 5 && lignesB[0] === "🟩🟩🟩🟩" && lignesB.slice(1).every(l => !l.includes("⬜") && new Set(Array.from(l)).size >= 2), "partage après un échec : le groupe trouvé d'une seule couleur, les essais faux aux couleurs de leurs groupes (plus de carré neutre)");
     await aller(b.page, `${BASE}/?p=${B}`);
     await b.page.waitForSelector("#fin:not(.hidden)");
-    ok(await b.page.locator("#resume h2").innerText() === "Partie terminée" && await b.page.locator("#solution .group").count() === 1, "défaite puis rechargement : même écran, toujours un seul groupe");
+    ok(await b.page.locator("#resume h2").innerText() === "Partie terminée" && await b.page.locator("#solution .group").count() === 4, "défaite puis rechargement : même écran, solution complète retrouvée");
     const qgFinB = jsonRecus(b, "q_grille").slice(-1)[0];
-    ok(qgFinB.partie.terminee && !qgFinB.partie.gagnee && qgFinB.niveau === "difficile" && !("solution" in qgFinB) && qgFinB.partie.trouves.length === 1, "q_grille après un échec : niveau, groupe trouvé, jamais la solution");
-    const fuB = await fuites(b, secrets(T1, [0, 1, 3]));
-    ok(fuB.length === 0, "défaite : aucune catégorie ni explication des 3 groupes non trouvés, à aucun moment (réseau, page, stockage) " + fuB.join(" ; "));
+    ok(qgFinB.partie.terminee && !qgFinB.partie.gagnee && qgFinB.niveau === "difficile" && qgFinB.solution.length === 4 && qgFinB.partie.trouves.length === 1, "q_grille après un échec : niveau, groupe trouvé et solution");
     await b.page.waitForTimeout(300);
     const evB = await evts(B);
     const finEvB = evB.find(e => e.type === "fin");

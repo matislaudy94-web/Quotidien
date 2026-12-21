@@ -149,7 +149,7 @@ const mesures = (page) => page.evaluate(() => ({
     const selCompte = variante === "accueil" ? "#compte-accueil" : "#compte-a-rebours";
     if (variante === "accueil") { await pc.click("#retour-accueil-fin button"); await pc.waitForSelector("#compte-accueil"); }
     const avant = await texte(pc, selCompte);
-    const sec = (t) => { const m = t.match(/(\d{2})\s*h\s*(\d{2})\s*min\s*(\d{2})\s*s/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : -1; };
+    const sec = (t) => { const m = t.match(/(\d{1,2})\s*h\s*(\d{2})\s*min\s*(\d{2})\s*s/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : -1; };
     const resteReel = Math.round((minuit - await pc.evaluate(() => Date.now())) / 1000);
     ok(sec(avant) >= 0 && Math.abs(sec(avant) - resteReel) <= 3, `avant minuit : compte à rebours « ${avant} » = temps réel jusqu'à minuit heure de Paris (${resteReel} s)`);
 

@@ -197,7 +197,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=600`);
     await pa.waitForSelector("#bac-clore", { timeout: 12000 });
     ok(await pa.locator("#bac-r0").count() === 0 && /Aaa/i.test(await texte(pa)), "temps écoulé : les copies sont ramassées telles quelles, le vote s'ouvre");
-    ok(/Tu regardes cette manche/.test(await texte(pd)) && (await pd.locator(".bac-notes").count()) === 0, "le retardataire regarde les réponses sans noter");
+    // Le retardataire ne joue pas la manche : il n'a pas de chrono local et relit le salon toutes les secondes. Son écran
+    // passe donc au vote jusqu'à une seconde après celui des joueurs : on attend ce passage au lieu de lire tout de suite.
+    const vuParDan = await pd.waitForFunction(() => /On note les réponses/.test(document.querySelector("#ecran-bac").innerText), null, { timeout: 5000 }).then(() => true, () => false);
+    ok(vuParDan && /Tu regardes cette manche/.test(await texte(pd)) && /aaa/i.test(await texte(pd)) && (await pd.locator(".bac-notes").count()) === 0, "le retardataire regarde les réponses sans noter (écran à jour en moins de 5 s)");
     await pa.click("#bac-clore"); ok(/Confirmer/.test(await pa.locator("#bac-clore").innerText()), "clôture par l'hôte : confirmation demandée");
     await pa.click("#bac-clore"); await pa.waitForSelector("#bac-lancer");
     const d4 = await db();

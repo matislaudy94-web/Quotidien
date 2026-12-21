@@ -809,6 +809,7 @@
 
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="demarrage.js"></script>
 <script src="grilles.js"></script>
 <script src="entrainement.js"></script>
 <!-- Versions de rechange des grilles (155 Ko, 20 % du poids de la page) : elles ne servent qu'en démo, donc elles ne sont
@@ -993,13 +994,17 @@
     // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même).
     let entree = token ? "rappel" : defiParam || bacParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
+    // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
+    // après une panne, « Réessayer » refait de vrais appels.
+    const anticipe = window.QuotidienDemarrage || null; window.QuotidienDemarrage = null;
+    const reprendre = (promesse, nom, corps) => promesse && anticipe.pid === pid ? promesse : API.rpc(nom, corps);
     try {
       if (!pid) {
         const r = await API.rpc("q_rejoindre", { p_invite_par: invParam });
         if (!r || !r.ok) return erreur("Le test n'est pas ouvert en ce moment. Merci de ta visite !");
         pid = r.id;
       }
-      let info = await API.rpc("q_identifier", { p_id: pid });
+      let info = await reprendre(anticipe && anticipe.identifier, "q_identifier", { p_id: pid });
       if (!info.existe && pParam) {
         // Lien personnel inconnu (souvent tronqué en le copiant) : si ce navigateur connaît déjà un participant valide,
         // on le garde, au lieu de l'oublier et de créer un participant en double à la visite suivante.
@@ -1024,7 +1029,7 @@
       // quelle est la grille du jour. S'il la possède, il n'envoie que ses 16 mots et l'état de la partie, jamais ses
       // groupes : la grille devient « distante ». Sinon (serveur:false), on garde la grille locale, comme avant.
       if (CFG.grilleServeur) {
-        const rg = await API.rpc("q_grille", { p_id: pid });
+        const rg = await reprendre(anticipe && anticipe.grille, "q_grille", { p_id: pid });
         if (rg && rg.ok && rg.serveur) { grille = grilleDistante(rg); adopterPartieServeur(rg, false); }
         else if (rg && rg.ok) { const locale = GRILLES.find(g => g.id === rg.id); if (locale) grille = locale; }
       }

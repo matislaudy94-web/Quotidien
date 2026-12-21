@@ -476,8 +476,14 @@
   .bac-vote .pts { flex: 0 0 auto; font-family: var(--title); font-weight: 700; font-size: 16px; color: #1f8a4c; white-space: nowrap; }
   .bac-vote .pts.zero { color: #6f6788; }
   .bac-vote h3 { font-size: 15px; margin: 14px 0 2px; }
-  .panel .bac-refus { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; margin: 0; font-size: 14px; }
-  .panel .bac-refus.on { background: #ffd9d6; color: #a3261c; box-shadow: 0 var(--depth) 0 #e2a39d; }
+  .bac-vote li.a-noter { flex-wrap: wrap; }
+  .bac-notes { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .panel .bac-notes button { font: inherit; font-weight: 800; font-size: 13px; line-height: 1.15; min-height: 44px; padding: 4px 2px; margin: 0; border-radius: var(--r-s); border: 2px solid #d6cdf5; background: #fff; color: var(--ink); cursor: pointer; }
+  .panel .bac-notes button b { display: block; font-family: var(--title); font-size: 16px; }
+  .panel .bac-notes button.on { background: #e7f6ec; border-color: #1f8a4c; color: #14603a; }
+  .panel .bac-notes button.on[data-note="0"] { background: #ffd9d6; border-color: #c4483d; color: #a3261c; }
+  .bac-legende { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 14px; }
+  .bac-legende b { font-family: var(--title); }
   .bac-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
   .bac-themes button, .bac-themes span { font: inherit; font-weight: 800; font-size: 13.5px; border-radius: var(--pill); padding: 8px 12px; border: 2px solid #d6cdf5; background: #fff; color: var(--ink); }
   .bac-themes button { cursor: pointer; min-height: 44px; } .bac-themes button.on { background: var(--c0); border-color: var(--c0e); }
@@ -796,7 +802,7 @@
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
-  <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris, tes votes et tes points sont visibles par les joueurs du salon, pendant 30 jours. N'écris rien de personnel dans tes réponses.</p>
+  <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris, tes notes et tes points sont visibles par les joueurs du salon, pendant 30 jours. N'écris rien de personnel dans tes réponses.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -1608,7 +1614,7 @@
 
   // ---------- Mini-jeu « Petit bac » (à plusieurs téléphones) ----------
   // Un salon à code, comme les groupes du Défi ; l'hôte lance des manches : une lettre, 5 catégories, un chrono.
-  // Le serveur (fonctions b_*, voir README) garde les copies, les votes et les points ; le navigateur de l'hôte tire les
+  // Le serveur (fonctions b_*, voir README) garde les copies, les notes et les points ; le navigateur de l'hôte tire les
   // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
   const BAC = window.QuotidienBac;
   let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
@@ -1641,8 +1647,8 @@
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Une <strong>lettre</strong> est tirée au sort avec <strong>${BAC.NB_CATEGORIES} catégories</strong> : trouve pour chacune un mot qui commence par cette lettre.</li>
         <li>Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
-        <li>Ensuite, vous <strong>validez les réponses ensemble</strong> : une réponse est annulée si la majorité des autres joueurs la refuse.</li>
-        <li><strong>10 points</strong> pour une réponse que tu es le seul à avoir donnée, <strong>5 points</strong> si un autre joueur a la même.</li></ul>
+        <li>Ensuite, vous <strong>notez les réponses des autres</strong> : <strong>1 point</strong> pour un mot courant, <strong>2</strong> pour un bon mot, <strong>3</strong> pour un mot vraiment recherché. Ta réponse gagne la moyenne des notes reçues.</li>
+        <li>Une réponse fausse est <strong>annulée</strong> si la majorité des autres joueurs la refuse. Même réponse qu'un autre joueur : 1 point.</li></ul>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
         <div class="rang"><button class="btn" id="bac-rejoindre">Rejoindre un salon</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
         <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p></div>
@@ -1870,33 +1876,43 @@
   }
 
   // Une réponse dans la liste d'une catégorie (vote ou résultats).
+  const NOTES_BAC = ["", "moyen", "bien", "très bien"];
   function ligneReponseBac(cp, i, m, peutVoter) {
     const r = cp.reponses[i], nul = r.auto !== "ok" || r.refuse, clos = m.phase === "terminee";
-    const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)` : (r.doublon ? "même réponse qu'un autre joueur" : "seul à l'avoir") + (r.refus ? ` · ${r.refus} refus` : "");
-    return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
-      ${peutVoter && !cp.moi && r.auto === "ok" ? `<button class="btn bac-refus${r.mon_refus ? " on" : ""}" data-cible="${esc(cp.pseudo)}" data-cat="${i}" aria-pressed="${r.mon_refus ? "true" : "false"}">${r.mon_refus ? "Refusée ✗" : "Refuser"}</button>` : `<span class="pts${nul ? " zero" : ""}">${clos || r.auto !== "ok" || cp.moi || !peutVoter ? `${r.points} pt${r.points > 1 ? "s" : ""}` : ""}</span>`}</li>`;
+    // Je note les réponses valables des autres tant que le vote est ouvert ; ailleurs, on montre les points.
+    const aNoter = peutVoter && !clos && !cp.moi && r.auto === "ok", montrePoints = clos || cp.moi || !peutVoter;
+    const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)`
+      : (r.doublon ? "même réponse qu'un autre joueur" : montrePoints ? NOTES_BAC[r.points] || "" : "") + (r.refus ? `${r.doublon || montrePoints ? " · " : ""}${r.refus} refus` : "");
+    const boutons = aNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} » de ${esc(cp.pseudo)}">${[[0, "✗", "Faux"], [1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, mot]) =>
+      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-cible="${esc(cp.pseudo)}" data-cat="${i}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${mot}</button>`).join("")}</div>` : "";
+    return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}${aNoter ? " a-noter" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
+      ${aNoter ? boutons : `<span class="pts${nul ? " zero" : ""}">${montrePoints || r.auto !== "ok" ? `${r.points} pt${r.points > 1 ? "s" : ""}` : ""}</span>`}</li>`;
   }
 
   function rendreVoteBac(g, on) {
     const m = g.manche, el = $("ecran-bac"), copies = m.copies || [], moi = copies.find(c => c.moi);
     const autres = Math.max(0, copies.length - 1), seuil = Math.floor(autres / 2) + 1, attendus = copies.filter(c => !c.pret).map(c => c.pseudo);
     el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>
-      <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On valide les réponses</span></div></div>
-      <p class="sous-ecran">${moi ? `Touche « Refuser » à côté d'une réponse qui ne va pas. Il faut ${pluriel(seuil, "refus").replace("refuss", "refus")} (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour l'annuler.` : "Tu regardes cette manche : tu joueras la suivante."}</p>
+      <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On note les réponses</span></div></div>
+      ${moi ? `<div class="panel" style="margin-top:8px"><h2>Note les réponses des autres</h2>
+        <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : ça n'existe pas ou ça ne va pas dans la catégorie.</span></div>
+        <p class="small" style="margin:8px 0 0">Sans note de ta part, c'est 1. Chaque réponse gagne la moyenne des notes reçues. Il faut ${seuil} « Faux » (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour annuler une réponse.</p></div>` : `<p class="sous-ecran">Tu regardes cette manche : tu joueras la suivante.</p>`}
       ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${copies.map(cp => ligneReponseBac(cp, i, m, !!moi)).join("")}</ul></div>`).join("")}
       <div class="panel"><div class="actions-fin" style="margin-top:0">
-        ${moi ? (moi.pret ? `<p style="margin:0">Ton vote est envoyé.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de voter</button>`) : ""}
-        ${g.hote ? `<button class="btn btn-large" id="bac-clore">Clore les votes maintenant</button>` : ""}
-        <p class="small" style="margin:0">Tu peux changer d'avis tant que les votes ne sont pas clos. Sans nouvelles de tout le monde, ils se ferment seuls au bout de 5 minutes.</p></div></div>`;
-    el.querySelectorAll(".bac-refus").forEach(b => b.addEventListener("click", async () => {
-      const refus = !b.classList.contains("on"); b.classList.toggle("on", refus); b.textContent = refus ? "Refusée ✗" : "Refuser"; b.disabled = true;
-      try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_cible: b.dataset.cible, p_categorie: Number(b.dataset.cat), p_refus: refus }); } catch (e) { toastNav("Connexion impossible."); }
+        ${moi ? (moi.pret ? `<p style="margin:0">Tes notes sont envoyées.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de noter</button>`) : ""}
+        ${g.hote ? `<button class="btn btn-large" id="bac-clore">Terminer la notation maintenant</button>` : ""}
+        <p class="small" style="margin:0">Tu peux changer une note tant que la notation n'est pas terminée. Sans nouvelles de tout le monde, elle se termine seule au bout de 5 minutes.</p></div></div>`;
+    el.querySelectorAll(".bac-notes button").forEach(b => b.addEventListener("click", async () => {
+      if (b.classList.contains("on")) return;
+      const groupe = b.parentNode.querySelectorAll("button");
+      groupe.forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.disabled = true; });
+      try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_cible: b.dataset.cible, p_categorie: Number(b.dataset.cat), p_note: Number(b.dataset.note) }); } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon();
     }));
     on("bac-pret", async () => { const b = $("bac-pret"); b.disabled = true;
       try { await API.rpc("b_pret", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero }); journalBac("manche_jouee", { numero: m.numero, joueurs: copies.length }); } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon(); });
-    on("bac-clore", async () => { const b = $("bac-clore"); if (!b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer : clore les votes"; return; }
+    on("bac-clore", async () => { const b = $("bac-clore"); if (!b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer : terminer la notation"; return; }
       b.disabled = true; try { await API.rpc("b_cloturer", { p_code: g.code, p_joueur: joueurDefi() }); } catch (e) {} vueSalon = null; rafraichirSalon(); });
   }
 
@@ -1935,7 +1951,7 @@
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bac-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="bac-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
       ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
-        <p class="small" style="margin:8px 0 0">10 points par réponse que tu es seul à avoir donnée, 5 si un autre joueur a la même, 0 si elle est vide, hors lettre ou refusée.</p></div>` : ""}
+        <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). 1 point si un autre joueur a la même, 0 si elle est vide, hors lettre ou refusée.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
     on("bac-retour", retour);
     on("bac-partager", () => partagerSalon(g));
@@ -2038,7 +2054,7 @@
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
     const eb = bacActif() ? BAC.lire(profilDefi()) : null;
     if (eb) cartes.amis.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac",
-      phrase: `Une lettre, ${BAC.NB_CATEGORIES} catégories : le premier qui a tout rempli dit STOP. Vous validez les réponses ensemble.`,
+      phrase: `Une lettre, ${BAC.NB_CATEGORIES} catégories : le premier qui a tout rempli dit STOP. Vous notez les réponses des autres, de 1 à 3 points.`,
       infos: ["⏱ 3 à 5 min par manche", "👥 De 2 à 6 joueurs, chacun sur son téléphone", `🗂 ${BAC.BANQUE.categories.length} catégories · ${BAC.BANQUE.themes.length} thèmes`],
       etat: eb.salons.length ? `Ton dernier salon : <b>${esc(eb.salons[0].titre || eb.salons[0].code)}</b>` : "Crée un salon et envoie le lien à tes amis.",
       bouton: eb.salons.length ? "Rejouer" : "Jouer à plusieurs", action: ouvrirBac });

@@ -1,9 +1,12 @@
 -- Quotidien — mini-jeu « Petit bac » à plusieurs téléphones (21/12/2026).
 --
 -- Un salon (code de 6 caractères), 2 à 6 joueurs, des manches lancées par l'hôte : une lettre, 5 catégories, un chrono.
--- Le premier qui a tout rempli peut dire STOP (il reste alors 3 secondes à tout le monde). Ensuite les joueurs votent :
--- une réponse est refusée si plus de la moitié des AUTRES joueurs la refusent. Points : 10 pour une réponse valide que
--- personne d'autre n'a donnée, 5 si un autre joueur a donné la même, 0 sinon (vide, mauvaise lettre, refusée).
+-- Le premier qui a tout rempli peut dire STOP (il reste alors 3 secondes à tout le monde). Ensuite les joueurs notent
+-- les réponses des autres : 0 = refusée, 1 = moyen (mot courant), 2 = bien, 3 = très bien (mot recherché).
+-- Sans note d'un joueur, c'est 1. Une réponse est refusée si plus de la moitié des AUTRES joueurs la refusent.
+-- Points d'une réponse valide : moyenne des notes des autres joueurs qui ne l'ont pas refusée, arrondie (1 à 3) ;
+-- 1 point seulement si un autre joueur a donné la même réponse ; 0 si elle est vide, hors lettre ou refusée.
+-- (Notes de 1 à 3 depuis le 21/12/2026 au soir ; la première version donnait 10 ou 5 points, sans notes.)
 --
 -- Tables séparées de celles du test (aucun lien avec participants / evenements), illisibles avec la clé publique :
 -- tout passe par les fonctions b_*. Le « joueur » est l'identifiant aléatoire du navigateur (comme pour le Défi) ;
@@ -54,13 +57,21 @@ create table if not exists public.bac_reponses (
   maj_le timestamptz not null default now(),
   primary key (manche, joueur)
 );
-create table if not exists public.bac_votes (    -- une ligne = « votant refuse la réponse de cible à la catégorie n »
+create table if not exists public.bac_votes (    -- une ligne = la note de « votant » pour la réponse de « cible » à la catégorie n
   manche bigint not null references public.bac_manches(id) on delete cascade,
   votant text not null,
   cible text not null,
   categorie int not null,
+  note int not null default 0,                   -- 0 refusée, 2 bien, 3 très bien ; pas de ligne = 1 (moyen)
   primary key (manche, votant, cible, categorie)
 );
+-- Base créée avec la première version (une ligne = un refus) : la colonne est ajoutée, les refus existants restent des 0.
+alter table public.bac_votes add column if not exists note int not null default 0;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'bac_votes_note_valide') then
+    alter table public.bac_votes add constraint bac_votes_note_valide check (note in (0, 2, 3));
+  end if;
+end $$;
 create index if not exists bac_manches_salon on public.bac_manches (salon, numero desc);
 
 alter table public.bac_salons enable row level security;
@@ -112,7 +123,9 @@ end $$;
 
 -- ---------- Copies d'une manche : chaque réponse, son état et ses points ----------
 -- auto : 'vide', 'lettre' (ne commence pas par la lettre) ou 'ok'. refuse : plus de la moitié des autres joueurs actifs
--- ont refusé. doublon : un autre joueur a une réponse valide de même clé.
+-- ont refusé. doublon : un autre joueur a une réponse valide de même clé (1 point, quelles que soient les notes).
+-- points d'une réponse valide et unique : moyenne arrondie (1,5 → 2 ; 2,5 → 3) des notes des autres joueurs qui ne
+-- l'ont pas refusée, un joueur sans note comptant pour 1.
 create or replace function public._bac_copies(p_manche bigint)
 returns table (joueur text, cat int, texte text, auto text, refus int, refuse boolean, doublon boolean, points int)
 language sql stable set search_path to '' as $$
@@ -126,14 +139,18 @@ language sql stable set search_path to '' as $$
     select rep.joueur, rep.cat, rep.texte, public._bac_cle(rep.texte) as cle,
       case when public._bac_norme(rep.texte) = '' then 'vide'
            when public._bac_commence(rep.texte, (select lettre from m)) then 'ok' else 'lettre' end as auto,
-      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat) as refus
+      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note = 0) as refus,
+      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note > 1) as nb_plus,
+      (select coalesce(sum(v.note), 0)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note > 1) as somme_plus
     from rep),
   b as (select a.*, (a.auto = 'ok' and a.refus * 2 > (select nb from act) - 1) as refuse from a),
   c as (select b.*, (b.auto = 'ok' and not b.refuse) as valide,
           exists (select 1 from b b2 where b2.cat = b.cat and b2.joueur <> b.joueur and b2.auto = 'ok' and not b2.refuse and b2.cle = b.cle) as meme
         from b)
   select c.joueur, c.cat, c.texte, c.auto, c.refus, c.refuse, (c.valide and c.meme) as doublon,
-    case when not c.valide then 0 when c.meme then 5 else 10 end as points
+    case when not c.valide then 0 when c.meme then 1
+         when (select nb from act) - 1 - c.refus <= 0 then 1
+         else round((c.somme_plus + ((select nb from act) - 1 - c.refus - c.nb_plus))::numeric / ((select nb from act) - 1 - c.refus))::int end as points
   from c
 $$;
 
@@ -257,8 +274,9 @@ begin
   return jsonb_build_object('ok', true, 'stop', v_stop, 'fin_le', m.fin_le);
 end $$;
 
--- ---------- Voter : refuser (ou ne plus refuser) la réponse d'un autre joueur ----------
-create or replace function public.b_voter(p_code text, p_joueur text, p_numero int, p_cible text, p_categorie int, p_refus boolean) returns jsonb
+-- ---------- Voter : noter la réponse d'un autre joueur (0 refusée, 1 moyen, 2 bien, 3 très bien) ----------
+drop function if exists public.b_voter(text, text, int, text, int, boolean);   -- première version : refuser ou non
+create or replace function public.b_voter(p_code text, p_joueur text, p_numero int, p_cible text, p_categorie int, p_note int) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_cible text;
 begin
@@ -270,12 +288,14 @@ begin
     where r.manche = m.id and lower(mb.pseudo) = lower(btrim(coalesce(p_cible, '')));
   if v_cible is null or v_cible = v_j then return jsonb_build_object('ok', false, 'raison', 'cible'); end if;
   if p_categorie is null or p_categorie < 0 or p_categorie >= jsonb_array_length(m.categories) then return jsonb_build_object('ok', false, 'raison', 'categorie'); end if;
-  if coalesce(p_refus, false) then
-    insert into public.bac_votes (manche, votant, cible, categorie) values (m.id, v_j, v_cible, p_categorie) on conflict do nothing;
-  else
+  if p_note is null or p_note < 0 or p_note > 3 then return jsonb_build_object('ok', false, 'raison', 'note'); end if;
+  if p_note = 1 then   -- 1 est la note par défaut : pas de ligne
     delete from public.bac_votes where manche = m.id and votant = v_j and cible = v_cible and categorie = p_categorie;
+  else
+    insert into public.bac_votes (manche, votant, cible, categorie, note) values (m.id, v_j, v_cible, p_categorie, p_note)
+    on conflict (manche, votant, cible, categorie) do update set note = excluded.note;
   end if;
-  return jsonb_build_object('ok', true);
+  return jsonb_build_object('ok', true, 'note', p_note);
 end $$;
 
 -- « J'ai fini de voter ». Quand tous les joueurs actifs ont fini, la manche est close.
@@ -341,7 +361,7 @@ begin
       join lateral (
         select sum(c.points)::int as total, jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
             'doublon', c.doublon, 'points', c.points,
-            'mon_refus', exists (select 1 from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat)) order by c.cat) as reponses
+            'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), 1)) order by c.cat) as reponses
         from public._bac_copies(m.id) c where c.joueur = r.joueur) x on true
       where r.manche = m.id;
       v_manche := v_manche || jsonb_build_object('copies', v_copies, 'vote_fin_le', m.fin_le + interval '3 seconds' + interval '5 minutes');
@@ -371,10 +391,10 @@ end $$;
 revoke all on function public._bac_norme(text), public._bac_sans_article(text), public._bac_cle(text), public._bac_commence(text, text),
   public._bac_phase(bigint), public._bac_copies(bigint), public._bac_cloturer(bigint), public._bac_vote_fini(bigint) from public, anon, authenticated;
 revoke all on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
-  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, boolean), public.b_pret(text, text, int),
+  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, int), public.b_pret(text, text, int),
   public.b_cloturer(text, text), public.b_etat(text, text) from public, authenticated;
 grant execute on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
-  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, boolean), public.b_pret(text, text, int),
+  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, int), public.b_pret(text, text, int),
   public.b_cloturer(text, text), public.b_etat(text, text) to anon;
 
 commit;

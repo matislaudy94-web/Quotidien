@@ -40,11 +40,13 @@ function bacPhase(m) { const now = maintenant().getTime();
 function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id), nb = m.categories.length, lignes = [];
   for (const r of rs) for (let i = 0; i < nb; i++) { const texte = String(r.reponses[i] == null ? "" : r.reponses[i]).trim();
     const auto = bacNorme(texte) === "" ? "vide" : bacCommence(texte, m.lettre) ? "ok" : "lettre";
-    const refus = db.bac_votes.filter(v => v.manche === m.id && v.cible === r.joueur && v.categorie === i).length;
-    lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, refus, refuse: auto === "ok" && refus * 2 > rs.length - 1 }); }
+    const vs = db.bac_votes.filter(v => v.manche === m.id && v.cible === r.joueur && v.categorie === i), refus = vs.filter(v => v.note === 0).length;
+    const plus = vs.filter(v => v.note > 1);
+    lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, refus, nbPlus: plus.length, sommePlus: plus.reduce((a, v) => a + v.note, 0), refuse: auto === "ok" && refus * 2 > rs.length - 1 }); }
   for (const c of lignes) { const valide = c.auto === "ok" && !c.refuse;
     const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto === "ok" && !d.refuse && d.cle === c.cle);
-    c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 5 : 10; }
+    const votants = rs.length - 1 - c.refus; // les autres joueurs qui n'ont pas refusé ; sans note, ils comptent pour 1
+    c.doublon = valide && meme; c.points = !valide ? 0 : meme || votants <= 0 ? 1 : Math.round((c.sommePlus + (votants - c.nbPlus)) / votants); }
   return lignes; }
 function bacCloturer(m) { if (m.close_le) return; const cs = bacCopies(m);
   for (const r of db.bac_reponses.filter(x => x.manche === m.id)) { const mes = cs.filter(c => c.joueur === r.joueur).sort((a, b) => a.cat - b.cat); r.points = mes.map(c => c.points); r.total = r.points.reduce((a, b) => a + b, 0); }
@@ -239,15 +241,17 @@ const F = {
     let stop = false;
     if (p_stop && ph === "jeu" && !m.stop_par && rep.every(x => bacCommence(x, m.lettre))) { m.stop_par = j; m.fin_le = new Date(Math.min(t(m.fin_le), maintenant().getTime() + 3000)).toISOString(); stop = true; }
     return { ok: true, stop, fin_le: m.fin_le }; },
-  b_voter({ p_code, p_joueur, p_numero, p_cible, p_categorie, p_refus }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
+  b_voter({ p_code, p_joueur, p_numero, p_cible, p_categorie, p_note }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
     if (bacPhase(m) !== "vote") return { ok: false, raison: "pas_de_vote" };
     const j = String(p_joueur || "").slice(0, 24); if (!db.bac_reponses.some(r => r.manche === m.id && r.joueur === j)) return { ok: false, raison: "pas_joueur" };
     const mb = db.bac_membres.find(x => x.salon === m.salon && x.pseudo.toLowerCase() === String(p_cible || "").trim().toLowerCase() && db.bac_reponses.some(r => r.manche === m.id && r.joueur === x.joueur));
     if (!mb || mb.joueur === j) return { ok: false, raison: "cible" };
     if (!Number.isInteger(p_categorie) || p_categorie < 0 || p_categorie >= m.categories.length) return { ok: false, raison: "categorie" };
     const i = db.bac_votes.findIndex(v => v.manche === m.id && v.votant === j && v.cible === mb.joueur && v.categorie === p_categorie);
-    if (p_refus) { if (i < 0) db.bac_votes.push({ manche: m.id, votant: j, cible: mb.joueur, categorie: p_categorie }); } else if (i >= 0) db.bac_votes.splice(i, 1);
-    return { ok: true }; },
+    if (!Number.isInteger(p_note) || p_note < 0 || p_note > 3) return { ok: false, raison: "note" };
+    if (p_note === 1) { if (i >= 0) db.bac_votes.splice(i, 1); } // 1 est la note par défaut : pas de ligne
+    else if (i >= 0) db.bac_votes[i].note = p_note; else db.bac_votes.push({ manche: m.id, votant: j, cible: mb.joueur, categorie: p_categorie, note: p_note });
+    return { ok: true, note: p_note }; },
   b_pret({ p_code, p_joueur, p_numero }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
     if (bacPhase(m) !== "vote") return { ok: false, raison: "pas_de_vote" };
     const r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === String(p_joueur || "").slice(0, 24)); if (!r) return { ok: false, raison: "pas_joueur" };
@@ -269,7 +273,7 @@ const F = {
           const mes = cs.filter(c => c.joueur === mb.joueur).sort((a, b) => a.cat - b.cat);
           return { pseudo: mb.pseudo, moi: mb.joueur === j, pret: r.pret, total: mes.reduce((a, c) => a + c.points, 0),
             reponses: mes.map(c => ({ texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon, points: c.points,
-              mon_refus: db.bac_votes.some(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) })) }; });
+              ma_note: (db.bac_votes.find(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) || { note: 1 }).note })) }; });
         manche.vote_fin_le = new Date(t(m.fin_le) + 303000).toISOString(); } }
     const closes = db.bac_manches.filter(x => x.salon === s.code && x.close_le);
     const general = ms.map(mb => { let points = 0, manches = 0, victoires = 0;
@@ -306,6 +310,10 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/config") { grilleServeur = url.searchParams.get("grilleServeur") === "1"; res.end("ok"); return; }
   if (url.pathname === "/__test/bac_fin") { const m = bacDerniere(String(url.searchParams.get("code")).toUpperCase()); if (m) m.fin_le = new Date(maintenant().getTime() + Number(url.searchParams.get("dans") || 0)).toISOString(); res.end(m ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/bac_lettre") { const m = bacDerniere(String(url.searchParams.get("code")).toUpperCase()); if (m) m.lettre = String(url.searchParams.get("lettre")).toUpperCase().slice(0, 1); res.end(m ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/bac_categories") { // impose les 5 catégories de la manche en cours (pendant le compte à rebours, avant qu'elles soient montrées)
+    const m = bacDerniere(String(url.searchParams.get("code")).toUpperCase()), banque = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "bac.json"), "utf8"));
+    const cats = String(url.searchParams.get("ids") || "").split(",").map(id => banque.categories.find(c => c.id === id)).filter(Boolean).map(c => ({ id: c.id, nom: c.nom }));
+    if (m && cats.length === 5) m.categories = cats; res.end(m && cats.length === 5 ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let corps = ""; req.on("data", c => corps += c); req.on("end", () => {

@@ -41,7 +41,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(/Petit bac/.test(await pa.locator("#jeu-bac").innerText()) && new RegExp(`${BANQUE.categories.length} catégories · ${BANQUE.themes.length} thèmes`).test(await pa.locator("#jeu-bac").innerText()), "onglet Jeux : carte « Petit bac » avec le nombre de catégories et de thèmes");
     await pa.screenshot({ path: path.join(CAPT, "bac_0_onglet_jeux.png"), fullPage: true });
     await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-creer");
-    ok(/STOP/.test(await texte(pa)) && /10 points/.test(await texte(pa)) && /5 points/.test(await texte(pa)) && /majorité/.test(await texte(pa)), "règles affichées (STOP, validation à la majorité, 10 et 5 points)");
+    ok(/STOP/.test(await texte(pa)) && /1 point/.test(await texte(pa)) && /vraiment recherché/.test(await texte(pa)) && /majorité/.test(await texte(pa)), "règles affichées (STOP, notes de 1 à 3, refus à la majorité)");
     await pa.click(".bac-liste summary");
     ok((await pa.locator(".bac-liste .bac-themes span").count()) === BANQUE.themes.length && (await pa.locator(".bac-liste .bac-famille").count()) === BANQUE.familles.length, `les ${BANQUE.themes.length} thèmes sont listés, rangés en ${BANQUE.familles.length} familles`);
     await pa.screenshot({ path: path.join(CAPT, "bac_1_accueil.png"), fullPage: true });
@@ -83,8 +83,11 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pa.screenshot({ path: path.join(CAPT, "bac_2_salon_hote.png"), fullPage: true });
     await pa.click("#bac-lancer"); await pa.waitForSelector("#bac-compte");
     await fetch(`${BASE}/__test/bac_lettre?code=${CODE}&lettre=B`);
+    const tire = (await db()).bac_manches[0];
+    ok(tire.categories.length === 5 && tire.categories.every(c => (BANQUE.categories.find(x => x.id === c.id) || {}).theme === "classique") && tire.duree_s === 60, "manche 1 : 5 catégories du thème choisi, 60 secondes");
+    // Pour la suite, la lettre et les catégories sont imposées : la partie jouée est une vraie partie, avec de vrais mots.
+    await fetch(`${BASE}/__test/bac_categories?code=${CODE}&ids=couleur,ville_france,vetement,qualite_defaut,transport`);
     const m1 = (await db()).bac_manches[0];
-    ok(m1.categories.length === 5 && m1.categories.every(c => (BANQUE.categories.find(x => x.id === c.id) || {}).theme === "classique") && m1.duree_s === 60, "manche 1 : 5 catégories du thème choisi, 60 secondes");
     await pb.waitForSelector("#bac-compte"); await pc.waitForSelector("#bac-compte");
     ok(await pb.locator("#nav-bas").isHidden() && !/B\b.*catégories vont/.test(await texte(pb)), "compte à rebours commun : la lettre n'est pas encore montrée, la barre du bas s'efface");
     const e0 = await rpc("b_etat", { p_code: CODE, p_joueur: "espion" });
@@ -93,63 +96,78 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok((await pa.locator("#bac-lettre").innerText()).trim() === "B" && (await pa.locator(".bac-cat").allInnerTexts()).join("|") === m1.categories.map(c => c.nom).join("|"), "la lettre et les 5 catégories s'affichent chez tout le monde au même moment");
 
     console.log("4. Saisie, aide à la lettre, STOP");
-    await pb.fill("#bac-r0", "Baba"); await pb.fill("#bac-r3", "Tata");
-    ok(await pb.locator("#bac-r0").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-r3").evaluate(e => e.classList.contains("non")) && /ne commence pas par B/.test(await texte(pb)), "aide : ✓ pour un mot en B, ✗ pour « Tata »");
+    await pb.fill("#bac-r0", "Bleu"); await pb.fill("#bac-r3", "Gentil");
+    ok(await pb.locator("#bac-r0").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-r3").evaluate(e => e.classList.contains("non")) && /ne commence pas par B/.test(await texte(pb)), "aide : ✓ pour un mot en B, ✗ pour « Gentil »");
     await pb.waitForTimeout(2300); // plusieurs rafraîchissements passent pendant qu'on écrit
-    ok((await pb.inputValue("#bac-r0")) === "Baba" && (await pb.inputValue("#bac-r3")) === "Tata", "les mises à jour du salon n'effacent pas ce qui est en cours de saisie");
-    await pb.fill("#bac-r1", "Brest"); await pb.fill("#bac-r4", "Le Bourget");
-    ok(await pb.locator("#bac-r4").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-stop").isDisabled(), "« Le Bourget » compte pour B (article ignoré) ; STOP impossible tant qu'une case est vide ou fausse");
-    await remplir(pc, ["Bébé", "brest", "Bison", "Bague", "Bulle"]);
+    ok((await pb.inputValue("#bac-r0")) === "Bleu" && (await pb.inputValue("#bac-r3")) === "Gentil", "les mises à jour du salon n'effacent pas ce qui est en cours de saisie");
+    await pb.fill("#bac-r1", "Brest"); await pb.fill("#bac-r4", "Le brise-glace");
+    ok(await pb.locator("#bac-r4").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-stop").isDisabled(), "« Le brise-glace » compte pour B (article ignoré) ; STOP impossible tant qu'une case est vide ou fausse");
+    await remplir(pc, ["Bordeaux", "brest", "Bijoux", "Bavard", "Bicyclette"]);
     await pa.screenshot({ path: path.join(CAPT, "bac_3_saisie_vide.png") });
-    await remplir(pa, ["Baba", "Bali", "Bobo", "Bibi", "Bubu"]);
+    await remplir(pa, ["Bleu", "Bayonne", "Bermuda", "Bienveillant", "Banane"]);
     ok(!(await pa.locator("#bac-stop").isDisabled()) && /dis STOP/.test(await texte(pa)), "5 cases remplies avec la bonne lettre : STOP disponible");
     await pa.screenshot({ path: path.join(CAPT, "bac_3_saisie.png") });
     await pb.waitForTimeout(1200); // la copie de Bob part au fil de l'eau
-    const avantStop = (await db()).bac_reponses.find(r => r.joueur !== undefined && r.reponses[4] === "Le Bourget");
-    ok(!!avantStop && avantStop.reponses[0] === "Baba", "la copie est sauvegardée au fil de la saisie (avant le STOP)");
+    const avantStop = (await db()).bac_reponses.find(r => r.joueur !== undefined && r.reponses[4] === "Le brise-glace");
+    ok(!!avantStop && avantStop.reponses[0] === "Bleu", "la copie est sauvegardée au fil de la saisie (avant le STOP)");
     const triche = await rpc("b_repondre", { p_code: CODE, p_joueur: avantStop.joueur, p_numero: 1, p_reponses: avantStop.reponses, p_stop: true });
     ok(triche.ok && !triche.stop && !(await db()).bac_manches[0].stop_par, "STOP refusé par le serveur si la copie n'est pas complète");
     await pa.click("#bac-stop");
     await pb.waitForFunction(() => /STOP ! Alice a tout rempli/.test(document.querySelector("#bac-stop-msg").textContent), null, { timeout: 4000 });
     ok(true, "STOP d'Alice annoncé aux autres, avec le temps restant");
     await pb.fill("#bac-r2", "").catch(() => {});
-    await Promise.all([pa, pb, pc].map(p => p.waitForSelector(".bac-refus, #bac-pret", { timeout: 12000 })));
+    await Promise.all([pa, pb, pc].map(p => p.waitForSelector(".bac-notes, #bac-pret", { timeout: 12000 })));
     const d2 = await db();
     ok(d2.bac_manches[0].stop_par && d2.bac_reponses.length === 3 && d2.bac_reponses.every(r => r.reponses.length === 5), "3 secondes après le STOP, les 3 copies sont ramassées");
 
     console.log("5. Validation des réponses à plusieurs");
-    ok((await pa.locator(".bac-vote").count()) === 5 && (await pa.locator(".bac-refus").count()) === 8, "Alice peut refuser les 8 réponses valables des autres (pas les siennes, pas les cases vides ou hors lettre)");
+    // Un joueur note la réponse d'un autre : 0 = faux, 1 = moyen (par défaut), 2 = bien, 3 = très bien.
+    const noter = async (p, cible, cat, note) => { const s = `.bac-notes button[data-cible="${cible}"][data-cat="${cat}"][data-note="${note}"]`; await p.click(s); await p.waitForSelector(s + ".on:not([disabled])"); };
+    ok((await pa.locator(".bac-vote").count()) === 5 && (await pa.locator(".bac-notes").count()) === 8 && (await pa.locator('.bac-notes button.on[data-note="1"]').count()) === 8, "Alice peut noter les 8 réponses valables des autres (pas les siennes, pas les cases vides ou hors lettre), sur « 1 Moyen » par défaut");
+    ok(/Moyen : un mot courant/.test(await texte(pa)) && /Très bien : un mot vraiment recherché/.test(await texte(pa)) && /Il faut 2 « Faux » \(sur 2 autres joueurs\)/.test(await texte(pa)), "légende des notes et seuil de refus expliqués");
     ok(/pas de réponse/.test(await texte(pa)) && /ne commence pas par B/.test(await texte(pa)) && /même réponse qu'un autre joueur/.test(await texte(pa)), "réponses vides, hors lettre et en double signalées");
     await pa.screenshot({ path: path.join(CAPT, "bac_4_vote.png"), fullPage: true });
-    await pb.click('.bac-refus[data-cible="Alice"][data-cat="4"]'); await pb.waitForSelector('.bac-refus.on[data-cible="Alice"][data-cat="4"]');
+    await noter(pb, "Alice", 4, 0);
     await pa.waitForFunction(() => /1 refus/.test(document.querySelector("#ecran-bac").innerText));
     ok(!/refusée \(/.test(await texte(pa)), "1 refus sur 2 autres joueurs : la réponse reste valable");
-    await pc.click('.bac-refus[data-cible="Alice"][data-cat="4"]');
+    await noter(pc, "Alice", 4, 0);
     await pa.waitForFunction(() => /refusée \(2 refus\)/.test(document.querySelector("#ecran-bac").innerText));
-    ok(true, "2 refus sur 2 : « Bubu » est refusée, Alice le voit en direct");
-    await pa.click('.bac-refus[data-cible="Chloé"][data-cat="2"]'); await pa.waitForSelector('.bac-refus.on[data-cible="Chloé"][data-cat="2"]');
-    await pa.click('.bac-refus[data-cible="Bob"][data-cat="1"]'); await pa.waitForSelector('.bac-refus.on[data-cible="Bob"][data-cat="1"]');
-    await pa.click('.bac-refus.on[data-cible="Bob"][data-cat="1"]'); await pa.waitForSelector('.bac-refus:not(.on)[data-cible="Bob"][data-cat="1"]');
-    ok((await db()).bac_votes.length === 3, "un refus peut être retiré (3 refus enregistrés)");
-    const auto = await rpc("b_voter", { p_code: CODE, p_joueur: avantStop.joueur, p_numero: 1, p_cible: "Bob", p_categorie: 0, p_refus: true });
-    const intrus = await rpc("b_voter", { p_code: CODE, p_joueur: "espion", p_numero: 1, p_cible: "Alice", p_categorie: 0, p_refus: true });
-    ok(!auto.ok && !intrus.ok && (await db()).bac_votes.length === 3, "le serveur refuse un vote sur sa propre réponse et le vote d'un non-joueur");
+    ok(true, "2 « Faux » sur 2 : « Banane » (qui n'est pas un moyen de transport) est refusée, Alice le voit en direct");
+    await noter(pa, "Chloé", 2, 0);
+    await noter(pa, "Bob", 1, 0); await noter(pa, "Bob", 1, 1);
+    ok((await db()).bac_votes.length === 3, "une note peut être changée : revenir à « 1 » retire le refus (3 refus enregistrés)");
+    const auto = await rpc("b_voter", { p_code: CODE, p_joueur: avantStop.joueur, p_numero: 1, p_cible: "Bob", p_categorie: 0, p_note: 3 });
+    const intrus = await rpc("b_voter", { p_code: CODE, p_joueur: "espion", p_numero: 1, p_cible: "Alice", p_categorie: 0, p_note: 3 });
+    const joueurAlice = (await db()).bac_membres.find(x => x.pseudo === "Alice").joueur;
+    const hors = await rpc("b_voter", { p_code: CODE, p_joueur: joueurAlice, p_numero: 1, p_cible: "Bob", p_categorie: 0, p_note: 9 });
+    ok(!auto.ok && !intrus.ok && !hors.ok && hors.raison === "note" && (await db()).bac_votes.length === 3, "le serveur refuse une note sur sa propre réponse, la note d'un non-joueur et une note hors de 0 à 3");
+    await noter(pb, "Alice", 1, 3); await noter(pc, "Alice", 1, 2);   // Bayonne : (3 + 2) / 2 = 2,5 → 3
+    await pa.waitForFunction(() => /très bien/.test(document.querySelector("#ecran-bac").innerText) && /3 pts/.test(document.querySelector("#ecran-bac").innerText));
+    ok(true, "Alice voit en direct la note de sa réponse (« très bien », 3 pts)");
+    await noter(pb, "Alice", 2, 2);                                   // Bermuda : (2 + 1 par défaut) / 2 = 1,5 → 2
+    await noter(pc, "Alice", 3, 3);                                   // Bienveillant : (3 + 1) / 2 = 2
+    await noter(pc, "Alice", 0, 3);                                   // Bleu : même réponse que Bob → 1 quoi qu'il arrive
+    await noter(pa, "Bob", 4, 2); await noter(pc, "Bob", 4, 3);       // Le brise-glace : 2,5 → 3
+    await noter(pb, "Chloé", 2, 3);                                   // Bijoux : Alice dit « Faux », il reste la note de Bob → 3
+    await noter(pa, "Chloé", 3, 2);                                   // Bavard : (2 + 1) / 2 = 1,5 → 2
+    await noter(pa, "Chloé", 4, 3); await noter(pb, "Chloé", 4, 2);   // Bicyclette : 2,5 → 3
+    await pa.screenshot({ path: path.join(CAPT, "bac_4_vote_notes.png"), fullPage: true });
     await pa.click("#bac-pret"); await pb.click("#bac-pret");
     await pa.waitForFunction(() => /En attente de : Chloé/.test(document.querySelector("#ecran-bac").innerText));
-    ok(true, "après « J'ai fini de voter » : on voit qui manque");
+    ok(true, "après « J'ai fini de noter » : on voit qui manque");
     await pc.click("#bac-pret");
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#bac-detail", { timeout: 8000 })));
 
     console.log("6. Points et classement");
     const d3 = await db(), pts = Object.fromEntries(d3.bac_reponses.map(r => [d3.bac_membres.find(m => m.joueur === r.joueur).pseudo, r]));
-    ok(JSON.stringify(pts.Alice.points) === "[5,10,10,10,0]" && pts.Alice.total === 35, "Alice : 5 (même réponse que Bob) + 10 + 10 + 10 + 0 (refusée) = 35");
-    ok(JSON.stringify(pts.Bob.points) === "[5,5,0,0,10]" && pts.Bob.total === 20, "Bob : 5 + 5 (« Brest » = « brest ») + 0 (vide) + 0 (hors lettre) + 10 = 20");
-    ok(JSON.stringify(pts["Chloé"].points) === "[10,5,10,10,10]" && pts["Chloé"].total === 45, "Chloé : 10 + 5 + 10 (1 refus sur 2 ne suffit pas) + 10 + 10 = 45");
+    ok(JSON.stringify(pts.Alice.points) === "[1,3,2,2,0]" && pts.Alice.total === 8, "Alice : 1 (même réponse que Bob, malgré un « 3 ») + 3 (notes 3 et 2) + 2 (2 et 1) + 2 (3 et 1) + 0 (refusée) = 8");
+    ok(JSON.stringify(pts.Bob.points) === "[1,1,0,0,3]" && pts.Bob.total === 5, "Bob : 1 + 1 (« Brest » = « brest ») + 0 (vide) + 0 (hors lettre) + 3 (notes 2 et 3) = 5");
+    ok(JSON.stringify(pts["Chloé"].points) === "[1,1,3,2,3]" && pts["Chloé"].total === 10, "Chloé : 1 (aucune note = moyen) + 1 + 3 (1 refus sur 2 ne suffit pas, et ne compte pas dans la moyenne) + 2 + 3 = 10");
     const tp = await texte(pa);
-    ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+45 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+35 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
+    ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+10 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+8 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
     ok(/Classement général/.test(tp) && /1 manche gagnée/.test(tp) && await pa.locator("#nav-bas").isVisible(), "classement général, manches gagnées ; la barre du bas revient");
     await pa.click("#bac-detail summary");
-    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Bubu/.test(await texte(pa)), "détail : toutes les réponses, avec leurs points");
+    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0, "détail : toutes les réponses, avec leur mention et leurs points ; plus de boutons de note");
     await pa.screenshot({ path: path.join(CAPT, "bac_5_resultats.png"), fullPage: true });
     ok(/Lancer la manche 2/.test(await texte(pa)) && /Alice.* lance la manche 2/s.test(await texte(pc)), "l'hôte peut lancer la manche 2, les autres attendent");
 
@@ -171,13 +189,13 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=600`);
     await pa.waitForSelector("#bac-clore", { timeout: 12000 });
     ok(await pa.locator("#bac-r0").count() === 0 && /Aaa/i.test(await texte(pa)), "temps écoulé : les copies sont ramassées telles quelles, le vote s'ouvre");
-    ok(/Tu regardes cette manche/.test(await texte(pd)) && (await pd.locator(".bac-refus").count()) === 0, "le retardataire regarde le vote sans voter");
+    ok(/Tu regardes cette manche/.test(await texte(pd)) && (await pd.locator(".bac-notes").count()) === 0, "le retardataire regarde les réponses sans noter");
     await pa.click("#bac-clore"); ok(/Confirmer/.test(await pa.locator("#bac-clore").innerText()), "clôture par l'hôte : confirmation demandée");
     await pa.click("#bac-clore"); await pa.waitForSelector("#bac-lancer");
     const d4 = await db();
     ok(d4.bac_manches[1].close_le && /Lancer la manche 3/.test(await texte(pa)) && /4\/6 joueurs/.test(await texte(pa)), "manche 2 close, 4 joueurs pour la manche 3");
     const gen = (await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).general;
-    ok(gen.slice(0, 2).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Alice 45 1, Chloé 45 1" && gen.find(x => x.pseudo === "Bob").points === 20 && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Alice (35 + 10) et Chloé à 45 points et 1 manche gagnée chacune, Bob 20, Dan n'a pas encore joué");
+    ok(gen.slice(0, 2).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Chloé 10 1, Alice 9 1" && gen.find(x => x.pseudo === "Bob").points === 5 && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Chloé 10 points, Alice 9 (8 + 1), 1 manche gagnée chacune, Bob 5, Dan n'a pas encore joué");
     ok(!JSON.stringify(await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).includes(d4.bac_membres[0].joueur), "l'état du salon ne contient aucun identifiant d'appareil");
 
     console.log("8. Navigation");
@@ -201,7 +219,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const d5 = await db();
     const mini = d5.evenements.filter(e => e.type === "minijeu" && e.donnees.jeu === "bac");
     ok(["ouverture", "salon_cree", "manche_lancee", "manche_jouee", "salon_rejoint", "solo_debut", "solo_fin"].every(a => mini.some(e => e.donnees.action === a)), "traces « minijeu » du bac : " + [...new Set(mini.map(e => e.donnees.action))].join(", "));
-    ok(mini.every(e => [A, B].includes(e.participant_id)) && !JSON.stringify(mini).match(/Baba|Bubu|Brest|Alice|Bob/), "seuls les participants laissent des traces ; elles ne contiennent ni réponses ni pseudos");
+    ok(mini.every(e => [A, B].includes(e.participant_id)) && !JSON.stringify(mini).match(/Bleu|Banane|Brest|Bayonne|Alice|Bob/), "seuls les participants laissent des traces ; elles ne contiennent ni réponses ni pseudos");
     ok(!d5.evenements.some(e => ["debut", "essai", "fin", "defi", "entrainement"].includes(e.type)), "aucun événement de la grille du jour, du Défi ou de l'entraînement");
     const xp = await pa.evaluate(() => Object.keys(localStorage).filter(k => /journal|prog/i.test(k)).map(k => localStorage.getItem(k)).join(""));
     ok(!/bac/i.test(xp), "aucune XP : le petit bac n'écrit rien dans la progression");

@@ -1389,7 +1389,14 @@
   // Compte à rebours commun (heure du serveur) ; départ automatique pour les membres présents sur l'écran du groupe.
   function gererCompteManche(g) {
     const m = g.manche;
-    if (!m || m.statut !== "compte_a_rebours" || !m.je_participe || m.mon_resultat) { clearInterval(minuterieCompteManche); minuterieCompteManche = null; return; }
+    if (!m || m.statut !== "compte_a_rebours" || !m.je_participe || m.mon_resultat) {
+      // Le serveur annonce le départ avant que le décompte local ait sonné (nouvelles reçues pile à la fin du compte à rebours) :
+      // le membre était présent pendant le décompte, sa partie démarre quand même toute seule (correction du 21/12/2026).
+      const arme = !!minuterieCompteManche && !!m && m.statut === "en_cours" && m.je_participe && !m.mon_resultat && departAuto === g.code + "#" + m.numero;
+      clearInterval(minuterieCompteManche); minuterieCompteManche = null;
+      if (arme && ecranCourant === "defi" && groupeOuvert && groupeOuvert.code === g.code) jouerManche(g.code);
+      return;
+    }
     if (departAuto === g.code + "#" + m.numero) return;
     departAuto = g.code + "#" + m.numero;
     clearInterval(minuterieCompteManche);

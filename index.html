@@ -625,6 +625,65 @@
   .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
   .confetti i { position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 3px; animation: tombe 1.6s ease-in forwards; }
   @keyframes tombe { to { transform: translateY(105vh) rotate(540deg); } }
+  /* ---------- Personnage (avatar) ---------- */
+  /* Jaune pour ses boutons : le vert reste réservé à la grille du jour. */
+  .avatar-svg { display: block; border-radius: 50%; }
+  .av-rond { flex: none; border-radius: 50%; line-height: 0; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  /* Profil en haut à droite : le personnage du joueur, un toucher ouvre la Progression. Il prend la place du bouton
+     « quitter » (jamais affichés ensemble), donc le logo garde sa largeur. */
+  .av-profil { position: relative; flex: none; width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 3px 0 2px rgba(0,0,0,.3); -webkit-tap-highlight-color: transparent; transition: transform .08s ease; }
+  .av-profil:active { transform: translateY(2px); }
+  .av-profil[aria-current="page"] { box-shadow: 0 0 0 3px var(--c0), 0 3px 0 3px rgba(0,0,0,.3); }
+  .av-point { position: absolute; right: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--c0); box-shadow: 0 0 0 2px var(--bg1); }
+  .xp-rang { display: flex; align-items: center; gap: 14px; }
+  .xp-rang .xp-corps { flex: 1; min-width: 0; }
+  .carte-xp .xp-rang .ligne { flex-wrap: wrap; row-gap: 0; }
+  .carte-xp .av-pseudo { font-family: var(--title); font-weight: 600; font-size: 15px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .carte-xp .av-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .av-nouveau { margin-top: 12px; }
+  .av-nouveau .etiquette { display: inline-block; font-family: var(--title); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--c0); margin-right: 6px; }
+  .av-nouveau p { margin: 0; font-size: 14px; color: var(--light); }
+  .av-btn2 { border: 0; border-radius: var(--pill); min-height: 44px; padding: 0 6px; background: rgba(255,255,255,.14); color: #fff; font-family: var(--title); font-weight: 600; font-size: 15px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .av-btn2:active { transform: translateY(2px); }
+  .av-btn2.jaune { background: var(--c0); color: var(--ink); box-shadow: inset 0 -3px 0 var(--c0e); font-weight: 700; }
+  .av-actions { display: grid; grid-template-columns: 52px 1fr 1.25fr; gap: 8px; margin-top: 12px; }
+  #dlg-avatar .btn.btn-av { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
+  #dlg-avatar .btn.btn-av:active { box-shadow: 0 1px 0 var(--c0e); }
+  #dlg-avatar .btn { background: #ece5ff; box-shadow: 0 var(--depth) 0 #c5b8f0; }
+  /* L'éditeur tient toujours dans l'écran : seule la liste des options défile. */
+  #dlg-avatar { max-height: none; overflow: visible; }
+  .av-editeur { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; max-height: calc(100vh - 34px); max-height: calc(100dvh - 34px); }
+  .av-editeur > * { flex: none; }
+  .av-editeur h2 { margin: 0; }
+  .av-tete { display: flex; align-items: center; gap: 12px; }
+  .av-tete .av-cote { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .av-tete label { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+  .av-tete .btn { width: 100%; padding: 8px 10px; min-height: 44px; font-size: 15px; }
+  .av-onglets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .av-onglets button { border: 0; border-radius: var(--pill); min-height: 44px; background: #ece5ff; color: var(--ink); font-family: var(--title); font-weight: 600;
+    font-size: 13px; box-shadow: 0 3px 0 #c5b8f0; cursor: pointer; padding: 0 1px; margin-bottom: 3px; -webkit-tap-highlight-color: transparent; }
+  .av-onglets button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: 0 3px 0 #0f0a2e; }
+  .av-editeur .av-options { flex: 0 1 300px; min-height: 96px; overflow-y: auto; padding: 2px 3px 6px; margin: 0 -3px; overscroll-behavior: contain; }
+  .av-options h3 { font-family: var(--title); font-weight: 700; font-size: 14px; margin: 8px 0 6px; color: var(--ink-soft); }
+  .av-options h3:first-child { margin-top: 0; }
+  .av-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+  .av-choix.couleurs { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+  .av-opt { position: relative; border: 0; padding: 4px; border-radius: var(--r-m); background: #ece5ff; box-shadow: 0 3px 0 #c5b8f0; margin-bottom: 3px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; min-height: 48px; -webkit-tap-highlight-color: transparent; }
+  .av-opt .avatar-svg { width: 100%; height: auto; max-width: 62px; }
+  .av-opt[aria-pressed="true"] { background: var(--sel); box-shadow: 0 3px 0 var(--sel-edge), inset 0 0 0 3px #fff; }
+  .av-opt.verrou { cursor: default; }
+  .av-opt.verrou .avatar-svg { opacity: .5; filter: grayscale(.7); }
+  .av-cadenas { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: var(--pill);
+    font-size: 10.5px; font-weight: 800; line-height: 1.2; padding: 2px 6px; white-space: nowrap; }
+  .av-pastille { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 0 0 2px rgba(34,24,79,.18); }
+  .av-info { min-height: 19px; margin: 0; font-size: 13px; line-height: 1.4; font-weight: 700; color: var(--ink-soft); }
+  .av-editeur .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .av-editeur .actions .btn { width: 100%; }
+  .etape .av-objet { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 800; }
+  .etape .av-objet .avatar-svg { flex: none; }
+  @media (max-width: 350px) { .av-onglets { gap: 4px; } .av-onglets button { font-size: 11.5px; } .xp-rang { gap: 10px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
 </style>
 </head>
@@ -635,6 +694,7 @@
     <div class="row-entete" style="display:flex;gap:8px;align-items:center">
       <button class="icon-btn icon-rond hidden" id="btn-quitter" aria-label="Quitter la partie et revenir à l'accueil" title="Retour à l'accueil">←</button>
       <button class="icon-btn icon-rond" id="btn-regles" aria-haspopup="dialog" aria-label="Règles" title="Règles">?</button>
+      <button class="av-profil hidden" id="btn-profil" type="button" aria-label="Ton personnage et ta progression" title="Ton personnage et ta progression"></button>
     </div>
   </header>
 
@@ -792,6 +852,25 @@
   </div>
 </div></dialog>
 
+<dialog id="dlg-avatar" aria-labelledby="av-titre"><div class="dlg av-editeur">
+  <h2 id="av-titre">Ton personnage</h2>
+  <div class="av-tete">
+    <div class="av-rond" id="av-apercu"></div>
+    <div class="av-cote">
+      <div><label for="av-pseudo">Ton pseudo (facultatif)</label>
+        <input class="champ" id="av-pseudo" maxlength="16" autocomplete="nickname" placeholder="Ex. Mat"></div>
+      <button class="btn" id="av-hasard" type="button" autofocus>🎲 Au hasard</button>
+    </div>
+  </div>
+  <div class="av-onglets" id="av-onglets" role="tablist" aria-label="Parties du personnage"></div>
+  <div class="av-options" id="av-options" role="tabpanel"></div>
+  <p class="av-info" id="av-info" role="status" aria-live="polite"></p>
+  <div class="actions">
+    <button class="btn" type="button" data-close>Annuler</button>
+    <button class="btn btn-av" id="av-enregistrer" type="button">Enregistrer</button>
+  </div>
+</div></dialog>
+
 <dialog id="dlg-vie-privee"><div class="dlg">
   <h2>Données enregistrées</h2>
   <p>Ce jeu est un prototype en test. Pour savoir si les grilles sont réussies, nous enregistrons, avec un identifiant aléatoire :</p>
@@ -803,6 +882,7 @@
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Pendant la notation, les réponses sont montrées sans nom ; ton pseudo apparaît à côté des tiennes aux résultats. Les notes que tu donnes ne sont jamais montrées une par une. N'écris rien de personnel dans tes réponses.</p>
+  <p><strong>Ton personnage :</strong> son apparence reste dans ton navigateur, elle n'est pas envoyée. Le pseudo que tu lui donnes n'est montré qu'aux joueurs des groupes et des salons que tu rejoins.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -824,6 +904,7 @@
 <script src="bac_banque.js"></script>
 <script src="bac.js"></script>
 <script src="progression.js"></script>
+<script src="avatar.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1120,6 +1201,7 @@
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || visiteurDefi);
     $("btn-quitter").classList.toggle("hidden", !partieEnCours);
+    rendreProfil();
     // 2. En démo, le sélecteur de grille n'apparaît que sur l'accueil
     if (DEMO) $("banniere-demo").classList.toggle("hidden", nom !== "accueil");
     document.querySelector("main").classList.toggle("avec-nav", !partieEnCours && nom !== "defi-jeu" && !visiteurDefi);
@@ -1645,7 +1727,7 @@
   const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
   function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; }
   // Pendant une manche (compte à rebours, saisie, vote), la barre du bas s'efface : elle gêne le clavier et les faux gestes.
-  function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); }
+  function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); rendreProfil(); }
 
   function ouvrirBac() {
     quitterJeuPrincipal(); arreterBac(); salonOuvert = null; soloBac = null;
@@ -2502,9 +2584,9 @@
   function rendreAccueil() {
     const p = progression();
     const b = barreXp(p);
-    $("carte-xp").innerHTML = `
-      <div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
-      <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:0"></i></div>
+    const lignesXp = `<div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
+      <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:0"></i></div>`;
+    $("carte-xp").innerHTML = lignesXp + `
       <div class="ligne"><div class="sous">${b.txt}</div><button class="pill-niveau" data-ecran="progression" style="padding:4px 10px 5px;font-size:12px">🏆 Ma progression</button></div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { const i = $("carte-xp").querySelector(".barre i"); if (i) i.style.width = b.pct + "%"; }));
 
@@ -2584,11 +2666,20 @@
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
     const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0);
     const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0);
+    const pseudoAv = store.get("quotidien_pseudo"), objetSuivant = avatarActif() ? AV.prochainObjet(p.niveau.n) : null;
     const el = $("ecran-progression");
     el.innerHTML = `<h2 class="titre-ecran">Progression</h2>
       <p class="sous-ecran">L'XP vient de la grille ${DEMO ? "de démo" : "du jour"}, de l'entraînement et d'Expression mystère. Le Défi express et le mot intrus donnent des records et des trophées, sans XP.</p>
-      <div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
-        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div></div>
+      ${avatarActif() ? `<div class="carte-xp" style="margin-top:0" id="prog-personnage"><div class="xp-rang"><div class="av-rond">${AV.svg(monAvatar(), { taille: 92, niveau: p.niveau.n, titre: "Ton personnage" })}</div>
+          <div class="xp-corps">${pseudoAv ? `<div class="av-pseudo">${esc(pseudoAv)}</div>` : ""}<div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt" style="margin-top:2px">${p.xp} XP</div></div></div>
+        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div>
+        <div class="av-pied"><div class="sous">${objetSuivant ? `🎁 Prochain objet : ${objetSuivant.nom}, au niveau ${objetSuivant.niveau}` : "🎁 Tous les objets du personnage sont débloqués"}</div>
+          ${AV.estChoisi(profil()) ? `<button class="pill-niveau" id="btn-avatar-prog" type="button" style="padding:6px 12px 7px;font-size:12.5px">Modifier mon personnage</button>` : ""}</div>
+        ${AV.estChoisi(profil()) ? "" : `<div class="av-nouveau" id="av-nouveau"><p><span class="etiquette">Nouveau</span>Voici ton personnage. Garde-le, change-le, ou tires-en un autre.</p>
+          <div class="av-actions"><button class="av-btn2" id="av-autre" type="button" aria-label="Un autre personnage, au hasard" title="Un autre, au hasard">🎲</button><button class="av-btn2" id="av-modifier" type="button">Modifier</button>
+            <button class="av-btn2 jaune" id="av-garder" type="button">Je le garde</button></div></div>`}</div>`
+      : `<div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
+        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div></div>`}
       <nav class="sommaire" aria-label="Sections de la progression">
         <a href="#prog-objectifs" data-saut="prog-objectifs"><b>${faits}/${p.objectifs.length}</b>Objectifs</a>
         <a href="#prog-badges" data-saut="prog-badges"><b>${obtenus}/${p.badges.length}</b>Badges</a>
@@ -2606,7 +2697,7 @@
       <div class="parcours">${p.niveaux.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
         <div class="corps"><h3>${n.nom} <span class="tag ${n.etat === "termine" ? "ok" : ""}">${lib[n.etat]}</span></h3><p>${n.description}</p>
         <div class="cond">${n.xp === 0 ? "Niveau de départ." : `Se débloque à ${n.xp} XP${n.etat === "accessible" || n.etat === "verrouille" ? ` · il te manque ${n.xp - p.xp} XP` : ""}.`}</div>
-        <p>${n.cible}</p></div></div>`).join("")}</div>
+        <p>${n.cible}</p>${htmlObjetsNiveau(n, p.niveau.n)}</div></div>`).join("")}</div>
       <div class="panel"><h2>Comment gagner de l'XP</h2>
         <p>Grille résolue : <strong>${PROG.BAREME.resolue.facile}</strong> (facile), <strong>${PROG.BAREME.resolue.intermediaire}</strong> (intermédiaire) ou <strong>${PROG.BAREME.resolue.difficile}</strong> XP (difficile).</p>
         <p>Résolue sans erreur : <strong>+${PROG.BAREME.sansFaute}</strong> XP. Partie terminée sans résoudre : <strong>${PROG.BAREME.terminee}</strong> XP.</p>
@@ -2616,9 +2707,116 @@
         <p class="small"><strong>Expression mystère :</strong> +${PROG.BAREME.expression} XP par expression trouvée pour la première fois (une expression ne rapporte qu'une fois, rejouer ne rapporte rien de plus), et 4 objectifs dédiés. Ces parties ne comptent ni comme des grilles, ni dans le taux de réussite, ni dans la série.</p>
         <p class="small"><strong>Défi express et mot intrus :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
     el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    if ($("btn-avatar-prog")) $("btn-avatar-prog").addEventListener("click", ouvrirEditeurAvatar);
+    if ($("av-nouveau")) {
+      $("av-autre").addEventListener("click", () => { AV.enregistrer(profil(), AV.auHasard(niveauJoueur())); rendreProgression(); rendreProfil(); $("av-autre").focus({ preventScroll: true }); });
+      $("av-modifier").addEventListener("click", ouvrirEditeurAvatar);
+      $("av-garder").addEventListener("click", () => { AV.enregistrer(profil(), Object.assign(monAvatar(), { choisi: true })); rendreProgression(); rendreProfil(); toastNav("Personnage enregistré. Tu peux le modifier quand tu veux."); });
+    }
     const ancre = { objectifs: "prog-objectifs", badges: "prog-badges", niveaux: "prog-niveaux", trophees: "prog-trophees" }[cible];
     if (ancre) setTimeout(() => { const c = $(ancre); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   }
+
+  // ---------- Personnage (avatar) ----------
+  // Un petit personnage à tête de tuile, dessiné par avatar.js. Dès la première visite il est en haut à droite (profil) :
+  // un toucher ouvre l'onglet Progression, où on le garde, le change ou le modifie. L'accueil reste aux jeux. Chaque niveau
+  // (2 à 5) lui donne un objet. Tout reste sur l'appareil : aucun appel au serveur, aucun événement, aucune XP.
+  const AV = window.QuotidienAvatar;
+  const avatarActif = () => !!AV && !visiteurDefi && ((CFG.avatar || "tous") === "tous" || (CFG.avatar === "demo" && DEMO));
+  const niveauJoueur = () => progression().niveau.n;
+  const monAvatar = () => AV.lire(profil(), niveauJoueur());
+  const htmlAvatar = (taille, a) => AV.svg(a || monAvatar(), { taille, niveau: niveauJoueur() });
+  // Objets du personnage gagnés par une montée de niveau (un niveau peut en sauter un autre).
+  function objetsGagnes(g) {
+    if (!g || !g.montee || !avatarActif()) return [];
+    const r = []; for (let n = g.niveauAvant.n + 1; n <= g.niveauApres.n; n++) r.push(...AV.objetsDuNiveau(n));
+    return r;
+  }
+  // Liste des niveaux : l'objet que chaque niveau donne au personnage, montré sur le personnage du joueur.
+  function htmlObjetsNiveau(n, niveauActuel) {
+    if (!avatarActif()) return "";
+    return AV.objetsDuNiveau(n.n).map(o => `<div class="av-objet">${AV.svg(Object.assign({}, monAvatar(), { [o.partie]: o.id }), { taille: 40 })}<span>🎁 ${niveauActuel >= n.n ? "Objet gagné" : "Objet à gagner"} : ${o.nom}</span></div>`).join("");
+  }
+
+  // Profil : le personnage en haut à droite, sur tous les écrans qui ont la barre de navigation (pas pendant une partie).
+  // Un toucher ouvre la Progression, où l'on voit et modifie son personnage. Un point jaune le signale tant qu'il n'a pas été gardé.
+  function rendreProfil() {
+    const b = $("btn-profil");
+    const montrer = avatarActif() && (DEMO || !!participant) && !$("nav-bas").classList.contains("hidden");
+    b.classList.toggle("hidden", !montrer);
+    if (!montrer) { b.innerHTML = ""; return; }
+    const nouveau = !AV.estChoisi(profil());
+    b.innerHTML = htmlAvatar(44) + (nouveau ? `<span class="av-point" aria-hidden="true"></span>` : "");
+    b.setAttribute("aria-label", nouveau ? "Ton personnage (nouveau) et ta progression" : "Ton personnage et ta progression");
+    if (ecranCourant === "progression") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("btn-profil").addEventListener("click", () => naviguer("progression"));
+
+  // Éditeur : un brouillon, cinq onglets. Rien n'est enregistré avant « Enregistrer ».
+  const ONGLETS_AV = [
+    { id: "corps", nom: "Corps", parties: ["espece", "tuile", "fond"] },
+    { id: "cheveux", nom: "Cheveux", parties: ["coiffure", "cheveux"] },
+    { id: "visage", nom: "Visage", parties: ["yeux", "bouche"] },
+    { id: "tenue", nom: "Tenue", deguisements: true, parties: ["costume", "tenue"] },
+    { id: "objets", nom: "Objets", parties: ["lunettes", "chapeau"] },
+  ];
+  let brouillonAv = null, ongletAv = "corps";
+  const nettoyerPseudo = (t) => String(t || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
+  function ouvrirEditeurAvatar() {
+    if (!avatarActif()) return;
+    brouillonAv = monAvatar(); ongletAv = "corps";
+    $("av-pseudo").value = store.get("quotidien_pseudo") || "";
+    $("av-info").textContent = "";
+    rendreEditeurAvatar();
+    $("dlg-avatar").showModal();
+    $("av-options").scrollTop = 0;
+  }
+  function rendreEditeurAvatar() {
+    const niveau = niveauJoueur();
+    $("av-apercu").innerHTML = AV.svg(brouillonAv, { taille: 104, niveau, titre: "Aperçu de ton personnage" });
+    $("av-onglets").innerHTML = ONGLETS_AV.map(o => `<button type="button" role="tab" data-onglet="${o.id}" aria-selected="${o.id === ongletAv}">${o.nom}</button>`).join("");
+    const onglet = ONGLETS_AV.find(o => o.id === ongletAv);
+    // Déguisements complets : un toucher pose la tenue, le chapeau et l'objet du visage ; chaque pièce reste modifiable ensuite.
+    const deguisements = onglet.deguisements ? `<h3>Déguisements complets</h3><div class="av-choix">${AV.DEGUISEMENTS.map(d => {
+      const porte = Object.keys(d.parties).every(k => brouillonAv[k] === d.parties[k]);
+      return `<button type="button" class="av-opt" data-deguisement="${d.id}" aria-pressed="${porte}" aria-label="Déguisement : ${esc(d.nom)}" title="${esc(d.nom)}">${AV.svg(Object.assign({}, brouillonAv, d.parties), { taille: 56 })}</button>`;
+    }).join("")}</div>` : "";
+    $("av-options").innerHTML = deguisements + onglet.parties.map(partie => {
+      const cat = AV.CATALOGUE[partie], couleurs = !!cat.options[0].c;
+      return `<h3>${cat.nom}</h3><div class="av-choix ${couleurs ? "couleurs" : ""}">${cat.options.map(o => {
+        const libre = AV.debloquee(o, niveau), choisie = brouillonAv[partie] === o.id;
+        const dessin = couleurs ? `<span class="av-pastille" style="background:${o.c}"></span>` : AV.svg(Object.assign({}, brouillonAv, { [partie]: o.id }), { taille: 56 });
+        return `<button type="button" class="av-opt${libre ? "" : " verrou"}" data-partie="${partie}" data-id="${o.id}" aria-pressed="${choisie}" ${libre ? "" : `aria-disabled="true"`} aria-label="${esc(o.nom)}${libre ? "" : `, se débloque au niveau ${o.niveau}`}" title="${esc(o.nom)}">${dessin}${libre ? "" : `<span class="av-cadenas">🔒 Niv. ${o.niveau}</span>`}</button>`;
+      }).join("")}</div>`;
+    }).join("");
+  }
+  $("av-onglets").addEventListener("click", (ev) => { const b = ev.target.closest("[data-onglet]"); if (!b) return; ongletAv = b.dataset.onglet; $("av-info").textContent = ""; rendreEditeurAvatar(); $("av-options").scrollTop = 0; });
+  $("av-options").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".av-opt"); if (!b || !brouillonAv) return;
+    if (b.dataset.deguisement) {
+      const d = AV.DEGUISEMENTS.find(x => x.id === b.dataset.deguisement); if (!d) return;
+      Object.assign(brouillonAv, d.parties); $("av-info").textContent = `Déguisement : ${d.nom}`;
+      const haut = $("av-options").scrollTop; rendreEditeurAvatar(); $("av-options").scrollTop = haut;
+      const meme = $("av-options").querySelector(`.av-opt[data-deguisement="${d.id}"]`); if (meme) meme.focus({ preventScroll: true });
+      return;
+    }
+    const o = AV.option(b.dataset.partie, b.dataset.id); if (!o) return;
+    if (!AV.debloquee(o, niveauJoueur())) { const nv = PROG.NIVEAUX.find(x => x.n === o.niveau); $("av-info").textContent = `🔒 « ${o.nom} » se débloque au niveau ${o.niveau}${nv ? ` (${nv.nom})` : ""}.`; return; }
+    brouillonAv[b.dataset.partie] = o.id; $("av-info").textContent = o.nom;
+    const haut = $("av-options").scrollTop; rendreEditeurAvatar(); $("av-options").scrollTop = haut;
+    const meme = $("av-options").querySelector(`.av-opt[data-partie="${b.dataset.partie}"][data-id="${o.id}"]`); if (meme) meme.focus({ preventScroll: true });
+  });
+  $("av-hasard").addEventListener("click", () => { brouillonAv = AV.auHasard(niveauJoueur()); $("av-info").textContent = ""; rendreEditeurAvatar(); });
+  $("av-enregistrer").addEventListener("click", () => {
+    if (!brouillonAv) return;
+    AV.enregistrer(profil(), Object.assign({}, brouillonAv, { choisi: true }));
+    const pseudo = nettoyerPseudo($("av-pseudo").value);
+    if (pseudo) store.set("quotidien_pseudo", pseudo); else store.del("quotidien_pseudo");
+    brouillonAv = null; $("dlg-avatar").close();
+    if (ecranCourant === "progression") rendreProgression();
+    rendreProfil();
+    toastNav("Personnage enregistré.");
+  });
 
   function rendreStats() {
     const p = progression(), s = p.stats;
@@ -2742,6 +2940,7 @@
     lignes.push(`<li><span class="ico">${etat.gagne ? "✅" : "🧩"}</span>${etat.gagne ? (mode === "entr" ? "Exercice réussi" : "Grille résolue") : "Partie terminée"}${g.sansFaute ? " · sans faute" : ""}${(etat.indices || []).length ? ` · ${(etat.indices || []).length} indice${(etat.indices || []).length > 1 ? "s" : ""} (−${15 * (etat.indices || []).length})` : ""}<span class="plus">+${g.xpPartie} XP</span></li>`);
     g.objectifs.forEach(o => lignes.push(`<li><span class="ico">🎯</span>Objectif : ${o.titre}<span class="plus">+${o.xp} XP</span></li>`));
     g.badges.forEach(b => lignes.push(`<li><span class="ico">${b.icone}</span>Badge : ${b.nom}<span class="plus">+${PROG.BAREME.badge} XP</span></li>`));
+    objetsGagnes(g).forEach(o => lignes.push(`<li><span class="ico">🎁</span>Pour ton personnage : ${o.nom}</li>`));
     const p = progression(); const b = barreXp(p);
     return `<div class="recompenses" id="bloc-recompenses"><div class="gain-xp">+${g.xp} <small>XP au total</small></div>
       ${g.montee ? `<div class="montee">Niveau supérieur ! <b>${g.niveauApres.n} — ${g.niveauApres.nom}</b></div>` : ""}
@@ -3233,7 +3432,7 @@
     if (dernierGain) { const p = progression(), b = barreXp(p); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.querySelector("#bloc-recompenses .barre i"); if (i) i.style.width = b.pct + "%"; })); vibrer(20); }
     dernierGain = null;
     rendreEntete();
-    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav");
+    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav"); rendreProfil();
     const tp = etat.trouvesParJoueur || etat.trouves;
     const duree = etat.debut ? dureeActiveS() : null;
     const dureeTxt = duree == null ? "" : duree >= 60 ? `${Math.floor(duree / 60)} min ${duree % 60} s` : `${duree} s`;
@@ -3398,7 +3597,7 @@
     const meta = metaEntr()[grille.id] || {}, gagne = !!etat.gagne;
     deplierFin();
     ["questionnaire-panel", "retour-accueil-fin", "actions-demo", "continuer-entr"].forEach(id => $(id).classList.add("hidden"));
-    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav");
+    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav"); rendreProfil();
     // Récompenses (affichées une seule fois, juste après la réussite)
     let rec = "";
     const dernierGainEntr = dernierGain;

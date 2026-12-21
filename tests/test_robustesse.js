@@ -331,7 +331,9 @@ const mesures = (page) => page.evaluate(() => ({
     await etape("accueil", () => page.waitForSelector("#btn-jouer", { timeout: 4000 }));
     await etape("grille", async () => { await page.click("#btn-jouer", t); await page.waitForSelector("#plateau .tile, #fin:not(.hidden)", t); });
     await etape("toucher un mot", async () => { if (await page.locator("#jeu:not(.hidden)").count()) { await page.locator("#plateau .tile").first().click(t); await page.waitForSelector("#plateau .tile.sel", t); await page.click("#btn-quitter", t); } else await page.click('#nav-bas [data-ecran="accueil"]', t); });
-    for (const o of ["jeux", "progression", "stats"]) await etape("onglet " + o, async () => { await page.click(`#nav-bas [data-ecran="${o}"]`, t); await page.waitForSelector(`#ecran-${o}:not(.hidden)`, t); });
+    for (const o of ["jeux", "amis", "progression"]) await etape("onglet " + o, async () => { await page.click(`#nav-bas [data-ecran="${o}"]`, t); await page.waitForSelector(`#ecran-${o}:not(.hidden)`, t); });
+    // Les statistiques sont un volet de la Progression (plus un onglet de la barre du bas, depuis le 21/12/2026).
+    await etape("onglet stats", async () => { await page.click('#volets-profil [data-ecran="stats"]', t); await page.waitForSelector("#ecran-stats:not(.hidden)", t); });
     await etape("accueil (retour)", async () => { await page.click('#nav-bas [data-ecran="accueil"]', t); await page.waitForSelector("#ecran-accueil:not(.hidden)", t); });
     for (const [b, e] of [["#btn-defi", "defi"], ["#btn-intrus", "intrus"], ["#btn-expression", "expression"], ["#btn-entr", "entrainement"]])
       await etape("jeu " + e, async () => { await page.click('#nav-bas [data-ecran="accueil"]', t); await page.click(b, t); await page.waitForSelector(`#ecran-${e}:not(.hidden)`, t); });
@@ -659,7 +661,7 @@ const mesures = (page) => page.evaluate(() => ({
     ok(fin.nav.gene.length === 0, "texte à 130 % : libellés de la barre du bas ni coupés ni superposés " + fin.nav.gene.join(","));
     if (fin.nav.depasse.length) note("texte à 130 % : libellé plus large que son bouton, sans être coupé ni toucher le voisin : " + fin.nav.depasse.join(", "));
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    for (const o of ["accueil", "jeux", "progression", "stats"]) { await page.click(`#nav-bas [data-ecran="${o}"]`); await page.waitForTimeout(150);
+    for (const o of ["accueil", "jeux", "amis", "progression", "stats"]) { await page.click(o === "stats" ? '#volets-profil [data-ecran="stats"]' : `#nav-bas [data-ecran="${o}"]`); await page.waitForTimeout(150);
       const dx = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(dx <= 1, `texte à 130 % : onglet ${o} sans débordement horizontal${dx > 1 ? " (+" + dx + " px)" : ""}`); }
     ok(errJs(page).length === 0, "aucune erreur JavaScript " + errJs(page).join(" | "));

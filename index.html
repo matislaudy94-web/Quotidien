@@ -278,7 +278,7 @@
   .ecran { animation: fondu .18s ease-out; }
   @keyframes fondu { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   main.avec-nav { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .nav-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr);
+  .nav-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     background: var(--plate); box-shadow: 0 -4px 0 var(--plate-edge), 0 -8px 24px rgba(0,0,0,.35); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
   .nav-bas button { background: none; border: 0; color: var(--muted); font-family: var(--title); font-weight: 600; font-size: 11px; letter-spacing: 0; min-height: 48px; min-width: 0;
     display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -390,6 +390,23 @@
 
   /* ---------- Onglet Jeux ---------- */
   .jeux-section { margin-top: 22px; }
+  /* Volets « Progression / Statistiques » : un seul onglet de la barre du bas, deux pages. */
+  .volets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 2px; padding: 4px; border-radius: var(--pill); background: rgba(255,255,255,.1); }
+  .volets button { border: 0; border-radius: var(--pill); min-height: 44px; background: none; color: var(--light); font-family: var(--title); font-weight: 600; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .volets button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  /* Onglet « Entre amis » */
+  .amis-moi { display: flex; align-items: center; gap: 12px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 12px; margin: 6px 0 12px; box-shadow: 0 4px 0 var(--plate-edge); }
+  .amis-moi .txt { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; } .amis-moi .txt b { display: block; font-family: var(--title); font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .amis-moi .txt small { color: var(--muted); font-size: 12.5px; }
+  .amis-moi .pill-niveau { flex: none; min-height: 44px; padding: 0 14px; font-size: 13px; }
+  .amis-code { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .amis-code label { display: block; margin-bottom: 3px; }
+  .amis-code .champ { width: 100%; min-width: 0; } #amis-champ-code { text-transform: uppercase; letter-spacing: .08em; }
+  .panel .btn.btn-jaune { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
+  .panel .btn.btn-jaune:active { box-shadow: 0 1px 0 var(--c0e); }
+  .amis-ligne { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .amis-ligne .qui { flex: 1; min-width: 0; }
+  .amis-ligne .qui strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .amis-ligne .btn { flex: none; min-height: 44px; }
+  .vers-amis { display: flex; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 10px 10px 14px; margin: 18px 0 6px; box-shadow: 0 4px 0 var(--plate-edge); font-weight: 800; font-size: 14px; }
+  .vers-amis span { flex: 1; } .vers-amis .btn { flex: none; min-height: 44px; padding-left: 16px; padding-right: 16px; }
   .rappel-jour { display: flex; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 10px 10px 14px; margin: 4px 0 6px; box-shadow: 0 4px 0 var(--plate-edge); font-weight: 800; font-size: 14px; }
   .rappel-jour span { flex: 1; } .rappel-jour .btn { flex: none; min-height: 44px; padding-left: 18px; padding-right: 18px; }
   .carte-jeu { background: var(--cream); color: var(--ink); border-radius: var(--r-l); padding: 14px 14px 14px; margin-top: 12px; box-shadow: 0 5px 0 var(--cream-edge); position: relative; overflow: hidden; border-top: 6px solid var(--accent, var(--c2)); animation: mini-arrivee .4s cubic-bezier(.2,.9,.3,1.2) both; }
@@ -773,6 +790,10 @@
   <section id="ecran-jeux" class="ecran hidden" aria-label="Jeux"></section>
   <section id="ecran-intrus" class="ecran hidden" aria-label="Le mot intrus"></section>
   <section id="ecran-expression" class="ecran hidden" aria-label="Expression mystère"></section>
+  <section id="ecran-amis" class="ecran hidden" aria-label="Entre amis"></section>
+  <div class="volets hidden" id="volets-profil" role="tablist" aria-label="Progression et statistiques">
+    <button type="button" role="tab" data-ecran="progression">🏆 Progression</button><button type="button" role="tab" data-ecran="stats">📊 Statistiques</button>
+  </div>
   <section id="ecran-progression" class="ecran hidden" aria-label="Ma progression"></section>
   <section id="ecran-entrainement" class="ecran hidden" aria-label="Mode entraînement"></section>
   <section id="ecran-defi" class="ecran hidden" aria-label="Défi express"></section>
@@ -860,8 +881,8 @@
   <button data-ecran="accueil"><span class="ico">🏠</span>Accueil</button>
   <button data-ecran="jeu"><span class="ico">🧩</span>Quotidien</button>
   <button data-ecran="jeux"><span class="ico">🎮</span>Jeux</button>
+  <button data-ecran="amis"><span class="ico">👥</span>Amis</button>
   <button data-ecran="progression"><span class="ico">🏆</span>Progression</button>
-  <button data-ecran="stats"><span class="ico">📊</span>Stats</button>
 </nav>
 
 <dialog id="dlg-regles"><div class="dlg tuto">
@@ -1265,9 +1286,16 @@
     if (nom !== "jeu" && typeof cacherCta === "function") cacherCta();
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
     if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
-    ["accueil", "jeu", "jeux", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
-    // Onglet allumé : les écrans des jeux (Défi, entraînement, mot intrus) appartiennent à l'onglet « Jeux ».
-    const onglet = { defi: "jeux", "defi-jeu": "jeux", entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
+    ["accueil", "jeu", "jeux", "amis", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    // Onglet allumé : les écrans des jeux en solo (Défi, entraînement, mot intrus…) appartiennent à l'onglet « Jeux », ceux
+    // des jeux à plusieurs (petit bac, groupes du Défi) à l'onglet « Amis », et les statistiques à l'onglet « Progression ».
+    const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "jeux";
+    const onglet = { defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "amis", stats: "progression" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
+    // Sans jeu à plusieurs ouvert (petit bac et Défi éteints dans config.js), l'onglet « Amis » disparaît : quatre onglets.
+    document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !amisActif());
+    // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
+    $("volets-profil").classList.toggle("hidden", nom !== "progression" && nom !== "stats");
+    document.querySelectorAll("#volets-profil button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ecran === nom)));
     document.querySelectorAll("#nav-bas button").forEach(b => { const on = b.dataset.ecran === onglet; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     synchroHistorique(nom);
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
@@ -1318,7 +1346,7 @@
   function parentDe(nom) {
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: defiDepuisAmis ? "amis" : "jeux", intrus: "jeux", expression: "jeux", bac: "amis" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1340,6 +1368,7 @@
   const DF = window.QuotidienDefi;
   let visiteurDefi = false;          // venu par un lien de défi sans participer au test
   let partieDefi = null, minuterieDefi = null, defiOuvertTrace = false;
+  let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
   const joueurDefi = () => appareilId || "anonyme";
@@ -1351,7 +1380,8 @@
 
   function quitterJeuPrincipal() { if (ecranCourant === "jeu" && etat && !etat.fin) { chronoPause(); sauver(); } }
 
-  function ouvrirDefi() {
+  function ouvrirDefi(depuisAmis) {
+    defiDepuisAmis = depuisAmis === true; // les boutons passent leur événement : seul un vrai « true » compte
     quitterJeuPrincipal();
     if (!defiOuvertTrace) { defiOuvertTrace = true; journalDefi("ouverture", {}); }
     rendreDefiAccueil(); afficherEcran("defi");
@@ -1376,7 +1406,7 @@
       ${ed.salons.length ? `<div class="panel"><h2>Mes groupes</h2>${ed.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-groupe="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
       <h2 class="titre-ecran">Badges du Défi</h2><p class="sous-ecran">Des trophées, sans XP.</p>
       <div class="grille-badges">${DF.BADGES.map(b => `<div class="badge ${ed.badges[b.id] ? "obtenu" : "verrouille"}"><div class="ico">${b.icone}</div><h3>${b.nom}</h3><p>${b.description}</p></div>`).join("")}</div>
-      ${visiteurDefi ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+      ${visiteurDefi ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${defiDepuisAmis ? "amis" : "jeux"}">${defiDepuisAmis ? "Retour à « Entre amis »" : "Retour aux jeux"}</button></div>`}`;
     $("defi-solo").addEventListener("click", () => lancerDefi({ graine: DF.nouvelleGraine(), groupe: null }));
     $("defi-creer").addEventListener("click", () => formulaireGroupe("creer"));
     $("defi-rejoindre").addEventListener("click", () => formulaireGroupe("rejoindre"));
@@ -1447,6 +1477,7 @@
   function arreterSondeGroupe() { clearInterval(sondeGroupe); sondeGroupe = null; clearInterval(minuterieCompteManche); minuterieCompteManche = null; }
 
   async function ouvrirGroupe(code, vientDeCreer) {
+    defiDepuisAmis = true;
     quitterJeuPrincipal(); arreterSondeGroupe();
     groupeOuvert = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer }; dernierEtatGroupe = null; departAuto = null;
     afficherEcran("defi");
@@ -1512,7 +1543,7 @@
           : `<div class="panel"><h2>Rejoindre le groupe</h2><form id="form-rejoindre"><label class="small" for="champ-pseudo">Ton pseudo (visible par le groupe)</label>
             <input class="champ" id="champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
             <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Rejoindre</button></div><p class="small" id="groupe-err" style="color:#c0392b"></p></form></div>`}
-        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour au Défi</button></div>`;
+        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour à « Entre amis »</button></div>`;
       const f = $("form-rejoindre");
       if (f) f.addEventListener("submit", async (ev) => {
         ev.preventDefault(); const pseudo = $("champ-pseudo").value.trim().replace(/[<>"&]/g, "").slice(0, 16); if (!pseudo) return;
@@ -1522,7 +1553,7 @@
           journalDefi("groupe_rejoint", {}); dernierEtatGroupe = null; document.activeElement.blur(); rafraichirGroupe();
         } catch (e) { $("groupe-err").textContent = "Connexion impossible."; bt.disabled = false; }
       });
-      $("g-retour").addEventListener("click", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirDefi(); });
+      $("g-retour").addEventListener("click", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirAmis(); });
       return;
     }
     el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
@@ -1539,9 +1570,9 @@
       <div class="panel" id="g-manche">${htmlManche(g)}</div>
       ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map((x) => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires && y.paliers === x.paliers); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${x.victoires} victoire${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
         <p class="small" style="margin:8px 0 0">Points par manche : le premier marque autant de points qu'il y a de joueurs classés, le dernier 1 point. Dans une manche, à égalité de paliers, le plus rapide passe devant. Au général, à égalité de points : le plus de victoires, puis le plus de paliers ; sinon ex æquo.</p></div>` : ""}
-      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour au Défi</button></div>`;
+      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour à « Entre amis »</button></div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
-    on("g-retour", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirDefi(); });
+    on("g-retour", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirAmis(); });
     on("g-partager", () => partagerGroupe(g));
     on("g-lancer", async () => { const b = $("g-lancer"); b.disabled = true; try { const r = await API.rpc("g_lancer", { p_code: g.code, p_joueur: joueurDefi() });
       if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 membres.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance les manches." }[r && r.raison] || "Lancement impossible.");
@@ -1841,7 +1872,7 @@
       <p class="sous-ecran">À plusieurs, vous choisissez ensemble les thèmes de la partie, ou vous mélangez tout. En solo, tout est mélangé.${eb.solo.parties ? ` Ton meilleur entraînement : ${eb.solo.meilleur}/${BAC.NB_CATEGORIES} (${pluriel(eb.solo.parties, "partie")}).` : ""}</p>
       <details class="bac-liste"><summary>Voir les ${B.themes.length} thèmes</summary>
         ${famillesBac().map(f => `<p class="bac-famille clair">${esc(f.nom)}</p><div class="bac-themes lecture">${f.themes.map(t => `<span>${t.icone} ${esc(t.nom)}</span>`).join("")}</div>`).join("")}</details>
-      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="amis">Retour à « Entre amis »</button></div>`}`;
     $("bac-creer").addEventListener("click", () => formulaireSalon("creer"));
     $("bac-rejoindre").addEventListener("click", () => formulaireSalon("rejoindre"));
     $("bac-solo").addEventListener("click", lancerBacSolo);
@@ -2302,7 +2333,7 @@
         <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée.</p>
         <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button><button class="btn btn-large" id="bac-vers-salon">Jouer à plusieurs</button></div></div>
-      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="amis">Retour à « Entre amis »</button></div>`}`;
     $("bac-rejouer").addEventListener("click", lancerBacSolo);
     $("bac-vers-salon").addEventListener("click", () => { soloBac = null; ouvrirBac(); });
     brancherNav($("ecran-bac"));
@@ -2426,10 +2457,11 @@
     const sansErreur = journalE.filter(e => e.gagne && !e.erreurs && !e.indices && (e.tentative || 1) <= 1).length;
     // Rappel de la grille du jour si elle n'est pas encore jouée : elle reste l'activité centrale.
     const jourFait = !grille || (DEMO ? reussiesDemo().has(grille.id) : !!(store.get("quotidien_etat_" + (participant ? participant.id : "") + "_" + grille.id) || {}).fin);
-    const cartes = { rapides: [], amis: [], progresser: [], challenger: [] };
+    // Les jeux à plusieurs (petit bac, groupes du Défi) ont leur onglet : « Amis ». Ici, ce qui se joue seul.
+    const cartes = { rapides: [], progresser: [], challenger: [] };
     if (ed) cartes.rapides.push({ id: "defi", couleur: "rose", ico: "⚡", nom: "Défi express",
       phrase: "Regroupe les mots par catégorie avant la fin du chrono. Les paliers grandissent.",
-      infos: ["⏱ 1 à 3 min", "🧠 Rapidité · catégories", "👥 Seul ou en groupe (2 à 6)"],
+      infos: ["⏱ 1 à 3 min", "🧠 Rapidité · catégories", "👥 En groupe aussi : onglet Amis"],
       etat: ed.record ? `Ton record : <b>${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}</b> · ${ed.parties} partie${ed.parties > 1 ? "s" : ""}` : "Pas encore de record : à toi de le poser.",
       bouton: ed.parties ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirDefi });
     const ex = exprActif() ? EX.lire(profilDefi()) : null;
@@ -2443,12 +2475,6 @@
       infos: [`⏱ 2 min · ${IN.TAILLE_SERIE} questions`, "🧠 Logique · vocabulaire", "📖 Une explication à chaque réponse"],
       etat: ei.meilleur != null ? `Ton meilleur score : <b>${ei.meilleur}/${IN.TAILLE_SERIE}</b> · ${ei.series} série${ei.series > 1 ? "s" : ""}` : `${IN.BANQUE.questions.length} questions vérifiées, tirées au hasard.`,
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null;
-    if (eb) cartes.amis.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac",
-      phrase: `Une lettre, ${BAC.NB_CATEGORIES} catégories : le premier qui a tout rempli dit STOP. Vous notez les réponses des autres, de 1 à 3 points.`,
-      infos: ["⏱ 3 à 5 min par manche", "👥 De 2 à 6 joueurs, chacun sur son téléphone", `🗂 ${BAC.BANQUE.categories.length} catégories · ${BAC.BANQUE.themes.length} thèmes`],
-      etat: eb.salons.length ? `Ton dernier salon : <b>${esc(eb.salons[0].titre || eb.salons[0].code)}</b>` : "Crée un salon et envoie le lien à tes amis.",
-      bouton: eb.salons.length ? "Rejouer" : "Jouer à plusieurs", action: ouvrirBac });
     if (avecEntr) {
       const chap = ENTR.chapitres.map(c => { const ids = ENTR.grilles.map((g, k) => [g, k]).filter(([g]) => g.chapitre === c.n); const ok = ids.filter(([, k]) => stE[k] === "reussi").length;
         return `<li class="${ok === ids.length ? "fait" : ok ? "encours" : ""}" title="${c.titre}"><b>${ok === ids.length ? "✓" : c.n}</b>${c.titre}</li>`; }).join("");
@@ -2479,11 +2505,82 @@
       <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
       ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
-      ${section("amis", "Entre amis", "À plusieurs, chacun sur son téléphone.")}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
-      ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}`;
+      ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}
+      ${amisActif() ? `<div class="vers-amis"><span>👥 Envie de jouer à plusieurs ? ${bacActif() && defiActif() ? "Le petit bac et le Défi en groupe sont" : bacActif() ? "Le petit bac est" : "Le Défi en groupe est"} dans l'onglet Amis.</span><button class="btn" data-ecran="amis">Y aller</button></div>` : ""}`;
+    brancherNav(el);
     Object.values(cartes).flat().forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     const bj = $("jeux-jour"); if (bj) bj.addEventListener("click", allerJouer);
+  }
+
+  // ---------- Onglet « Entre amis » (21/12/2026) ----------
+  // Tout ce qui se joue à plusieurs au même endroit : rejoindre avec un code (salon du petit bac ou groupe du Défi, le
+  // joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont les
+  // fonctions b_* et g_* déjà en place, et les mêmes traces. L'onglet lui-même n'enregistre aucun événement.
+  const amisActif = () => !visiteurDefi && (bacActif() || defiActif());
+  function ouvrirAmis() { quitterJeuPrincipal(); revenirJour(); rendreAmis(); afficherEcran("amis"); }
+  function rendreAmis() {
+    const el = $("ecran-amis");
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null;
+    if (!eb && !ed) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const pseudo = store.get("quotidien_pseudo") || "";
+    // Mes parties : salons du petit bac puis groupes du Défi (chaque liste est déjà triée, la plus récente d'abord).
+    const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
+      .concat(ed ? ed.salons.slice(0, 4).map(x => ({ jeu: "defi", code: x.code, titre: x.titre || x.code })) : []);
+    const cartes = [];
+    if (eb) cartes.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac",
+      phrase: `Une lettre, ${BAC.NB_CATEGORIES} catégories : le premier qui a tout rempli dit STOP. Vous notez les réponses des autres, de 1 à 3 points.`,
+      infos: ["⏱ 3 à 5 min par manche", "👥 De 2 à 6 joueurs, chacun sur son téléphone", `🗂 ${BAC.BANQUE.categories.length} catégories · ${BAC.BANQUE.themes.length} thèmes`],
+      etat: "Crée un salon, envoie le lien ou le code à tes amis.",
+      bouton: "Créer un salon", extra: `<button class="lien-discret" id="amis-bac-regles" type="button" style="display:block;margin:0 0 10px;padding:0;min-height:46px;color:var(--ink-soft)">Règles, thèmes et entraînement seul</button>`,
+      action: () => { ouvrirBac(); formulaireSalon("creer"); } });
+    if (ed) cartes.push({ id: "defi-groupe", couleur: "rose", ico: "⚡", nom: "Défi express en groupe",
+      phrase: "Tout le monde joue en même temps le même tirage, 30 secondes au chrono. Chaque manche rapporte des points.",
+      infos: ["⏱ 1 à 3 min par manche", "👥 De 2 à 6 joueurs", "🏁 L'hôte lance chaque manche"],
+      etat: ed.record ? `Ton record en solo : <b>${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}</b>` : "Crée un groupe, envoie le lien ou le code à tes amis.",
+      bouton: "Créer un groupe", action: () => { ouvrirDefi(true); formulaireGroupe("creer"); } });
+    el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
+      <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
+      <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
+        <div class="txt"><b>${pseudo ? esc(pseudo) : "Sans pseudo"}</b><small>${avatarActif() ? `Les autres joueurs ${pseudo ? "voient" : "verront"} ton pseudo, pas ton personnage.` : `Les autres joueurs ${pseudo ? "voient" : "verront"} ton pseudo.`}</small></div>
+        ${avatarActif() ? `<button class="pill-niveau" id="amis-modifier" type="button">Modifier</button>` : ""}</div>
+      <div class="panel"><h2>Rejoindre une partie</h2><p class="small" style="margin:0 0 10px">Un ami t'a donné un code ? Il marche pour un salon du petit bac comme pour un groupe du Défi. Avec un lien d'invitation, tu arrives directement dans la partie.</p>
+        <form id="amis-form"><div class="amis-code">
+          <div><label class="small" for="amis-champ-code">Code (6 caractères)</label><input class="champ" id="amis-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" required></div>
+          <div><label class="small" for="amis-champ-pseudo">Ton pseudo</label><input class="champ" id="amis-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(pseudo)}" placeholder="Ex. Mat" required></div></div>
+          <div class="actions" style="margin-top:10px"><button class="btn btn-jaune btn-large" type="submit">Rejoindre</button></div>
+          <p class="small" id="amis-err" role="alert" style="color:#c0392b;margin:6px 0 0"></p></form></div>
+      ${parties.length ? `<div class="panel" id="amis-parties"><h2>Mes parties</h2>${parties.map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${x.jeu === "bac" ? "🔤 Petit bac" : "⚡ Défi en groupe"} · ${esc(x.code)}</span></div><button class="btn" type="button" data-partie="${x.jeu}" data-code="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <h2 class="titre-ecran jeux-section">Créer une partie</h2><p class="sous-ecran">Tu es l'hôte : tu invites tes amis et tu lances les manches.</p>
+      ${cartes.map(carteJeu).join("")}`;
+    cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
+    if ($("amis-bac-regles")) $("amis-bac-regles").addEventListener("click", ouvrirBac);
+    if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => b.dataset.partie === "bac" ? ouvrirSalon(b.dataset.code) : ouvrirGroupe(b.dataset.code)));
+    $("amis-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const code = ($("amis-champ-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const ps = $("amis-champ-pseudo").value.trim().replace(/[<>"&]/g, "").slice(0, 16);
+      const err = (t) => { $("amis-err").textContent = t; };
+      if (code.length !== 6) return err("Le code fait 6 caractères (lettres et chiffres).");
+      if (!ps) return err("Choisis un pseudo.");
+      store.set("quotidien_pseudo", ps);
+      const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
+      try {
+        // Le code est d'abord cherché parmi les salons du petit bac, puis parmi les groupes du Défi.
+        if (eb) {
+          const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_B[r.raison] || "Impossible de rejoindre ce salon.");
+        }
+        if (ed) {
+          const r = await API.rpc("g_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalDefi("groupe_rejoint", {}); return ouvrirGroupe(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_G[r.raison] || "Impossible de rejoindre ce groupe.");
+        }
+        throw new Error("Code introuvable. Vérifie-le avec la personne qui t'invite.");
+      } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
+    });
   }
 
   // ---------- Mini-jeu « Expression mystère » ----------
@@ -3051,7 +3148,7 @@
     const nouveau = !AV.estChoisi(profil());
     b.innerHTML = htmlAvatar(44) + (nouveau ? `<span class="av-point" aria-hidden="true"></span>` : "");
     b.setAttribute("aria-label", nouveau ? "Ton personnage (nouveau) et ta progression" : "Ton personnage et ta progression");
-    if (ecranCourant === "progression") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    if (ecranCourant === "progression" || ecranCourant === "stats") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   $("btn-profil").addEventListener("click", () => naviguer("progression"));
 
@@ -3116,7 +3213,7 @@
     const pseudo = nettoyerPseudo($("av-pseudo").value);
     if (pseudo) store.set("quotidien_pseudo", pseudo); else store.del("quotidien_pseudo");
     brouillonAv = null; $("dlg-avatar").close();
-    if (ecranCourant === "progression") rendreProgression();
+    if (ecranCourant === "progression") rendreProgression(); else if (ecranCourant === "amis") rendreAmis();
     rendreProfil();
     toastNav("Personnage enregistré.");
   });
@@ -3186,6 +3283,7 @@
     if (nom === "entrainement") { ouvrirEntrainement(); return; }
     if (nom === "defi") { ouvrirDefi(); return; }
     if (nom === "jeux") { ouvrirJeux(); return; }
+    if (nom === "amis") { ouvrirAmis(); return; }
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
     if (nom === "bac") { ouvrirBac(); return; }

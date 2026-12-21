@@ -198,7 +198,7 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     await page.click('#nav-bas [data-ecran="accueil"]');
 
     console.log("15. Statistiques séparées");
-    await page.click('#nav-bas [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
+    await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     const st = await page.locator("#ecran-stats").innerText();
     ok(/Grilles du jour/i.test(st) && /Entraînement/i.test(st) && /Progression/i.test(st), "trois rubriques : grilles du jour, entraînement, progression");
     ok(/1\s*Grilles terminées/i.test(st) && /100 %/.test(st), "grilles du jour : 1 terminée, 100 % (l'entraînement n'entre pas dans le taux)");

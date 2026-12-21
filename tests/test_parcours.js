@@ -121,7 +121,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(!ico.manifeste && !ico.appli && /^\?p=[A-Z0-9]+$/.test(ico.adresse), "raccourci : pas de manifeste ni de mode application, l'adresse reste le lien personnel (" + ico.adresse + ")");
     await pa.click('#nav-bas [data-ecran="jeux"]');
     ok(await pa.locator("footer").isHidden() && !/dans le test/.test(await pa.locator("#ecran-jeux").innerText()), "onglet Jeux : plus de mention d'enregistrement ni de « ne comptent pas dans le test »");
-    await pa.click('#nav-bas [data-ecran="stats"]');
+    await pa.click('#nav-bas [data-ecran="progression"]'); await pa.click('#volets-profil [data-ecran="stats"]');
     ok(await pa.locator("footer").isHidden() && !/÷|pas récompensée/.test(await pa.locator("#ecran-stats").innerText()), "onglet Stats : notes en langage courant");
     await pa.click('#nav-bas [data-ecran="jeu"]'); await pa.waitForSelector("#fin:not(.hidden)");
     ok(await pa.locator("footer").isHidden(), "écran de fin : plus de mention d'enregistrement");
@@ -302,7 +302,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/Intermédiaire/.test(await pd.locator("#carte-jour").innerText()) === false && /Grille 1/.test(await pd.locator("#carte-jour").innerText()), "démo : la grille 2 est verrouillée tant que la 1 n'est pas résolue → la grille 1 est proposée");
     ok(await pd.locator('#carte-grilles [data-grille="g2"][disabled]').count() === 1 && await pd.locator('#carte-grilles [data-grille="g1"]:not([disabled])').count() === 1, "démo : grille 2 verrouillée sur la carte des grilles, grille 1 ouverte");
     ok(/Facile/.test(await pd.locator("#carte-jour").innerText()), "démo : la difficulté reste visible");
-    await pd.click('#nav-bas [data-ecran="stats"]'); await pd.waitForTimeout(200);
+    await pd.click('#nav-bas [data-ecran="progression"]'); await pd.click('#volets-profil [data-ecran="stats"]'); await pd.waitForTimeout(200);
     ok(await pd.locator("#banniere-demo.hidden").count() === 1, "démo : le sélecteur de grille n'apparaît pas hors de l'accueil");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForTimeout(200);
     await pd.click("#btn-jouer"); await pd.waitForSelector(".tile");
@@ -329,7 +329,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pa.locator("#mini-jeux").isVisible() && await pa.locator("#carte-intrus").isVisible(), "accueil : accès direct aux jeux (dont le mot intrus)");
     ok(await pa.locator(".raccourcis").count() === 0, "accueil : plus de raccourcis en double avec la barre du bas");
     const libs = await pa.$$eval("#nav-bas button", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
-    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|🏆Progression|📊Stats", "barre du bas : Accueil, Quotidien, Jeux, Progression, Stats → " + libs.join(" | "));
+    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|👥Amis|🏆Progression", "barre du bas : Accueil, Quotidien, Jeux, Amis, Progression → " + libs.join(" | "));
     const navVisible = await pa.locator("#nav-bas:not(.hidden)").count() === 1;
     ok(navVisible, "navigation basse visible sur l'accueil");
     await pa.click('#nav-bas [data-ecran="progression"]'); await pa.waitForSelector("#ecran-progression:not(.hidden)");
@@ -338,7 +338,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/Curieux.*Prochain.*il te manque 20 XP/.test(parc) && /Explorateur.*Verrouillé/.test(parc), "progression : niveaux (Curieux prochain, manque 20 XP ; Explorateur verrouillé)");
     ok(/Objectifs/.test(parc) && /Badges/.test(parc) && /Niveaux/.test(parc) && /Trophées des jeux/.test(parc), "progression : objectifs, badges, trophées des jeux et niveaux réunis au même endroit");
     ok((await pa.locator("#ecran-progression .grille-badges").first().locator(".badge.obtenu").count()) === 2 && (await pa.locator("#ecran-progression .grille-badges").first().locator(".badge.verrouille").count()) === 6, "badges : 2 obtenus (Première grille, Éclair), 6 à débloquer");
-    await pa.click('#nav-bas [data-ecran="stats"]'); await pa.waitForSelector("#ecran-stats:not(.hidden)");
+    await pa.click('#nav-bas [data-ecran="progression"]'); await pa.click('#volets-profil [data-ecran="stats"]'); await pa.waitForSelector("#ecran-stats:not(.hidden)");
     const st = (await pa.locator("#ecran-stats").innerText()).replace(/\s+/g, " ");
     ok(/1 Grilles terminées dont 1 résolue/i.test(st) && /100 % Taux de réussite/i.test(st) && /4 Groupes trouvés/i.test(st) && /1 Erreurs/i.test(st), "stats cohérentes avec la partie : 1 terminée, 1 résolue, 100 %, 4 groupes, 1 erreur → " + st.slice(0, 160));
     await pa.click('#nav-bas [data-ecran="jeu"]'); await pa.waitForSelector(".tile");
@@ -374,7 +374,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await aller(pa, `${BASE}/?p=${A}`, false); await pa.waitForSelector("#carte-xp");
     ok(/100 XP/.test(await pa.locator("#carte-xp").innerText()), "la progression réelle de A (100 XP) n'a pas été touchée par la démo");
     // Réinitialisation démo
-    await aller(pa, `${BASE}/?demo=1`, false); await pa.click('#nav-bas [data-ecran="stats"]'); await pa.waitForSelector("#btn-reinit"); await pa.click("#btn-reinit");
+    await aller(pa, `${BASE}/?demo=1`, false); await pa.click('#nav-bas [data-ecran="progression"]'); await pa.click('#volets-profil [data-ecran="stats"]'); await pa.waitForSelector("#btn-reinit"); await pa.click("#btn-reinit");
     await pa.waitForTimeout(300);
     ok((await pa.locator("#ecran-stats").innerText()).includes("apparaîtront après ta première partie"), "démo : réinitialisation → état vide propre");
     // Événement recompense tracé côté serveur pour A

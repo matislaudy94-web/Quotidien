@@ -230,7 +230,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     ok(/Record : 1 palier/.test(await pd.locator("#carte-defi").innerText()), "démo : record affiché sur la carte de l'accueil");
     await pd.click('#nav-bas [data-ecran="progression"]'); await pd.waitForSelector("#ecran-progression:not(.hidden)");
     ok(/Trophées des jeux/.test(await pd.locator("#ecran-progression").innerText()) && /pas d'XP/i.test(await pd.locator("#ecran-progression").innerText()), "écran Progression : trophées du Défi, sans XP");
-    await pd.click('#nav-bas [data-ecran="stats"]'); await pd.waitForSelector("#ecran-stats:not(.hidden)");
+    await pd.click('#nav-bas [data-ecran="progression"]'); await pd.click('#volets-profil [data-ecran="stats"]'); await pd.waitForSelector("#ecran-stats:not(.hidden)");
     ok(/Défi express/i.test(await pd.locator("#ecran-stats").innerText()) && /Record de paliers/i.test(await pd.locator("#ecran-stats").innerText()), "écran Stats : rubrique Défi (record, parties)");
 
     console.log("10. Lien de défi invalide");

@@ -15,6 +15,10 @@
 -- tout passe par les fonctions b_*. Le « joueur » est l'identifiant aléatoire du navigateur (comme pour le Défi) ;
 -- il n'est jamais renvoyé aux autres joueurs, qui ne voient que les pseudos.
 -- Les catégories sont envoyées par le navigateur de l'hôte (banque bac.json) ; la lettre est tirée ici.
+-- Thèmes communs (21/12/2026) : la liste des thèmes du salon est gardée ici, tous les joueurs la voient et peuvent
+-- cocher ou décocher un thème (b_reglages) ; seul l'hôte règle la durée et lance la manche.
+-- Tirage de la lettre (21/12/2026) : 6 secondes séparent le lancement du départ. Pendant ce temps le serveur donne
+-- la lettre (pas les catégories) pour que chaque téléphone anime le tirage et s'arrête au même moment.
 -- Retour arrière : supprimer les fonctions b_* et _bac_*, puis les tables bac_* (aucune autre table n'en dépend).
 -- Reproduit à l'identique par tests/serveur_test.js.
 
@@ -70,6 +74,8 @@ create table if not exists public.bac_votes (    -- une ligne = la note de « vo
 );
 -- Base créée avec la première version (une ligne = un refus) : la colonne est ajoutée, les refus existants restent des 0.
 alter table public.bac_reponses alter column total type numeric;
+alter table public.bac_salons add column if not exists themes jsonb not null default '[]'::jsonb;   -- thèmes choisis en commun ([] = tout mélanger)
+alter table public.bac_salons add column if not exists duree_s int not null default 90;            -- durée d'une manche, réglée par l'hôte
 alter table public.bac_votes add column if not exists note int not null default 0;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'bac_votes_note_valide') then
@@ -229,7 +235,7 @@ end $$;
 -- ces catégories ; la lettre est tirée ici, parmi celles que le salon n'a pas encore jouées s'il en reste.
 create or replace function public.b_lancer(p_code text, p_joueur text, p_categories jsonb, p_lettres text, p_duree int) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare s public.bac_salons; m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_num int; v_cats jsonb; v_lettres text; v_neuves text; v_lettre text; v_duree int;
+declare s public.bac_salons; m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_num int; v_cats jsonb; v_lettres text; v_neuves text; v_lettre text; v_duree int; v_tour text := ''; v_l text;
 begin
   select * into s from public.bac_salons where code = upper(btrim(coalesce(p_code, ''))) for update;
   if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
@@ -248,13 +254,19 @@ begin
   if exists (select 1 from jsonb_array_elements(v_cats) x where length(x ->> 'nom') < 3) then return jsonb_build_object('ok', false, 'raison', 'categories'); end if;
   v_lettres := regexp_replace(upper(coalesce(p_lettres, '')), '[^A-Z]', '', 'g');
   if length(v_lettres) < 1 then return jsonb_build_object('ok', false, 'raison', 'lettres'); end if;
-  v_neuves := translate(v_lettres, coalesce((select string_agg(lettre, '') from public.bac_manches where salon = s.code), ''), '');
+  -- Tour de lettres : les lettres tombées depuis la dernière fois qu'une lettre est revenue. On tire hors de ce tour ;
+  -- si plus aucune lettre possible n'est neuve, un nouveau tour commence, sans reprendre la lettre de la manche précédente.
+  for v_l in select lettre from public.bac_manches where salon = s.code order by numero loop
+    if position(v_l in v_tour) > 0 then v_tour := v_l; else v_tour := v_tour || v_l; end if;
+  end loop;
+  v_neuves := translate(v_lettres, v_tour, '');
+  if length(v_neuves) < 1 then v_neuves := translate(v_lettres, coalesce(m.lettre, ''), ''); end if;
   if length(v_neuves) < 1 then v_neuves := v_lettres; end if;
   v_lettre := substr(v_neuves, 1 + floor(random() * length(v_neuves))::int, 1);
-  v_duree := case when p_duree in (60, 90, 120) then p_duree else 90 end;
+  v_duree := case when p_duree in (60, 90, 120) then p_duree else s.duree_s end;
   v_num := coalesce(m.numero, 0) + 1;
   insert into public.bac_manches (salon, numero, lettre, categories, duree_s, demarre_le, fin_le)
-  values (s.code, v_num, v_lettre, v_cats, v_duree, now() + interval '5 seconds', now() + interval '5 seconds' + make_interval(secs => v_duree));
+  values (s.code, v_num, v_lettre, v_cats, v_duree, now() + interval '6 seconds', now() + interval '6 seconds' + make_interval(secs => v_duree));
   return jsonb_build_object('ok', true, 'numero', v_num);
 end $$;
 
@@ -340,6 +352,38 @@ begin
 end $$;
 
 -- ---------- État du salon (appelé toutes les 1 à 2,5 secondes par chaque téléphone) ----------
+-- Réglages communs du salon. Un thème : n'importe quel joueur du salon peut le cocher ou le décocher (p_theme = '' : tout mélanger).
+-- La durée : l'hôte seulement. Le salon est verrouillé le temps de l'appel, pour que deux joueurs qui cochent en même temps ne s'écrasent pas.
+create or replace function public.b_reglages(p_code text, p_joueur text, p_theme text, p_actif boolean, p_duree int) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare s public.bac_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_t text; v_themes jsonb; v_duree int;
+begin
+  select * into s from public.bac_salons where code = upper(btrim(coalesce(p_code, ''))) for update;
+  if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
+  if not exists (select 1 from public.bac_membres where salon = s.code and joueur = v_j) then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
+  if s.expire_le <= now() then return jsonb_build_object('ok', false, 'raison', 'ferme'); end if;
+  v_themes := s.themes; v_duree := s.duree_s;
+  if p_theme is not null then
+    if btrim(p_theme) = '' then v_themes := '[]'::jsonb;
+    else
+      v_t := left(regexp_replace(p_theme, '[^a-z0-9_]', '', 'g'), 24);
+      if v_t = '' then return jsonb_build_object('ok', false, 'raison', 'theme'); end if;
+      v_themes := v_themes - v_t;
+      if coalesce(p_actif, true) then
+        if jsonb_array_length(v_themes) >= 60 then return jsonb_build_object('ok', false, 'raison', 'trop_de_themes'); end if;
+        v_themes := v_themes || to_jsonb(v_t);
+      end if;
+    end if;
+  end if;
+  if p_duree is not null then
+    if s.hote <> v_j then return jsonb_build_object('ok', false, 'raison', 'pas_hote'); end if;
+    if p_duree not in (60, 90, 120) then return jsonb_build_object('ok', false, 'raison', 'duree'); end if;
+    v_duree := p_duree;
+  end if;
+  update public.bac_salons set themes = v_themes, duree_s = v_duree where code = s.code;
+  return jsonb_build_object('ok', true, 'reglages', jsonb_build_object('themes', v_themes, 'duree', v_duree));
+end $$;
+
 create or replace function public.b_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.bac_salons; m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24);
@@ -358,9 +402,9 @@ begin
     end if;
     v_participe := v_moi.joueur is not null and v_moi.rejoint_le <= m.lancee_le;
     v_manche := jsonb_build_object('numero', m.numero, 'phase', v_phase, 'demarre_le', m.demarre_le, 'fin_le', m.fin_le, 'duree_s', m.duree_s,
-      'je_participe', v_participe, 'nb_categories', jsonb_array_length(m.categories));
+      'je_participe', v_participe, 'nb_categories', jsonb_array_length(m.categories), 'lettre', m.lettre);
     if v_phase <> 'compte_a_rebours' then
-      v_manche := v_manche || jsonb_build_object('lettre', m.lettre, 'categories', m.categories,
+      v_manche := v_manche || jsonb_build_object('categories', m.categories,
         'stop_par', (select pseudo from public.bac_membres where salon = s.code and joueur = m.stop_par),
         'mes_reponses', (select reponses from public.bac_reponses where manche = m.id and joueur = v_j),
         'copies_rendues', (select count(*)::int from public.bac_reponses where manche = m.id));
@@ -399,6 +443,7 @@ begin
   end if;
   return jsonb_build_object('existe', true, 'code', s.code, 'nom', s.nom, 'ouvert', s.expire_le > now(), 'max_membres', s.max_membres,
     'maintenant', now(), 'membre', v_moi.joueur is not null, 'hote', s.hote = v_j,
+    'reglages', jsonb_build_object('themes', s.themes, 'duree', s.duree_s),
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', pseudo, 'hote', joueur = s.hote, 'moi', joueur = v_j,
         'en_ligne', vu_le > now() - interval '12 seconds') order by rejoint_le, pseudo), '[]'::jsonb) from public.bac_membres where salon = s.code),
     'manche', v_manche,
@@ -423,9 +468,9 @@ revoke all on function public._bac_norme(text), public._bac_sans_article(text), 
   public._bac_phase(bigint), public._bac_copies(bigint), public._bac_cloturer(bigint), public._bac_vote_fini(bigint) from public, anon, authenticated;
 revoke all on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
   public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int), public.b_pret(text, text, int),
-  public.b_cloturer(text, text), public.b_etat(text, text) from public, authenticated;
+  public.b_cloturer(text, text), public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int) from public, authenticated;
 grant execute on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
   public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int), public.b_pret(text, text, int),
-  public.b_cloturer(text, text), public.b_etat(text, text) to anon;
+  public.b_cloturer(text, text), public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int) to anon;
 
 commit;

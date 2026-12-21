@@ -206,7 +206,7 @@ const F = {
   b_creer({ p_joueur, p_pseudo, p_nom }) { const j = String(p_joueur || "").slice(0, 24), ps = pseudoOk(p_pseudo); if (j.length < 6 || !ps) return { ok: false, raison: "pseudo" };
     if (db.bac_salons.filter(x => x.hote === j && maintenant().getTime() - t(x.cree_le) < 86400000).length >= 20) return { ok: false, raison: "trop_de_salons" };
     const code = nid(), now = maintenant();
-    db.bac_salons.push({ code, nom: (pseudoOk(p_nom) || "Salon de " + ps).slice(0, 24), hote: j, max_membres: 6, cree_le: now.toISOString(), expire_le: new Date(now.getTime() + 30 * 86400000).toISOString() });
+    db.bac_salons.push({ code, nom: (pseudoOk(p_nom) || "Salon de " + ps).slice(0, 24), hote: j, max_membres: 6, themes: [], duree_s: 90, cree_le: now.toISOString(), expire_le: new Date(now.getTime() + 30 * 86400000).toISOString() });
     db.bac_membres.push({ salon: code, joueur: j, pseudo: ps, rejoint_le: now.toISOString(), vu_le: now.toISOString() }); return { ok: true, code }; },
   b_rejoindre({ p_code, p_joueur, p_pseudo }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
@@ -226,11 +226,11 @@ const F = {
     const cats = p_categories.map(c => ({ id: String((c && c.id) || "").replace(/[^a-z0-9_]/g, "").slice(0, 24), nom: String((c && c.nom) || "").trim().replace(/[<>"&]/g, "").slice(0, 60) }));
     if (cats.some(c => c.nom.length < 3)) return { ok: false, raison: "categories" };
     const lettres = String(p_lettres || "").toUpperCase().replace(/[^A-Z]/g, ""); if (!lettres) return { ok: false, raison: "lettres" };
-    const jouees = db.bac_manches.filter(x => x.salon === s.code).map(x => x.lettre).join("");
-    let neuves = lettres.split("").filter(l => !jouees.includes(l)).join(""); if (!neuves) neuves = lettres;
-    const lettre = neuves[Math.floor(Math.random() * neuves.length)], duree = [60, 90, 120].includes(p_duree) ? p_duree : 90, now = maintenant().getTime(), numero = (m ? m.numero : 0) + 1;
+    let tour = ""; for (const x of db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero)) tour = tour.includes(x.lettre) ? x.lettre : tour + x.lettre; // tour de lettres
+    let neuves = lettres.split("").filter(l => !tour.includes(l)).join(""); if (!neuves) neuves = lettres.split("").filter(l => !m || l !== m.lettre).join(""); if (!neuves) neuves = lettres;
+    const lettre = neuves[Math.floor(Math.random() * neuves.length)], duree = [60, 90, 120].includes(p_duree) ? p_duree : s.duree_s, now = maintenant().getTime(), numero = (m ? m.numero : 0) + 1;
     db.bac_manches.push({ id: db.bac_manches.length + 1, salon: s.code, numero, lettre, categories: cats, duree_s: duree, lancee_le: new Date(now + 1).toISOString(),
-      demarre_le: new Date(now + 5000).toISOString(), fin_le: new Date(now + 5000 + duree * 1000).toISOString(), stop_par: null, close_le: null });
+      demarre_le: new Date(now + 6000).toISOString(), fin_le: new Date(now + 6000 + duree * 1000).toISOString(), stop_par: null, close_le: null });
     return { ok: true, numero }; },
   b_repondre({ p_code, p_joueur, p_numero, p_reponses, p_stop }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
     const j = String(p_joueur || "").slice(0, 24), moi = db.bac_membres.find(x => x.salon === m.salon && x.joueur === j); if (!moi) return { ok: false, raison: "pas_membre" };
@@ -261,14 +261,25 @@ const F = {
     if (s.hote !== String(p_joueur || "").slice(0, 24)) return { ok: false, raison: "pas_hote" };
     const m = bacDerniere(s.code); if (!m || !["vote", "a_clore"].includes(bacPhase(m))) return { ok: false, raison: "rien_a_clore" };
     bacCloturer(m); return { ok: true }; },
+  b_reglages({ p_code, p_joueur, p_theme, p_actif, p_duree }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
+    const j = String(p_joueur || "").slice(0, 24); if (!db.bac_membres.some(x => x.salon === s.code && x.joueur === j)) return { ok: false, raison: "pas_membre" };
+    if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
+    let themes = s.themes.slice(), duree = s.duree_s;
+    if (p_theme != null) {
+      if (String(p_theme).trim() === "") themes = [];
+      else { const th = String(p_theme).replace(/[^a-z0-9_]/g, "").slice(0, 24); if (!th) return { ok: false, raison: "theme" };
+        themes = themes.filter(x => x !== th);
+        if (p_actif == null || p_actif) { if (themes.length >= 60) return { ok: false, raison: "trop_de_themes" }; themes.push(th); } } }
+    if (p_duree != null) { if (s.hote !== j) return { ok: false, raison: "pas_hote" }; if (![60, 90, 120].includes(p_duree)) return { ok: false, raison: "duree" }; duree = p_duree; }
+    s.themes = themes; s.duree_s = duree; return { ok: true, reglages: { themes: themes.slice(), duree } }; },
   b_etat({ p_code, p_joueur }) { const s = bacSalon(p_code); if (!s) return { existe: false };
     const now = maintenant(), j = String(p_joueur || "").slice(0, 24), ms = db.bac_membres.filter(x => x.salon === s.code).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || a.pseudo.localeCompare(b.pseudo));
     const moi = ms.find(x => x.joueur === j); if (moi) moi.vu_le = now.toISOString();
     const m = bacDerniere(s.code); let manche = null;
     if (m) { let ph = bacPhase(m); if (ph === "a_clore" || (ph === "vote" && bacVoteFini(m))) { bacCloturer(m); ph = "terminee"; }
-      manche = { numero: m.numero, phase: ph, demarre_le: m.demarre_le, fin_le: m.fin_le, duree_s: m.duree_s, je_participe: !!moi && t(moi.rejoint_le) <= t(m.lancee_le), nb_categories: m.categories.length };
+      manche = { numero: m.numero, phase: ph, demarre_le: m.demarre_le, fin_le: m.fin_le, duree_s: m.duree_s, je_participe: !!moi && t(moi.rejoint_le) <= t(m.lancee_le), nb_categories: m.categories.length, lettre: m.lettre };
       if (ph !== "compte_a_rebours") { const mb = ms.find(x => x.joueur === m.stop_par), r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === j);
-        Object.assign(manche, { lettre: m.lettre, categories: m.categories, stop_par: mb ? mb.pseudo : null, mes_reponses: r ? r.reponses : null, copies_rendues: db.bac_reponses.filter(x => x.manche === m.id).length }); }
+        Object.assign(manche, { categories: m.categories, stop_par: mb ? mb.pseudo : null, mes_reponses: r ? r.reponses : null, copies_rendues: db.bac_reponses.filter(x => x.manche === m.id).length }); }
       if (ph === "vote") { const cs = bacCopies(m), rs = db.bac_reponses.filter(r => r.manche === m.id); // notation anonyme
         manche.votants = ms.filter(mb => rs.some(r => r.joueur === mb.joueur)).map(mb => ({ pseudo: mb.pseudo, moi: mb.joueur === j, pret: rs.find(r => r.joueur === mb.joueur).pret }));
         const mes = cs.filter(c => c.joueur === j).sort((a, b) => a.cat - b.cat);
@@ -287,7 +298,7 @@ const F = {
       for (const mm of closes) { const rs = db.bac_reponses.filter(r => r.manche === mm.id), r = rs.find(x => x.joueur === mb.joueur); if (!r || r.total == null) continue;
         points += r.total; manches++; if (r.total > 0 && r.total === Math.max(...rs.map(x => x.total || 0))) victoires++; }
       return { pseudo: mb.pseudo, moi: mb.joueur === j, points, manches, victoires }; }).sort((a, b) => b.points - a.points || b.victoires - a.victoires || a.pseudo.localeCompare(b.pseudo));
-    return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j,
+    return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j, reglages: { themes: s.themes.slice(), duree: s.duree_s },
       membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000 })), manche,
       manches_jouees: closes.length, lettres_jouees: db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero).map(x => x.lettre).join(""),
       categories_jouees: [...new Set(db.bac_manches.filter(x => x.salon === s.code).flatMap(x => x.categories.map(c => c.id)))], general }; },

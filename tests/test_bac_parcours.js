@@ -75,12 +75,27 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pa.waitForFunction(() => /3\/6 joueurs/.test(document.querySelector("#ecran-bac").innerText));
     ok(/Bob/i.test(await texte(pa)) && /Chloé/i.test(await texte(pa)) && !(await pa.locator("#bac-lancer").isDisabled()), "l'hôte voit les 3 joueurs, le lancement devient possible");
 
-    console.log("3. Réglages de l'hôte et lancement");
-    await pa.click("#bac-reglages summary");
-    ok((await pa.locator("#bac-choix-themes button").count()) === BANQUE.themes.length + 1, "réglages : un bouton par thème, plus « Tout mélanger »");
-    await pa.click('#bac-choix-themes [data-theme="classique"]'); await pa.click('#bac-choix-duree [data-duree="60"]');
-    ok(/Thèmes : Les classiques · 60 secondes/.test(await texte(pa)) && await pa.locator("#bac-reglages").evaluate(e => e.open), "thème « Les classiques » et 60 secondes choisis, le panneau reste ouvert");
+    console.log("3. Thèmes choisis ensemble, durée réglée par l'hôte, lancement");
+    const resume = (page) => page.locator("#bac-resume").innerText(), attendreResume = (page, motif) => page.waitForFunction((m) => new RegExp(m).test(document.querySelector("#bac-resume").innerText), motif, { timeout: 6000 });
+    ok(await pa.locator("#bac-reglages").evaluate(e => e.open) && await pb.locator("#bac-reglages").evaluate(e => e.open) && await pc.locator("#bac-reglages").evaluate(e => e.open), "avant la première manche, les thèmes sont affichés d'office chez l'hôte comme chez les invités");
+    ok((await pa.locator("#bac-choix-themes button").count()) === BANQUE.themes.length + 1 && (await pb.locator("#bac-choix-themes button").count()) === BANQUE.themes.length + 1, "un bouton par thème, plus « Tout mélanger », pour tous les joueurs");
+    ok(/tout mélangé \(42 thèmes\) · 90 secondes/.test(await resume(pb)) && (await pb.locator("#bac-choix-duree").count()) === 0 && /90 secondes, réglées par Alice/.test(await texte(pb)), "invité : il voit les réglages en cours, mais pas les boutons de durée");
+    await pa.click('#bac-choix-themes [data-theme="classique"]'); await attendreResume(pa, "Les classiques");
+    await attendreResume(pb, "Les classiques"); await attendreResume(pc, "Les classiques");
+    ok(await pb.locator('#bac-choix-themes [data-theme="classique"]').evaluate(e => e.classList.contains("on")), "l'hôte coche « Les classiques » : les invités le voient coché sans rien faire");
+    await pb.click('#bac-choix-themes [data-theme="insolite"]'); await attendreResume(pb, "Les classiques, Insolite"); await attendreResume(pa, "Les classiques, Insolite");
+    ok(await pa.locator('#bac-choix-themes [data-theme="insolite"]').evaluate(e => e.classList.contains("on")), "un invité coche « Insolite » : l'hôte le voit, la liste est commune");
+    await attendreResume(pc, "Insolite"); await pc.click('#bac-choix-themes [data-theme="insolite"]'); await attendreResume(pc, "Les classiques ·"); await attendreResume(pa, "Les classiques ·");
+    ok(JSON.stringify((await db()).bac_salons[0].themes) === '["classique"]', "un autre joueur le décoche : il ne reste que « Les classiques » dans le salon");
+    const jBob = (await db()).bac_membres.find(x => x.pseudo === "Bob").joueur;
+    const refusDuree = await rpc("b_reglages", { p_code: CODE, p_joueur: jBob, p_theme: null, p_actif: null, p_duree: 120 }), refusIntrus = await rpc("b_reglages", { p_code: CODE, p_joueur: "espion-123", p_theme: "cinema", p_actif: true, p_duree: null });
+    const refusTheme = await rpc("b_reglages", { p_code: CODE, p_joueur: jBob, p_theme: "<É !>", p_actif: true, p_duree: null }), refusValeur = await rpc("b_reglages", { p_code: CODE, p_joueur: (await db()).bac_salons[0].hote, p_theme: null, p_actif: null, p_duree: 45 });
+    ok(refusDuree.raison === "pas_hote" && refusIntrus.raison === "pas_membre" && refusTheme.raison === "theme" && refusValeur.raison === "duree" && (await db()).bac_salons[0].duree_s === 90 && (await db()).bac_salons[0].themes.length === 1,
+      "serveur : un invité ne règle pas la durée, un inconnu ne touche à rien, un thème ou une durée invalide est refusé");
+    await pa.click('#bac-choix-duree [data-duree="60"]'); await attendreResume(pa, "60 secondes"); await attendreResume(pb, "60 secondes");
+    ok(/Thèmes : Les classiques · 60 secondes/.test(await resume(pa)) && /Thèmes : Les classiques · 60 secondes/.test(await resume(pb)) && await pa.locator("#bac-reglages").evaluate(e => e.open), "l'hôte passe à 60 secondes : tout le monde le voit, le panneau reste ouvert");
     await pa.screenshot({ path: path.join(CAPT, "bac_2_salon_hote.png"), fullPage: true });
+    await pb.screenshot({ path: path.join(CAPT, "bac_2_salon_invite.png"), fullPage: true });
     await pa.click("#bac-lancer"); await pa.waitForSelector("#bac-compte");
     await fetch(`${BASE}/__test/bac_lettre?code=${CODE}&lettre=B`);
     const tire = (await db()).bac_manches[0];
@@ -88,10 +103,20 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     // Pour la suite, la lettre et les catégories sont imposées : la partie jouée est une vraie partie, avec de vrais mots.
     await fetch(`${BASE}/__test/bac_categories?code=${CODE}&ids=couleur,ville_france,vetement,qualite_defaut,transport`);
     const m1 = (await db()).bac_manches[0];
-    await pb.waitForSelector("#bac-compte"); await pc.waitForSelector("#bac-compte");
-    ok(await pb.locator("#nav-bas").isHidden() && !/B\b.*catégories vont/.test(await texte(pb)), "compte à rebours commun : la lettre n'est pas encore montrée, la barre du bas s'efface");
+    await pb.waitForSelector("#bac-roulette"); await pc.waitForSelector("#bac-roulette");
+    ok(await pb.locator("#nav-bas").isHidden() && (await pb.locator(".roul-cases i").count()) === BANQUE.lettres.length && (await pb.locator(".roul-cases i.grise").count()) === 0
+      && (await pb.locator(".roul-lettre.pose").count()) === 0 && !/lettre B/i.test(await texte(pb)), `tirage de la lettre : les ${BANQUE.lettres.length} lettres défilent, aucune n'est barrée, la lettre tirée n'est pas encore annoncée, la barre du bas s'efface`);
+    const vues = new Set(); for (let i = 0; i < 12; i++) { vues.add((await pb.locator("#bac-roulette-lettre").innerText()).trim()); await pb.waitForTimeout(60); }
+    ok(vues.size >= 3, `la lumière court de lettre en lettre (${[...vues].join(" ")})`);
+    await pb.screenshot({ path: path.join(CAPT, "bac_2b_tirage.png"), fullPage: true });
     const e0 = await rpc("b_etat", { p_code: CODE, p_joueur: "espion" });
-    ok(e0.manche.phase === "compte_a_rebours" && e0.manche.lettre === undefined && e0.manche.categories === undefined, "pendant le compte à rebours, le serveur n'envoie ni la lettre ni les catégories");
+    ok(e0.manche.phase === "compte_a_rebours" && e0.manche.lettre === "B" && e0.manche.categories === undefined && e0.manche.mes_reponses === undefined, "pendant le tirage, le serveur donne la lettre (pour l'animation) mais pas les catégories");
+    const poses = await Promise.all([pa, pb, pc].map(async p => { await p.waitForSelector(".roul-lettre.pose", { timeout: 8000 }); return Date.now(); }));
+    const grandes = await Promise.all([pa, pb, pc].map(p => p.locator("#bac-roulette-lettre").innerText()));
+    ok(grandes.every(x => x.trim() === "B") && (await pb.locator('.roul-cases i.tiree').getAttribute("data-l")) === "B" && /C'est la lettre B/.test(await texte(pb)) && (await pb.locator("#bac-r0").count()) === 0,
+      "la lumière s'arrête sur la case B chez les 3 joueurs, la lettre se pose en grand avant le départ");
+    ok(Math.max(...poses) - Math.min(...poses) < 1000, `les 3 téléphones s'arrêtent au même moment (écart ${Math.max(...poses) - Math.min(...poses)} ms)`);
+    await pb.screenshot({ path: path.join(CAPT, "bac_2c_lettre_tiree.png"), fullPage: true });
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#bac-r0", { timeout: 9000 })));
     ok((await pa.locator("#bac-lettre").innerText()).trim() === "B" && (await pa.locator(".bac-cat").allInnerTexts()).join("|") === m1.categories.map(c => c.nom).join("|"), "la lettre et les 5 catégories s'affichent chez tout le monde au même moment");
 
@@ -181,11 +206,16 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
 
     console.log("7. Manche 2 : retardataire, temps écoulé, clôture par l'hôte");
     if (!(await pa.locator("#bac-reglages").evaluate(e => e.open))) await pa.click("#bac-reglages summary");
+    ok(!(await pc.locator("#bac-reglages").evaluate(e => e.open)) && /Thèmes : Les classiques · 60 secondes/.test(await pc.locator("#bac-resume").innerText()), "après une manche, la liste des thèmes est repliée ; le résumé reste visible");
     await pa.click('#bac-choix-themes [data-theme=""]');
-    ok(/tout mélangé \(42 thèmes\)/.test(await texte(pa)), "retour à « Tout mélanger »");
+    await pa.waitForFunction(() => /tout mélangé \(42 thèmes\)/.test(document.querySelector("#bac-resume").innerText));
+    ok(/tout mélangé \(42 thèmes\)/.test(await texte(pa)) && (await db()).bac_salons[0].themes.length === 0, "retour à « Tout mélanger »");
     await pa.click("#bac-lancer"); await pa.waitForSelector("#bac-compte");
     const m2 = (await db()).bac_manches[1];
     ok(m2.lettre !== "B" && m2.categories.every(c => !m1.categories.some(x => x.id === c.id)), `manche 2 : autre lettre (${m2.lettre}), 5 nouvelles catégories`);
+    ok((await pa.locator(".roul-cases i.grise").count()) === 1 && (await pa.locator(".roul-cases i.grise").getAttribute("data-l")) === "B" && /déjà tombées dans ce salon/.test(await texte(pa)), "tirage de la manche 2 : la lettre B, déjà tombée, est barrée");
+    await pa.waitForSelector(".roul-lettre.pose", { timeout: 8000 });
+    ok((await pa.locator("#bac-roulette-lettre").innerText()).trim() === m2.lettre && (await pa.locator(".roul-cases i.tiree").getAttribute("data-l")) === m2.lettre, `la roulette s'arrête sur ${m2.lettre}`);
     const { page: pd } = await nouveau();
     await pd.goto(`${BASE}/?bac=${CODE}`); await pd.waitForSelector("#bac-form-rejoindre");
     await pd.fill("#bac-champ-pseudo", "Dan"); await pd.click("#bac-form-rejoindre button[type=submit]");
@@ -197,6 +227,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=600`);
     await pa.waitForSelector("#bac-clore", { timeout: 12000 });
     ok(await pa.locator("#bac-r0").count() === 0 && /Aaa/i.test(await texte(pa)), "temps écoulé : les copies sont ramassées telles quelles, le vote s'ouvre");
+    await pd.waitForFunction(() => /Tu regardes cette manche/.test(document.querySelector("#ecran-bac").innerText), null, { timeout: 5000 }).catch(() => {});
     ok(/Tu regardes cette manche/.test(await texte(pd)) && (await pd.locator(".bac-notes").count()) === 0, "le retardataire regarde les réponses sans noter");
     await pa.click("#bac-clore"); ok(/Confirmer/.test(await pa.locator("#bac-clore").innerText()), "clôture par l'hôte : confirmation demandée");
     await pa.click("#bac-clore"); await pa.waitForSelector("#bac-lancer");
@@ -215,13 +246,27 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(/Ton dernier salon : Les cousins/.test(await pb.locator("#jeu-bac").innerText()), "second retour : onglet Jeux, la carte rappelle le dernier salon");
 
     console.log("9. Entraînement solo");
-    await pb.click("#jeu-bac-btn"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-r0");
+    await pb.click("#jeu-bac-btn"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-roulette");
+    ok((await pb.locator("#bac-r0").count()) === 0 && (await pb.locator(".roul-cases i.grise").count()) === 0 && (await pb.locator("#bac-choix-themes").count()) === 0 && await pb.locator("#nav-bas").isHidden(), "solo : la lettre est tirée à la roulette avant le chrono, sans thème à choisir");
+    await pb.waitForSelector(".roul-lettre.pose"); const lr = (await pb.locator("#bac-roulette-lettre").innerText()).trim();
+    await pb.waitForSelector("#bac-r0");
     const ls = (await pb.locator("#bac-lettre").innerText()).trim();
-    ok(/^[A-Z]$/.test(ls) && /J'ai fini/.test(await pb.locator("#bac-stop").innerText()) && await pb.locator("#nav-bas").isHidden(), "solo : une lettre, 5 catégories, 60 secondes");
+    ok(/^[A-Z]$/.test(ls) && ls === lr && /J'ai fini/.test(await pb.locator("#bac-stop").innerText()) && Number(await pb.locator("#bac-reste").innerText()) >= 58, "solo : la lettre de la roulette, 5 catégories, 60 secondes qui ne partent qu'après le tirage");
     await remplir(pb, [ls + "aa", ls + "bb", "", "zzz" + (ls === "Z" ? "" : ""), ls + "cc"]);
     await pb.click("#bac-stop"); await pb.waitForSelector("#bac-rejouer");
     ok(new RegExp(`${ls === "Z" ? 4 : 3}/5 avec la lettre ${ls}`).test(await texte(pb)) && /personne ne valide/.test(await texte(pb)), "solo : score = réponses qui commencent par la lettre, sans validation");
     await pb.screenshot({ path: path.join(CAPT, "bac_6_solo.png"), fullPage: true });
+    const tirees = [ls];
+    for (let i = 0; i < 3; i++) { // on rejoue : la lettre change à chaque partie, les précédentes sont barrées (même si la partie est abandonnée)
+      if (i === 1) { await pb.goBack(); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); } else await pb.click("#bac-rejouer");
+      await pb.waitForSelector("#bac-roulette");
+      const barrees = await pb.locator(".roul-cases i.grise").evaluateAll(xs => xs.map(x => x.dataset.l).join(""));
+      await pb.waitForSelector(".roul-lettre.pose"); const l = (await pb.locator("#bac-roulette-lettre").innerText()).trim();
+      ok(!tirees.includes(l) && barrees === tirees.slice().sort().join(""), `solo, partie ${i + 2} : lettres barrées ${barrees}, nouvelle lettre ${l}`);
+      tirees.push(l);
+      if (i === 0) continue; // partie abandonnée pendant le tirage : on revient à l'accueil du petit bac au tour suivant
+      await pb.waitForSelector("#bac-r0"); await pb.click("#bac-stop"); await pb.waitForSelector("#bac-rejouer");
+    }
 
     console.log("10. Mesures du test non contaminées");
     const d5 = await db();

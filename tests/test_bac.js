@@ -66,21 +66,30 @@ ok(m2.categories.length === 5, "quand tout a été joué, le tirage continue");
 ok(BAC.tirerManche({ themes: ["inconnu"], rnd }).categories.length === 5, "thème inconnu : on tire dans toute la banque");
 const lettres = new Set(); for (let i = 0; i < 300; i++) lettres.add(BAC.tirerLettre("ABC", "AB", rnd));
 ok(lettres.size === 1 && lettres.has("C") && BAC.tirerLettre("AB", "AB", rnd) !== "" && BAC.tirerLettre("", "", rnd) === "", "solo : la lettre évite celles déjà jouées, puis reprend");
+ok(BAC.tourDeLettres("") === "" && BAC.tourDeLettres("ABC") === "ABC" && BAC.tourDeLettres("ABCA") === "A" && BAC.tourDeLettres("ABCAB") === "AB" && BAC.tourDeLettres("ABB") === "B", "tour de lettres : il repart quand une lettre revient");
+const apres = new Set(); for (let i = 0; i < 300; i++) apres.add(BAC.tirerLettre("ABC", "ABC", rnd));
+ok(apres.size === 2 && !apres.has("C"), "toutes les lettres sont passées : un nouveau tour commence, sans reprendre la dernière");
+const tourB = new Set(); for (let i = 0; i < 300; i++) tourB.add(BAC.tirerLettre("ABC", "ABCA", rnd));
+ok(tourB.size === 2 && !tourB.has("A") && BAC.tirerLettre("A", "A", rnd) === "A", "dans le nouveau tour, la lettre déjà retombée est évitée ; une seule lettre possible : elle revient");
+// Une longue suite de tirages : jamais deux fois la même lettre de suite, et chaque tour passe par toutes les lettres.
+let suite = ""; for (let i = 0; i < 400; i++) suite += BAC.tirerLettre(B.lettres, BAC.tourDeLettres(suite), rnd);
+let repetition = false; for (let i = 1; i < suite.length; i++) if (suite[i] === suite[i - 1]) repetition = true;
+ok(!repetition && new Set(suite.slice(0, B.lettres.length)).size === B.lettres.length, `400 tirages : aucune lettre deux fois de suite, les ${B.lettres.length} premières toutes différentes`);
 
 console.log("4. Mémoire locale");
 const vide = BAC.lire("p1");
-ok(vide.salons.length === 0 && vide.themes.length === 0 && vide.duree === BAC.DUREE_DEFAUT && vide.solo.parties === 0 && vide.solo.meilleur === null, "état de départ : aucun salon, tous les thèmes, 90 secondes");
+ok(vide.salons.length === 0 && vide.solo.parties === 0 && vide.solo.meilleur === null && vide.solo.lettres === "", "état de départ : aucun salon, aucune partie solo");
 for (let i = 0; i < 10; i++) BAC.memoriserSalon("p1", { code: "CODE" + i, titre: "Salon " + i });
 BAC.memoriserSalon("p1", { code: "CODE5", titre: "Salon cinq" });
 const e1 = BAC.lire("p1");
 ok(e1.salons.length === 8 && e1.salons[0].code === "CODE5" && e1.salons[0].titre === "Salon cinq" && e1.salons.filter(s => s.code === "CODE5").length === 1, "salons : le dernier ouvert en tête, 8 au plus, sans doublon");
 BAC.oublierSalon("p1", "CODE5"); ok(!BAC.lire("p1").salons.some(s => s.code === "CODE5"), "un salon introuvable est oublié");
-BAC.reglages("p1", { themes: ["cinema", "foot"], duree: 120 }); BAC.reglages("p1", { duree: 45 });
-ok(JSON.stringify(BAC.lire("p1").themes) === '["cinema","foot"]' && BAC.lire("p1").duree === 120, "réglages de l'hôte gardés ; une durée inconnue est ignorée");
-const s1 = BAC.enregistrerSolo("p1", { score: 3, lettre: "B", ids: ["film"] }), s2 = BAC.enregistrerSolo("p1", { score: 2, lettre: "C", ids: ["acteur"] });
+BAC.noterLettreSolo("p1", "B"); const s1 = BAC.enregistrerSolo("p1", { score: 3, lettre: "B", ids: ["film"] });
+BAC.noterLettreSolo("p1", "C"); const s2 = BAC.enregistrerSolo("p1", { score: 2, lettre: "C", ids: ["acteur"] });
 ok(s1.record && !s2.record && BAC.lire("p1").solo.parties === 2 && BAC.lire("p1").solo.meilleur === 3 && BAC.lire("p1").solo.lettres === "BC", "solo : parties, meilleur score et lettres jouées");
+ok(BAC.noterLettreSolo("p1", "D") === "BCD" && BAC.lire("p1").solo.parties === 2 && BAC.noterLettreSolo("p1", "B") === "B", "solo : la lettre est notée dès le tirage (partie abandonnée comprise) ; une lettre qui revient ouvre un nouveau tour");
 ok(BAC.lire("p2").salons.length === 0 && BAC.lire("p2").solo.parties === 0, "un autre profil ne voit rien de tout cela");
-memoire["quotidien_bac_p3"] = "{pas du json"; ok(BAC.lire("p3").duree === BAC.DUREE_DEFAUT, "contenu illisible : on repart de zéro");
+memoire["quotidien_bac_p3"] = "{pas du json"; ok(BAC.lire("p3").salons.length === 0 && BAC.lire("p3").solo.lettres === "", "contenu illisible : on repart de zéro");
 memoire["quotidien_bac_p3"] = '[1,2]'; ok(BAC.lire("p3").salons.length === 0, "contenu inattendu : on repart de zéro");
 
 console.log("5. Séparation avec le reste du jeu");

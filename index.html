@@ -759,6 +759,102 @@
   .etape .av-objet .avatar-svg { flex: none; }
   @media (max-width: 350px) { .av-onglets { gap: 4px; } .av-onglets button { font-size: 11.5px; } .xp-rang { gap: 10px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
+  /* ---------- Amis ---------- */
+  .mode-badge.amis { background: #ffb3d1; box-shadow: 0 2px 0 #c96a92; }
+  .amis-liste { list-style: none; margin: 6px 0 0; padding: 0; }
+  .amis-liste li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e8e0d0; }
+  .amis-liste li:last-child { border-bottom: 0; }
+  .amis-liste .nom { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .amis-liste .nom b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .amis-liste .nom small { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .amis-liste li.hors .nom b { color: var(--ink-soft); }
+  .amis-liste .btn { flex: none; min-height: 44px; padding: 8px 14px; margin-bottom: 0; }
+  .amis-liste .lien-texte { flex: none; min-height: 44px; padding: 8px 4px; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .amis-liste .tag { flex: none; }
+  .amis-liste li { flex-wrap: wrap; }
+  .amis-choix { flex: 1 1 100%; background: #f4efe2; border-radius: var(--r-s); padding: 10px; margin-top: 2px; }
+  .amis-choix p { margin: 0 0 8px; font-weight: 800; color: var(--ink); }
+  .amis-choix .rang-jeux { display: flex; flex-direction: column; gap: 6px; } .amis-choix .rang-jeux .btn { width: 100%; }
+  .a-prevenir { border: 2px solid var(--c1e); } .a-prevenir p { margin: 0 0 10px; }
+  .amis-choix .lien-texte { display: block; margin: 4px auto 0; min-height: 44px; padding: 8px 4px; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .pastille { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #cfc8de; }
+  .pastille.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(54,199,106,.28); }
+  .bande-amis { display: flex; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 10px 10px 14px; margin: 0 0 4px; box-shadow: 0 4px 0 var(--plate-edge); font-weight: 800; font-size: 14px; }
+  .bande-amis > span { flex: 1; min-width: 0; } .bande-amis .btn { flex: none; min-height: 44px; padding-left: 16px; padding-right: 16px; margin-bottom: 0; }
+  .invitation { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(460px, calc(100vw - 16px)); z-index: 30;
+    display: flex; align-items: center; gap: 8px; background: var(--cream); color: var(--ink); border-radius: var(--r-l); padding: 10px 8px 10px 12px;
+    box-shadow: 0 5px 0 var(--cream-edge), 0 12px 32px rgba(0,0,0,.5); }
+  .invitation .ico { font-size: 26px; flex: none; }
+  .invitation p { flex: 1; min-width: 0; margin: 0; font-weight: 800; font-size: 14px; line-height: 1.25; }
+  .invitation .btn { flex: none; min-height: 44px; padding: 8px 14px; margin-bottom: 0; }
+  .invitation .icon-btn { background: #ece5ff; color: var(--ink); box-shadow: none; font-size: 16px; }
+
+  /* ---------- Petits chevaux ---------- */
+  .mode-badge.chevaux { background: #7fe0c8; box-shadow: 0 2px 0 #36a288; }
+  .carte-jeu.menthe { --accent: #7fe0c8; --accent-e: #36a288; }
+  .ch-joueur.p0, .ch-pion.p0, .ch-de.p0, .ch-puce.p0 { --coul: #ff8585; --coul-e: #c94a4a; }
+  .ch-joueur.p1, .ch-pion.p1, .ch-de.p1, .ch-puce.p1 { --coul: var(--c1); --coul-e: var(--c1e); }
+  .ch-joueur.p2, .ch-pion.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
+  .ch-joueur.p3, .ch-pion.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
+  .ch-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
+  .ch-entete .mode-badge { margin-bottom: 0; } .ch-entete .lien-discret { padding: 6px 2px; text-align: right; min-height: 44px; }
+  .ch-entete-actions { display: flex; align-items: center; gap: 16px; flex: none; }
+  .ch-bulle { position: absolute; right: 2px; top: -16px; z-index: 3; font-size: 24px; line-height: 1; background: #fff; border-radius: 999px; padding: 4px 6px; box-shadow: 0 2px 0 rgba(0, 0, 0, .28); pointer-events: none; }
+  .ch-bulle.neuf { animation: ch-bulle .35s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes ch-bulle { from { transform: scale(.2) translateY(12px); opacity: 0; } }
+  .ch-reactions { display: flex; gap: 6px; margin-top: 10px; }
+  .ch-reactions button { flex: 1; min-width: 0; min-height: 44px; font-size: 22px; line-height: 1; padding: 0; background: var(--plate); border: 0; border-radius: var(--r-s); box-shadow: 0 3px 0 var(--plate-edge); cursor: pointer; }
+  .ch-reactions button:disabled { opacity: .45; }
+  .ch-reactions button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--plate-edge); }
+  .ch-joueurs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .ch-joueur { position: relative; min-width: 0; background: var(--plate); color: #fff; border-radius: var(--r-s); padding: 5px 8px 6px; border-bottom: 4px solid var(--coul); transition: background-color .15s; }
+  .ch-joueur b { display: block; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-joueur small { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-joueur.actif { background: var(--coul); color: var(--ink); border-bottom-color: var(--coul-e); } .ch-joueur.actif small { color: var(--ink); }
+  .ch-joueur.absent b { opacity: .6; }
+  .ch-plateau { position: relative; width: 100%; aspect-ratio: 1; background: var(--plate); border-radius: var(--r-l); padding: 6px; box-shadow: inset 0 3px 10px rgba(0,0,0,.45), 0 5px 0 var(--plate-edge); }
+  .ch-plateau svg { display: block; width: 100%; height: 100%; }
+  .ch-plateau .fond { fill: var(--cream); } .ch-plateau .case { fill: #fff; stroke: #dccaa6; stroke-width: .05; }
+  .ch-plateau .f0 { fill: #ff8585; } .ch-plateau .f1 { fill: var(--c1); } .ch-plateau .f2 { fill: var(--c0); } .ch-plateau .f3 { fill: var(--c2); }
+  .ch-plateau .box { stroke: rgba(34,24,79,.3); stroke-width: .07; fill-opacity: .45; } .ch-plateau .tri { stroke: var(--cream); stroke-width: .06; }
+  .ch-plateau .etoile { fill: #d8c8a2; } .ch-plateau .etoile.dep { fill: rgba(34,24,79,.4); }
+  #ch-pions { position: absolute; inset: 6px; }
+  .ch-pion { position: absolute; width: 6.2%; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--ink); background: var(--coul); color: var(--ink);
+    font-size: clamp(10px, 3.4vw, 16px); line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.4); z-index: 1;
+    transition: left .11s linear, top .11s linear, width .15s; -webkit-tap-highlight-color: transparent; }
+  .ch-pion:disabled { color: var(--ink); opacity: 1; }
+  .ch-pion.petit { width: 4.6%; font-size: clamp(8px, 2.5vw, 12px); border-width: 1.5px; }
+  .ch-pion.bouge { z-index: 4; box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .ch-pion.jouable { z-index: 3; cursor: pointer; animation: ch-appel .9s ease-in-out infinite; }
+  .ch-pion.jouable::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; } /* zone tactile élargie */
+  @keyframes ch-appel { 0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); } 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); } }
+  .ch-zone { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--plate); border-radius: var(--r-l); padding: 10px 12px; box-shadow: 0 4px 0 var(--plate-edge); }
+  .ch-info { flex: 1; min-width: 0; } #ch-msg { margin: 0; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; min-height: 39px; display: flex; align-items: center; }
+  .ch-de { flex: none; width: 64px; height: 64px; padding: 12px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 5px 0 #b4a9df, inset 0 0 0 4px var(--coul, #ddd);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; -webkit-tap-highlight-color: transparent; }
+  .ch-de:disabled { opacity: 1; } .ch-de i { border-radius: 50%; } .ch-de i.pt { background: var(--ink); }
+  .ch-de-txt { grid-column: 1 / -1; grid-row: 1 / -1; align-self: center; font-family: var(--title); font-weight: 700; font-size: 13px; color: var(--ink); }
+  .ch-de.a-toi:not(:disabled) { cursor: pointer; animation: ch-de-appel .9s ease-in-out infinite; }
+  .ch-de.roule { animation: ch-roule .28s linear infinite; }
+  @keyframes ch-de-appel { 50% { transform: scale(1.08) rotate(-4deg); } }
+  @keyframes ch-roule { 25% { transform: rotate(12deg) translateY(-3px); } 75% { transform: rotate(-12deg) translateY(2px); } }
+  .ch-temps { height: 8px; border-radius: var(--pill); background: rgba(255,255,255,.16); overflow: hidden; margin-top: 6px; }
+  .ch-temps i { display: block; height: 100%; background: var(--c1); border-radius: var(--pill); transition: width .25s linear; } .ch-temps.urgent i { background: #ff8a8a; }
+  .ch-choix { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+  .ch-choix .btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 15px; }
+  .ch-puce { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--coul); border: 2px solid var(--ink); vertical-align: -2px; }
+  .ch-tchat { margin-top: 12px; }
+  .ch-tchat-liste { max-height: 132px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 2px solid #d6cdf5; border-radius: var(--r-s); padding: 8px 10px; }
+  .ch-tchat-liste p { margin: 0 0 4px; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .ch-tchat-liste p:last-child { margin-bottom: 0; } .ch-tchat-liste p.vide { color: var(--ink-soft); } .ch-tchat-liste b { font-weight: 800; }
+  .ch-tchat-form { display: flex; gap: 6px; margin-top: 6px; align-items: flex-start; }
+  .ch-tchat-form .champ { flex: 1; min-width: 0; } .ch-tchat-form .btn { flex: none; padding: 10px 14px; }
+  .ch-tchat-note { margin: 6px 0 0; } .ch-tchat-note.err { color: #c0392b; }
+  .ch-tchat:not(.panel) .ch-tchat-note { color: #cfc8ee; } .ch-tchat:not(.panel) .ch-tchat-note.err { color: #ffb3ab; }   /* sous le plateau : fond sombre */
+  .ch-dit { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 6; margin: 0; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 8px 12px; font-size: 14px; font-weight: 600;
+    line-height: 1.3; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); pointer-events: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ch-dit b { font-weight: 800; } .ch-dit.neuf { animation: ch-bulle .3s cubic-bezier(.2, 1.4, .4, 1); }
+  @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit { animation: none !important; transition: none; } }
 </style>
 </head>
 <body>
@@ -803,6 +899,8 @@
   <section id="ecran-defi" class="ecran hidden" aria-label="Défi express"></section>
   <section id="ecran-defi-jeu" class="ecran hidden" aria-label="Défi express, partie en cours"></section>
   <section id="ecran-bac" class="ecran hidden" aria-label="Petit bac"></section>
+  <section id="ecran-chevaux" class="ecran hidden" aria-label="Petits chevaux"></section>
+  <section id="ecran-amis" class="ecran hidden" aria-label="Mes amis"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -881,6 +979,7 @@
 </main>
 
 <div class="cta-collant" id="cta-collant" aria-hidden="true"></div>
+<div class="invitation hidden" id="invitation" role="alert"></div>
 <nav class="nav-bas hidden" id="nav-bas" aria-label="Navigation">
   <button data-ecran="accueil"><span class="ico">🏠</span>Accueil</button>
   <button data-ecran="jeu"><span class="ico">🧩</span>Quotidien</button>
@@ -950,7 +1049,7 @@
 <dialog id="dlg-son" aria-labelledby="son-titre"><div class="dlg">
   <h2 id="son-titre">Son</h2>
   <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="musique"><span class="ico" aria-hidden="true">🎵</span><span class="txt"><b>Musique d'ambiance</b><small>Calme dans les menus, plus rapide pendant le Défi express.</small></span><span class="bascule" aria-hidden="true"></span></button>
-  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé et chevaux.</small></span><span class="bascule" aria-hidden="true"></span></button>
   <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -966,6 +1065,8 @@
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Ton pseudo apparaît à côté de tes réponses aux résultats. Quand tu contestes ou accordes une réponse, les autres joueurs voient seulement combien de joueurs l'ont fait, pas qui. N'écris rien de personnel dans tes réponses.</p>
+  <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
+  <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
   <p><strong>Ton personnage :</strong> son apparence reste dans ton navigateur, elle n'est pas envoyée. Le pseudo que tu lui donnes n'est montré qu'aux joueurs des groupes et des salons que tu rejoins.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
@@ -987,6 +1088,7 @@
 <script src="expression.js"></script>
 <script src="bac_banque.js"></script>
 <script src="bac.js"></script>
+<script src="chevaux.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -1027,6 +1129,14 @@
   const invParam = (params.get("inv") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
   const bacParam = (params.get("bac") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const defiParam = (params.get("groupe") || params.get("defi") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const chevauxParam = (params.get("chevaux") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux ou un lien d'ami (les invités du testeur).
+  // ?essai=non referme l'essai sur cet appareil.
+  if (params.get("essai") === "non") store.del("quotidien_essai");
+  else if (params.get("essai") != null || chevauxParam || amiParam) store.set("quotidien_essai", 1);
+  const interrupteur = (v) => (v || "tous") === "tous" || (v === "demo" && DEMO) || (v === "essai" && !!store.get("quotidien_essai"));
   const visiteId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   // Identifiant d'appareil : aléatoire, propre à ce navigateur, sans lien avec la personne.
   // Sert uniquement à signaler un lien personnel ouvert depuis plusieurs appareils.
@@ -1134,6 +1244,16 @@
       ouvrirSalon(bacParam);
       return;
     }
+    // Lien d'un salon de petits chevaux ou lien d'ami : même règle, le visiteur ne voit que les petits chevaux et ses amis.
+    if ((chevauxParam || amiParam) && window.QuotidienChevaux && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurChevaux = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Petits chevaux et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ton salon et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis();
+      if (chevauxParam) ouvrirSalonCh(chevauxParam); else ouvrirAmis(amiParam);
+      return;
+    }
     if (defiParam && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true;
       $("chargement").classList.add("hidden");
@@ -1155,12 +1275,15 @@
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
+      demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
-    // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même).
-    let entree = token ? "rappel" : defiParam || bacParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même),
+    // comme le lien d'un salon de petits chevaux et le lien d'ami.
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -1206,7 +1329,9 @@
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
+      demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -1290,9 +1415,10 @@
     if (nom !== "jeu" && typeof cacherCta === "function") cacherCta();
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
     if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
-    ["accueil", "jeu", "jeux", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    if (nom !== "chevaux" && typeof arreterChevaux === "function") arreterChevaux();
+    ["accueil", "jeu", "jeux", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "amis"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé : les écrans des jeux (Défi, entraînement, mot intrus) appartiennent à l'onglet « Jeux ».
-    const onglet = { defi: "jeux", "defi-jeu": "jeux", entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
+    const onglet = { defi: "jeux", "defi-jeu": "jeux", entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux", chevaux: "jeux", amis: "jeux" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
     document.querySelectorAll("#nav-bas button").forEach(b => { const on = b.dataset.ecran === onglet; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     synchroHistorique(nom);
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
@@ -1310,6 +1436,8 @@
     // La mention d'enregistrement n'est affichée que sur l'accueil (et partout pour un visiteur venu seulement pour le
     // Défi, dont le bas de page décrit ce que voient les membres du groupe).
     document.querySelector("footer").classList.toggle("hidden", nom !== "accueil" && !visiteurDefi);
+    // Amis : le bandeau d'invitation suit l'écran (caché pendant une partie), et le rythme des signes de vie aussi.
+    if (typeof rendreInvitation === "function") { rendreInvitation(); planifierPouls(); }
     window.scrollTo(0, 0);
   }
 
@@ -1320,7 +1448,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -1341,9 +1469,10 @@
     else if (!entreeHistorique) { history.pushState({ quotidien: 1 }, "", location.href); entreeHistorique = true; }
   }
   function parentDe(nom) {
+    if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux", chevaux: "jeux", amis: "jeux" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1355,6 +1484,9 @@
     if (ecranCourant === "bac" && mancheBacEnCours()) { synchroHistorique("bac"); toastNav("La manche est en cours : reste jusqu'au STOP."); return; }
     if (ecranCourant === "bac" && (salonOuvert || soloBac)) { ouvrirBac(); return; } // d'un salon ou du solo : retour à l'accueil du petit bac
     if (ecranCourant === "bac" && visiteurBac) { synchroHistorique("bac"); return; }
+    if (ecranCourant === "chevaux" && partieSalonEnCours()) { synchroHistorique("chevaux"); toastNav("Pour quitter la partie, touche « Quitter »."); return; }
+    if (ecranCourant === "chevaux" && (salonCh || partieCh)) { ouvrirChevaux(); return; } // d'un salon ou d'une partie : retour à l'accueil des petits chevaux
+    if (ecranCourant === "chevaux" && visiteurChevaux) { synchroHistorique("chevaux"); return; }
     if (ecranCourant === "jeu" && essaiEnCours) { synchroHistorique("jeu"); return; } // réponse du serveur attendue (grille distante)
     if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden")) { chronoPause(); sauver(); }
     naviguer(parentDe(ecranCourant));
@@ -1554,6 +1686,7 @@
       <span class="mode-badge defi">Groupe${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="g-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} membres · ${g.manches_jouees} manche${g.manches_jouees > 1 ? "s" : ""} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
+      ${htmlAPrevenir(g.code)}
       <div class="panel" style="margin-top:8px"><h2>Membres</h2>
         <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
         <p class="small" style="margin:8px 0 0">● en ligne sur l'écran du groupe · ○ absent</p>
@@ -1561,13 +1694,14 @@
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienGroupe(g.code)}" aria-label="Lien du groupe"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="g-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="g-copie">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
+      ${zoneAmisSalon("g-amis", "defi", g)}
       <div class="panel" id="g-manche">${htmlManche(g)}</div>
       ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map((x) => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires && y.paliers === x.paliers); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${x.victoires} victoire${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
         <p class="small" style="margin:8px 0 0">Points par manche : le premier marque autant de points qu'il y a de joueurs classés, le dernier 1 point. Dans une manche, à égalité de paliers, le plus rapide passe devant. Au général, à égalité de points : le plus de victoires, puis le plus de paliers ; sinon ex æquo.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour au Défi</button></div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     on("g-retour", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirDefi(); });
-    on("g-partager", () => partagerGroupe(g));
+    on("g-partager", () => partagerGroupe(g)); brancherAPrevenir(() => partagerGroupe(g)); monterZoneAmis("g-amis");
     on("g-lancer", async () => { const b = $("g-lancer"); b.disabled = true; try { const r = await API.rpc("g_lancer", { p_code: g.code, p_joueur: joueurDefi() });
       if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 membres.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance les manches." }[r && r.raison] || "Lancement impossible.");
       else journalDefi("manche_lancee", { numero: r.numero }); } catch (e) { toastNav("Connexion impossible."); } dernierEtatGroupe = null; rafraichirGroupe(); });
@@ -2301,12 +2435,13 @@
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       ${codeSalon}
       <p class="sous-ecran" id="bac-compteur" style="margin-top:8px">${g.membres.length}/${g.max_membres} joueurs${partie ? ` · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""} sur ${partie.nb}` : ""}</p>
-      ${suite}${fin}${fin ? classement : ""}${resultats}${fin ? "" : classement}
+      ${htmlAPrevenir(g.code)}${suite}${fin}${fin ? classement : ""}${resultats}${fin ? "" : classement}
       ${lancement}
       ${nb < 2 ? joueurs + reglages : reglages + joueurs}
+      ${zoneAmisSalon("bac-amis", "bac", g)}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>${flottant}`;
     on("bac-retour", retour);
-    on("bac-partager", () => partagerSalon(g));
+    on("bac-partager", () => partagerSalon(g)); brancherAPrevenir(() => partagerSalon(g)); monterZoneAmis("bac-amis");
     on("bac-copier-code", async () => {
       let ok = false;
       try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {}
@@ -2436,6 +2571,912 @@
     brancherNav($("ecran-bac"));
     window.scrollTo(0, 0);
   }
+
+  // ---------- Amis : liste, présence, invitations ----------
+  // Un profil d'ami = l'identifiant d'appareil (jamais montré), un pseudo et un code ami. Le serveur (fonctions am_*,
+  // voir README) garde les liens et la présence ; ce navigateur envoie un signe de vie toutes les 10 secondes tant que
+  // la page est visible, et reçoit en retour les invitations et les demandes. Rien de tout cela n'est un événement du
+  // test : seules des traces « minijeu » (jeu = amis) partent pour un participant.
+  const CLE_AMIS = "quotidien_amis";
+  const amisActif = () => !!appareilId && interrupteur(CFG.amis);
+  // choix : ami (numéro de lien) ou "tous" pour qui le choix du jeu est ouvert ; aPrevenir : amis hors ligne invités
+  // dans le salon qu'on vient de créer (la salle d'attente propose de leur envoyer le lien par message).
+  const amis = { profil: null, liste: null, demandes: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, choix: null, aPrevenir: null, dernierComplet: 0 };
+  let sondeAmis = null, poulsEnCours = false;
+  { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
+  const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
+  const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡" };
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", jeu: "grille" }[ecranCourant] || "accueil");
+  const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
+
+  // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
+  async function assurerProfilAmis(pseudo) {
+    if (!amisActif()) return null;
+    const ps = pseudoPropre(pseudo) || (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (!ps) return null;
+    if (amis.profil && amis.profil.pseudo === ps) { planifierPouls(); return amis.profil; }
+    try {
+      const r = await API.rpc("am_profil", { p_joueur: joueurDefi(), p_pseudo: ps });
+      if (!r || !r.ok) return null;
+      if (r.nouveau) journalAmis("profil", {});
+      amis.profil = { code: r.code, pseudo: r.pseudo }; store.set(CLE_AMIS, amis.profil);
+      planifierPouls();
+      return amis.profil;
+    } catch (e) { return null; }
+  }
+  // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
+  // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : null;
+  const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
+  function planifierPouls() {
+    clearTimeout(sondeAmis); sondeAmis = null;
+    if (!amis.profil || !amisActif()) return;
+    sondeAmis = setTimeout(async () => { if (!document.hidden) await pouls(); planifierPouls(); }, ecranCourant === "amis" ? 4000 : amisAffiches() ? 5000 : 10000);
+  }
+  async function pouls() {
+    if (!amis.profil || !amisActif() || poulsEnCours) return;
+    poulsEnCours = true;
+    try {
+      const complet = amisAffiches() || amis.liste === null;
+      const r = await API.rpc("am_pouls", { p_joueur: joueurDefi(), p_activite: activiteAmis(), p_complet: complet });
+      if (r && r.ok) {
+        amis.profil = { code: r.code, pseudo: r.pseudo };
+        amis.invitations = r.invitations || []; amis.demandes = r.demandes || []; amis.enLigne = r.en_ligne | 0;
+        if (r.amis) {
+          // Une demande que j'avais envoyée vient d'être acceptée : je l'apprends ici.
+          if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); }); }
+          amis.liste = r.amis; amis.dernierComplet = Date.now();
+        }
+        rendreInvitation(); majVuesAmis();
+      } else if (r && r.raison === "profil") { amis.profil = null; amis.liste = null; store.del(CLE_AMIS); rendreInvitation(); majVuesAmis(); } // profil effacé côté serveur
+    } catch (e) { /* hors ligne : on réessaiera au prochain signe de vie */ }
+    poulsEnCours = false;
+  }
+  // Départ : la page est quittée ou passe en arrière-plan → les amis me voient hors ligne tout de suite.
+  document.addEventListener("visibilitychange", () => {
+    if (!amis.profil || !amisActif()) return;
+    if (!document.hidden) { pouls(); planifierPouls(); return; }
+    try { fetch(CFG.supabaseUrl + "/rest/v1/rpc/am_pouls", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: CFG.supabaseKey, Authorization: "Bearer " + CFG.supabaseKey },
+      body: JSON.stringify({ p_joueur: joueurDefi(), p_activite: "absent", p_complet: false }) }).catch(() => {}); } catch (e) {}
+  });
+  // Les écrans qui montrent des amis se redessinent quand la liste change (jamais pendant une saisie).
+  let vueAmis = null;
+  function majVuesAmis() {
+    const saisie = document.activeElement && document.activeElement.tagName === "INPUT";
+    const sig = sigAmis();
+    if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreAmis();
+    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
+    const r = $("jeux-amis-txt"); if (r) r.textContent = resumeAmis();
+  }
+  // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
+  const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.choix, amis.liste === null]);
+  const amisOk = () => (amis.liste || []).filter(a => !a.attente);
+  const resumeAmis = () => !amis.profil ? "Retrouve tes amis et vois qui est en ligne." : !amisOk().length && amis.liste ? "Pas encore d'ami : envoie ton lien."
+    : `${amis.enLigne ? `${amis.enLigne} en ligne` : "Personne en ligne"}${amis.liste ? ` · ${pluriel(amisOk().length, "ami")}` : ""}${amis.demandes.length ? ` · ${pluriel(amis.demandes.length, "demande")}` : ""}`;
+  function depuisQuand(iso) {
+    const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    return !iso ? "" : min < 2 ? "à l'instant" : min < 60 ? `il y a ${min} min` : min < 1440 ? `il y a ${Math.floor(min / 60)} h` : min < 2880 ? "hier" : `il y a ${Math.floor(min / 1440)} jours`;
+  }
+
+  // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null)
+    || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
+  function rendreInvitation() {
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id));
+    // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
+    const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
+    if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
+    const cle = inv ? "i" + inv.id : "d" + dem.lien;
+    if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
+    el.dataset.id = cle;
+    if (inv) {
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> t'invite ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+        <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
+      el.classList.remove("hidden");
+      $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
+      $("inv-non").addEventListener("click", () => repondreInvitation(inv, false));
+      return;
+    }
+    el.innerHTML = `<span class="ico" aria-hidden="true">👋</span><p><strong>${esc(dem.pseudo)}</strong> veut t'ajouter en ami.</p>
+      <button class="btn primary" id="dem-oui">Accepter</button><button class="icon-btn icon-rond" id="dem-non" aria-label="Refuser la demande d'ami">✕</button>`;
+    el.classList.remove("hidden");
+    $("dem-oui").addEventListener("click", () => repondreDemande(dem, true));
+    $("dem-non").addEventListener("click", () => repondreDemande(dem, false));
+  }
+  async function repondreDemande(dem, oui) {
+    amis.demIgnorees.add(dem.lien); rendreInvitation();
+    try {
+      const r = await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: dem.lien, p_accepter: oui });
+      if (oui && r && r.ok) { journalAmis("ajout", { par: "demande" }); toastNav(`${dem.pseudo} et toi êtes maintenant amis.`); }
+    } catch (e) { amis.demIgnorees.delete(dem.lien); toastNav("Connexion impossible."); }
+    pouls();
+  }
+  async function repondreInvitation(inv, oui) {
+    amis.ignorees.add(inv.id); rendreInvitation();
+    API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: inv.id, p_accepter: oui }).catch(() => {});
+    if (!oui) return;
+    journalAmis("invitation_acceptee", { jeu: inv.jeu });
+    if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
+    // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc(inv.jeu === "bac" ? "b_rejoindre" : "g_rejoindre", { p_code: inv.code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+      if (r && r.ok && !r.deja) { if (inv.jeu === "bac") journalBac("salon_rejoint", { par: "invitation" }); else journalDefi("groupe_rejoint", {}); } } catch (e) {} }
+    if (inv.jeu === "bac") ouvrirSalon(inv.code); else if (inv.jeu === "defi") ouvrirGroupe(inv.code);
+  }
+
+  // Liste compacte des amis en ligne, avec un bouton par ami : « Inviter » dans un salon ouvert (p_code), sinon « Jouer »
+  // (crée un salon de petits chevaux et l'y invite). Sert à l'accueil des petits chevaux et dans leur salle d'attente.
+  function htmlAmisEnLigne(codeSalon) {
+    if (!amisActif()) return "";
+    const enLigne = amisOk().filter(a => a.en_ligne), hors = amisOk().length - enLigne.length;
+    const corps = !amis.profil ? `<p class="small" style="margin:0">Ajoute tes amis pour voir qui est en ligne et lancer une partie en un geste.</p>`
+      : !amis.liste ? `<p class="small" style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> Recherche de tes amis…</p>`
+      : !amisOk().length ? `<p class="small" style="margin:0">Pas encore d'ami. Envoie ton lien d'ami : dès qu'il est ouvert, vous vous voyez en ligne.</p>`
+      : !enLigne.length ? `<p class="small" style="margin:0">Aucun de tes ${pluriel(amisOk().length, "ami")} n'est en ligne pour l'instant.</p>`
+      : `<ul class="amis-liste">${enLigne.map(a => `<li><span class="pastille on" aria-hidden="true"></span><span class="nom"><b>${esc(a.pseudo)}</b><small>${LIB_ACTIVITE[a.activite] || "en ligne"}</small></span>
+          ${amis.invites.has(codeSalon + ":" + a.lien) ? `<button class="btn" disabled>Invité ✓</button>` : `<button class="btn${codeSalon ? "" : " primary"}" data-inviter="${a.lien}">${codeSalon ? "Inviter" : "Jouer"}</button>`}</li>`).join("")}</ul>${hors ? `<p class="small" style="margin:6px 0 0">${pluriel(hors, "autre ami")} hors ligne${codeSalon ? ` : envoie-${hors > 1 ? "leur" : "lui"} le lien par message` : ""}.</p>` : ""}`;
+    return `<h2>Amis en ligne</h2>${corps}<div class="actions" style="margin-top:10px"><button class="btn btn-large" data-ecran="amis">${amis.demandes.length ? `Mes amis · ${pluriel(amis.demandes.length, "demande")}` : "Mes amis"}</button></div>`;
+  }
+  // Dans un salon de petit bac ou un groupe du Défi : la même liste, seulement quand elle sert (profil créé, au moins un
+  // ami) et jamais pour un visiteur, qui n'a pas d'écran « Mes amis » où aller.
+  const htmlZoneAmis = (codeSalon) => amis.profil && amisOk().length ? `<div class="panel">${htmlAmisEnLigne(codeSalon)}</div>` : "";
+  const zoneAmisSalon = (id, jeu, g) => amisActif() && amis.profil && !visiteurDefi && g.membres.length < g.max_membres
+    ? `<div id="${id}" data-jeu="${jeu}" data-salon="${esc(g.code)}" data-sig="${esc(sigAmis())}">${htmlZoneAmis(g.code)}</div>` : "";
+  function monterZoneAmis(id) {
+    const z = $(id); if (!z) return;
+    brancherAmisEnLigne(z);
+    if (amis.profil && Date.now() - amis.dernierComplet > 5000) { pouls(); planifierPouls(); } // liste à jour dès l'ouverture du salon
+  }
+  function brancherAmisEnLigne(zone) {
+    const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
+    zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      if (!code) return defierAmis([Number(b.dataset.inviter)], "chevaux");
+      const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
+      b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
+    }));
+    brancherNav(zone);
+  }
+  async function inviterAmis(liens, jeu, code) {
+    try { const r = await API.rpc("am_inviter", { p_joueur: joueurDefi(), p_liens: liens, p_jeu: jeu, p_code: code });
+      if (r && r.ok && r.envoyees) { liens.forEach(l => amis.invites.add(code + ":" + l)); journalAmis("invitation_envoyee", { jeu, nombre: r.envoyees }); return true; }
+      toastNav(r && r.raison === "trop" ? "Trop d'invitations envoyées : réessaie plus tard." : "Invitation impossible."); return false;
+    } catch (e) { toastNav("Connexion impossible."); return false; }
+  }
+  // Partie entre amis en un geste : crée un salon du jeu choisi, y invite les amis et ouvre la salle d'attente. Un ami
+  // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
+  const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
+    !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" }].filter(Boolean);
+  async function defierAmis(liens, jeu) {
+    if (!amis.profil) return ouvrirAmis();
+    const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
+    try {
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer" }[jeu], { p_joueur: joueurDefi(), p_pseudo: ps, p_nom: "" });
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      store.set("quotidien_pseudo", ps);
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else journalDefi("groupe_cree", {});
+      await inviterAmis(liens, jeu, r.code);
+      amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
+      if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+    } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
+  }
+  // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
+  function htmlAPrevenir(code) {
+    const ap = amis.aPrevenir; if (!ap || ap.code !== code) return "";
+    const n = ap.noms.length, noms = n > 2 ? `${ap.noms.slice(0, 2).join(", ")} et ${pluriel(n - 2, "autre")}` : ap.noms.join(" et ");
+    return `<div class="panel a-prevenir" id="a-prevenir"><p><strong>${esc(noms)}</strong> ${n > 1 ? "sont" : "est"} hors ligne : envoie-${n > 1 ? "leur" : "lui"} l'invitation par message.</p>
+      <div class="actions"><button class="btn primary btn-large" id="a-prevenir-btn">Envoyer l'invitation</button></div></div>`;
+  }
+  function brancherAPrevenir(partager) {
+    const b = $("a-prevenir-btn"); if (!b) return;
+    b.addEventListener("click", async () => { await partager(); amis.aPrevenir = null; const z = $("a-prevenir"); if (z) z.remove(); });
+  }
+
+  function ouvrirAmis(codeAAjouter) {
+    quitterJeuPrincipal();
+    if (codeAAjouter) amis.ajoutEnAttente = codeAAjouter;
+    afficherEcran("amis"); rendreAmis();
+    if (amis.profil) { pouls().then(() => { if (amis.ajoutEnAttente) ajouterAmi(amis.ajoutEnAttente, true); }); planifierPouls(); }
+  }
+  async function ajouterAmi(code, parLien) {
+    amis.ajoutEnAttente = null;
+    const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!c) return "Tape le code de ton ami.";
+    try {
+      const r = await API.rpc("am_ajouter", { p_joueur: joueurDefi(), p_code: c });
+      if (!r || !r.ok) { const m = { inconnu: "Ce code d'ami n'existe pas. Vérifie-le.", soi_meme: "C'est ton propre code : envoie-le à un ami.", trop: "Trop de demandes en attente, ou liste d'amis pleine.", profil: "Choisis d'abord ton pseudo." }[r && r.raison] || "Ajout impossible."; toastNav(m); return m; }
+      // Par lien ou par code, c'est une demande : l'autre accepte ou refuse (s'il m'avait déjà demandé, nous voilà amis).
+      if (!r.deja) journalAmis(r.amis ? "ajout" : "demande", { par: parLien ? "lien" : "code" });
+      if (!(r.deja && r.amis && parLien)) toastNav(r.amis ? (r.deja ? `${r.pseudo} est déjà dans tes amis.` : `${r.pseudo} et toi êtes maintenant amis.`)
+        : r.deja ? `Ta demande à ${r.pseudo} attend sa réponse.` : `Demande envoyée à ${r.pseudo} : vous serez amis dès son accord.`);
+      await pouls(); return "";
+    } catch (e) { toastNav("Connexion impossible."); return "Connexion impossible. Vérifie ta connexion puis réessaie."; }
+  }
+  function rendreAmis() {
+    const el = $("ecran-amis"), retour = visiteurChevaux ? `<button class="lien-discret" data-ecran="chevaux">Retour aux petits chevaux</button>` : `<button class="lien-discret" data-ecran="jeux">Retour aux jeux</button>`;
+    vueAmis = sigAmis();
+    if (!amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div class="panel"><p>La liste d'amis a besoin du stockage de ce navigateur, qui est indisponible ici (navigation privée ?).</p></div><div class="actions" style="margin-top:16px">${retour}</div>`; brancherNav(el); return; }
+    if (!amis.profil) {
+      el.innerHTML = `<span class="mode-badge amis">Amis</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve tes amis</h2>
+        <div class="panel" style="margin-top:8px"><h2>Ton pseudo</h2>
+          <p class="small">${amis.ajoutEnAttente ? "Choisis ton pseudo pour envoyer ta demande d'ami. " : ""}Tes amis verront ton pseudo et si tu es en ligne. Personne d'autre. Un surnom suffit (16 caractères au plus).</p>
+          <form id="amis-form-profil"><input class="champ" id="amis-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Activer ma liste d'amis</button></div><p class="small" id="amis-err" style="color:#c0392b"></p></form></div>
+        <div class="actions" style="margin-top:16px">${retour}</div>`;
+      $("amis-form-profil").addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const ps = pseudoPropre($("amis-champ-pseudo").value); if (!ps) { $("amis-err").textContent = "Choisis un pseudo."; return; }
+        const bt = ev.target.querySelector("button"); bt.disabled = true;
+        store.set("quotidien_pseudo", ps);
+        if (!(await assurerProfilAmis(ps))) { $("amis-err").textContent = "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; return; }
+        if (document.activeElement) document.activeElement.blur();
+        rendreAmis(); await pouls(); if (amis.ajoutEnAttente) ajouterAmi(amis.ajoutEnAttente, true);
+      });
+      brancherNav(el); return;
+    }
+    const liste = amis.liste || [], ok = liste.filter(a => !a.attente), attente = liste.filter(a => a.attente), enLigne = ok.filter(a => a.en_ligne), jeux = jeuxAmis();
+    if (amis.choix !== null && amis.choix !== "tous" && !ok.some(a => a.lien === amis.choix)) amis.choix = null;
+    if (amis.choix === "tous" && enLigne.length < 2) amis.choix = null;
+    const choixJeu = (titre) => `<div class="amis-choix"><p class="small">${titre}</p><div class="rang-jeux">${jeux.map(x => `<button class="btn primary" data-jeu="${x.id}">${x.lib}</button>`).join("")}</div>
+      <button class="lien-texte" data-annuler>Annuler</button></div>`;
+    el.innerHTML = `<span class="mode-badge amis">Amis</span><h2 class="titre-ecran" style="margin-top:4px">Mes amis</h2>
+      <p class="sous-ecran">Tu es <strong>${esc(amis.profil.pseudo)}</strong>. ${amis.liste ? `${enLigne.length ? `${enLigne.length} en ligne` : "Personne en ligne"} sur ${pluriel(ok.length, "ami")}.` : "Chargement…"}</p>
+      ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map(d => `<li><span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
+        <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button></li>`).join("")}</ul></div>` : ""}
+      <div class="panel"><h2>${ok.length ? "Amis" : "Pas encore d'ami"}</h2>
+        ${ok.length ? `<ul class="amis-liste">${ok.map(a => `<li class="${a.en_ligne ? "" : "hors"}"><span class="pastille ${a.en_ligne ? "on" : ""}" aria-hidden="true"></span>
+          <span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : `hors ligne · vu ${depuisQuand(a.vu_le)}`}</small></span>
+          ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}<button class="lien-texte" data-retirer="${a.lien}" data-nom="${esc(a.pseudo)}" aria-label="Retirer ${esc(a.pseudo)} de mes amis">Retirer</button>
+          ${amis.choix === a.lien ? choixJeu(a.en_ligne ? `À quoi jouer avec ${esc(a.pseudo)} ?` : `${esc(a.pseudo)} est hors ligne : choisis le jeu, puis envoie-lui l'invitation par message.`) : ""}</li>`).join("")}</ul>
+          ${enLigne.length > 1 && jeux.length ? `<div class="actions" style="margin-top:12px"><button class="btn primary btn-large" id="amis-tous">Partie avec les ${enLigne.length} amis en ligne</button></div>${amis.choix === "tous" ? choixJeu(`À quoi jouer à ${enLigne.length + 1} ?`) : ""}` : ""}
+          <p class="small" style="margin:10px 0 0">« Jouer » crée un salon et invite ton ami : il reçoit l'invitation où qu'il soit dans Quotidien. Hors ligne ? « Inviter » prépare le salon et le message à lui envoyer.</p>`
+          : `<p class="small" style="margin:0">Envoie ton lien d'ami ci-dessous. Ton ami l'ouvre, tu acceptes sa demande, et vous voilà amis : vous voyez qui est en ligne et vous lancez une partie en un geste.</p>`}
+        ${attente.length ? `<h3 style="font-size:15px;margin:14px 0 2px">Demandes envoyées</h3><ul class="amis-liste">${attente.map(a => `<li class="hors"><span class="nom"><b>${esc(a.pseudo)}</b><small>en attente de sa réponse</small></span><button class="lien-texte" data-retirer="${a.lien}" data-nom="">Annuler</button></li>`).join("")}</ul>` : ""}</div>
+      <div class="panel"><h2>Ajouter un ami</h2>
+        <p class="small" style="margin:0">Ton code d'ami : <strong id="amis-code" style="font-size:16px;letter-spacing:.08em;color:var(--ink)">${esc(amis.profil.code)}</strong></p>
+        <div class="linkbox"><input readonly value="${lienAmi(amis.profil.code)}" aria-label="Ton lien d'ami"><button class="btn" data-copie>Copier</button></div>
+        <div class="actions" style="margin-top:8px"><button class="btn primary btn-large" id="amis-partager">Envoyer mon lien d'ami</button></div>
+        <p class="small lien-partage hidden" id="amis-copie-ok">Lien copié : colle-le dans une conversation.</p>
+        <form id="amis-form-code" style="margin-top:14px"><label class="small" for="amis-champ-code">Ou tape le code d'un ami (6 caractères)</label>
+          <div class="linkbox"><input id="amis-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="text-transform:uppercase"><button class="btn" type="submit">Ajouter</button></div>
+          <p class="small" id="amis-code-err" style="color:#c0392b;margin:6px 0 0"></p></form></div>
+      <div class="actions" style="margin-top:16px">${retour}</div>`;
+    const sur = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => f(b)));
+    sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
+    sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
+    // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = true; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreAmis(); });
+    sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
+    sur("[data-annuler]", () => { amis.choix = null; rendreAmis(); });
+    sur("[data-retirer]", async (b) => {
+      if (b.dataset.nom && !b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer"; return; }
+      b.disabled = true; try { await API.rpc("am_retirer", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.retirer) }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
+    const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (jeux.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), jeux[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreAmis(); });
+    $("amis-partager").addEventListener("click", async () => {
+      const texte = `👋 ${amis.profil.pseudo} t'invite à devenir amis sur Quotidien : on se voit en ligne et on lance une partie en un geste.\n${lienAmi(amis.profil.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
+      catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      $("amis-copie-ok").classList.remove("hidden");
+    });
+    $("amis-form-code").addEventListener("submit", async (ev) => { ev.preventDefault(); const champ = $("amis-champ-code"), err = await ajouterAmi(champ.value); if (document.activeElement) document.activeElement.blur();
+      const z = $("amis-code-err"); if (z) z.textContent = err; if (!err && $("amis-champ-code")) $("amis-champ-code").value = ""; });
+    brancherCopie(el); brancherNav(el);
+  }
+
+  // ---------- Mini-jeu « Petits chevaux » ----------
+  // Partie rapide : contre des robots, tout se passe dans ce navigateur (chevaux.js), rien n'est envoyé au serveur.
+  // Salon : 1 à 4 joueurs chacun sur son téléphone, des robots pour compléter ; le serveur tire le dé et applique les
+  // règles (fonctions c_*, voir README). Aucune XP, aucun événement du test : seulement des traces « minijeu ».
+  const CHX = window.QuotidienChevaux;
+  let visiteurChevaux = false, chOuvertTrace = false, salonCh = null, etatSalonCh = null, sondeCh = null, vueCh = null, partieCh = null, decalageCh = 0, ticCh = null, tchatCh = null;
+  const chevauxActif = () => !!CHX && (interrupteur(CFG.chevaux) || visiteurChevaux);
+  const journalCh = (action, donnees) => journalMini("chevaux", action, donnees);
+  const lienSalonCh = (code) => location.origin + location.pathname + "?chevaux=" + code;
+  const RAISONS_CH = { complet: "Ce salon est complet (4 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
+    inconnu: "Code de salon introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de salons créés aujourd'hui sur cet appareil." };
+  const mentionVisiteurCh = () => visiteurChevaux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux petits chevaux.</p>` : "";
+  const pauseCh = (ms) => new Promise(r => setTimeout(r, ms));
+  // Sons et vibrations : de petites notes fabriquées par le navigateur (aucun fichier son), coupées d'un geste (« Son »
+  // en haut du plateau, choix gardé sur l'appareil). Les vibrations n'existent pas sur iPhone (Safari ne les propose pas).
+  // Chaque note : [fréquence en Hz, départ en s, durée en s, forme d'onde, volume].
+  const SONS_CH = {
+    de: [[210, 0, .04, "square", .05], [260, .07, .04, "square", .05], [190, .14, .04, "square", .05], [300, .21, .04, "square", .05], [230, .28, .05, "square", .05]],
+    pas: [[700, 0, .05, "sine", .08]], sortie: [[392, 0, .09], [587, .09, .16]], tour: [[880, 0, .08, "sine", .1], [1175, .1, .14, "sine", .1]],
+    prise: [[392, 0, .08, "sawtooth", .09], [262, .08, .1, "sawtooth", .09], [165, .18, .24, "sawtooth", .09]], maison: [[523, 0, .1], [659, .1, .1], [784, .2, .22]],
+    victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]] };
+  let ctxSonCh = null;
+  // Les sons des petits chevaux suivent le réglage « Bruitages » du bouton Son de l'en-tête (son.js), commun à tout le jeu.
+  const sonChActif = () => !!SON.reglages().bruitages;
+  // À appeler pendant un geste du joueur : les navigateurs ne laissent sortir du son qu'après un toucher.
+  function debloquerSonCh() {
+    if (!sonChActif()) return;
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctxSonCh = ctxSonCh || new AC(); if (ctxSonCh.state === "suspended") ctxSonCh.resume(); } catch (e) {}
+  }
+  function effetCh(nom, vibration) {
+    if (vibration) vibrer(vibration);   // comme partout dans le jeu, la vibration ne dépend pas du réglage du son
+    try {
+      if (!sonChActif() || !ctxSonCh || ctxSonCh.state !== "running") return; // pas encore débloqué : on se tait plutôt que d'empiler des notes
+      const t0 = ctxSonCh.currentTime + 0.01;
+      SONS_CH[nom].forEach(([f, d, l, forme, vol]) => { const o = ctxSonCh.createOscillator(), g = ctxSonCh.createGain(); o.type = forme || "triangle"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(vol || 0.13, t0 + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + l);
+        o.connect(g); g.connect(ctxSonCh.destination); o.start(t0 + d); o.stop(t0 + d + l + 0.03); });
+    } catch (e) {}
+  }
+  // Réactions rapides entre joueurs d'un salon : le serveur ne connaît que le numéro (1 à 6).
+  const REACTIONS_CH = ["", "😂", "👏", "😎", "😱", "😭", "🔥"];
+  const partieSalonEnCours = () => !!(partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null && partieCh.moi != null);
+  function arreterChevaux() { clearTimeout(sondeCh); sondeCh = null; clearInterval(ticCh); ticCh = null; if (partieCh) clearTimeout(partieCh.minuterie); partieCh = null; salonCh = null; etatSalonCh = null; vueCh = null; if (tchatCh) clearTimeout(tchatCh.minuterie); tchatCh = null; }
+
+  function ouvrirChevaux() {
+    quitterJeuPrincipal(); arreterChevaux();
+    if (!chOuvertTrace) { chOuvertTrace = true; journalCh("ouverture", {}); }
+    afficherEcran("chevaux"); rendreChevauxAccueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
+  }
+
+  function rendreChevauxAccueil() {
+    const ec = CHX.lire(profilDefi()), el = $("ecran-chevaux");
+    barreBac(false);
+    const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
+    el.innerHTML = `${mentionVisiteurCh()}
+      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Fais un 6, sors de l'écurie, rentre à la maison</h2>
+      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+        <li>Il faut un <strong>6</strong> pour sortir un cheval de l'écurie. Un 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
+        <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 6. Et tu rejoues.</li>
+        <li>Les cases de départ et les cases <strong>étoilées</strong> protègent : pas de prise dessus.</li>
+        <li>Après un tour de plateau, le cheval monte son couloir et entre à la maison avec le <strong>nombre exact</strong>.</li>
+        <li>Le premier qui rentre <strong>tous ses chevaux</strong> gagne.</li></ul>
+        <div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="ch-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="ch-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="ch-solo">Partie rapide</button>`}
+        <div class="rang"><button class="btn" id="ch-creer">Créer un salon</button><button class="btn" id="ch-rejoindre">Rejoindre un salon</button></div></div>
+        <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Partie rapide : ${pluriel(ec.adversaires, "adversaire")}, ${ec.nb} chevaux chacun</summary>
+          <p class="bac-famille">Adversaires (des robots 🤖)</p>${choix("adversaires", [1, 2, 3], ec.adversaires, v => v)}
+          <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], ec.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}</details>
+        <p class="small" style="margin:8px 0 0">Partie rapide : toi contre des robots, tout de suite. Salon : jusqu'à 4 joueurs chacun sur son téléphone, des robots complètent la table.</p></div>
+      <div id="ch-form"></div>
+      ${amisActif() ? `<div class="panel" id="ch-amis" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel"><h2>Mes salons</h2>${ec.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon-ch="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <div class="carte-xp"><div class="ligne"><div class="niv">${ec.parties ? `${ec.victoires} <small>victoire${ec.victoires > 1 ? "s" : ""}</small>` : "– <small>pas encore de partie</small>"}</div><div class="xp-txt">Parties rapides</div></div>
+        <div class="sous">${ec.parties ? `sur ${pluriel(ec.parties, "partie")} terminée${ec.parties > 1 ? "s" : ""}` : "Un trophée ? Non : juste le plaisir de renvoyer les autres à l'écurie."}</div></div>
+      ${visiteurChevaux ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+    $("ch-solo").addEventListener("click", () => lancerSoloCh(false));
+    const rep = $("ch-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloCh(true));
+    $("ch-creer").addEventListener("click", () => formulaireSalonCh("creer"));
+    $("ch-rejoindre").addEventListener("click", () => formulaireSalonCh("rejoindre"));
+    el.querySelectorAll("[data-reglage] button").forEach(b => b.addEventListener("click", () => { CHX.reglages(profilDefi(), { [b.parentNode.dataset.reglage]: Number(b.dataset.v) }); rendreChevauxAccueil(); $("ecran-chevaux").querySelector("details").open = true; }));
+    el.querySelectorAll("[data-salon-ch]").forEach(b => b.addEventListener("click", () => ouvrirSalonCh(b.dataset.salonCh)));
+    const za = $("ch-amis"); if (za) brancherAmisEnLigne(za);
+    brancherNav(el);
+  }
+
+  function formulaireSalonCh(type) {
+    const zone = $("ch-form");
+    zone.innerHTML = `<div class="panel"><h2>${type === "creer" ? "Créer un salon" : "Rejoindre un salon"}</h2>
+      <form id="ch-form-salon">
+        ${type === "creer" ? `<label class="small" for="ch-champ-nom">Nom du salon</label><input class="champ" id="ch-champ-nom" maxlength="16" placeholder="Ex. Les cousins" style="margin-bottom:10px">`
+          : `<label class="small" for="ch-champ-code">Code du salon (6 caractères)</label><input class="champ" id="ch-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        <label class="small" for="ch-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
+        <input class="champ" id="ch-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${type === "creer" ? "Créer le salon" : "Rejoindre"}</button></div>
+        <p class="small" id="ch-err" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    $("ch-form-salon").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const pseudo = pseudoPropre($("ch-champ-pseudo").value);
+      if (!pseudo) { $("ch-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo);
+      const bt = ev.target.querySelector("button"); bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        if (type === "creer") {
+          const r = await API.rpc("c_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_nom: ($("ch-champ-nom").value || "").trim() });
+          if (!r || !r.ok) throw new Error(RAISONS_CH[r && r.raison] || "Création impossible.");
+          journalCh("salon_cree", {}); assurerProfilAmis(pseudo);
+          return ouvrirSalonCh(r.code, true);
+        }
+        const code = ($("ch-champ-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = await API.rpc("c_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_CH[r && r.raison] || "Impossible de rejoindre ce salon.");
+        if (!r.deja) journalCh("salon_rejoint", {});
+        assurerProfilAmis(pseudo);
+        ouvrirSalonCh(code);
+      } catch (e) { $("ch-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = type === "creer" ? "Créer le salon" : "Rejoindre"; }
+    });
+  }
+  // Invitation d'un ami acceptée : on entre dans le salon avec le pseudo du profil, sans formulaire.
+  async function rejoindreSalonCh(code) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("c_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalCh("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    ouvrirSalonCh(code);
+  }
+
+  async function ouvrirSalonCh(code, vientDeCreer) {
+    quitterJeuPrincipal(); arreterChevaux();
+    afficherEcran("chevaux");
+    salonCh = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, total: 4, nb: 2, voirAttente: 0 };
+    tchatCh = { code: salonCh.code, messages: [], dernier: 0, pret: false, charge: false, envoi: false, brouillon: "", minuterie: null };
+    $("ecran-chevaux").innerHTML = `<span class="mode-badge chevaux">Salon</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement du salon…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirSalonCh();
+    planifierSondeCh();
+  }
+  // Rythme des mises à jour : 0,9 s pendant une partie, 2,5 s dans la salle d'attente.
+  function planifierSondeCh() {
+    clearTimeout(sondeCh); if (!salonCh) return;
+    const enJeu = etatSalonCh && etatSalonCh.partie && !etatSalonCh.partie.finie;
+    sondeCh = setTimeout(async () => { if (salonCh && ecranCourant === "chevaux" && !document.hidden) await rafraichirSalonCh(); planifierSondeCh(); }, enJeu ? 900 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && salonCh && ecranCourant === "chevaux") rafraichirSalonCh(); });
+
+  async function rafraichirSalonCh() {
+    if (!salonCh) return;
+    const code = salonCh.code, el = $("ecran-chevaux");
+    let g;
+    try { g = await API.rpc("c_etat", { p_code: code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (!etatSalonCh) { el.innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-reessayer">Réessayer</button></div></div>`; $("ch-reessayer").addEventListener("click", () => ouvrirSalonCh(code)); }
+      return;
+    }
+    if (!salonCh || salonCh.code !== code || ecranCourant !== "chevaux") return;
+    recevoirSalonCh(g);
+  }
+  function recevoirSalonCh(g) {
+    const el = $("ecran-chevaux"), code = salonCh.code;
+    if (!g || !g.existe) {
+      arreterChevaux(); CHX.oublierSalon(profilDefi(), code); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-retour">Retour aux petits chevaux</button></div></div>`;
+      $("ch-retour").addEventListener("click", ouvrirChevaux); return;
+    }
+    decalageCh = Date.parse(g.maintenant) - Date.now();
+    if (g.membre) CHX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
+    etatSalonCh = g;
+    if (g.membre && tchatCh && tchatActif()) { if (g.tchat > tchatCh.dernier) chargerTchatCh(g.tchat); else tchatCh.pret = true; }
+    const p = g.partie;
+    // Partie déjà finie que ce téléphone n'a pas vue se terminer (salon rouvert, joueur arrivé après) : salle d'attente.
+    if (p && p.finie && salonCh.revoir !== p.numero && !(partieCh && partieCh.mode === "salon" && partieCh.numero === p.numero)) salonCh.voirAttente = p.numero;
+    const surPlateau = g.membre && p && salonCh.voirAttente !== p.numero;
+    if (!surPlateau) {
+      if (partieCh) { clearTimeout(partieCh.minuterie); partieCh = null; clearInterval(ticCh); ticCh = null; }
+      const actif = document.activeElement, saisie = actif && actif.tagName === "INPUT" && el.contains(actif) && actif.id !== "ch-tchat-champ";
+      const sig = JSON.stringify([g.membres, g.membre, g.hote, g.ouvert, p && [p.numero, p.finie], salonCh.total, salonCh.nb]);
+      if (sig !== vueCh && !saisie) { vueCh = sig; rendreAttenteCh(g); }
+      return;
+    }
+    vueCh = null;
+    if (!partieCh || partieCh.mode !== "salon" || partieCh.numero !== p.numero) {
+      // Nouvelle partie (ou page rouverte en cours de partie) : on part de l'état du serveur, sans rejouer le passé.
+      partieCh = { mode: "salon", numero: p.numero, sieges: p.sieges, moi: p.mon_siege, etat: clone(p.etat), cible: p.etat, file: [], vu: p.etat.n, anim: false, attente: false, limite: p.limite_le, fini: false, de: null };
+      monterPlateauCh(g.nom);
+      viderFileCh();
+      return;
+    }
+    const P = partieCh;
+    if (p.etat.n < P.vu) return;                       // réponse plus ancienne que ce qui est déjà affiché
+    P.sieges = p.sieges; P.limite = p.limite_le;
+    p.sieges.forEach((s, j) => { if (s.reaction && !s.moi) montrerReactionCh(j, s.reaction.e, s.reaction.t); });
+    if (p.etat.n > P.vu) {
+      const neufs = p.journal.filter(e => e.n > P.vu);
+      if (neufs.length && neufs[0].n === P.vu + 1) P.file.push(...neufs);
+      else { P.file = []; P.etat = clone(p.etat); placerPionsCh(); } // trop de retard (onglet resté en arrière-plan) : on saute au présent
+      P.vu = p.etat.n; P.cible = p.etat;
+    }
+    if (P.anim) return;
+    if (P.file.length) viderFileCh(); else { rendreJoueursCh(); rendreControlesCh(); }
+  }
+  const clone = (e) => JSON.parse(JSON.stringify(e));
+
+  // ---------- Salle d'attente : joueurs, amis à inviter, réglages de l'hôte, lancement ----------
+  function rendreAttenteCh(g) {
+    const el = $("ecran-chevaux"), p = g.partie, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = () => ouvrirChevaux();
+    barreBac(false);
+    if (!g.membre) {
+      el.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs : ${g.membres.map(x => esc(x.pseudo)).join(", ")}. On joue aux petits chevaux, chacun sur son téléphone.</p>
+        ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
+          : `<div class="panel"><h2>Rejoindre le salon</h2><form id="ch-form-rejoindre"><label class="small" for="ch-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
+            <input class="champ" id="ch-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
+            <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Rejoindre</button></div><p class="small" id="ch-err" style="color:#c0392b"></p></form></div>`}
+        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="ch-retour">Retour aux petits chevaux</button></div>`;
+      const f = $("ch-form-rejoindre");
+      if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("ch-champ-pseudo").value); if (!pseudo) return;
+        store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("c_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+          if (!r || !r.ok) { $("ch-err").textContent = RAISONS_CH[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalCh("salon_rejoint", {}); assurerProfilAmis(pseudo); vueCh = null; if (document.activeElement) document.activeElement.blur(); rafraichirSalonCh();
+        } catch (e) { $("ch-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("ch-retour", retour);
+      return;
+    }
+    const humains = Math.min(4, g.membres.length), total = Math.max(2, humains, salonCh.total), robots = total - humains, hoteNom = (g.membres.find(x => x.hote) || {}).pseudo || "l'hôte";
+    const enCours = p && !p.finie, medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
+    let derniere = "";
+    if (p && p.finie) {
+      const rangs = CHX.classement(p.etat);
+      derniere = `<div class="panel"><h2>Partie ${p.numero} : ${esc(p.sieges[p.etat.gagnant].pseudo)} gagne</h2><table class="classement">${rangs.map((r, i) => { const s = p.sieges[r.j];
+        return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${p.etat.nb} à la maison</td></tr>`; }).join("")}</table>
+        <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le plateau</button></div></div>`;
+    }
+    const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
+    const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">Voir la partie</button></div>`
+      : g.hote ? `<p class="bac-famille" style="margin-top:0">Joueurs autour du plateau</p>${choix("total", [2, 3, 4].filter(v => v >= Math.max(2, humains)), total, v => v)}
+          <p class="small" style="margin:6px 0 0" id="ch-compo">${pluriel(humains, "joueur")}${robots ? ` + ${pluriel(robots, "robot")} 🤖 pour compléter` : ", sans robot"}.</p>
+          <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], salonCh.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}
+          <div class="actions-fin"><button class="btn primary btn-large" id="ch-lancer">Lancer la partie${p ? ` ${p.numero + 1}` : ""}</button></div>
+          <p class="small" style="margin:6px 0 0">Tu peux lancer sans attendre : les robots tiennent les places libres. Un joueur arrivé après le lancement jouera la partie suivante.</p>`
+        : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la partie.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarrera toute seule.</p>`;
+    // La discussion est posée une fois, hors de la zone redessinée : un joueur qui arrive ne ferme pas le clavier de celui qui écrit.
+    let zone = $("ch-attente");
+    if (!zone) {
+      el.innerHTML = `<div id="ch-attente"></div>${htmlTchatCh(false)}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ch-retour">Retour aux petits chevaux</button></div>`;
+      zone = $("ch-attente"); on("ch-retour", retour); brancherTchatCh();
+    }
+    zone.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
+      <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      <p class="sous-ecran">Code <strong id="ch-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs</p>
+      ${htmlAPrevenir(g.code)}${derniere}
+      <div class="panel"><h2>${p ? "Nouvelle partie" : "La partie"}</h2>${lancement}</div>
+      <div class="panel"><h2>Joueurs</h2>
+        <ul class="amis-liste">${g.membres.map(x => `<li class="${x.en_ligne ? "" : "hors"}"><span class="pastille ${x.en_ligne ? "on" : ""}" aria-hidden="true"></span>
+          <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
+          ${x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
+            : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}</li>`).join("")}</ul>
+        ${g.membres.length < g.max_membres ? `<details ${salonCh.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalonCh(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ch-partager">Partager l'invitation</button></div>
+          <p class="small lien-partage hidden" id="ch-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
+      ${amisActif() && g.membres.length < g.max_membres ? `<div class="panel" id="ch-amis" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}`;
+    on("ch-revoir", () => { salonCh.voirAttente = 0; salonCh.revoir = p.numero; vueCh = null; recevoirSalonCh(etatSalonCh); });
+    const partager = async () => {
+      const pseudo = (amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "Quelqu'un";
+      const texte = `🐴 PETITS CHEVAUX — ${pseudo} t'invite dans le salon « ${g.nom} » : chacun sur son téléphone, jusqu'à 4 joueurs.\nCode : ${g.code}\n${lienSalonCh(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
+      catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("ch-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("ch-partager", partager); brancherAPrevenir(partager);
+    el.querySelectorAll("[data-reglage] button").forEach(b => b.addEventListener("click", () => { salonCh[b.parentNode.dataset.reglage] = Number(b.dataset.v); vueCh = null; recevoirSalonCh(etatSalonCh); }));
+    el.querySelectorAll("[data-ami]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      const moi = g.membres.find(x => x.moi);
+      if (!(await assurerProfilAmis(moi && moi.pseudo))) { toastNav("Connexion impossible."); b.disabled = false; return; }
+      try { const r = await API.rpc("am_demander", { p_joueur: joueurDefi(), p_salon: g.code, p_pseudo: b.dataset.ami });
+        if (r && r.ok) { if (!r.deja) journalAmis(r.amis ? "ajout" : "demande", { par: "salon" }); toastNav(r.amis ? `${b.dataset.ami} et toi êtes maintenant amis.` : `Demande envoyée à ${b.dataset.ami}.`); }
+        else toastNav(r && r.raison === "sans_profil" ? `${b.dataset.ami} n'a pas encore de liste d'amis.` : r && r.raison === "trop" ? "Trop de demandes en attente." : "Demande impossible.");
+      } catch (e) { toastNav("Connexion impossible."); }
+      vueCh = null; rafraichirSalonCh();
+    }));
+    on("ch-lancer", async () => {
+      const b = $("ch-lancer"); b.disabled = true;
+      const noms = [], pris = g.membres.map(x => x.pseudo); for (let i = 0; i < 3; i++) noms.push(CHX.nomRobot(Math.random, pris.concat(noms)));
+      try { const r = await API.rpc("c_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_total: total, p_nb: salonCh.nb, p_bots: noms });
+        if (!r || !r.ok) toastNav({ en_cours: "Une partie est déjà en cours.", pas_hote: "Seul l'hôte lance les parties." }[r && r.raison] || "Lancement impossible.");
+        else journalCh("partie_lancee", { numero: r.numero, joueurs: humains, robots, chevaux: salonCh.nb });
+      } catch (e) { toastNav("Connexion impossible."); }
+      salonCh.voirAttente = 0; vueCh = null; rafraichirSalonCh();
+    });
+    const za = $("ch-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+
+  // ---------- Partie rapide (solo, contre des robots) ----------
+  function lancerSoloCh(reprendre) {
+    arreterChevaux();
+    const ec = CHX.lire(profilDefi());
+    let solo = reprendre ? ec.solo : null;
+    if (!solo) {
+      const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo")) || "Toi", noms = [];
+      for (let i = 0; i < ec.adversaires; i++) noms.push(CHX.nomRobot(Math.random, [pseudo].concat(noms)));
+      const etat = CHX.creer({ joueurs: ec.adversaires + 1, nb: ec.nb, premier: Math.floor(Math.random() * (ec.adversaires + 1)) });
+      solo = { etat, sieges: etat.places.map((place, i) => i === 0 ? { place, pseudo, bot: false, moi: true } : { place, pseudo: noms[i - 1], bot: true, moi: false }), lancers: 0 };
+      journalCh("solo_debut", { joueurs: ec.adversaires + 1, chevaux: ec.nb });
+    }
+    partieCh = { mode: "solo", sieges: solo.sieges, moi: 0, etat: clone(solo.etat), cible: solo.etat, file: [], vu: solo.etat.n, anim: false, attente: false, fini: false, de: null, lancers: solo.lancers | 0 };
+    CHX.garderSolo(profilDefi(), { etat: partieCh.cible, sieges: partieCh.sieges, lancers: partieCh.lancers });
+    monterPlateauCh("Partie rapide");
+    viderFileCh();
+  }
+  // Une action en solo, comme _ch_agir côté serveur : lancer le dé si besoin, puis déplacer un cheval (choisi, forcé,
+  // ou décidé par le robot).
+  function actionSoloCh(pion, auto) {
+    const P = partieCh; if (!P || P.mode !== "solo" || P.anim || P.cible.gagnant != null) return;
+    let e = P.cible, p = pion; const evts = [];
+    if (e.de == null) {
+      const r = CHX.lancer(e, CHX.tirerDe()); e = r.etat; evts.push(r.evt); P.lancers++;
+      if (r.evt.suite === "choix") { const d = CHX.coupsDistincts(e, e.de); p = auto ? CHX.choisir(e) : d.length === 1 ? d[0] : null; } else p = null;
+    } else if (auto) p = CHX.choisir(e);
+    else if (p == null) return;
+    if (p != null) { const r = CHX.jouer(e, p); if (!r) return; e = r.etat; evts.push(r.evt); }
+    P.cible = e; P.vu = e.n; P.file.push(...evts);
+    CHX.garderSolo(profilDefi(), { etat: e, sieges: P.sieges, lancers: P.lancers });
+    viderFileCh();
+  }
+
+  // ---------- Plateau : dessin, pions, dé ----------
+  function svgPlateauCh(quarts) {
+    const cellule = (x, y, cl) => `<rect x="${x + 0.05}" y="${y + 0.05}" width="0.9" height="0.9" rx="0.16" class="${cl}"/>`;
+    const etoile = (x, y) => { const c = x + 0.5, d = y + 0.5; return `<path class="etoile" d="M${c} ${d - 0.34}L${c + 0.1} ${d - 0.1}L${c + 0.34} ${d}L${c + 0.1} ${d + 0.1}L${c} ${d + 0.34}L${c - 0.1} ${d + 0.1}L${c - 0.34} ${d}L${c - 0.1} ${d - 0.1}Z"/>`; };
+    let s = `<rect width="15" height="15" rx="0.7" class="fond"/>`;
+    CHX.COINS.forEach(([x, y], p) => { s += `<rect x="${x + 0.25}" y="${y + 0.25}" width="5.5" height="5.5" rx="0.8" class="f${p}"/><rect x="${x + 0.95}" y="${y + 0.95}" width="4.1" height="4.1" rx="0.7" class="fond"/>`;
+      CHX.BOXES.forEach(([bx, by]) => { s += `<circle cx="${x + bx}" cy="${y + by}" r="0.66" class="f${p} box"/>`; }); });
+    CHX.PISTE.forEach(([x, y], i) => { const dep = CHX.DEPARTS.indexOf(i); s += cellule(x, y, dep >= 0 ? `f${dep}` : "case"); if (CHX.estSure(i)) s += etoile(x, y).replace('class="etoile"', dep >= 0 ? 'class="etoile dep"' : 'class="etoile"'); });
+    CHX.COULOIRS.forEach((liste, p) => liste.forEach(([x, y]) => { s += cellule(x, y, `f${p}`); }));
+    s += `<path d="M6 6L7.5 7.5L6 9Z" class="f0 tri"/><path d="M6 6L9 6L7.5 7.5Z" class="f1 tri"/><path d="M9 6L9 9L7.5 7.5Z" class="f2 tri"/><path d="M6 9L9 9L7.5 7.5Z" class="f3 tri"/>`;
+    return `<svg viewBox="0 0 15 15" aria-hidden="true"><g transform="rotate(${90 * quarts} 7.5 7.5)">${s}</g></svg>`;
+  }
+  const htmlDeCh = (v) => { const pts = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
+    return Array.from({ length: 9 }, (_, i) => `<i class="${pts.includes(i) ? "pt" : ""}"></i>`).join(""); };
+  const nomCh = (j) => { const s = partieCh.sieges[j]; return s.moi ? "Tu" : s.pseudo; };
+
+  function monterPlateauCh(titre) {
+    const P = partieCh, el = $("ecran-chevaux");
+    // La vue est tournée pour que le joueur ait son écurie en bas à gauche (un spectateur garde la vue de la place 0).
+    P.quarts = CHX.quartsPour(P.moi != null ? P.etat.places[P.moi] : P.etat.places[0]);
+    barreBac(true);
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge chevaux">${esc(titre)}${P.mode === "salon" ? ` · partie ${P.numero}` : ""}</span>
+        <span class="ch-entete-actions"><button class="lien-discret" id="ch-quitter">Quitter</button></span></div>
+      <div class="ch-joueurs" id="ch-joueurs"></div>
+      <div class="ch-plateau" id="ch-plateau">${svgPlateauCh(P.quarts)}<div id="ch-pions">${P.etat.pions.map((liste, j) => liste.map((_, i) =>
+        `<button type="button" class="ch-pion p${P.etat.places[j]}" id="ch-p-${j}-${i}" data-j="${j}" data-i="${i}" disabled aria-label="Cheval ${i + 1} de ${esc(P.sieges[j].pseudo)}"><span aria-hidden="true">♞\uFE0E</span></button>`).join("")).join("")}</div><p class="ch-dit hidden" id="ch-dit"></p></div>
+      <div class="ch-zone"><button type="button" class="ch-de" id="ch-de" disabled aria-label="Lancer le dé"></button>
+        <div class="ch-info"><p id="ch-msg" role="status" aria-live="polite"></p><div class="ch-temps hidden" id="ch-temps"><i id="ch-jauge"></i></div></div></div>
+      <div class="ch-choix" id="ch-choix"></div>
+      ${P.mode === "salon" && P.moi != null ? `<div class="ch-reactions" id="ch-reactions" role="group" aria-label="Envoyer une réaction aux autres joueurs">${REACTIONS_CH.slice(1).map((e, i) => `<button type="button" data-reaction="${i + 1}" aria-label="Réaction ${e}">${e}</button>`).join("")}</div>` : ""}
+      <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) : ""}`;
+    $("ch-quitter").addEventListener("click", quitterPartieCh); brancherTchatCh();
+    el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
+    debloquerSonCh();
+    $("ch-de").addEventListener("click", lancerDeCh);
+    el.querySelectorAll(".ch-pion").forEach(b => b.addEventListener("click", () => { if (Number(b.dataset.j) === P.moi) choisirPionCh(Number(b.dataset.i)); }));
+    placerPionsCh(); rendreJoueursCh(); majDeCh(P.cible.tour, P.cible.de); rendreControlesCh();
+    clearInterval(ticCh); ticCh = P.mode === "salon" ? setInterval(majTempsCh, 250) : null;
+    window.scrollTo(0, 0);
+  }
+  function placerPionsCh() {
+    const P = partieCh; if (!P) return;
+    const pos = [], tas = {};
+    P.etat.pions.forEach((liste, j) => liste.forEach((p, i) => { const [x, y] = CHX.tourner(...CHX.centre(P.etat.places[j], p, i), P.quarts), cle = Math.round(x * 4) + ":" + Math.round(y * 4);
+      const hors = p === -1 || p >= CHX.MAISON; if (!hors) (tas[cle] = tas[cle] || []).push(pos.length); pos.push({ j, i, x, y, hors, cle }); }));
+    const DEC = [[-0.2, -0.2], [0.2, 0.2], [0.2, -0.2], [-0.2, 0.2]];
+    pos.forEach((o, n) => { const el = $(`ch-p-${o.j}-${o.i}`); if (!el) return;
+      const groupe = !o.hors && tas[o.cle].length > 1 ? tas[o.cle] : null, k = groupe ? groupe.indexOf(n) : 0, d = groupe ? DEC[k % 4] : [0, 0];
+      el.style.left = ((o.x + d[0]) / 15 * 100) + "%"; el.style.top = ((o.y + d[1]) / 15 * 100) + "%";
+      el.classList.toggle("petit", !!groupe || P.etat.pions[o.j][o.i] >= CHX.MAISON); });
+  }
+  function rendreJoueursCh(jActif) {
+    const P = partieCh; if (!P || !$("ch-joueurs")) return;
+    P.jMontre = jActif != null ? jActif : null;
+    const j0 = jActif != null ? jActif : P.cible.gagnant != null ? -1 : P.cible.tour, maintenant = Date.now();
+    $("ch-joueurs").innerHTML = P.sieges.map((s, j) => { const rentres = P.etat.pions[j].filter(p => p === CHX.MAISON).length, r = P.reactions && P.reactions[j], bulle = r && maintenant < r.fin;
+      const html = `<div class="ch-joueur p${s.place}${j === j0 ? " actif" : ""}${s.en_ligne === false ? " absent" : ""}"><b>${esc(s.pseudo)}${s.bot ? ` <span title="Robot" aria-label="robot">🤖</span>` : ""}</b>
+        <small>${s.moi ? "toi · " : ""}${s.auto && !s.bot ? "pilote auto · " : ""}${rentres}/${P.etat.nb} 🏠</small>${bulle ? `<span class="ch-bulle${r.neuf ? " neuf" : ""}" data-j="${j}" role="img" aria-label="${esc(s.pseudo)} réagit : ${REACTIONS_CH[r.e]}">${REACTIONS_CH[r.e]}</span>` : ""}</div>`;
+      if (bulle) r.neuf = false; return html; }).join("");
+  }
+  // Affiche la réaction d'un joueur au-dessus de son nom pendant 2,6 secondes. t : date de la réaction (sert à ne la montrer qu'une fois).
+  function montrerReactionCh(j, e, t) {
+    const P = partieCh; if (!P || !REACTIONS_CH[e]) return;
+    P.reactions = P.reactions || {};
+    if (P.reactions[j] && P.reactions[j].t >= t) return;
+    P.reactions[j] = { e, t, fin: Date.now() + 2600, neuf: true };
+    rendreJoueursCh(P.jMontre); effetCh("reaction");
+    setTimeout(() => { if (partieCh === P) rendreJoueursCh(P.jMontre); }, 2650);
+  }
+  function envoyerReactionCh(e) {
+    const P = partieCh; if (!P || P.mode !== "salon" || P.moi == null) return;
+    debloquerSonCh();
+    const boutons = document.querySelectorAll("[data-reaction]"); boutons.forEach(b => { b.disabled = true; }); setTimeout(() => boutons.forEach(b => { b.disabled = false; }), 1100);
+    montrerReactionCh(P.moi, e, Date.now());
+    API.rpc("c_reagir", { p_code: salonCh.code, p_joueur: joueurDefi(), p_reaction: e }).catch(() => {});
+  }
+  // ---------- Discussion du salon ----------
+  // Les joueurs du salon s'écrivent, dans la salle d'attente comme pendant la partie. Le serveur remplace les insultes
+  // par des étoiles avant d'enregistrer le message : ce filtre ne se contourne pas depuis le navigateur.
+  const tchatActif = () => interrupteur(CFG.tchat);
+  const NOTE_TCHAT = "Lu par les joueurs du salon. Les insultes sont remplacées par des étoiles.";
+  const RAISONS_TCHAT = { trop_vite: "Doucement : un message par seconde.", trop: "Trop de messages d'un coup : attends quelques secondes.", pas_membre: "Rejoins le salon pour écrire." };
+  function htmlTchatCh(enJeu) {
+    if (!tchatCh || !tchatActif()) return "";
+    return `<div class="${enJeu ? "" : "panel "}ch-tchat" id="ch-tchat">${enJeu ? "" : "<h2>Discussion</h2>"}
+      <div class="ch-tchat-liste" id="ch-tchat-liste" role="log" aria-live="polite" aria-label="Discussion du salon" tabindex="0"></div>
+      <form class="ch-tchat-form" id="ch-tchat-form"><input class="champ" id="ch-tchat-champ" maxlength="140" autocomplete="off" enterkeyhint="send" placeholder="Écrire aux joueurs…" aria-label="Ton message aux joueurs du salon"><button class="btn primary" type="submit">Envoyer</button></form>
+      <p class="small ch-tchat-note" id="ch-tchat-note" role="status">${NOTE_TCHAT}</p></div>`;
+  }
+  function brancherTchatCh() {
+    const f = $("ch-tchat-form"), T = tchatCh; if (!f || !T) return;
+    const champ = $("ch-tchat-champ"); champ.value = T.brouillon;
+    champ.addEventListener("input", () => { T.brouillon = champ.value; });
+    f.addEventListener("submit", (ev) => { ev.preventDefault(); direCh(); });
+    rendreTchatCh(true);
+  }
+  const siegeDeCh = (pseudo) => partieCh && partieCh.mode === "salon" ? partieCh.sieges.find(x => !x.bot && x.pseudo === pseudo) : null;
+  function rendreTchatCh(enBas) {
+    const l = $("ch-tchat-liste"), T = tchatCh; if (!l || !T) return;
+    const colle = enBas || l.scrollHeight - l.scrollTop - l.clientHeight < 30;
+    l.innerHTML = T.messages.length ? T.messages.map(m => { const sg = siegeDeCh(m.pseudo);
+      return `<p>${sg ? `<span class="ch-puce p${sg.place}"></span> ` : ""}<b>${esc(m.pseudo)}${m.moi ? " (toi)" : ""}</b> ${esc(m.texte)}</p>`; }).join("") : `<p class="vide">Aucun message pour l'instant.</p>`;
+    if (colle) l.scrollTop = l.scrollHeight;
+  }
+  function noteTchatCh(erreur) { const n = $("ch-tchat-note"); if (!n) return; n.textContent = erreur || NOTE_TCHAT; n.classList.toggle("err", !!erreur); }
+  // jusqua : numéro du dernier message annoncé par le salon (ou celui qu'on vient d'envoyer).
+  async function chargerTchatCh(jusqua) {
+    const T = tchatCh; if (!T || T.charge) return;
+    T.charge = true;
+    try {
+      const r = await API.rpc("c_messages", { p_code: T.code, p_joueur: joueurDefi(), p_apres: T.dernier });
+      if (tchatCh !== T || !r || !r.ok) return;
+      const neufs = r.messages.filter(m => m.id > T.dernier), premiere = !T.pret;
+      T.messages = T.messages.concat(neufs).slice(-60); T.dernier = Math.max(T.dernier, jusqua || 0, ...neufs.map(m => m.id)); T.pret = true;
+      if (neufs.length) rendreTchatCh(neufs.some(m => m.moi));
+      const autres = neufs.filter(m => !m.moi);   // les messages déjà là à l'arrivée dans le salon ne sont pas annoncés
+      if (!premiere && autres.length) { annoncerMessageCh(autres[autres.length - 1]); effetCh("reaction"); }
+    } catch (e) {} finally { T.charge = false; }
+  }
+  // Pendant la partie, la discussion est sous le plateau : le dernier message reçu s'affiche 4,5 s en haut du plateau.
+  function annoncerMessageCh(m) {
+    const d = $("ch-dit"), T = tchatCh; if (!d || !T) return;
+    const sg = siegeDeCh(m.pseudo);
+    d.innerHTML = `${sg ? `<span class="ch-puce p${sg.place}"></span> ` : ""}<b>${esc(m.pseudo)}</b> ${esc(m.texte)}`;
+    d.classList.remove("hidden", "neuf"); void d.offsetWidth; d.classList.add("neuf");
+    clearTimeout(T.minuterie); T.minuterie = setTimeout(() => { const e = $("ch-dit"); if (e) e.classList.add("hidden"); }, 4500);
+  }
+  async function direCh() {
+    const T = tchatCh, champ = $("ch-tchat-champ"); if (!T || !champ || T.envoi) return;
+    const texte = champ.value.replace(/\s+/g, " ").trim(); if (!texte) return;
+    const bouton = () => document.querySelector("#ch-tchat-form button");
+    T.envoi = true; bouton().disabled = true; debloquerSonCh();
+    try {
+      const r = await API.rpc("c_dire", { p_code: T.code, p_joueur: joueurDefi(), p_texte: texte });
+      if (tchatCh !== T) return;
+      if (r && r.ok) { T.brouillon = ""; const c = $("ch-tchat-champ"); if (c) c.value = ""; noteTchatCh(""); await chargerTchatCh(r.id); }
+      else noteTchatCh(RAISONS_TCHAT[r && r.raison] || "Message non envoyé.");
+    } catch (e) { if (tchatCh === T) noteTchatCh("Connexion impossible : message non envoyé."); }
+    finally { T.envoi = false; const b = bouton(); if (b) b.disabled = false; }
+  }
+  function majDeCh(j, v) {
+    const de = $("ch-de"), P = partieCh; if (!de || !P) return;
+    de.className = `ch-de p${P.etat.places[j]}`; de.innerHTML = v ? htmlDeCh(v) : `<span class="ch-de-txt">${P.moi === j && P.cible.gagnant == null ? "Lancer" : "…"}</span>`;
+  }
+  async function animerDeCh(j, v) {
+    const de = $("ch-de"); if (!de) return;
+    de.className = `ch-de p${partieCh.etat.places[j]} roule`;
+    for (let k = 0; k < 5; k++) { de.innerHTML = htmlDeCh(1 + Math.floor(Math.random() * 6)); await pauseCh(75); if (!$("ch-de")) return; }
+    de.classList.remove("roule"); de.innerHTML = htmlDeCh(v);
+  }
+  const msgCh = (t) => { const m = $("ch-msg"); if (m) m.textContent = t; };
+
+  // Joue les événements en attente, dans l'ordre : dé, déplacement case par case, prises. Puis affiche l'état à jour.
+  async function viderFileCh() {
+    const P = partieCh; if (!P || P.anim) return;
+    P.anim = true;
+    const vivant = () => partieCh === P && ecranCourant === "chevaux";
+    while (vivant() && P.file.length) {
+      const evt = P.file.shift(), qui = nomCh(evt.j), moi = P.sieges[evt.j].moi;
+      $("ch-de").disabled = true; $("ch-choix").innerHTML = ""; document.querySelectorAll(".ch-pion.jouable").forEach(b => { b.classList.remove("jouable"); b.disabled = true; });
+      rendreJoueursCh(evt.j);
+      if (evt.t === "de") {
+        msgCh(moi ? "Tu lances le dé…" : `${qui} lance le dé…`); effetCh("de", moi ? 20 : 0);
+        await animerDeCh(evt.j, evt.de); if (!vivant()) return;
+        if (evt.suite === "passe") { msgCh(moi ? `${evt.de} : aucun cheval ne peut bouger.` : `${evt.de} : ${qui} ne peut pas bouger.`); await pauseCh(650); }
+        else if (evt.suite === "trois_six") { msgCh(moi ? "Trois 6 de suite : ton tour passe." : `Trois 6 de suite : le tour de ${qui} passe.`); await pauseCh(800); }
+        else { msgCh(moi ? `Tu as fait ${evt.de}.` : `${qui} a fait ${evt.de}.`); await pauseCh(180); }
+      } else {
+        const etapes = evt.depuis === -1 ? [0] : Array.from({ length: evt.vers - evt.depuis }, (_, k) => evt.depuis + k + 1);
+        const pion = $(`ch-p-${evt.j}-${evt.pion}`); if (pion) pion.classList.add("bouge");
+        for (const pos of etapes) { P.etat.pions[evt.j][evt.pion] = pos; placerPionsCh(); effetCh(evt.depuis === -1 ? "sortie" : "pas"); await pauseCh(evt.depuis === -1 ? 260 : 120); if (!vivant()) return; }
+        if (pion) pion.classList.remove("bouge");
+        if (evt.prises.length) {
+          evt.prises.forEach(([k, q]) => { P.etat.pions[k][q] = -1; }); placerPionsCh();
+          const victimes = [...new Set(evt.prises.map(([k]) => P.sieges[k].moi ? "toi" : P.sieges[k].pseudo))].join(", ");
+          effetCh("prise", evt.prises.some(([k]) => P.sieges[k].moi) ? [70, 50, 140] : moi ? 40 : 0);
+          msgCh(moi ? `Tu renvoies ${victimes === "toi" ? "ton propre cheval" : victimes} à l'écurie ! Tu rejoues.` : `${qui} renvoie ${victimes} à l'écurie !`); await pauseCh(700);
+        } else if (evt.vers === CHX.MAISON && !evt.gagne) { effetCh("maison", moi ? 30 : 0); msgCh(moi ? "Un cheval à la maison ! Tu rejoues." : `${qui} rentre un cheval à la maison.`); await pauseCh(600); }
+        else if (evt.depuis === -1) { msgCh(moi ? "Ton cheval sort de l'écurie." : `${qui} sort un cheval.`); await pauseCh(200); }
+        rendreJoueursCh(evt.j);
+      }
+      P.dernierJ = evt.j;
+      if (!vivant()) return;
+    }
+    P.anim = false;
+    if (!vivant()) return;
+    P.etat = clone(P.cible); placerPionsCh(); rendreJoueursCh(); rendreControlesCh();
+    if (P.cible.gagnant != null) return finPartieCh();
+    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieCh === P) actionSoloCh(null, true); }, 520); }
+  }
+
+  // Ce que le joueur peut faire maintenant : lancer le dé, choisir un cheval, ou regarder les autres jouer.
+  function rendreControlesCh() {
+    const P = partieCh; if (!P || P.anim) return;
+    const e = P.cible, de = $("ch-de"), zone = $("ch-choix");
+    zone.innerHTML = ""; document.querySelectorAll(".ch-pion").forEach(b => { b.classList.remove("jouable"); b.disabled = true; });
+    if (e.gagnant != null) { de.disabled = true; return; }
+    const j = e.tour, aMoi = P.moi === j, siege = P.sieges[j];
+    majDeCh(j, e.de);
+    if (P.mode === "salon" && P.moi != null && P.sieges[P.moi].auto) {
+      de.disabled = true; msgCh("Pilote automatique : un robot joue à ta place.");
+      zone.innerHTML = `<button class="btn primary btn-large" id="ch-main">Reprendre la main</button>`;
+      $("ch-main").addEventListener("click", async () => { try { await API.rpc("c_reprendre", { p_code: salonCh.code, p_joueur: joueurDefi() }); } catch (e2) {} rafraichirSalonCh(); });
+      return;
+    }
+    if (!aMoi) { de.disabled = true; msgCh(`${siege.pseudo} ${e.de == null ? "va lancer le dé" : "choisit son cheval"}…`); return; }
+    if (e.de == null) {
+      // Le tour vient d'arriver chez moi (pas une relance après mon propre 6) : un petit signal, utile quand on regarde ailleurs.
+      if (P.sonTour !== e.n) { P.sonTour = e.n; if (P.dernierJ !== j) effetCh("tour", 30); }
+      de.disabled = !!P.attente; de.classList.add("a-toi"); msgCh(e.six ? "Encore à toi : relance le dé !" : "À toi : touche le dé pour le lancer."); return; }
+    de.disabled = true;
+    const possibles = CHX.coups(e, e.de), distincts = CHX.coupsDistincts(e, e.de);
+    possibles.forEach(i => { const b = $(`ch-p-${j}-${i}`); if (b) { b.classList.add("jouable"); b.disabled = !!P.attente; } });
+    msgCh(`Tu as fait ${e.de} : touche le cheval à déplacer.`);
+    // Les mêmes choix en boutons, sous le plateau : plus faciles à toucher que les pions sur un petit écran.
+    zone.innerHTML = distincts.map(i => { const depuis = e.pions[j][i], vers = CHX.destination(depuis, e.de), r = CHX.jouer(e, i);
+      const lib = depuis === -1 ? "Sortir un cheval" : vers === CHX.MAISON ? "Rentrer à la maison" : r.evt.prises.length ? `Avancer de ${e.de} et prendre` : vers > CHX.DERNIERE_PISTE ? `Monter le couloir (${e.de})` : `Avancer de ${e.de}${CHX.estSure(CHX.caseAbs(e.places[j], vers)) ? " (case sûre)" : ""}`;
+      return `<button class="btn" data-pion="${i}" ${P.attente ? "disabled" : ""}><span class="ch-puce p${e.places[j]}"></span> Cheval ${i + 1} : ${lib}</button>`; }).join("");
+    zone.querySelectorAll("[data-pion]").forEach(b => b.addEventListener("click", () => choisirPionCh(Number(b.dataset.pion))));
+  }
+  function majTempsCh() {
+    const P = partieCh, z = $("ch-temps"); if (!P || !z || P.mode !== "salon") return;
+    const aMoi = P.cible.gagnant == null && P.moi === P.cible.tour && !P.anim && !(P.moi != null && P.sieges[P.moi].auto);
+    z.classList.toggle("hidden", !aMoi); if (!aMoi) return;
+    const reste = Date.parse(P.limite) - (Date.now() + decalageCh);
+    $("ch-jauge").style.width = Math.max(0, Math.min(100, reste / 300)) + "%"; z.classList.toggle("urgent", reste < 8000);
+  }
+
+  async function lancerDeCh() {
+    debloquerSonCh();
+    const P = partieCh; if (!P || P.anim || P.attente || P.cible.gagnant != null || P.moi !== P.cible.tour || P.cible.de != null) return;
+    if (P.mode === "solo") return actionSoloCh(null, false);
+    await actionSalonCh("c_de", {});
+  }
+  async function choisirPionCh(pion) {
+    debloquerSonCh();
+    const P = partieCh; if (!P || P.anim || P.attente || P.cible.gagnant != null || P.moi !== P.cible.tour || P.cible.de == null) return;
+    if (!CHX.coups(P.cible, P.cible.de).includes(pion)) return;
+    if (P.mode === "solo") return actionSoloCh(pion, false);
+    await actionSalonCh("c_coup", { p_pion: pion });
+  }
+  async function actionSalonCh(nom, corps) {
+    const P = partieCh; P.attente = true; rendreControlesCh();
+    if (nom === "c_de") { const de = $("ch-de"); de.classList.add("roule"); }
+    let r = null;
+    try { r = await API.rpc(nom, Object.assign({ p_code: salonCh.code, p_joueur: joueurDefi() }, corps)); } catch (e) { toastNav("Connexion impossible : réessaie."); }
+    if (partieCh !== P) return;
+    P.attente = false; const de = $("ch-de"); if (de) de.classList.remove("roule");
+    if (r && r.ok && r.salon) return recevoirSalonCh(r.salon);
+    rendreControlesCh(); if (r && !r.ok) rafraichirSalonCh();
+  }
+
+  function finPartieCh() {
+    const P = partieCh; if (!P || P.fini) return; P.fini = true;
+    const e = P.cible, rangs = CHX.classement(e), gagnant = P.sieges[e.gagnant], gagne = P.moi === e.gagnant, medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
+    msgCh(gagne ? "Tous tes chevaux sont rentrés : tu gagnes !" : `${gagnant.pseudo} a rentré tous ses chevaux.`);
+    effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0);
+    barreBac(false);
+    if (P.mode === "solo") { CHX.enregistrerPartie(profilDefi(), gagne); journalCh("solo_fin", { gagne, lancers: P.lancers, joueurs: P.sieges.length, chevaux: e.nb }); }
+    else if (P.moi != null) journalCh("partie_finie", { gagne, numero: P.numero });
+    $("ch-fin").innerHTML = `<div class="panel"><h2>${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
+      <table class="classement">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
+      <div class="actions-fin">${P.mode === "solo" ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
+        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div></div>
+      ${visiteurChevaux || P.mode === "salon" ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+    const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    on("ch-rejouer", () => lancerSoloCh(false));
+    on("ch-vers-salon", ouvrirChevaux);
+    on("ch-vers-attente", () => { salonCh.voirAttente = P.numero; vueCh = null; recevoirSalonCh(etatSalonCh); window.scrollTo(0, 0); });
+    brancherNav($("ch-fin"));
+    $("ch-fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function quitterPartieCh() {
+    const P = partieCh; if (!P) return ouvrirChevaux();
+    const b = $("ch-quitter");
+    if (P.mode === "salon" && P.cible.gagnant == null && P.moi != null) {
+      if (!b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer : un robot jouera à ta place"; return; }
+      API.rpc("c_quitter", { p_code: salonCh.code, p_joueur: joueurDefi() }).catch(() => {});
+    }
+    ouvrirChevaux(); // une partie rapide en cours reste gardée sur l'appareil : « Reprendre ma partie »
+  }
+
+  // Au démarrage : si ce navigateur a déjà un profil d'ami, les signes de vie reprennent tout de suite.
+  function demarrerAmis() { if (amis.profil && amisActif()) { pouls(); planifierPouls(); } }
 
   // ---------- Onglet Jeux ----------
   // Chaque carte ne montre que des données réellement enregistrées ; un jeu non développé n'apparaît pas comme jouable.
@@ -2571,6 +3612,12 @@
       infos: [`⏱ 2 min · ${IN.TAILLE_SERIE} questions`, "🧠 Logique · vocabulaire", "📖 Une explication à chaque réponse"],
       etat: ei.meilleur != null ? `Ton meilleur score : <b>${ei.meilleur}/${IN.TAILLE_SERIE}</b> · ${ei.series} série${ei.series > 1 ? "s" : ""}` : `${IN.BANQUE.questions.length} questions vérifiées, tirées au hasard.`,
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
+    const ec = chevauxActif() ? CHX.lire(profilDefi()) : null;
+    if (ec) cartes.amis.push({ id: "chevaux", couleur: "menthe", ico: "🐴", nom: "Petits chevaux",
+      phrase: "Fais un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
+      infos: ["⏱ 5 à 15 min", "👥 Seul contre des robots, ou de 2 à 4 entre amis", "🎲 Hasard · un peu de tactique"],
+      etat: ec.solo ? "Une partie rapide est en cours : <b>reprends-la</b>." : ec.parties ? `<b>${pluriel(ec.victoires, "victoire")}</b> sur ${pluriel(ec.parties, "partie")} rapide${ec.parties > 1 ? "s" : ""}` : "Une partie rapide tout de suite, ou un salon avec tes amis.",
+      bouton: ec.solo ? "Reprendre" : ec.parties || ec.salons.length ? "Rejouer" : "Jouer maintenant", action: ouvrirChevaux });
     const eb = bacActif() ? BAC.lire(profilDefi()) : null;
     if (eb) cartes.amis.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac",
       phrase: `Une lettre, vos colonnes : le premier qui a tout rempli dit STOP. 2 points si tu es le seul à avoir le mot, 1 si un autre l'a aussi.`,
@@ -2602,16 +3649,20 @@
     cartes.challenger.push({ id: "records", couleur: "violet", ico: "🏅", nom: "Mes records", phrase: "Tes meilleurs résultats, enregistrés sur cet appareil.",
       infos: ["📱 Sur cet appareil", "🔒 Sans compte"], extra: `<ul class="cj-records">${lignes.join("")}</ul>`,
       bouton: "Voir toutes mes stats", action: () => naviguer("stats") });
-    const section = (cle, titre, sous) => cartes[cle].length ? `<h2 class="titre-ecran jeux-section">${titre}</h2><p class="sous-ecran">${sous}</p>${cartes[cle].map(carteJeu).join("")}` : "";
+    const section = (cle, titre, sous, avant) => cartes[cle].length ? `<h2 class="titre-ecran jeux-section">${titre}</h2><p class="sous-ecran">${sous}</p>${avant || ""}${cartes[cle].map(carteJeu).join("")}` : "";
+    // Bande des amis : qui est en ligne, et l'accès à la liste (mise à jour par les signes de vie, voir « Amis »).
+    const bandeAmis = amisActif() ? `<div class="bande-amis"><span>👥 <span id="jeux-amis-txt">${esc(resumeAmis())}</span></span><button class="btn" id="jeux-amis">Mes amis</button></div>` : "";
     el.innerHTML = `<h2 class="titre-ecran">Jeux</h2>
       <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
       ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
-      ${section("amis", "Entre amis", "À plusieurs, chacun sur son téléphone.")}
+      ${section("amis", "Entre amis", "À plusieurs, chacun sur son téléphone.", bandeAmis)}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
       ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}`;
     Object.values(cartes).flat().forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     const bj = $("jeux-jour"); if (bj) bj.addEventListener("click", allerJouer);
+    const ba = $("jeux-amis"); if (ba) ba.addEventListener("click", () => ouvrirAmis());
+    if (amis.profil && amis.liste === null) pouls();
   }
 
   // ---------- Mini-jeu « Expression mystère » ----------
@@ -3317,6 +4368,8 @@
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
     if (nom === "bac") { ouvrirBac(); return; }
+    if (nom === "chevaux") { ouvrirChevaux(); return; }
+    if (nom === "amis") { ouvrirAmis(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }
     if (nom === "accueil") { if (verifierJour()) return; revenirJour(); rendreAccueil(); }

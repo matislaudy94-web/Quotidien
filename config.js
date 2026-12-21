@@ -20,6 +20,19 @@ window.QUOTIDIEN_CONFIG = {
   // Hors mesures du test (événements « minijeu »), aucune XP. Changer cette valeur change le produit testé : le noter
   // dans le journal du README. Le lien d'un salon (?bac=CODE) reste jouable par un visiteur qui ne participe pas au test.
   bac: "tous",
+  // Mini-jeu « Petits chevaux » (partie rapide contre des robots, salons de 1 à 4 joueurs complétés par des robots) :
+  // "tous", "essai", "demo" ou "aucun". Les salons et leurs parties vivent dans les fonctions c_* de la base (voir README).
+  // Le lien d'un salon (?chevaux=CODE) reste jouable par un visiteur qui ne participe pas au test.
+  // "essai" (valeur actuelle, avant l'ouverture à tous) : la carte n'apparaît que sur les appareils qui ont ouvert une
+  // fois l'adresse du jeu avec ?essai=1, ou reçu un lien de salon ou un lien d'ami. Pour ouvrir à tout le monde : "tous".
+  chevaux: "essai",
+  // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
+  // plus aucun signe de vie n'est envoyé et l'écran « Mes amis » disparaît ; les jeux continuent de marcher par lien et
+  // par code. À garder sur la même valeur que « chevaux ».
+  amis: "essai",
+  // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par
+  // des étoiles) : "tous" = partout où les petits chevaux sont visibles, "aucun" = pas de discussion.
+  tchat: "tous",
   // Personnage du joueur (avatar en haut à droite dès la première visite, modifiable dans la progression, un objet
   // gagné à chaque niveau) : "tous", "demo" ou "aucun". Rien n'est envoyé au serveur, aucune XP. Changer cette valeur
   // change le produit testé : le noter dans le journal du README.

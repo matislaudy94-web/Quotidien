@@ -76,6 +76,20 @@ let suite = ""; for (let i = 0; i < 400; i++) suite += BAC.tirerLettre(B.lettres
 let repetition = false; for (let i = 1; i < suite.length; i++) if (suite[i] === suite[i - 1]) repetition = true;
 ok(!repetition && new Set(suite.slice(0, B.lettres.length)).size === B.lettres.length, `400 tirages : aucune lettre deux fois de suite, les ${B.lettres.length} premières toutes différentes`);
 
+// Colonnes d'une partie à plusieurs : celles que les joueurs ont choisies, sinon les colonnes par défaut de la banque.
+const noms = (l) => l.map(c => c.nom).join(", ");
+ok(noms(BAC.colonnes([])) === "Prénom, Animal, Métier, Pays, Ville" && noms(BAC.colonnes(null)) === noms(BAC.colonnes(["inconnue"])) && BAC.lettresPour(BAC.colonnes([])) === B.lettres,
+  "sans choix (ou avec des identifiants inconnus) : Prénom, Animal, Métier, Pays, Ville, jouables avec les 19 lettres");
+ok(noms(BAC.colonnes(["capitale", "objet", "inconnue", "capitale", "pays"])) === "Capitale, Objet, Pays", "colonnes choisies : dans l'ordre du choix, sans doublon ni identifiant inconnu");
+ok(BAC.colonnes(B.categories.map(c => c.id)).length === BAC.MAX_COLONNES && BAC.MAX_COLONNES === 8 && BAC.MIN_COLONNES === 3 && BAC.MANCHES.join() === "3,5,7,10" && BAC.MANCHES.includes(BAC.MANCHES_DEFAUT), "8 colonnes au plus, 3 au moins ; 3, 5, 7 ou 10 manches");
+const cinq = BAC.colonnes(["ville", "couleur", "transport", "vetement", "qualite_defaut"]);
+ok(BAC.lettresPour(cinq) === "ABCFLMNPRSTV" && BAC.lettresPour(cinq).split("").every(l => cinq.every(c => !(c.sauf || "").includes(l))), "lettres d'une partie : seulement celles qui conviennent à toutes les colonnes");
+// Colonnes qui n'ont presque aucune lettre en commun : on accepte alors les lettres auxquelles il manque le moins de colonnes.
+let moins = null; for (const a of B.categories) for (const b of B.categories) { if (a === b) continue; const n = B.lettres.split("").filter(l => !(a.sauf || "").includes(l) && !(b.sauf || "").includes(l)).length; if (!moins || n < moins.n) moins = { a, b, n }; }
+const rares = BAC.lettresPour([moins.a, moins.b]);
+ok(rares.length >= 4, `même pour les 2 colonnes les moins compatibles (« ${moins.a.nom} » et « ${moins.b.nom} », ${moins.n} lettres communes), il reste au moins 4 lettres à tirer (${rares})`);
+ok(B.defaut.length === 5 && B.vedettes.length >= 20 && B.defaut.concat(B.vedettes).every(id => B.categories.some(c => c.id === id)) && ["ville", "pays", "capitale", "objet"].every(id => B.vedettes.includes(id)), "banque : colonnes par défaut et incontournables existent toutes (Ville, Pays, Capitale et Objet en font partie)");
+
 console.log("4. Mémoire locale");
 const vide = BAC.lire("p1");
 ok(vide.salons.length === 0 && vide.solo.parties === 0 && vide.solo.meilleur === null && vide.solo.lettres === "", "état de départ : aucun salon, aucune partie solo");

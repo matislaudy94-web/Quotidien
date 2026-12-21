@@ -367,7 +367,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     ok(/À quoi jouer avec Bob/.test(await ligne("Bob").innerText()), "« Jouer » à côté de Bob : le choix du jeu s'ouvre sous son nom");
     await capture(pa, "amis_5_choix_jeu.png");
     await pa.click('.amis-choix [data-jeu="bac"]'); await pa.waitForSelector("#bac-code");
-    const CODE_BAC = (await pa.locator("#bac-code").innerText()).trim();
+    const CODE_BAC = (await pa.locator("#bac-code").innerText()).replace(/\s+/g, ""); // le code est affiché lettre par lettre, dans des cases
     ok((await db()).amis_invitations.some(i => i.jeu === "bac" && i.code === CODE_BAC && i.etat === "envoyee"), "petit bac : le salon est créé et Bob est invité");
     await pb.waitForSelector("#inv-oui", { timeout: 14000 });
     ok(/Alice t'invite au petit bac/.test(await pb.locator("#invitation").innerText()), "Bob reçoit « Alice t'invite au petit bac »");

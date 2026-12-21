@@ -1,6 +1,8 @@
 // Les règles des PETITS CHEVAUX existent deux fois : chevaux.js (navigateur, partie rapide) et les fonctions SQL _ch_*
 // (serveur, salons). Ce test rejoue les mêmes parties dans les deux moteurs, avec les mêmes dés, et exige les mêmes
 // états, les mêmes événements, les mêmes coups possibles et le même choix du robot, à chaque coup.
+// Il vérifie aussi la discussion des salons : même filtre des insultes en JS (tests/tchat_filtre.js) et en SQL, envoi,
+// lecture, débit, ménage et droits.
 // Il lui faut un Postgres en mémoire : npm install --no-save @electric-sql/pglite (dans tests/ ou via NODE_PATH),
 // puis : node tests/test_chevaux_sql.js   (PARTIES=400 pour en rejouer davantage)
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -74,6 +76,66 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   }
   ok(ecarts === 0, `${PARTIES} parties complètes rejouées (2 à 4 joueurs, 2 ou 4 chevaux) : états, événements, coups possibles, notes et choix du robot identiques en JS et en SQL` + (premier ? "\n" + premier : ""));
   ok(coupsJoues > 5000 && prises > 100 && troisSix > 5 && passes > 500, `les cas des règles sont bien rencontrés : ${coupsJoues} coups, ${prises} prises, ${passes} tours passés, ${troisSix} fois trois 6 de suite`);
+
+  // ---------- Discussion du salon : même filtre des insultes en JS (serveur de test) et en SQL, puis c_dire / c_messages ----------
+  const F = require("./tchat_filtre.js");
+  const phrases = ["Quel connard ce dé", "CONNARDS !", "coooonnnard", "c0n", "$alope", "Pétasse", "ÉNCULÉ", "Enculés", "merdeeee", "ntm fdp tg", "putain", "fils de pute 😂 pd",
+    "ta gueule", "TA   GUEULE !!", "taaa gueule", "sale arabe", "une salle arabe", "ta mère va bien ?", "p.u.t.e", "c o n", "s a l o p e s !", "p  u  t  e", "a b c", "t g", "il y a à boire",
+    "le concours, la dispute, le calcul du député", "un cône", "j'ai fait 507 puis 3 six", "habite", "bien joué 👏", "le cul de la bouteille", "des cons, des idiotes et des crétins",
+    "🔥🔥 batard 🔥", "œuf", "ça va ? ok", "", "   ", "***", "Ñoño", "straße", "привет", "con con con", "trop con.", "(merde)", "nique-toi", "N1QUE", "b1te", "sal0pe", "pd?", "le pdg",
+    "bravo les minus", "tu rates tout", "une tare", "à 1 près", "8===D", "connnard et connnasse", "puuuuute", "salopard,enfoiré;ordure", "zzz", "aaa", "essss"];
+  for (const m of F.MOTS) phrases.push(m, m.toUpperCase() + "S", "x" + m, m + "y", m.split("").join("."));
+  for (const m of F.PAIRES) phrases.push(m, m.toUpperCase() + " !", m.replace(" ", "  "), "x" + m);
+  ok([...F.MOTS].every(m => /^[a-z]+$/.test(m)) && [...F.PAIRES].every(m => /^[a-z]+ [a-z]+$/.test(m) && F.masquer(m) === m.replace(/[a-z]/g, "*")),
+    `la liste est bien formée (${F.MOTS.size} mots, ${F.PAIRES.size} expressions en deux mots) et chaque expression est masquée : ` + F.masquer("Sale Chinois, ta gueule"));
+  const res = await db.query("select t.o::int as o, public._tchat_masquer(t.v) as m from unnest($1::text[]) with ordinality as t(v, o) order by t.o", [phrases]);
+  const ecartsFiltre = phrases.map((p, i) => [p, F.masquer(p), res.rows[i].m]).filter(x => x[1] !== x[2]);
+  ok(ecartsFiltre.length === 0, `filtre des insultes : ${phrases.length} messages masqués à l'identique en JS et en SQL` + (ecartsFiltre.length ? "\n  " + JSON.stringify(ecartsFiltre.slice(0, 5)) : ""));
+  ok([...F.MOTS].every(m => /^\*+$/.test(F.masquer(m)) && /^\*+$/.test(F.masquer(m.toUpperCase() + "S")) && (m.length < 3 || /^\*+$/.test(F.masquer(m.split("").join("."))))),
+    `chacun des ${F.MOTS.size} mots de la liste est masqué en entier : tel quel, en majuscules au pluriel, et lettres détachées (à partir de 3 lettres)`);
+  ok([...F.MOTS].every(m => F.MOTS.has("x" + m) || F.masquer("x" + m) === "x" + m) && F.masquer("le concours, la dispute, le calcul du député") === "le concours, la dispute, le calcul du député",
+    "un mot qui contient une insulte sans en être une n'est pas touché (concours, dispute, calcul, député)");
+  ok(F.masquer("Quel connard 😂 !") === "Quel ******* 😂 !" && F.masquer("ta gueule") === "** ******" && F.masquer("ta mère va bien ?") === "ta mère va bien ?",
+    "le message garde sa longueur, sa ponctuation et ses emojis ; « ta gueule » est masqué, « ta mère va bien ? » ne l'est pas");
+
+  const un = async (q, params) => (await db.query(q, params)).rows[0].r;
+  const code = (await un("select public.c_creer('appareil-alice-1', 'Alice', '') as r")).code;
+  await un("select public.c_rejoindre($1, 'appareil-bob-22', 'Bob') as r", [code]);
+  ok((await un("select public.c_etat($1, 'appareil-alice-1') as r", [code])).tchat === 0, "salon neuf : aucun message annoncé");
+  const d1 = await un("select public.c_dire($1, 'appareil-alice-1', $2) as r", [code, "  Salut\n\tBob,   espèce de CONNARD 😂  "]);
+  ok(d1.ok === true && d1.id > 0, "un joueur du salon écrit un message");
+  const vu = await un("select public.c_etat($1, 'appareil-bob-22') as r", [code]);
+  ok(vu.tchat === d1.id, "l'autre téléphone apprend par l'état du salon qu'il y a un nouveau message");
+  const lu = await un("select public.c_messages($1, 'appareil-bob-22', 0) as r", [code]);
+  ok(lu.ok && lu.messages.length === 1 && lu.messages[0].texte === "Salut Bob, espèce de ******* 😂" && lu.messages[0].pseudo === "Alice" && lu.messages[0].moi === false,
+    "il le lit : espaces remis en ordre, insulte en étoiles, pseudo de l'auteur : " + JSON.stringify(lu.messages[0] && lu.messages[0].texte));
+  ok(!JSON.stringify(lu).includes("appareil-"), "aucun identifiant d'appareil dans la discussion");
+  ok((await db.query("select texte from public.chevaux_messages")).rows.every(x => !/connard/i.test(x.texte)), "le texte d'origine n'est gardé nulle part : la base ne contient que la version masquée");
+  ok((await un("select public.c_dire($1, 'appareil-alice-1', 'encore') as r", [code])).raison === "trop_vite", "deux messages dans la même seconde : le second est refusé");
+  ok((await un("select public.c_dire($1, 'appareil-bob-22', '   ') as r", [code])).raison === "vide", "message vide refusé");
+  ok((await un("select public.c_dire($1, 'appareil-inconnu', 'coucou') as r", [code])).raison === "pas_membre" && (await un("select public.c_messages($1, 'appareil-inconnu', 0) as r", [code])).raison === "pas_membre"
+    && (await un("select public.c_etat($1, 'appareil-inconnu') as r", [code])).tchat === 0, "quelqu'un qui n'est pas dans le salon ne peut ni écrire, ni lire, ni savoir s'il y a des messages");
+  const long = await un("select public.c_dire($1, 'appareil-bob-22', $2) as r", [code, "é".repeat(300)]);
+  const apres = await un("select public.c_messages($1, 'appareil-alice-1', $2) as r", [code, d1.id]);
+  ok(long.ok && apres.messages.length === 1 && Array.from(apres.messages[0].texte).length === 140 && apres.messages[0].moi === false, "message coupé à 140 caractères ; « après tel message » ne renvoie que les nouveaux");
+  // Débit : 10 messages par demi-minute (les dates sont reculées pour ne pas attendre), puis ménage au-delà de 60 messages.
+  await db.exec("update public.chevaux_messages set cree_le = cree_le - interval '2 seconds'");
+  let acceptes = 0, raison = null;
+  for (let i = 0; i < 12; i++) { const r = await un("select public.c_dire($1, 'appareil-alice-1', $2) as r", [code, "message " + i]); if (r.ok) acceptes++; else raison = r.raison;
+    await db.exec("update public.chevaux_messages set cree_le = cree_le - interval '2 seconds'"); }
+  ok(acceptes === 9 && raison === "trop", `10 messages par demi-minute au plus (${acceptes} de plus acceptés après le premier, puis « ${raison} »)`);
+  await db.exec("update public.chevaux_messages set cree_le = cree_le - interval '1 minute'");
+  await db.query("insert into public.chevaux_messages (salon, joueur, pseudo, texte, cree_le) select $1, 'appareil-bob-22', 'Bob', 'ancien ' || g, now() - interval '1 hour' from generate_series(1, 80) g", [code]);
+  await un("select public.c_dire($1, 'appareil-alice-1', 'le dernier') as r", [code]);
+  const tout = await un("select public.c_messages($1, 'appareil-alice-1', 0) as r", [code]);
+  const nbGardes = Number((await db.query("select count(*) as n from public.chevaux_messages where salon = $1", [code])).rows[0].n);
+  ok(nbGardes === 60 && tout.messages.length === 40 && tout.messages[39].texte === "le dernier" && tout.messages[39].moi === true, `le salon ne garde que ses 60 derniers messages (${nbGardes}) et en renvoie 40 au plus, le plus récent en dernier`);
+  await db.query("delete from public.chevaux_salons where code = $1", [code]);
+  ok(Number((await db.query("select count(*) as n from public.chevaux_messages")).rows[0].n) === 0, "les messages partent avec le salon");
+  const droits = (await db.query(`select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname in ('c_dire', 'c_messages', '_tchat_masquer') order by 1`)).rows;
+  ok(droits.length === 3 && droits.find(x => x.proname === "c_dire").anon && droits.find(x => x.proname === "c_messages").anon && !droits.find(x => x.proname === "_tchat_masquer").anon
+    && !(await db.query("select has_table_privilege('anon', 'public.chevaux_messages', 'select') as r")).rows[0].r, "avec la clé publique : c_dire et c_messages appelables, table des messages illisible");
 
   console.log(`\n${total - echecs}/${total} vérifications réussies`);
   await db.close();

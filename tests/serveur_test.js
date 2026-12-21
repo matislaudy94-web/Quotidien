@@ -57,6 +57,7 @@ const bacVoteFini = (m) => { const rs = db.bac_reponses.filter(r => r.manche ===
 db.grilles_serveur = []; db.parties = [];
 const md5 = (s) => require("crypto").createHash("md5").update(s, "utf8").digest("hex");
 const GS_DIFF = { facile: 0, intermediaire: 1, difficile: 2 };
+let interrupteurs = {}; // interrupteurs de config.js imposés par un test (/__test/interrupteurs?chevaux=essai), sinon valeurs par défaut
 let grilleServeur = process.env.GRILLE_SERVEUR === "1"; // interrupteur servi dans config.js (éteint par défaut)
 const gsParticipant = (id) => db.participants.find(x => x.id === String(id || "").toUpperCase());
 // Grille du jour d'un participant : grille forcée, sinon calendrier de sa session à la date du jour (heure de Paris).
@@ -313,7 +314,8 @@ const F = {
 };
 // ---- Amis et petits chevaux (reproduit sql/2026-12-21_amis_petits_chevaux.sql, fonction par fonction) ----
 // Les règles du jeu viennent de chevaux.js, dont l'égalité avec les fonctions SQL _ch_* est vérifiée par test_chevaux_sql.js.
-db.amis_profils = []; db.amis_liens = []; db.amis_invitations = []; db.chevaux_salons = []; db.chevaux_membres = [];
+db.amis_profils = []; db.amis_liens = []; db.amis_invitations = []; db.chevaux_salons = []; db.chevaux_membres = []; db.chevaux_messages = [];
+const TCHAT = require("./tchat_filtre.js"); let seqMessage = 0;
 const CH = (() => { const w = {}; require("vm").runInContext(fs.readFileSync(path.join(RACINE, "chevaux.js"), "utf8"), require("vm").createContext({ window: w, localStorage: { getItem: () => null, setItem() {} } })); return w.QuotidienChevaux; })();
 let amisSeq = 0; const chDes = {}; // chDes[code] : dés imposés par un test (/__test/chevaux_des), consommés avant le hasard
 const amJ = (j) => String(j == null ? "" : j).slice(0, 24);
@@ -344,8 +346,10 @@ function chVue(s, j) {
   let partie = null;
   if (s.etat) { const i = s.sieges.findIndex(x => x.joueur === j);
     partie = { numero: s.partie, etat: s.etat, journal: s.journal, finie: !!s.finie_le, limite_le: new Date(t(s.tour_le) + 30000).toISOString(), mon_siege: i < 0 ? null : i,
-      sieges: s.sieges.map(x => { const m = membre(x.joueur); return { place: x.place, pseudo: m ? m.pseudo : x.pseudo, bot: x.bot, moi: !x.bot && x.joueur === j, en_ligne: x.bot || (!!m && now - t(m.vu_le) < 12000), auto: (!!m && m.auto) || (!x.bot && !m) }; }) }; }
+      sieges: s.sieges.map(x => { const m = membre(x.joueur); return { place: x.place, pseudo: m ? m.pseudo : x.pseudo, bot: x.bot, moi: !x.bot && x.joueur === j, en_ligne: x.bot || (!!m && now - t(m.vu_le) < 12000), auto: (!!m && m.auto) || (!x.bot && !m),
+        reaction: m && m.reaction_le && now - t(m.reaction_le) < 6000 ? { e: m.reaction, t: t(m.reaction_le) } : null }; }) }; }
   return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now, max_membres: s.max_membres, maintenant: maintenant().toISOString(), membre: !!membre(j), hote: s.hote === j,
+    tchat: membre(j) ? db.chevaux_messages.filter(x => x.salon === s.code).reduce((m, x) => Math.max(m, x.id), 0) : 0,
     membres: ms.map(m => { const l = m.joueur !== j ? amLien(j, m.joueur) : null;
       return { pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }; }),
     partie };
@@ -370,9 +374,10 @@ Object.assign(F, {
   am_ajouter({ p_joueur, p_code }) { const j = amJ(p_joueur); if (!amProfil(j)) return { ok: false, raison: "profil" };
     const o = db.amis_profils.find(x => x.code === String(p_code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase()); if (!o) return { ok: false, raison: "inconnu" };
     if (o.joueur === j) return { ok: false, raison: "soi_meme" };
-    const l = amLien(j, o.joueur); if (l) { if (l.etat === "ok") return { ok: true, deja: true, pseudo: o.pseudo }; l.etat = "ok"; return { ok: true, pseudo: o.pseudo }; }
+    const l = amLien(j, o.joueur); if (l) { if (l.etat === "attente" && l.b === j) { l.etat = "ok"; return { ok: true, pseudo: o.pseudo, amis: true }; } return { ok: true, deja: true, pseudo: o.pseudo, amis: l.etat === "ok" }; }
+    if (db.amis_liens.filter(x => x.a === j && x.etat === "attente").length >= 30) return { ok: false, raison: "trop" };
     if (db.amis_liens.filter(x => x.a === j || x.b === j).length >= 100) return { ok: false, raison: "trop" };
-    db.amis_liens.push({ id: ++amisSeq, a: j, b: o.joueur, etat: "ok", cree_le: maintenant().toISOString() }); return { ok: true, pseudo: o.pseudo }; },
+    db.amis_liens.push({ id: ++amisSeq, a: j, b: o.joueur, etat: "attente", cree_le: maintenant().toISOString() }); return { ok: true, pseudo: o.pseudo, amis: false }; },
   am_demander({ p_joueur, p_salon, p_pseudo }) { const j = amJ(p_joueur), code = String(p_salon || "").toUpperCase().trim(); if (!amProfil(j)) return { ok: false, raison: "profil" };
     const ms = db.chevaux_membres.filter(m => m.salon === code); if (!ms.some(m => m.joueur === j)) return { ok: false, raison: "pas_membre" };
     const c = ms.find(m => m.joueur !== j && m.pseudo.toLowerCase() === String(p_pseudo || "").trim().toLowerCase()); if (!c) return { ok: false, raison: "inconnu" };
@@ -448,6 +453,23 @@ Object.assign(F, {
     if (s.hote !== j && m) db.chevaux_membres.splice(db.chevaux_membres.indexOf(m), 1); return { ok: true }; },
   c_reprendre({ p_code, p_joueur }) { const s = chSalon(p_code), m = s && db.chevaux_membres.find(x => x.salon === s.code && x.joueur === amJ(p_joueur)); if (!m) return { ok: false };
     m.auto = false; m.retards = 0; m.vu_le = maintenant().toISOString(); return { ok: true }; },
+  c_reagir({ p_code, p_joueur, p_reaction }) { const s = chSalon(p_code), m = s && db.chevaux_membres.find(x => x.salon === s.code && x.joueur === amJ(p_joueur)), now = maintenant();
+    if (!Number.isInteger(p_reaction) || p_reaction < 1 || p_reaction > 6) return { ok: false, raison: "inconnue" };
+    if (!m || (m.reaction_le && now.getTime() - t(m.reaction_le) < 1000)) return { ok: false };
+    m.reaction = p_reaction; m.reaction_le = now.toISOString(); return { ok: true }; },
+  // Discussion du salon : mêmes règles que c_dire / c_messages (filtre des insultes : tests/tchat_filtre.js).
+  c_dire({ p_code, p_joueur, p_texte }) { const s = chSalon(p_code), j = amJ(p_joueur), m = s && db.chevaux_membres.find(x => x.salon === s.code && x.joueur === j), now = maintenant();
+    if (!m) return { ok: false, raison: "pas_membre" };
+    const texte = TCHAT.nettoyer(p_texte); if (!texte) return { ok: false, raison: "vide" };
+    const miens = db.chevaux_messages.filter(x => x.salon === s.code && x.joueur === j);
+    if (miens.some(x => now.getTime() - t(x.cree_le) < 1000)) return { ok: false, raison: "trop_vite" };
+    if (miens.filter(x => now.getTime() - t(x.cree_le) < 30000).length >= 10) return { ok: false, raison: "trop" };
+    const id = ++seqMessage; db.chevaux_messages.push({ id, salon: s.code, joueur: j, pseudo: m.pseudo, texte: TCHAT.masquer(texte), cree_le: now.toISOString() });
+    const gardes = db.chevaux_messages.filter(x => x.salon === s.code).slice(-60); db.chevaux_messages = db.chevaux_messages.filter(x => x.salon !== s.code || gardes.includes(x));
+    return { ok: true, id }; },
+  c_messages({ p_code, p_joueur, p_apres }) { const s = chSalon(p_code), j = amJ(p_joueur);
+    if (!s || !db.chevaux_membres.some(x => x.salon === s.code && x.joueur === j)) return { ok: false, raison: "pas_membre" };
+    return { ok: true, messages: db.chevaux_messages.filter(x => x.salon === s.code && x.id > (p_apres || 0)).slice(-40).map(x => ({ id: x.id, pseudo: x.pseudo, moi: x.joueur === j, texte: x.texte, t: t(x.cree_le) })) }; },
   c_etat({ p_code, p_joueur }) { const s = chSalon(p_code), j = amJ(p_joueur); if (!s) return { existe: false };
     const now = maintenant().getTime(), moi = db.chevaux_membres.find(x => x.salon === s.code && x.joueur === j), vuAvant = (m) => m === moi ? now : t(m.vu_le);
     if (chEnCours(s) && now >= t(s.agir_le)) { const siege = s.sieges[s.etat.tour]; let du = false, retard = false, m = null;
@@ -474,6 +496,7 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/chevaux_des") { const c = String(url.searchParams.get("code")).toUpperCase(); chDes[c] = String(url.searchParams.get("des") || "").split(",").filter(Boolean).map(Number); res.end(chSalon(c) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/chevaux_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => { const sl = chSalon(url.searchParams.get("code")); if (sl && sl.etat) Object.assign(sl.etat, JSON.parse(corps || "{}")); res.end(sl && sl.etat ? "ok" : "inconnu"); }); return; }
   if (url.pathname === "/__test/chevaux_temps") { const sl = chSalon(url.searchParams.get("code")), ms = Number(url.searchParams.get("ms") || 0); if (sl && sl.tour_le) { sl.tour_le = new Date(t(sl.tour_le) - ms).toISOString(); sl.agir_le = new Date(t(sl.agir_le) - ms).toISOString(); } res.end(sl ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/interrupteurs") { interrupteurs = {}; url.searchParams.forEach((v, k) => { if (/^[a-z]+$/.test(k) && /^[a-z]+$/.test(v)) interrupteurs[k] = v; }); res.end("ok"); return; }
   if (url.pathname === "/__test/amis_absent") { const p = db.amis_profils.find(x => x.pseudo === url.searchParams.get("pseudo")); if (p) p.vu_le = new Date(maintenant().getTime() - Number(url.searchParams.get("ms") || 60000)).toISOString(); res.end(p ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
@@ -484,7 +507,7 @@ const serveur = http.createServer((req, res) => {
     }); return;
   }
   let fichier = url.pathname === "/" ? "/index.html" : url.pathname;
-  if (fichier === "/config.js") { res.setHeader("Content-Type", types[".js"]); res.end(`window.QUOTIDIEN_CONFIG={supabaseUrl:"http://localhost:${PORT}",supabaseKey:"test"${grilleServeur ? ",grilleServeur:true" : ""}};`); return; }
+  if (fichier === "/config.js") { res.setHeader("Content-Type", types[".js"]); res.end(`window.QUOTIDIEN_CONFIG={supabaseUrl:"http://localhost:${PORT}",supabaseKey:"test"${grilleServeur ? ",grilleServeur:true" : ""}${Object.keys(interrupteurs).map(k => `,${k}:${JSON.stringify(interrupteurs[k])}`).join("")}};`); return; }
   const chemin = path.join(RACINE, path.normalize(fichier));
   if (!chemin.startsWith(RACINE) || !fs.existsSync(chemin)) { res.statusCode = 404; res.end("404"); return; }
   res.setHeader("Content-Type", types[path.extname(chemin)] || "application/octet-stream"); res.end(fs.readFileSync(chemin));

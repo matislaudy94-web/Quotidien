@@ -1,8 +1,9 @@
 -- Quotidien — liste d'amis (présence, invitations) et mini-jeu « Petits chevaux » en salon (21/12/2026).
 --
 -- AMIS. Un profil = l'identifiant aléatoire du navigateur (le « joueur », jamais renvoyé à personne), un pseudo et un
--- code ami de 6 caractères. Deux façons de devenir amis : ouvrir le lien ou taper le code d'un joueur (immédiat : il a
--- choisi de donner son code), ou demander un joueur croisé dans un salon de petits chevaux (il accepte ou refuse).
+-- code ami de 6 caractères. Devenir amis passe toujours par une demande que l'autre accepte ou refuse : en ouvrant
+-- son lien ou en tapant son code (un lien transféré ne suffit donc pas à voir quelqu'un en ligne), ou en demandant un
+-- joueur croisé dans un salon de petits chevaux. Deux demandes croisées valent acceptation.
 -- Seuls les amis voient la présence (en ligne ou non, dernier passage). Une invitation propose à un ami de rejoindre
 -- un salon dont on est membre ; elle expire au bout de 10 minutes. Les amis se désignent par le numéro de leur lien,
 -- jamais par leur code (un ami ne peut pas redonner le code d'un autre).
@@ -12,10 +13,12 @@
 -- tests/test_chevaux_sql.js) : le navigateur ne peut ni choisir son dé ni jouer un coup interdit.
 -- Robots et joueurs absents : c'est le premier téléphone qui demande l'état (c_etat) après le délai qui déclenche leur
 -- coup. Un joueur qui laisse passer 2 tours de suite passe en pilote automatique jusqu'à ce qu'il reprenne la main.
+-- Discussion : les joueurs d'un salon s'écrivent (c_dire, c_messages) ; les insultes sont remplacées par des étoiles
+-- avant l'enregistrement (_tchat_masquer), le texte d'origine n'est pas gardé.
 --
 -- Tables séparées de celles du test (aucun lien avec participants / evenements), illisibles avec la clé publique :
 -- tout passe par les fonctions am_* et c_*.
--- Retour arrière : supprimer les fonctions c_*, _ch_*, am_*, _amis_*, puis les tables chevaux_* et amis_*.
+-- Retour arrière : supprimer les fonctions c_*, _ch_*, _tchat_masquer, am_*, _amis_*, puis les tables chevaux_* et amis_*.
 -- Reproduit par tests/serveur_test.js (qui réutilise chevaux.js pour les règles).
 
 begin;
@@ -42,6 +45,7 @@ create table if not exists public.amis_liens (
 );
 create unique index if not exists amis_liens_paire on public.amis_liens (least(a, b), greatest(a, b));
 create index if not exists amis_liens_b on public.amis_liens (b);
+create index if not exists amis_liens_a on public.amis_liens (a);
 create table if not exists public.amis_invitations (
   id bigint generated always as identity primary key,
   de text not null references public.amis_profils(joueur) on delete cascade,
@@ -83,13 +87,27 @@ create table if not exists public.chevaux_membres (
   auto boolean not null default false,       -- pilote automatique (absent, ou parti en cours de partie)
   primary key (salon, joueur)
 );
+-- Réaction rapide (un emoji parmi 6, désigné par son numéro) : la dernière de chaque joueur, montrée 6 secondes.
+alter table public.chevaux_membres add column if not exists reaction int, add column if not exists reaction_le timestamptz;
+
+-- Discussion du salon : les 60 derniers messages, déjà filtrés (le texte d'origine n'est jamais gardé). Partent avec le salon.
+create table if not exists public.chevaux_messages (
+  id bigint generated always as identity primary key,
+  salon text not null references public.chevaux_salons(code) on delete cascade,
+  joueur text not null,
+  pseudo text not null,
+  texte text not null,
+  cree_le timestamptz not null default now()
+);
+create index if not exists chevaux_messages_salon on public.chevaux_messages (salon, id);
 
 alter table public.amis_profils enable row level security;
 alter table public.amis_liens enable row level security;
 alter table public.amis_invitations enable row level security;
 alter table public.chevaux_salons enable row level security;
 alter table public.chevaux_membres enable row level security;
-revoke all on public.amis_profils, public.amis_liens, public.amis_invitations, public.chevaux_salons, public.chevaux_membres from anon, authenticated;
+alter table public.chevaux_messages enable row level security;
+revoke all on public.amis_profils, public.amis_liens, public.amis_invitations, public.chevaux_salons, public.chevaux_membres, public.chevaux_messages from anon, authenticated;
 
 -- =====================================================================================================================
 -- Amis
@@ -156,7 +174,8 @@ begin
     'amis', v_amis);
 end $$;
 
--- Ajouter un ami par son code (lien ?ami=CODE ou code tapé) : immédiat, dans les deux sens.
+-- Demander quelqu'un en ami par son code (lien ?ami=CODE ou code tapé). Rien n'est visible tant qu'il n'a pas accepté
+-- (am_repondre) ; s'il m'avait déjà demandé, c'est une acceptation.
 create or replace function public.am_ajouter(p_joueur text, p_code text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare v_j text := left(coalesce(p_joueur, ''), 24); o public.amis_profils; l public.amis_liens;
@@ -167,13 +186,16 @@ begin
   if o.joueur = v_j then return jsonb_build_object('ok', false, 'raison', 'soi_meme'); end if;
   select * into l from public.amis_liens where least(a, b) = least(v_j, o.joueur) and greatest(a, b) = greatest(v_j, o.joueur);
   if found then
-    if l.etat = 'ok' then return jsonb_build_object('ok', true, 'deja', true, 'pseudo', o.pseudo); end if;
-    update public.amis_liens set etat = 'ok' where id = l.id;
-    return jsonb_build_object('ok', true, 'pseudo', o.pseudo);
+    if l.etat = 'attente' and l.b = v_j then   -- il m'avait déjà demandé : c'est une acceptation
+      update public.amis_liens set etat = 'ok' where id = l.id;
+      return jsonb_build_object('ok', true, 'pseudo', o.pseudo, 'amis', true);
+    end if;
+    return jsonb_build_object('ok', true, 'deja', true, 'pseudo', o.pseudo, 'amis', l.etat = 'ok');
   end if;
+  if (select count(*) from public.amis_liens where a = v_j and etat = 'attente') >= 30 then return jsonb_build_object('ok', false, 'raison', 'trop'); end if;
   if (select count(*) from public.amis_liens where a = v_j or b = v_j) >= 100 then return jsonb_build_object('ok', false, 'raison', 'trop'); end if;
-  insert into public.amis_liens (a, b, etat) values (v_j, o.joueur, 'ok');
-  return jsonb_build_object('ok', true, 'pseudo', o.pseudo);
+  insert into public.amis_liens (a, b, etat) values (v_j, o.joueur, 'attente');
+  return jsonb_build_object('ok', true, 'pseudo', o.pseudo, 'amis', false);
 end $$;
 
 -- Demander en ami un joueur du même salon de petits chevaux, désigné par son pseudo (unique dans le salon).
@@ -436,25 +458,28 @@ begin
   return true;
 end $$;
 
--- Ce qu'un téléphone voit du salon. « joueur » (identifiant d'appareil) n'est jamais envoyé.
+-- Ce qu'un téléphone voit du salon. « joueur » (identifiant d'appareil) n'est jamais envoyé. « tchat » : numéro du dernier message.
 create or replace function public._ch_vue(p_code text, p_joueur text) returns jsonb
 language plpgsql stable set search_path to '' as $$
-declare s public.chevaux_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_partie jsonb := null;
+declare s public.chevaux_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_partie jsonb := null; v_membre boolean;
 begin
   select * into s from public.chevaux_salons where code = p_code;
   if not found then return jsonb_build_object('existe', false); end if;
+  v_membre := exists (select 1 from public.chevaux_membres where salon = s.code and joueur = v_j);
   if s.etat is not null then
     v_partie := jsonb_build_object('numero', s.partie, 'etat', s.etat, 'journal', s.journal, 'finie', s.finie_le is not null,
       'limite_le', s.tour_le + interval '30 seconds',
       'mon_siege', (select (t.o - 1)::int from jsonb_array_elements(s.sieges) with ordinality as t(v, o) where t.v ->> 'joueur' = v_j),
       'sieges', (select jsonb_agg(jsonb_build_object('place', (t.v ->> 'place')::int, 'pseudo', coalesce(m.pseudo, t.v ->> 'pseudo'), 'bot', (t.v ->> 'bot')::boolean,
           'moi', coalesce(t.v ->> 'joueur' = v_j, false), 'en_ligne', (t.v ->> 'bot')::boolean or coalesce(m.vu_le > now() - interval '12 seconds', false),
-          'auto', coalesce(m.auto, false) or (not (t.v ->> 'bot')::boolean and m.joueur is null)) order by t.o)
+          'auto', coalesce(m.auto, false) or (not (t.v ->> 'bot')::boolean and m.joueur is null),
+          'reaction', case when m.reaction_le > now() - interval '6 seconds' then jsonb_build_object('e', m.reaction, 't', (extract(epoch from m.reaction_le) * 1000)::bigint) end) order by t.o)
         from jsonb_array_elements(s.sieges) with ordinality as t(v, o)
         left join public.chevaux_membres m on m.salon = s.code and m.joueur = t.v ->> 'joueur'));
   end if;
   return jsonb_build_object('existe', true, 'code', s.code, 'nom', s.nom, 'ouvert', s.expire_le > now(), 'max_membres', s.max_membres, 'maintenant', now(),
-    'membre', exists (select 1 from public.chevaux_membres where salon = s.code and joueur = v_j), 'hote', s.hote = v_j,
+    'membre', v_membre, 'hote', s.hote = v_j,
+    'tchat', case when v_membre then (select coalesce(max(id), 0) from public.chevaux_messages where salon = s.code) else 0 end,
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', m.pseudo, 'hote', m.joueur = s.hote, 'moi', m.joueur = v_j,
         'en_ligne', m.vu_le > now() - interval '12 seconds', 'parties', m.parties, 'victoires', m.victoires,
         'lien', (select case when l.etat = 'ok' then 'ami' when l.a = v_j then 'envoyee' else 'recue' end from public.amis_liens l
@@ -596,6 +621,16 @@ begin
   return jsonb_build_object('ok', found);
 end $$;
 
+-- Réaction rapide pendant une partie : un numéro d'emoji de 1 à 6 (la liste est dans index.html), une par seconde au plus.
+create or replace function public.c_reagir(p_code text, p_joueur text, p_reaction int) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+begin
+  if p_reaction is null or p_reaction < 1 or p_reaction > 6 then return jsonb_build_object('ok', false, 'raison', 'inconnue'); end if;
+  update public.chevaux_membres set reaction = p_reaction, reaction_le = now()
+  where salon = upper(btrim(coalesce(p_code, ''))) and joueur = left(coalesce(p_joueur, ''), 24) and (reaction_le is null or reaction_le < now() - interval '1 second');
+  return jsonb_build_object('ok', found);
+end $$;
+
 -- État du salon (appelé environ chaque seconde par chaque téléphone pendant une partie). Fait aussi avancer la partie :
 -- coup d'un robot, d'un joueur en pilote automatique, ou d'un joueur qui a dépassé son temps (30 secondes s'il est là,
 -- 8 secondes s'il n'est plus sur l'écran du salon).
@@ -630,19 +665,118 @@ begin
 end $$;
 
 -- =====================================================================================================================
+-- Discussion du salon
+-- =====================================================================================================================
+-- Remplace par des étoiles les insultes et gros mots d'un message. Chaque mot est comparé sans majuscules ni accents,
+-- chiffres et signes usuels remis en lettres (c0n, $alope), au singulier comme au pluriel, lettres étirées comprises
+-- (connnnard) et lettres détachées une à une (p.u.t.e). Seuls les mots entiers sont masqués : « concours », « dispute »
+-- ou « calcul » ne sont pas touchés.
+-- La liste est ici et nulle part ailleurs : tests/serveur_test.js la relit dans ce fichier.
+create or replace function public._tchat_masquer(p text) returns text
+language plpgsql immutable set search_path to '' as $$
+declare
+  v_de constant text := 'ABCDEFGHIJKLMNOPQRSTUVWXYZàâäáãåÀÂÄÁÃÅæÆçÇéèêëÉÈÊËíìîïÍÌÎÏñÑóòôöõÓÒÔÖÕœŒúùûüÚÙÛÜýÿÝŸ013457@$€';
+  v_vers constant text := 'abcdefghijklmnopqrstuvwxyzaaaaaaaaaaaaaacceeeeeeeeiiiiiiiinnoooooooooooouuuuuuuuyyyyoieastase';
+  v_mots constant text[] := array[
+    'abruti', 'abrutie', 'attarde', 'attardee', 'baltringue', 'batard', 'batarde', 'boloss', 'bolosse', 'bolos', 'bouffon', 'bouffonne', 'bouseux',
+    'bouseuse', 'branleur', 'branleuse', 'cassos', 'kassos', 'charogne', 'chieur', 'chieuse', 'clochard', 'clodo', 'cocu', 'cocue', 'con', 'conne',
+    'connard', 'conard', 'connar', 'conar', 'konnard', 'konar', 'connarde', 'connasse', 'conasse', 'connerie', 'couillon', 'couillonne', 'crapule',
+    'cretin', 'cretine', 'crevard', 'crevarde', 'debile', 'degenere', 'degeneree', 'degueulasse', 'ducon', 'emmerdeur', 'emmerdeuse', 'empafe', 'enflure',
+    'enfoire', 'enfoiree', 'faignasse', 'feignasse', 'fumier', 'glandeur', 'glandeuse', 'glandu', 'gogol', 'gogole', 'idiot', 'idiote', 'imbecile',
+    'laideron', 'larbin', 'lopette', 'merdeux', 'merdeuse', 'minable', 'minus', 'mochete', 'mongol', 'mongole', 'mongolien', 'mongolienne', 'morveux',
+    'morveuse', 'naze', 'nase', 'ordure', 'pequenaud', 'pequenot', 'pignouf', 'pisseuse', 'plouc', 'pouilleux', 'pouilleuse', 'pourriture', 'racaille',
+    'raclure', 'salaud', 'salop', 'salo', 'salopard', 'saligaud', 'saloperie', 'schlag', 'souillon', 'tare', 'taree', 'tocard', 'tocarde', 'triso',
+    'trouduc', 'vaurien', 'vermine', 'vicelard', 'merde', 'mrd', 'merdier', 'putain', 'ptn', 'ptain', 'chier', 'chiasse', 'foutre', 'emmerde', 'emmerder',
+    'nique', 'niquer', 'niquez', 'niquee', 'nik', 'niq', 'ntm', 'baise', 'branler', 'branle', 'branlette', 'encule', 'enculee', 'enculer', 'enkule',
+    'sodomite', 'fdp', 'tg', 'ftg', 'tagueule', 'vtff', 'vtf', 'tdc', 'btrd', 'bite', 'teub', 'teube', 'zob', 'zboub', 'zgeg', 'couille', 'burne', 'cul',
+    'chatte', 'foufoune', 'schneck', 'pute', 'puta', 'putasse', 'tepu', 'teupu', 'petasse', 'pouffiasse', 'poufiasse', 'pouffe', 'grognasse', 'garce',
+    'catin', 'salope', 'slp', 'chaudasse', 'chiennasse', 'cagole', 'radasse', 'tchoin', 'pede', 'pd', 'tapette', 'tarlouze', 'tarlouse', 'tafiole',
+    'tantouze', 'tantouse', 'fiotte', 'gouine', 'goudou', 'travelo', 'negre', 'negresse', 'negro', 'bamboula', 'bougnoule', 'bougnoul', 'bicot',
+    'crouille', 'youpin', 'youpine', 'youtre', 'chinetoque', 'chintok', 'niakoue', 'niak', 'boche', 'rital', 'polak', 'kahlouche', 'karlouche', 'fuck',
+    'fucking', 'fucker', 'motherfucker', 'bitch', 'biatch', 'shit', 'asshole', 'cunt', 'pussy', 'whore', 'slut', 'nigger', 'nigga', 'faggot'];
+  v_paires constant text[] := array[
+    'ta gueule', 'vos gueules', 'ta race', 'sale arabe', 'sale noir', 'sale noire', 'sale juif', 'sale juive', 'sale blanc', 'sale blanche',
+    'sale chinois', 'sale chinoise', 'sale portugais', 'sale gitan', 'sale gitane', 'sale rom', 'sale musulman', 'sale musulmane', 'sale chretien',
+    'sale chretienne', 'sale homo', 'sale gay', 'sale lesbienne', 'sale handicape', 'sale handicapee', 'sale gros', 'sale grosse'];
+  v_norm text := translate(p, v_de, v_vers);
+  v_res text := p; v_pos int := 1; v_deb int; v_fin int; v_mot text; v_court text; v_pris boolean; v_reduits text[];
+  v_avant text := null; v_avant_deb int := 0; v_avant_fin int := 0; v_suite text := null; v_suite_deb int := 0; v_suite_fin int := 0;
+begin
+  if p is null then return null; end if;
+  loop
+    v_deb := regexp_instr(v_norm, '[a-z]+', v_pos);
+    exit when v_deb = 0;
+    v_fin := regexp_instr(v_norm, '[a-z]+', v_pos, 1, 1);
+    v_mot := substr(v_norm, v_deb, v_fin - v_deb);
+    v_court := case when length(v_mot) > 2 and right(v_mot, 1) in ('s', 'x') then left(v_mot, -1) else v_mot end;
+    v_pris := v_mot = any (v_mots) or v_court = any (v_mots);
+    if not v_pris and v_mot ~ '(.)\1\1' then   -- lettres étirées : comparé à la liste, lettres doublées réduites des deux côtés
+      if v_reduits is null then select array_agg(regexp_replace(m, '(.)\1+', '\1', 'g')) into v_reduits from unnest(v_mots) m; end if;
+      v_mot := regexp_replace(v_mot, '(.)\1+', '\1', 'g');
+      v_court := case when length(v_mot) > 2 and right(v_mot, 1) in ('s', 'x') then left(v_mot, -1) else v_mot end;
+      v_pris := v_mot = any (v_reduits) or v_court = any (v_reduits);
+    end if;
+    if v_pris then v_res := overlay(v_res placing repeat('*', v_fin - v_deb) from v_deb for v_fin - v_deb); end if;
+    if v_avant is not null and (v_avant || ' ' || v_mot) = any (v_paires) then
+      v_res := overlay(v_res placing repeat('*', v_avant_fin - v_avant_deb) from v_avant_deb for v_avant_fin - v_avant_deb);
+      v_res := overlay(v_res placing repeat('*', v_fin - v_deb) from v_deb for v_fin - v_deb);
+    end if;
+    if v_fin - v_deb = 1 then   -- lettres détachées, un seul signe entre deux : p.u.t.e, c o n
+      if v_suite is not null and v_deb = v_suite_fin + 1 then v_suite := v_suite || v_mot; else v_suite := v_mot; v_suite_deb := v_deb; end if;
+      v_suite_fin := v_fin;
+      if length(v_suite) > 2 and (v_suite = any (v_mots) or (right(v_suite, 1) in ('s', 'x') and left(v_suite, -1) = any (v_mots))) then
+        v_res := overlay(v_res placing repeat('*', v_suite_fin - v_suite_deb) from v_suite_deb for v_suite_fin - v_suite_deb);
+      end if;
+    else v_suite := null; end if;
+    v_avant := v_mot; v_avant_deb := v_deb; v_avant_fin := v_fin; v_pos := v_fin;
+  end loop;
+  return v_res;
+end $$;
+
+-- Écrire aux joueurs du salon : 140 caractères, un message par seconde et 10 par demi-minute au plus.
+create or replace function public.c_dire(p_code text, p_joueur text, p_texte text) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, ''))); v_pseudo text; v_texte text; v_id bigint;
+begin
+  select pseudo into v_pseudo from public.chevaux_membres where salon = v_code and joueur = v_j;
+  if not found then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
+  v_texte := left(btrim(regexp_replace(coalesce(p_texte, ''), '[[:space:][:cntrl:]]+', ' ', 'g')), 140);
+  if v_texte = '' then return jsonb_build_object('ok', false, 'raison', 'vide'); end if;
+  if exists (select 1 from public.chevaux_messages where salon = v_code and joueur = v_j and cree_le > now() - interval '1 second') then
+    return jsonb_build_object('ok', false, 'raison', 'trop_vite'); end if;
+  if (select count(*) from public.chevaux_messages where salon = v_code and joueur = v_j and cree_le > now() - interval '30 seconds') >= 10 then
+    return jsonb_build_object('ok', false, 'raison', 'trop'); end if;
+  insert into public.chevaux_messages (salon, joueur, pseudo, texte) values (v_code, v_j, v_pseudo, public._tchat_masquer(v_texte)) returning id into v_id;
+  delete from public.chevaux_messages where salon = v_code
+    and id < (select min(x.id) from (select id from public.chevaux_messages where salon = v_code order by id desc limit 60) x);
+  return jsonb_build_object('ok', true, 'id', v_id);
+end $$;
+
+-- Messages du salon plus récents que p_apres (les 40 derniers au plus), pour les joueurs du salon seulement.
+create or replace function public.c_messages(p_code text, p_joueur text, p_apres bigint) returns jsonb
+language plpgsql stable security definer set search_path to '' as $$
+declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, '')));
+begin
+  if not exists (select 1 from public.chevaux_membres where salon = v_code and joueur = v_j) then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
+  return jsonb_build_object('ok', true, 'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'pseudo', x.pseudo, 'moi', x.joueur = v_j, 'texte', x.texte,
+      't', (extract(epoch from x.cree_le) * 1000)::bigint) order by x.id), '[]'::jsonb)
+    from (select * from public.chevaux_messages where salon = v_code and id > coalesce(p_apres, 0) order by id desc limit 40) x));
+end $$;
+
+-- =====================================================================================================================
 -- Droits : seules les fonctions am_* et c_* sont appelables avec la clé publique
 -- =====================================================================================================================
 revoke all on function public._amis_pseudo(text), public._amis_en_ligne(timestamptz, timestamptz),
   public._ch_abs(int, int), public._ch_sure(int), public._ch_coups(jsonb, int), public._ch_distincts(jsonb, int), public._ch_lancer(jsonb, int),
   public._ch_jouer(jsonb, int), public._ch_menace(jsonb, int, int), public._ch_noter(jsonb, int), public._ch_choisir(jsonb),
-  public._ch_agir(text, int, boolean), public._ch_vue(text, text) from public, anon, authenticated;
+  public._ch_agir(text, int, boolean), public._ch_vue(text, text), public._tchat_masquer(text) from public, anon, authenticated;
 revoke all on function public.am_profil(text, text), public.am_pouls(text, text, boolean), public.am_ajouter(text, text), public.am_demander(text, text, text),
   public.am_repondre(text, bigint, boolean), public.am_retirer(text, bigint), public.am_inviter(text, bigint[], text, text), public.am_invitation(text, bigint, boolean),
   public.c_creer(text, text, text), public.c_rejoindre(text, text, text), public.c_lancer(text, text, int, int, jsonb), public.c_de(text, text),
-  public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_etat(text, text) from public, authenticated;
+  public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_reagir(text, text, int), public.c_dire(text, text, text), public.c_messages(text, text, bigint), public.c_etat(text, text) from public, authenticated;
 grant execute on function public.am_profil(text, text), public.am_pouls(text, text, boolean), public.am_ajouter(text, text), public.am_demander(text, text, text),
   public.am_repondre(text, bigint, boolean), public.am_retirer(text, bigint), public.am_inviter(text, bigint[], text, text), public.am_invitation(text, bigint, boolean),
   public.c_creer(text, text, text), public.c_rejoindre(text, text, text), public.c_lancer(text, text, int, int, jsonb), public.c_de(text, text),
-  public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_etat(text, text) to anon;
+  public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_reagir(text, text, int), public.c_dire(text, text, text), public.c_messages(text, text, bigint), public.c_etat(text, text) to anon;
 
 commit;

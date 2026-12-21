@@ -1,7 +1,9 @@
 // Tests de bout en bout des PETITS CHEVAUX et des AMIS (Playwright, émulation iPhone) : partie rapide contre un robot
-// (6 pour sortir, choix du cheval, prise, reprise, victoire), liste d'amis (lien, code, en ligne / hors ligne), partie
-// entre amis en un geste (invitation reçue où que soit l'ami), salon à 3 téléphones + 1 robot (dé tiré par le serveur,
-// prise, victoire, pilote automatique), visiteur non participant, mesures du test non contaminées.
+// (6 pour sortir, choix du cheval, prise, reprise, victoire, sons), liste d'amis (demande par lien ou par code, acceptée
+// ou refusée, en ligne / hors ligne), partie entre amis en un geste (invitation reçue où que soit l'ami), salon à
+// 3 téléphones + 1 robot (dé tiré par le serveur, réactions, prise, victoire, pilote automatique), visiteur non
+// participant, mesures du test non contaminées, petit bac et Défi entre amis, ami hors ligne, interrupteur « essai »,
+// discussion du salon (messages, insultes masquées par le serveur, annonce sur le plateau).
 // Lancer : node tests/test_chevaux_parcours.js
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
@@ -27,7 +29,8 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
   const erreurs = [];
   const nouveau = async () => {
     const ctx = await browser.newContext({ ...devices["iPhone 13"], permissions: ["clipboard-read", "clipboard-write"] });
-    await ctx.addInitScript(() => { try { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); delete Navigator.prototype.share; } catch (e) {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); delete Navigator.prototype.share; } catch (e) {}
+      try { const AC = window.AudioContext || window.webkitAudioContext, creer = AC.prototype.createOscillator; window.__notes = 0; AC.prototype.createOscillator = function () { window.__notes++; return creer.apply(this, arguments); }; } catch (e) {} });
     const page = await ctx.newPage();
     page.on("pageerror", e => erreurs.push(String(e)));
     page.on("console", m => { if (m.type() === "error" && !/401/.test(m.text())) erreurs.push(m.text()); });
@@ -37,7 +40,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
   try {
     const cal = {}; G.forEach((g, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + i); cal[new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d)] = g.id; });
     const s = await rpc("a_creer_session", { code: "code-test", p_nom: "Chevaux", p_calendrier: cal });
-    const [{ id: A }, { id: B }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 2 });
+    const [{ id: A }, { id: B }, { id: C }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 3 });
     // Dés et premier joueur imposés dans la partie rapide (qui se joue entièrement dans le navigateur).
     const forcer = (page, des) => page.evaluate((d) => { const C = window.QuotidienChevaux; window.__des = d; if (!C.__creer) { C.__creer = C.creer; C.creer = (o) => C.__creer(Object.assign({}, o, { premier: 0 })); }
       C.tirerDe = () => window.__des.length ? window.__des.shift() : 1; }, des);
@@ -116,7 +119,9 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     ok(await pa.evaluate((p) => { const l = window.QuotidienChevaux.lire(p); return l.parties === 1 && l.victoires === 1 && !l.solo; }, A), "la partie est comptée (1 partie, 1 victoire), plus de partie à reprendre");
     await capture(pa, "chevaux_5_victoire.png");
 
-    console.log("4. Amis : lien d'ami, en ligne / hors ligne, ajout par code");
+    ok((await pa.evaluate(() => window.__notes)) > 10, "sons : le dé, les pas, la prise et la victoire ont joué des notes (fabriquées par le navigateur)");
+
+    console.log("4. Amis : demande par lien, acceptée ou refusée, en ligne / hors ligne, code");
     await pa.click("#ch-vers-salon"); await pa.waitForSelector("#ch-solo");
     await pa.click('#ch-amis [data-ecran="amis"]'); await pa.waitForSelector("#amis-form-profil");
     await pa.fill("#amis-champ-pseudo", "Alice"); await pa.click("#amis-form-profil button[type=submit]"); await pa.waitForSelector("#amis-code");
@@ -126,39 +131,62 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     const { page: pb } = await nouveau();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
     await pb.goto(`${BASE}/?ami=${CODE_A}`); await pb.waitForSelector("#amis-form-profil");
-    ok(/accepter l'invitation de ton ami/.test(await texte(pb, "ecran-amis")), "participant arrivé par un lien d'ami : il choisit d'abord son pseudo");
+    ok(/envoyer ta demande d'ami/.test(await texte(pb, "ecran-amis")), "participant arrivé par un lien d'ami : il choisit d'abord son pseudo");
     await pb.fill("#amis-champ-pseudo", "Bob"); await pb.click("#amis-form-profil button[type=submit]");
-    await attendre(pb, /Alice/, "ecran-amis");
-    ok(/1 en ligne sur 1 ami/.test(await texte(pb, "ecran-amis")) && (await pb.locator(".amis-liste .pastille.on").count()) === 1, "Bob : Alice est dans ses amis, en ligne");
-    await attendre(pa, /Bob/, "ecran-amis", 9000);
-    ok(/1 en ligne sur 1 ami/.test(await texte(pa, "ecran-amis")) && (await pa.locator('[data-jouer]').count()) === 1, "Alice : Bob est apparu tout seul dans sa liste, en ligne, avec le bouton « Jouer »");
+    await attendre(pb, /en attente de sa réponse/, "ecran-amis");
+    ok(/Personne en ligne sur 0 ami/.test(await texte(pb, "ecran-amis")) && (await pb.locator(".amis-liste .pastille.on").count()) === 0 && (await db()).amis_liens[0].etat === "attente",
+      "ouvrir le lien ne suffit pas : Bob a envoyé une demande, il ne voit pas encore Alice en ligne");
+    await attendre(pa, /Bob\s*veut t'ajouter/, "ecran-amis", 9000);
+    ok((await pa.locator("[data-jouer]").count()) === 0 && await pa.locator("#invitation").isHidden(), "Alice voit la demande de Bob sur l'écran des amis (pas de bandeau en double), Bob n'est pas encore son ami");
+    await pa.click("[data-accepter]");
+    await attendre(pa, /1 en ligne sur 1 ami/, "ecran-amis", 9000);
+    ok((await pa.locator('[data-jouer]').count()) === 1, "Alice accepte : Bob est dans sa liste, en ligne, avec le bouton « Jouer »");
+    await attendre(pb, /1 en ligne sur 1 ami/, "ecran-amis", 9000);
+    ok((await pb.locator(".amis-liste .pastille.on").count()) === 1, "Bob l'apprend tout seul : Alice est dans ses amis, en ligne");
     await capture(pa, "amis_1_liste.png");
+    // Demande d'un inconnu pendant qu'Alice est ailleurs dans l'appli : bandeau, refus.
+    await pa.click('#ecran-amis [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-chevaux-btn");
+    await rpc("am_profil", { p_joueur: "appareil-inconnu", p_pseudo: "Inconnu" });
+    ok((await rpc("am_ajouter", { p_joueur: "appareil-inconnu", p_code: CODE_A })).amis === false, "un inconnu qui a récupéré le lien ne devient pas ami : sa demande attend");
+    await pa.waitForSelector("#invitation:not(.hidden)", { timeout: 14000 });
+    ok(/Inconnu veut t'ajouter en ami/.test(await pa.locator("#invitation").innerText()), "Alice, sur l'onglet Jeux, reçoit la demande en bandeau");
+    await pa.click("#dem-non"); await pa.waitForSelector("#invitation", { state: "hidden" });
+    await pa.waitForTimeout(400);
+    ok(!(await db()).amis_liens.some(l => l.a === "appareil-inconnu"), "refus : la demande est supprimée, l'inconnu ne voit rien d'Alice");
     // Visiteur (ne participe pas au test) arrivé par le lien d'ami.
     const nbParticipants = (await db()).participants.length;
     const { page: pc } = await nouveau();
     await pc.goto(`${BASE}/?ami=${CODE_A}`); await pc.waitForSelector("#amis-form-profil");
     ok(await pc.locator("#nav-bas").isHidden() && /Petits chevaux et amis/.test(await pc.locator("footer").innerText()), "visiteur arrivé par un lien d'ami : pas de barre de navigation, bas de page dédié");
     await pc.fill("#amis-champ-pseudo", "Chloé"); await pc.click("#amis-form-profil button[type=submit]");
-    await attendre(pc, /Alice/, "ecran-amis");
+    await attendre(pc, /en attente de sa réponse/, "ecran-amis");
     ok((await db()).participants.length === nbParticipants, "le visiteur n'est pas inscrit au test");
+    await pa.waitForSelector("#dem-oui", { timeout: 14000 });
+    ok(/Chloé veut t'ajouter en ami/.test(await pa.locator("#invitation").innerText()), "la demande de Chloé arrive en bandeau");
+    await pa.click("#dem-oui"); await pa.waitForSelector("#invitation", { state: "hidden" });
+    await attendre(pc, /1 en ligne sur 1 ami/, "ecran-amis", 9000);
+    await pa.click("#jeux-amis");
     await attendre(pa, /2 en ligne sur 2 amis/, "ecran-amis", 9000);
-    ok((await pa.locator("#amis-tous").count()) === 1, "Alice : 2 amis en ligne, bouton « Partie avec les 2 amis en ligne »");
+    ok((await pa.locator("#amis-tous").count()) === 1, "acceptée depuis le bandeau : 2 amis en ligne, bouton « Partie avec les 2 amis en ligne »");
     // Bob quitte la page : Alice le voit hors ligne.
     await pb.goto("about:blank");
     await attendre(pa, /hors ligne · vu à l'instant/, "ecran-amis", 12000);
     ok(/1 en ligne sur 2 amis/.test(await texte(pa, "ecran-amis")) && !!(await db()).amis_profils.find(x => x.pseudo === "Bob").parti_le, "Bob ferme Quotidien : il passe « hors ligne » chez Alice en quelques secondes");
+    ok((await pa.locator(".amis-liste li", { hasText: "Bob" }).locator("[data-jouer]").innerText()) === "Inviter", "un ami hors ligne garde un bouton : « Inviter »");
     await capture(pa, "amis_2_hors_ligne.png");
     await pa.fill("#amis-champ-code", "ZZZZZZ"); await pa.click("#amis-form-code button[type=submit]");
     await attendre(pa, /n'existe pas/, "ecran-amis");
     await pa.fill("#amis-champ-code", CODE_A); await pa.click("#amis-form-code button[type=submit]");
     await attendre(pa, /ton propre code/, "ecran-amis");
-    ok(true, "ajout par code : code inconnu et code personnel refusés avec un message clair");
+    ok(true, "demande par code : code inconnu et code personnel refusés avec un message clair");
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
     await attendre(pa, /2 en ligne sur 2 amis/, "ecran-amis", 12000);
     ok(true, "Bob revient : il repasse en ligne (sans rouvrir l'écran des amis)");
 
     console.log("5. Partie entre amis en un geste");
-    await pa.click("#amis-tous"); await pa.waitForSelector("#ch-lancer");
+    await pa.click("#amis-tous"); await pa.waitForSelector(".amis-choix [data-jeu]");
+    ok((await pa.locator(".amis-choix [data-jeu]").allInnerTexts()).join("|") === "🐴 Petits chevaux|🔤 Petit bac|⚡ Défi express", "« Partie avec les 2 amis en ligne » : on choisit le jeu (petits chevaux, petit bac, Défi)");
+    await pa.click('.amis-choix [data-jeu="chevaux"]'); await pa.waitForSelector("#ch-lancer");
     const CODE = (await pa.locator("#ch-code").innerText()).trim();
     ok(/tu es l'hôte/i.test(await texte(pa)) && /Salon de Alice/.test(await texte(pa)) && (await pa.inputValue("#ecran-chevaux .linkbox input")) === `${BASE}/?chevaux=${CODE}`, "salon créé d'un geste : Alice est l'hôte, lien ?chevaux=CODE");
     ok((await db()).amis_invitations.filter(i => i.code === CODE && i.etat === "envoyee").length === 2, "les 2 amis en ligne sont invités");
@@ -184,19 +212,71 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     ok(/3 joueurs \+ 1 robot/.test(await texte(pa)), "l'hôte complète la table : 3 joueurs + 1 robot");
     await capture(pa, "chevaux_6_salon.png");
 
+    console.log("5 bis. Discussion du salon : les joueurs s'écrivent, les insultes sont masquées");
+    const liste = (page) => page.locator("#ch-tchat-liste").innerText();
+    const voit = (page, re) => page.waitForFunction(([s2, f]) => new RegExp(s2, f).test(document.querySelector("#ch-tchat-liste").innerText), [re.source, re.flags], { timeout: 8000 });
+    ok(/Discussion/.test(await texte(pa)) && /Aucun message/.test(await liste(pa)), "salle d'attente : une zone « Discussion », vide au départ");
+    await pa.fill("#ch-tchat-champ", "  Salut,   prêts ? "); await pa.press("#ch-tchat-champ", "Enter");
+    await voit(pa, /Alice \(toi\)\s+Salut, prêts \?/);
+    ok((await pa.inputValue("#ch-tchat-champ")) === "", "Alice écrit : son message s'affiche chez elle, le champ se vide");
+    await voit(pb, /Alice\s+Salut, prêts \?/);
+    ok(!/toi/.test(await liste(pb)), "Bob le reçoit dans la salle d'attente, signé Alice");
+    await pb.fill("#ch-tchat-champ", "Oui ! Tu vas perdre, espèce de CONNARD, p.u.t.a.i.n 😂"); await pb.press("#ch-tchat-champ", "Enter");
+    await voit(pa, /Bob\s+Oui/);
+    const recu = await pa.locator("#ch-tchat-liste p").last().innerText();
+    ok(/espèce de \*{7}, \*{11} 😂/.test(recu) && /espèce de \*{7}/.test(await liste(pb)), "les insultes de Bob arrivent en étoiles, chez Alice comme chez lui : " + recu);
+    ok(!/connard|p\.u\.t/i.test(JSON.stringify((await db()).chevaux_messages)) && (await db()).chevaux_messages.length === 2, "le serveur ne garde que la version masquée");
+    ok(/Lu par les joueurs du salon/.test(await texte(pa)), "la zone rappelle qui lit les messages et que les insultes sont masquées");
+    await capture(pa, "chevaux_11_discussion.png");
+    const refus1 = await rpc("c_dire", { p_code: CODE, p_joueur: "appareil-inconnu", p_texte: "coucou" }), refus2 = await rpc("c_messages", { p_code: CODE, p_joueur: "appareil-inconnu", p_apres: 0 });
+    ok(refus1.raison === "pas_membre" && refus2.raison === "pas_membre" && !refus2.messages, "hors du salon, on ne peut ni écrire ni lire la discussion");
+    // Un joueur arrive pendant que Chloé écrit : la salle se redessine, pas son message en cours.
+    await pc.fill("#ch-tchat-champ", "bonne chance");
+    await rpc("c_rejoindre", { p_code: CODE, p_joueur: "appareil-dave-4444", p_pseudo: "Dave" });
+    await pc.waitForFunction(() => /Dave/.test(document.querySelector("#ch-attente").innerText), null, { timeout: 8000 });
+    ok(await pc.evaluate(() => document.activeElement.id === "ch-tchat-champ" && document.activeElement.value === "bonne chance"), "un 4e joueur arrive pendant que Chloé écrit : la liste se met à jour sans toucher à son message ni à son clavier");
+    await rpc("c_quitter", { p_code: CODE, p_joueur: "appareil-dave-4444" });
+    await pa.waitForFunction(() => !/Dave/.test(document.querySelector("#ch-attente").innerText) && /3 joueurs \+ 1 robot/.test(document.querySelector("#ch-attente").innerText), null, { timeout: 8000 });
+
     console.log("6. Partie en salon : le serveur tire le dé");
     await pa.click("#ch-lancer");
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#ch-plateau", { timeout: 8000 })));
     ok((await pa.locator(".ch-joueur").count()) === 4 && /🤖/.test(await pa.locator(".ch-joueur").nth(3).innerText()), "la partie démarre chez les 3 joueurs ; le 4e siège est un robot marqué 🤖");
     // Tour et dés imposés : Alice 3 (passe), Bob 6 (sort) puis 2, Chloé 4 (passe), robot 5 (passe).
     await outil(`/__test/chevaux_des?code=${CODE}&des=3,6,2,4,5`);
-    await outil(`/__test/chevaux_etat?code=${CODE}`, { tour: 0, n: 1 });
+    // n : 50, au-delà de tout ce que la partie a pu jouer depuis le lancement (un robot qui commence joue en moins de 2 secondes).
+    await outil(`/__test/chevaux_etat?code=${CODE}`, { tour: 0, n: 50 });
     await pa.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
+    await pb.waitForFunction(() => /Alice va lancer le dé/.test(document.querySelector("#ch-msg").textContent), null, { timeout: 8000 }).catch(() => {});
     ok(/va lancer le dé/.test(await pb.locator("#ch-msg").innerText()) && await pb.locator("#ch-de").isDisabled(), "chez Bob : c'est à Alice, son dé est bloqué");
+    // Discussion pendant la partie : elle suit sous le plateau ; un message reçu s'annonce en haut du plateau.
+    ok((await pc.inputValue("#ch-tchat-champ")) === "bonne chance" && (await pa.locator("#ch-tchat-liste p").count()) === 2, "sur le plateau : la discussion suit (2 messages), le brouillon de Chloé aussi");
+    await pc.press("#ch-tchat-champ", "Enter");
+    await pa.waitForSelector("#ch-dit:not(.hidden)", { timeout: 6000 });
+    ok(/Chloé\s+bonne chance/.test(await pa.locator("#ch-dit").innerText()) && (await pa.locator("#ch-tchat-liste p").count()) === 3 && (await pc.locator("#ch-dit.hidden").count()) === 1,
+      "Chloé écrit pendant la partie : son message s'annonce en haut du plateau d'Alice (pas du sien) et rejoint la discussion");
+    await capture(pa, "chevaux_12_message_plateau.png");
+    const vite1 = await rpc("c_dire", { p_code: CODE, p_joueur: (await db()).chevaux_membres.find(x => x.salon === CODE && x.pseudo === "Bob").joueur, p_texte: "un" });
+    const vite2 = await rpc("c_dire", { p_code: CODE, p_joueur: (await db()).chevaux_membres.find(x => x.salon === CODE && x.pseudo === "Bob").joueur, p_texte: "deux" });
+    ok(vite1.ok === true && vite2.raison === "trop_vite", "deux messages dans la même seconde : le second est refusé");
+    // Réactions : un emoji d'Alice s'affiche au-dessus de son nom chez elle tout de suite, chez Bob au signal suivant.
+    ok((await pa.locator("[data-reaction]").count()) === 6, "sous le plateau : 6 réactions rapides");
+    await pa.click('[data-reaction="2"]');
+    ok((await pa.locator(".ch-joueur .ch-bulle").innerText()) === "👏" && await pa.locator('[data-reaction="1"]').isDisabled(), "Alice envoie 👏 : la bulle apparaît chez elle, les boutons se reposent une seconde");
+    await pb.waitForSelector(".ch-joueur .ch-bulle", { timeout: 6000 });
+    ok((await pb.locator(".ch-joueur").first().locator(".ch-bulle").innerText()) === "👏" && (await db()).chevaux_membres.find(x => x.salon === CODE && x.pseudo === "Alice").reaction === 2, "Bob voit 👏 au-dessus du nom d'Alice");
+    await capture(pb, "chevaux_10_reaction.png");
+    await pb.waitForSelector(".ch-bulle", { state: "detached", timeout: 9000 });
+    ok((await rpc("c_reagir", { p_code: CODE, p_joueur: "appareil-inconnu", p_reaction: 3 })).ok === false && (await rpc("c_reagir", { p_code: CODE, p_joueur: "x", p_reaction: 9 })).ok === false, "la bulle s'efface ; une réaction venue d'ailleurs que du salon, ou inconnue, est refusée");
+    await pa.click("#ch-son");
+    ok(/🔇/.test(await pa.locator("#ch-son").innerText()) && await pa.evaluate(() => localStorage.getItem("quotidien_son")) === "0", "bouton « Son » : sons et vibrations coupés, choix gardé sur l'appareil");
+    const notesCoupees = await pa.evaluate(() => window.__notes);
     await lancer(pa);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     await lancer(pb);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
+    ok((await pa.evaluate(() => window.__notes)) === notesCoupees && (await pb.evaluate(() => window.__notes)) > 0, "son coupé chez Alice : plus une note ; Bob, lui, entend les dés");
+    await pa.click("#ch-son");
     let d = await db(), sl = d.chevaux_salons.find(x => x.code === CODE);
     ok(sl.etat.pions[1][0] === 0 && sl.etat.tour === 1 && sl.etat.six === 1, "Bob fait 6 : son cheval sort (coup unique joué d'office), il rejoue");
     await lancer(pb);
@@ -207,6 +287,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await pa.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 15000 });
     d = await db(); sl = d.chevaux_salons.find(x => x.code === CODE);
     ok(sl.etat.tour === 0 && sl.etat.pions[1][0] === 2 && sl.journal.filter(e => e.j === 3).length === 1, "le robot a joué son tour sans intervention ; retour à Alice");
+    ok((await pa.locator("#ch-dit.hidden").count()) === 1 && (await pa.locator("#ch-tchat-liste p").count()) === 4, "l'annonce du message s'est effacée du plateau ; la discussion garde tout (4 messages)");
     // Prise : Alice à 2 cases d'un cheval de Bob.
     await outil(`/__test/chevaux_des?code=${CODE}&des=2,1,1,1,1,1,1,1`);
     await outil(`/__test/chevaux_etat?code=${CODE}`, { pions: [[9, -1], [50, -1], [-1, -1], [-1, -1]], tour: 0, de: null, six: 0, n: 100 });
@@ -273,6 +354,66 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await pdm.click('#nav-bas [data-ecran="jeux"]'); await pdm.click("#jeu-chevaux-btn"); await pdm.click("#ch-solo"); await pdm.waitForSelector("#ch-plateau");
     ok((await pdm.locator(".ch-pion").count()) === 8 && (await db()).evenements.length === avant, "démo : la partie rapide se joue (4 joueurs par défaut), aucun événement envoyé");
 
+
+    console.log("8. Petit bac et Défi entre amis, ami hors ligne");
+    await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
+    await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
+    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.click("#jeux-amis");
+    const ligne = (nom) => pa.locator("#ecran-amis .amis-liste li", { hasText: nom });
+    await pa.waitForFunction(() => [...document.querySelectorAll("#ecran-amis .amis-liste li")].some(li => /Bob/.test(li.textContent) && li.querySelector(".pastille.on")), null, { timeout: 14000 });
+    await ligne("Bob").locator("[data-jouer]").click(); await pa.waitForSelector(".amis-choix");
+    ok(/À quoi jouer avec Bob/.test(await ligne("Bob").innerText()), "« Jouer » à côté de Bob : le choix du jeu s'ouvre sous son nom");
+    await capture(pa, "amis_5_choix_jeu.png");
+    await pa.click('.amis-choix [data-jeu="bac"]'); await pa.waitForSelector("#bac-code");
+    const CODE_BAC = (await pa.locator("#bac-code").innerText()).trim();
+    ok((await db()).amis_invitations.some(i => i.jeu === "bac" && i.code === CODE_BAC && i.etat === "envoyee"), "petit bac : le salon est créé et Bob est invité");
+    await pb.waitForSelector("#inv-oui", { timeout: 14000 });
+    ok(/Alice t'invite au petit bac/.test(await pb.locator("#invitation").innerText()), "Bob reçoit « Alice t'invite au petit bac »");
+    await pb.click("#inv-oui"); await pb.waitForSelector("#bac-code", { timeout: 8000 });
+    ok((await db()).bac_membres.filter(m => m.salon === CODE_BAC).length === 2 && (await pb.locator("#bac-form-rejoindre").count()) === 0, "Bob entre dans le salon de petit bac sans formulaire");
+    await pa.waitForSelector("#bac-amis [data-inviter]", { timeout: 9000 });
+    ok(/Amis en ligne/.test(await pa.locator("#bac-amis").innerText()), "salle d'attente du petit bac : la liste « Amis en ligne » permet d'inviter");
+    await capture(pa, "amis_6_bac_amis_en_ligne.png");
+    // Chloé ferme Quotidien : Alice l'invite quand même, par message.
+    await pc.goto("about:blank");
+    await pa.click('#bac-amis [data-ecran="amis"]');
+    await pa.waitForFunction(() => [...document.querySelectorAll("#ecran-amis .amis-liste li")].some(li => /Chloé/.test(li.textContent) && /hors ligne/.test(li.textContent)), null, { timeout: 14000 });
+    await ligne("Chloé").locator("[data-jouer]").click(); await pa.waitForSelector(".amis-choix");
+    ok(/Chloé est hors ligne/.test(await ligne("Chloé").innerText()), "« Inviter » une amie hors ligne : on choisit le jeu, le message suivra");
+    await pa.click('.amis-choix [data-jeu="defi"]'); await pa.waitForSelector("#g-code");
+    const CODE_DEFI = (await pa.locator("#g-code").innerText()).trim();
+    ok(/Chloé est hors ligne : envoie-lui l'invitation par message/.test(await pa.locator("#a-prevenir").innerText()) && (await db()).amis_invitations.some(i => i.jeu === "defi" && i.code === CODE_DEFI),
+      "groupe du Défi créé : l'invitation l'attend 10 minutes, et un bouton propose de lui écrire");
+    await capture(pa, "amis_4_hors_ligne_message.png");
+    await pa.click("#a-prevenir-btn"); await pa.waitForSelector("#a-prevenir", { state: "detached" });
+    ok((await pa.evaluate(() => navigator.clipboard.readText())).includes(`?groupe=${CODE_DEFI}`), "« Envoyer l'invitation » : le message avec le lien du groupe est prêt à coller");
+
+    await outil("/__test/interrupteurs?tchat=aucun");
+    await pa.goto(`${BASE}/?chevaux=${CODE}`); await pa.waitForSelector("#ch-plateau, #ch-attente");
+    ok((await pa.locator("#ch-tchat").count()) === 0 && (await pa.locator("#ch-quitter, #ch-retour").count()) === 1, "interrupteur « tchat » sur « aucun » : le salon s'ouvre sans discussion");
+    await outil("/__test/interrupteurs");
+    await pa.goto(`${BASE}/?chevaux=${CODE}`); await pa.waitForSelector("#ch-tchat-liste p");
+    ok((await pa.locator("#ch-tchat-liste p").count()) >= 4 && (await pa.locator("#ch-dit.hidden").count()) <= 1, "salon rouvert : la discussion revient avec ses messages, sans les annoncer une seconde fois");
+
+    console.log("9. Interrupteur « essai » : visible seulement sur les appareils du testeur et de ses invités");
+    await outil("/__test/interrupteurs?chevaux=essai&amis=essai");
+    const { page: pf } = await nouveau();
+    await pf.goto(`${BASE}/?p=${C}`); await pf.waitForSelector("#nav-bas:not(.hidden)");
+    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-bac-btn");
+    ok((await pf.locator("#jeu-chevaux").count()) === 0 && (await pf.locator(".bande-amis").count()) === 0, "interrupteurs sur « essai » : ni carte ni amis pour un joueur ordinaire");
+    await pf.goto(`${BASE}/?p=${C}&essai=1`); await pf.waitForSelector("#nav-bas:not(.hidden)");
+    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-chevaux-btn");
+    ok((await pf.locator(".bande-amis").count()) === 1, "adresse ouverte une fois avec ?essai=1 : la carte et les amis apparaissent sur cet appareil");
+    await pf.goto(`${BASE}/?p=${C}`); await pf.waitForSelector("#nav-bas:not(.hidden)");
+    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-bac-btn");
+    ok((await pf.locator("#jeu-chevaux").count()) === 1, "l'essai reste ouvert aux visites suivantes");
+    const { page: pg } = await nouveau();
+    await pg.goto(`${BASE}/?ami=${CODE_A}`); await pg.waitForSelector("#amis-form-profil");
+    ok(await pg.evaluate(() => localStorage.getItem("quotidien_essai")) === "1", "un invité (lien d'ami ou de salon) entre dans l'essai lui aussi");
+    await pf.goto(`${BASE}/?p=${C}&essai=non`); await pf.waitForSelector("#nav-bas:not(.hidden)");
+    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-bac-btn");
+    ok((await pf.locator("#jeu-chevaux").count()) === 0, "?essai=non referme l'essai sur l'appareil");
+    await outil("/__test/interrupteurs");
     ok(erreurs.length === 0, "aucune erreur JavaScript " + erreurs.join(" | "));
   } catch (e) { console.error(e); if (erreurs.length) console.error("Erreurs JavaScript :", erreurs); if (process.env.DEBOGAGE) { const z = await db(); console.error(JSON.stringify(z.chevaux_membres), JSON.stringify(z.chevaux_salons.map(x => [x.etat, x.tour_le, x.agir_le]))); } if (process.env.DEBOGAGE) for (const c of browser.contexts()) for (const pg of c.pages()) console.error("--- " + pg.url() + "\n" + await pg.locator("main").innerText().catch(() => "")); echecs++; }
   finally {

@@ -68,15 +68,16 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     await page.waitForSelector("#fin:not(.hidden)", { timeout: 5000 });
     // Écran de fin simplifié (13/11/2026) : l'avis et l'entraînement sont deux boutons d'une liste, dans cet ordre.
     ok(await page.locator("#plus-avis").isVisible() && await page.locator("#btn-partager").isVisible(), "écran de fin du jour : questionnaire et invitation présents");
-    // Depuis le 14/11/2026 : l'entraînement n'est plus proposé sur l'écran de fin (il reste dans l'onglet Jeux).
-    ok(await page.locator("#btn-fin-entr").count() === 0 && await page.locator("#continuer-entr").isHidden(), "écran de fin du jour : plus de proposition d'entraînement (onglet Jeux)");
+    // Depuis le 21/12/2026 : « Continue à jouer » juste sous le rendez-vous de demain, une autre grille (entraînement) en avant.
+    ok(await page.locator('#continuer:not(.hidden) .continuer-vedette [data-continuer="entr"]').count() === 1
+      && await page.evaluate(() => document.getElementById("suite").nextElementSibling.id === "continuer"), "écran de fin du jour : « Continue à jouer » sous le rendez-vous de demain, une autre grille en avant");
     const xpJour = (await xpDe(page, A, "g1")).partie;
     ok(xpJour === 50, "grille du jour facile résolue avec 1 erreur : 50 XP (barème inchangé) → " + xpJour);
 
     console.log("4. Ouvrir le mode entraînement");
-    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#btn-entr");
-    ok(await page.locator("#btn-jouer.primary").count() === 0 && await page.locator("#btn-entr").isVisible(), "grille du jour terminée : « Voir mon résultat » n'est plus le bouton principal, l'entraînement est à portée de main");
-    await page.click("#btn-entr"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector('#accueil-continuer [data-continuer="entr"]');
+    ok(await page.locator("#btn-jouer.primary").count() === 0 && /Jouer une autre grille/.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "grille du jour terminée : « Mon résultat » n'est plus le bouton principal, « Jouer une autre grille » est mis en avant");
+    await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-entr-btn"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     ok(/Jouer l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "écran entraînement : « Jouer l'exercice 1 »");
     ok(await page.locator(".exo:not([disabled])").count() === 1 && await page.locator(".exo.verrouille").count() === E.length - 1, "seul l'exercice 1 est ouvert, les autres verrouillés");
     ok(await page.locator(".chapitre").count() === 5 && await page.locator(".chapitre .astuce").count() === 5, "5 chapitres, chacun avec une astuce");
@@ -168,8 +169,9 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     ok(/Reprendre l'exercice 5/.test(await page.locator("#btn-entr-continuer").innerText()), "après « ← » : retour au parcours, « Reprendre l'exercice 5 »");
     ok(await page.locator('.exo.passe[data-exo="e04"]').count() === 1, "l'exercice 4 apparaît comme « passé », rejouable plus tard");
     await page.waitForTimeout(3000); // temps passé hors de la partie
-    await page.reload(); await page.waitForSelector("#btn-entr");
-    await page.click("#btn-entr"); await page.click("#btn-entr-continuer"); await page.waitForSelector(".tile");
+    await page.reload(); await page.waitForSelector('#accueil-continuer [data-continuer="entr"]');
+    ok(/Reprendre ma grille/.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "accueil (grille du jour faite) : « Reprendre ma grille » mis en avant pour l'exercice en cours");
+    await page.click('#accueil-continuer [data-continuer="entr"]'); await page.waitForSelector(".tile");
     ok(await page.locator("#trouves .group").count() === 1 && await page.locator("#points .coeur.used").count() === 1, "après rechargement : 1 groupe trouvé et 1 erreur conservés");
     ok(await page.locator(".tile.sel").count() === 2, "les 2 mots sélectionnés sont conservés");
     const tApres = await page.evaluate(() => document.getElementById("chrono").textContent);
@@ -189,9 +191,11 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     ok(journalE.join() === "g1,e01:entrainement,e02:entrainement,e03:entrainement", "journal : g1 (jour), e01, e02 et e03 (entraînement), une seule fois chacun → " + journalE.join());
 
     console.log("14. Recharger : progression conservée");
-    await page.reload(); await page.waitForSelector("#carte-entr");
-    ok(/3\/20 réussis/.test(await page.locator("#carte-entr").innerText()), "après rechargement : 3/20 réussis (e01, e02, e03) → " + (await page.locator("#carte-entr .chiffre").innerText()).replace(/\s+/g, " "));
-    ok(/Terminée/.test(await page.locator("#carte-jour").innerText()), "la grille du jour reste « Terminée »");
+    await page.reload(); await page.waitForSelector("#accueil-continuer:not(.hidden)");
+    ok(/terminée/i.test(await page.locator("#carte-jour").innerText()), "la grille du jour reste « terminée »");
+    await page.click('#nav-bas [data-ecran="jeux"]'); await page.waitForSelector("#jeu-entr");
+    ok(/3\/20.*réussis/.test(await page.locator("#jeu-entr").innerText()), "après rechargement : 3/20 réussis (e01, e02, e03) → " + (await page.locator("#jeu-entr .cj-etat").innerText()).replace(/\s+/g, " "));
+    await page.click('#nav-bas [data-ecran="accueil"]');
 
     console.log("15. Statistiques séparées");
     await page.click('#nav-bas [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");

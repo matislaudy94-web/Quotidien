@@ -109,7 +109,8 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/^\+\d+ XP de bonus : 1 objectif et \d badges?$/.test(xpA.bonus), "les bonus d'objectif et de badge sont annoncés à part : « " + xpA.bonus + " »");
     ok(/XP au total/.test(xpA.total) && nb(xpA.total) === nb(xpA.heros) + nb(xpA.bonus) && nb(xpA.total) === xpA.lignes.reduce((x, y) => x + y, 0), "détail : total = partie + bonus = somme des lignes (" + xpA.total + ")");
     await pa.click('#nav-bas [data-ecran="accueil"]');
-    ok((await pa.locator("#carte-jour .meta").innerText()).includes("+50 XP gagnés"), "accueil : la carte du jour affiche le même chiffre que le résultat (+50 XP gagnés)");
+    ok((await pa.locator("#carte-jour").innerText()).includes("+50 XP") && await pa.locator("#carte-jour.compacte").count() === 1, "accueil : la carte du jour, réduite à une ligne une fois la grille faite, affiche le même chiffre que le résultat (+50 XP)");
+    ok(await pa.locator('#accueil-continuer:not(.hidden) [data-continuer]').count() >= 2 && await pa.locator("#mini-jeux").isHidden(), "accueil : « Continue à jouer » juste sous la carte du jour (un jeu mis en avant et des tuiles), à la place des tuiles habituelles");
     ok(await pa.locator("footer").isVisible() && !/Test anonyme/.test(await pa.locator("footer").innerText()), "accueil : la mention d'enregistrement est visible, sans « Test anonyme »");
     const ico = await pa.evaluate(async () => {
       const l = document.querySelector('link[rel="apple-touch-icon"]'), r = l ? await fetch(l.href) : null;

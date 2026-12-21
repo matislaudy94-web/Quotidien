@@ -17,7 +17,7 @@
   // Un article en tête ne compte pas : « Le Havre » vaut pour H (et aussi pour L).
   const ARTICLE = /^(?:le|la|les|l|un|une|des|du|de|d|the) /;
   function sansArticle(n) { const s = n.replace(ARTICLE, ""); return s || n; }
-  // Clé de comparaison : deux réponses de même clé sont « la même réponse » (1 point chacune, quelles que soient les notes).
+  // Clé de comparaison : deux réponses de même clé sont « la même réponse » (un demi-point chacune, quelles que soient les notes).
   function cle(t) { return sansArticle(norme(t)).replace(/ /g, ""); }
   function commence(t, lettre) {
     const n = norme(t), l = String(lettre || "").toLowerCase();

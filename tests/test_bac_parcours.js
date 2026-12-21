@@ -41,7 +41,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(/Petit bac/.test(await pa.locator("#jeu-bac").innerText()) && new RegExp(`${BANQUE.categories.length} catégories · ${BANQUE.themes.length} thèmes`).test(await pa.locator("#jeu-bac").innerText()), "onglet Jeux : carte « Petit bac » avec le nombre de catégories et de thèmes");
     await pa.screenshot({ path: path.join(CAPT, "bac_0_onglet_jeux.png"), fullPage: true });
     await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-creer");
-    ok(/STOP/.test(await texte(pa)) && /1 point/.test(await texte(pa)) && /vraiment recherché/.test(await texte(pa)) && /majorité/.test(await texte(pa)), "règles affichées (STOP, notes de 1 à 3, refus à la majorité)");
+    ok(/STOP/.test(await texte(pa)) && /1 point/.test(await texte(pa)) && /un demi-point/.test(await texte(pa)) && /vraiment recherché/.test(await texte(pa)) && /majorité/.test(await texte(pa)), "règles affichées (STOP, notes de 1 à 3, demi-point pour une réponse en double, refus à la majorité)");
     await pa.click(".bac-liste summary");
     ok((await pa.locator(".bac-liste .bac-themes span").count()) === BANQUE.themes.length && (await pa.locator(".bac-liste .bac-famille").count()) === BANQUE.familles.length, `les ${BANQUE.themes.length} thèmes sont listés, rangés en ${BANQUE.familles.length} familles`);
     await pa.screenshot({ path: path.join(CAPT, "bac_1_accueil.png"), fullPage: true });
@@ -146,7 +146,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(true, "Alice voit en direct la note de sa réponse (« très bien », 3 pts)");
     await noter(pb, "Alice", 2, 2);                                   // Bermuda : (2 + 1 par défaut) / 2 = 1,5 → 2
     await noter(pc, "Alice", 3, 3);                                   // Bienveillant : (3 + 1) / 2 = 2
-    await noter(pc, "Alice", 0, 3);                                   // Bleu : même réponse que Bob → 1 quoi qu'il arrive
+    await noter(pc, "Alice", 0, 3);                                   // Bleu : même réponse que Bob → un demi-point quoi qu'il arrive
     await noter(pa, "Bob", 4, 2); await noter(pc, "Bob", 4, 3);       // Le brise-glace : 2,5 → 3
     await noter(pb, "Chloé", 2, 3);                                   // Bijoux : Alice dit « Faux », il reste la note de Bob → 3
     await noter(pa, "Chloé", 3, 2);                                   // Bavard : (2 + 1) / 2 = 1,5 → 2
@@ -160,14 +160,14 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
 
     console.log("6. Points et classement");
     const d3 = await db(), pts = Object.fromEntries(d3.bac_reponses.map(r => [d3.bac_membres.find(m => m.joueur === r.joueur).pseudo, r]));
-    ok(JSON.stringify(pts.Alice.points) === "[1,3,2,2,0]" && pts.Alice.total === 8, "Alice : 1 (même réponse que Bob, malgré un « 3 ») + 3 (notes 3 et 2) + 2 (2 et 1) + 2 (3 et 1) + 0 (refusée) = 8");
-    ok(JSON.stringify(pts.Bob.points) === "[1,1,0,0,3]" && pts.Bob.total === 5, "Bob : 1 + 1 (« Brest » = « brest ») + 0 (vide) + 0 (hors lettre) + 3 (notes 2 et 3) = 5");
-    ok(JSON.stringify(pts["Chloé"].points) === "[1,1,3,2,3]" && pts["Chloé"].total === 10, "Chloé : 1 (aucune note = moyen) + 1 + 3 (1 refus sur 2 ne suffit pas, et ne compte pas dans la moyenne) + 2 + 3 = 10");
+    ok(JSON.stringify(pts.Alice.points) === "[0.5,3,2,2,0]" && pts.Alice.total === 7.5, "Alice : 0,5 (même réponse que Bob, malgré un « 3 ») + 3 (notes 3 et 2) + 2 (2 et 1) + 2 (3 et 1) + 0 (refusée) = 7,5");
+    ok(JSON.stringify(pts.Bob.points) === "[0.5,0.5,0,0,3]" && pts.Bob.total === 4, "Bob : 0,5 + 0,5 (« Brest » = « brest ») + 0 (vide) + 0 (hors lettre) + 3 (notes 2 et 3) = 4");
+    ok(JSON.stringify(pts["Chloé"].points) === "[1,0.5,3,2,3]" && pts["Chloé"].total === 9.5, "Chloé : 1 (seule à l'avoir, aucune note = moyen : plus que le demi-point de « Bleu ») + 0,5 + 3 (1 refus sur 2 ne suffit pas, et ne compte pas dans la moyenne) + 2 + 3 = 9,5");
     const tp = await texte(pa);
-    ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+10 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+8 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
+    ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+9,5 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+7,5 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
     ok(/Classement général/.test(tp) && /1 manche gagnée/.test(tp) && await pa.locator("#nav-bas").isVisible(), "classement général, manches gagnées ; la barre du bas revient");
     await pa.click("#bac-detail summary");
-    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0, "détail : toutes les réponses, avec leur mention et leurs points ; plus de boutons de note");
+    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && /0,5 pt\b/.test(await texte(pa)) && !/0,5 pts/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0, "détail : toutes les réponses, avec leur mention et leurs points ; plus de boutons de note");
     await pa.screenshot({ path: path.join(CAPT, "bac_5_resultats.png"), fullPage: true });
     ok(/Lancer la manche 2/.test(await texte(pa)) && /Alice.* lance la manche 2/s.test(await texte(pc)), "l'hôte peut lancer la manche 2, les autres attendent");
 
@@ -195,7 +195,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const d4 = await db();
     ok(d4.bac_manches[1].close_le && /Lancer la manche 3/.test(await texte(pa)) && /4\/6 joueurs/.test(await texte(pa)), "manche 2 close, 4 joueurs pour la manche 3");
     const gen = (await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).general;
-    ok(gen.slice(0, 2).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Chloé 10 1, Alice 9 1" && gen.find(x => x.pseudo === "Bob").points === 5 && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Chloé 10 points, Alice 9 (8 + 1), 1 manche gagnée chacune, Bob 5, Dan n'a pas encore joué");
+    ok(gen.slice(0, 2).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Chloé 9.5 1, Alice 8.5 1" && gen.find(x => x.pseudo === "Bob").points === 4 && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Chloé 9,5 points, Alice 8,5 (7,5 + 1), 1 manche gagnée chacune, Bob 4, Dan n'a pas encore joué");
     ok(!JSON.stringify(await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).includes(d4.bac_membres[0].joueur), "l'état du salon ne contient aucun identifiant d'appareil");
 
     console.log("8. Navigation");

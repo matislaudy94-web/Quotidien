@@ -46,7 +46,7 @@ function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id
   for (const c of lignes) { const valide = c.auto === "ok" && !c.refuse;
     const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto === "ok" && !d.refuse && d.cle === c.cle);
     const votants = rs.length - 1 - c.refus; // les autres joueurs qui n'ont pas refusé ; sans note, ils comptent pour 1
-    c.doublon = valide && meme; c.points = !valide ? 0 : meme || votants <= 0 ? 1 : Math.round((c.sommePlus + (votants - c.nbPlus)) / votants); }
+    c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 0.5 : votants <= 0 ? 1 : Math.round((c.sommePlus + (votants - c.nbPlus)) / votants); }
   return lignes; }
 function bacCloturer(m) { if (m.close_le) return; const cs = bacCopies(m);
   for (const r of db.bac_reponses.filter(x => x.manche === m.id)) { const mes = cs.filter(c => c.joueur === r.joueur).sort((a, b) => a.cat - b.cat); r.points = mes.map(c => c.points); r.total = r.points.reduce((a, b) => a + b, 0); }

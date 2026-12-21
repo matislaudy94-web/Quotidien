@@ -5,7 +5,8 @@
 -- les réponses des autres : 0 = refusée, 1 = moyen (mot courant), 2 = bien, 3 = très bien (mot recherché).
 -- Sans note d'un joueur, c'est 1. Une réponse est refusée si plus de la moitié des AUTRES joueurs la refusent.
 -- Points d'une réponse valide : moyenne des notes des autres joueurs qui ne l'ont pas refusée, arrondie (1 à 3) ;
--- 1 point seulement si un autre joueur a donné la même réponse ; 0 si elle est vide, hors lettre ou refusée.
+-- un demi-point (0,5) si un autre joueur a donné la même réponse : toujours moins qu'une réponse trouvée seul ;
+-- 0 si elle est vide, hors lettre ou refusée.
 -- (Notes de 1 à 3 depuis le 21/12/2026 au soir ; la première version donnait 10 ou 5 points, sans notes.)
 --
 -- Tables séparées de celles du test (aucun lien avec participants / evenements), illisibles avec la clé publique :
@@ -53,7 +54,7 @@ create table if not exists public.bac_reponses (
   reponses jsonb not null default '[]'::jsonb,   -- une chaîne par catégorie
   pret boolean not null default false,           -- a fini de voter
   points jsonb,                                  -- figés à la clôture : un nombre par catégorie
-  total int,
+  total numeric,                                 -- des demi-points sont possibles (réponse en double)
   maj_le timestamptz not null default now(),
   primary key (manche, joueur)
 );
@@ -66,6 +67,7 @@ create table if not exists public.bac_votes (    -- une ligne = la note de « vo
   primary key (manche, votant, cible, categorie)
 );
 -- Base créée avec la première version (une ligne = un refus) : la colonne est ajoutée, les refus existants restent des 0.
+alter table public.bac_reponses alter column total type numeric;
 alter table public.bac_votes add column if not exists note int not null default 0;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'bac_votes_note_valide') then
@@ -123,11 +125,12 @@ end $$;
 
 -- ---------- Copies d'une manche : chaque réponse, son état et ses points ----------
 -- auto : 'vide', 'lettre' (ne commence pas par la lettre) ou 'ok'. refuse : plus de la moitié des autres joueurs actifs
--- ont refusé. doublon : un autre joueur a une réponse valide de même clé (1 point, quelles que soient les notes).
+-- ont refusé. doublon : un autre joueur a une réponse valide de même clé (0,5 point, quelles que soient les notes).
 -- points d'une réponse valide et unique : moyenne arrondie (1,5 → 2 ; 2,5 → 3) des notes des autres joueurs qui ne
 -- l'ont pas refusée, un joueur sans note comptant pour 1.
+drop function if exists public._bac_copies(bigint);   -- le type de « points » a changé (entier, puis décimal)
 create or replace function public._bac_copies(p_manche bigint)
-returns table (joueur text, cat int, texte text, auto text, refus int, refuse boolean, doublon boolean, points int)
+returns table (joueur text, cat int, texte text, auto text, refus int, refuse boolean, doublon boolean, points numeric)
 language sql stable set search_path to '' as $$
   with m as (select lettre, jsonb_array_length(categories) as nb from public.bac_manches where id = p_manche),
   act as (select count(*)::int as nb from public.bac_reponses where manche = p_manche),
@@ -148,9 +151,9 @@ language sql stable set search_path to '' as $$
           exists (select 1 from b b2 where b2.cat = b.cat and b2.joueur <> b.joueur and b2.auto = 'ok' and not b2.refuse and b2.cle = b.cle) as meme
         from b)
   select c.joueur, c.cat, c.texte, c.auto, c.refus, c.refuse, (c.valide and c.meme) as doublon,
-    case when not c.valide then 0 when c.meme then 1
-         when (select nb from act) - 1 - c.refus <= 0 then 1
-         else round((c.somme_plus + ((select nb from act) - 1 - c.refus - c.nb_plus))::numeric / ((select nb from act) - 1 - c.refus))::int end as points
+    case when not c.valide then 0::numeric when c.meme then 0.5
+         when (select nb from act) - 1 - c.refus <= 0 then 1::numeric
+         else round((c.somme_plus + ((select nb from act) - 1 - c.refus - c.nb_plus))::numeric / ((select nb from act) - 1 - c.refus)) end as points
   from c
 $$;
 
@@ -162,7 +165,7 @@ begin
   select * into m from public.bac_manches where id = p_manche for update;
   if not found or m.close_le is not null then return; end if;
   update public.bac_reponses r set points = x.pts, total = x.tot
-  from (select c.joueur, jsonb_agg(c.points order by c.cat) as pts, sum(c.points)::int as tot from public._bac_copies(p_manche) c group by c.joueur) x
+  from (select c.joueur, jsonb_agg(c.points order by c.cat) as pts, trim_scale(sum(c.points)) as tot from public._bac_copies(p_manche) c group by c.joueur) x
   where r.manche = p_manche and r.joueur = x.joueur;
   update public.bac_manches set close_le = now() where id = p_manche;
 end $$;
@@ -359,7 +362,7 @@ begin
       from public.bac_reponses r
       join public.bac_membres mb on mb.salon = s.code and mb.joueur = r.joueur
       join lateral (
-        select sum(c.points)::int as total, jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
+        select trim_scale(sum(c.points)) as total, jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
             'doublon', c.doublon, 'points', c.points,
             'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), 1)) order by c.cat) as reponses
         from public._bac_copies(m.id) c where c.joueur = r.joueur) x on true
@@ -377,7 +380,7 @@ begin
     'categories_jouees', coalesce((select jsonb_agg(distinct e.v ->> 'id') from public.bac_manches mm cross join lateral jsonb_array_elements(mm.categories) as e(v) where mm.salon = s.code), '[]'::jsonb),
     'general', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', g.pseudo, 'moi', g.moi, 'points', g.points, 'manches', g.manches, 'victoires', g.victoires)
         order by g.points desc, g.victoires desc, g.pseudo), '[]'::jsonb)
-      from (select mb.pseudo, mb.joueur = v_j as moi, coalesce(sum(t.total), 0)::int as points, count(t.total)::int as manches,
+      from (select mb.pseudo, mb.joueur = v_j as moi, trim_scale(coalesce(sum(t.total), 0)) as points, count(t.total)::int as manches,
               (count(*) filter (where t.total > 0 and t.total = t.max_total))::int as victoires
             from public.bac_membres mb
             left join lateral (

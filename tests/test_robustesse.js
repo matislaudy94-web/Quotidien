@@ -23,7 +23,7 @@ const { spawn } = require("child_process");
 const path = require("path");
 const PORT = Number(process.env.PORT || 8790), BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
-const SCRIPTS = ["api.js", "grilles.js", "entrainement.js", "variantes.js", "defi_banque.js", "defi.js", "intrus_banque.js", "intrus.js", "expressions_banque.js", "expression.js", "progression.js"];
+const SCRIPTS = ["api.js", "demarrage.js", "grilles.js", "entrainement.js", "defi_banque.js", "defi.js", "intrus_banque.js", "intrus.js", "expressions_banque.js", "expression.js", "progression.js"];
 
 let echecs = 0, nbOk = 0, nbConnus = 0, nbNotes = 0;
 const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg); if (cond) nbOk++; else echecs++; };
@@ -256,10 +256,9 @@ const mesures = (page) => page.evaluate(() => ({
     await page.click("#btn-demande");
     await attendre(async () => evts(await db(), P, "demande_suivante").length === 1);
     const d = await db();
-    // DÉFAUT D1 (index.html, envoyer() / viderFile() : aucun identifiant unique par événement ; un envoi dont la
-    // réponse est perdue est rejoué tel quel). Mesuré sur le serveur SIMULÉ, qui n'élimine pas les doublons, comme
-    // la fonction q_evenement décrite dans le README ; à confirmer sur la vraie base.
-    connu(evts(d, P, "essai").length === 4, "D1", `réponse du serveur perdue pour un essai : il devrait n'être enregistré qu'une fois ; le serveur en a ${evts(d, P, "essai").length} pour 4 essais joués (numéros ${evts(d, P, "essai").map(e => e.donnees.numero).join(",")})`);
+    // Ancien défaut D1, corrigé le 21/12/2026 : l'événement renvoyé porte le même identifiant « u », et q_evenement
+    // (vraie base : sql/2026-12-21_evenement_sans_doublon.sql ; base simulée : serveur_test.js) ne l'enregistre qu'une fois.
+    ok(evts(d, P, "essai").length === 4, `réponse du serveur perdue pour un essai : enregistré une seule fois (${evts(d, P, "essai").length} essais en base pour 4 joués, numéros ${evts(d, P, "essai").map(e => e.donnees.numero).join(",")})`);
     ok(evts(d, P, "fin").length === 1 && evts(d, P, "recompense").length === 1, "… mais rien n'est perdu : la fin et la récompense, bloquées derrière, sont bien arrivées (1 fois chacune)");
   }
 
@@ -290,6 +289,33 @@ const mesures = (page) => page.evaluate(() => ({
       if (!vu) bloques.push(`${s} → « ${await texte(y.page, "#chargement") || "écran vide"} »`);
       await y.ctx.close();
     }
+    // d) Poids de la page : les versions de rechange (variantes.js, 155 Ko) ne sont chargées qu'en démo.
+    for (const [url, attendu, qui] of [[`${BASE}/?p=${P}`, false, "participant"], [`${BASE}/?demo=1`, true, "démo"]]) {
+      const z = await nouveau(appareil), vus = [];
+      z.page.on("request", r => vus.push(r.url()));
+      await z.page.goto(url); await z.page.waitForSelector("#btn-jouer, #erreur:not(.hidden)", { timeout: 8000 }).catch(() => {});
+      const charge = vus.some(u => /\/variantes\.js(\?|$)/.test(u));
+      const versions = await z.page.evaluate(() => Object.keys(window.QUOTIDIEN_VARIANTES || {}).length);
+      ok(charge === attendu && (versions > 0) === attendu && errJs(z.page).length === 0, `${qui} : variantes.js ${attendu ? "chargé" : "non chargé"} (${versions} grilles avec versions de rechange) ${errJs(z.page).join(" | ")}`);
+      await z.ctx.close();
+    }
+    // e) Démarrage : q_identifier et q_grille partent dès l'ouverture (demarrage.js), ensemble, pendant le téléchargement
+    //    des fichiers, et une seule fois chacun (index.html reprend leurs réponses).
+    await fetch(`${BASE}/__test/config?grilleServeur=1`);
+    try {
+      const z = await nouveau(appareil), t = [];
+      z.page.on("request", r => t.push(["debut", r.url().split("/").pop(), Date.now()]));
+      z.page.on("requestfinished", r => t.push(["fin", r.url().split("/").pop(), Date.now()]));
+      await z.page.route("**/progression.js", async r => { await new Promise(x => setTimeout(x, 400)); r.continue(); }); // fichier lent
+      await z.page.goto(`${BASE}/?p=${participant()}`); await z.page.waitForSelector("#btn-jouer", { timeout: 8000 });
+      const quand = (q, nom) => (t.find(([a, n]) => a === q && n === nom) || [])[2];
+      const nb = (nom) => t.filter(([a, n]) => a === "debut" && n === nom).length;
+      ok(nb("q_identifier") === 1 && nb("q_grille") === 1, `démarrage : q_identifier et q_grille appelés une seule fois chacun (${nb("q_identifier")}, ${nb("q_grille")})`);
+      ok(quand("debut", "q_grille") < quand("fin", "q_identifier"), "… en même temps (q_grille part avant la réponse de q_identifier)");
+      ok(quand("debut", "q_identifier") < quand("fin", "progression.js"), "… pendant le téléchargement des fichiers (avant la fin d'un fichier lent)");
+      ok(errJs(z.page).length === 0, "… sans erreur JavaScript " + errJs(z.page).join(" | "));
+      await z.ctx.close();
+    } finally { await fetch(`${BASE}/__test/config?grilleServeur=0`); }
     // (index.html, demarrer() : toute exception de _demarrer() est rattrapée et affichée comme une panne de connexion.)
     ok(bloques.length === 0, `un fichier du jeu ne se charge pas (réseau instable, ${SCRIPTS.length} fichiers essayés un par un) : jamais de « Chargement… » sans fin, l'accueil ou un message avec « Réessayer » apparaît ${bloques.join(" ; ")}`);
   }
@@ -435,7 +461,7 @@ const mesures = (page) => page.evaluate(() => ({
   // 5. Paramètres d'URL hostiles
   // =====================================================================================================
   async function scenarioUrl(appareil) {
-    const propre = async (page) => (await page.evaluate(() => ({ xss: window.__xss === 1, img: document.querySelectorAll('img, script:not([src]):not(:last-of-type), iframe, svg[onload]').length, brut: /onerror|<script|javascript:/i.test(document.querySelector("main").innerHTML) })));
+    const propre = async (page) => (await page.evaluate(() => ({ xss: window.__xss === 1, img: document.querySelectorAll('img, script:not([src]):not(:last-of-type):not(#charger-variantes), iframe, svg[onload]').length, brut: /onerror|<script|javascript:/i.test(document.querySelector("main").innerHTML) })));
     const charge = "<img src=x onerror=window.__xss=1>";
     const nbP = async () => (await db()).participants.length;
     // a) ?groupe= hostile, visiteur sans identifiant (ami qui reçoit un lien de Défi trafiqué)

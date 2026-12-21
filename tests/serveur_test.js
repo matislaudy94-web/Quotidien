@@ -100,6 +100,8 @@ const F = {
     return { ok: true, classe }; },
   q_evenement({ p_id, p_visite, p_grille, p_type, p_donnees }) { const p = db.participants.find(x => x.id === p_id); if (!p) return false;
     if (!["debut","essai","fin","demande_suivante","partage","questionnaire","regles","recompense","indice","entrainement","defi","minijeu"].includes(p_type)) return false;
+    // Comme la vraie base (sql/2026-12-21_evenement_sans_doublon.sql) : un événement renvoyé (même participant, même « u ») n'est pas réenregistré.
+    const u = p_donnees && p_donnees.u; if (u != null && db.evenements.some(e => e.participant_id === p.id && e.donnees && e.donnees.u === u)) return true;
     db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: p_visite, grille: p_grille, type: p_type, donnees: p_donnees || {}, created_at: maintenant().toISOString() }); return true; },
   q_grille({ p_id, p_grille }) { const p = gsParticipant(p_id); if (!p) return { ok: false };
     const id = gsIdEnJeu(p, p_grille), g = db.grilles_serveur.find(x => x.id === id); if (!g) return { ok: true, serveur: false, id };

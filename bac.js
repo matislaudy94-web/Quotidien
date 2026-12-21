@@ -51,10 +51,21 @@
     }
     return { categories: meilleur.choisies.map(c => ({ id: c.id, nom: c.nom })), lettres: meilleur.lettres.join("") };
   }
-  // Solo : la lettre est tirée ici (pas de serveur), en évitant celles déjà jouées tant qu'il en reste.
+  // Tour de lettres : les lettres tombées depuis la dernière fois qu'une lettre est revenue. Une lettre ne revient que
+  // lorsque toutes les lettres possibles sont passées ; à ce moment un nouveau tour commence avec elle.
+  // Même règle dans b_lancer (SQL) pour les salons.
+  function tourDeLettres(jouees) {
+    let tour = "";
+    for (const l of String(jouees || "")) tour = tour.includes(l) ? l : tour + l;
+    return tour;
+  }
+  // Solo : la lettre est tirée ici (pas de serveur), hors du tour en cours tant qu'il reste une lettre possible ;
+  // sinon un nouveau tour commence, sans reprendre la lettre de la partie précédente.
   function tirerLettre(lettres, jouees, rnd) {
-    const toutes = String(lettres || "").split(""), neuves = toutes.filter(l => !String(jouees || "").includes(l));
-    const pool = neuves.length ? neuves : toutes;
+    const toutes = String(lettres || "").split(""), tour = tourDeLettres(jouees), derniere = String(jouees || "").slice(-1);
+    let pool = toutes.filter(l => !tour.includes(l));
+    if (!pool.length) pool = toutes.filter(l => l !== derniere);
+    if (!pool.length) pool = toutes;
     return pool.length ? pool[Math.floor((rnd || Math.random)() * pool.length)] : "";
   }
 
@@ -68,8 +79,6 @@
     let e = store.get(cleStock(profil)); if (!e || typeof e !== "object" || Array.isArray(e)) e = {}; // contenu inattendu : on repart de zéro
     const solo = e.solo && typeof e.solo === "object" ? e.solo : {};
     return { salons: Array.isArray(e.salons) ? e.salons.filter(s => s && typeof s.code === "string") : [],
-      themes: Array.isArray(e.themes) ? e.themes.filter(t => typeof t === "string") : [],
-      duree: DUREES.includes(e.duree) ? e.duree : DUREE_DEFAUT,
       solo: { parties: solo.parties | 0, meilleur: solo.meilleur == null ? null : solo.meilleur | 0, lettres: typeof solo.lettres === "string" ? solo.lettres : "", deja: Array.isArray(solo.deja) ? solo.deja : [] } };
   }
   function memoriserSalon(profil, s) {
@@ -78,18 +87,18 @@
     store.set(cleStock(profil), e);
   }
   function oublierSalon(profil, code) { const e = lire(profil); e.salons = e.salons.filter(x => x.code !== code); store.set(cleStock(profil), e); }
-  function reglages(profil, r) { const e = lire(profil); if (r.themes) e.themes = r.themes; if (DUREES.includes(r.duree)) e.duree = r.duree; store.set(cleStock(profil), e); return e; }
+  // Solo : la lettre est notée dès le tirage, pour qu'une partie abandonnée ne la fasse pas retomber.
+  function noterLettreSolo(profil, lettre) { const e = lire(profil); e.solo.lettres = tourDeLettres(e.solo.lettres + String(lettre || "")); store.set(cleStock(profil), e); return e.solo.lettres; }
   // partie solo = { score (réponses qui commencent par la lettre), lettre, ids }
   function enregistrerSolo(profil, partie) {
     const e = lire(profil);
     e.solo.parties++;
     const record = e.solo.meilleur == null || partie.score > e.solo.meilleur; if (record) e.solo.meilleur = partie.score;
-    e.solo.lettres = (e.solo.lettres + partie.lettre).slice(-BANQUE.lettres.length + 1);
     e.solo.deja = e.solo.deja.concat(partie.ids || []).slice(-40);
     store.set(cleStock(profil), e);
     return { record, etat: e };
   }
 
-  window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, norme, cle, commence, lettresDe, tirerManche, tirerLettre,
-    lire, memoriserSalon, oublierSalon, reglages, enregistrerSolo };
+  window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, norme, cle, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres,
+    lire, memoriserSalon, oublierSalon, noterLettreSolo, enregistrerSolo };
 })();

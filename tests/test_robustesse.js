@@ -256,10 +256,9 @@ const mesures = (page) => page.evaluate(() => ({
     await page.click("#btn-demande");
     await attendre(async () => evts(await db(), P, "demande_suivante").length === 1);
     const d = await db();
-    // DÉFAUT D1 (index.html, envoyer() / viderFile() : aucun identifiant unique par événement ; un envoi dont la
-    // réponse est perdue est rejoué tel quel). Mesuré sur le serveur SIMULÉ, qui n'élimine pas les doublons, comme
-    // la fonction q_evenement décrite dans le README ; à confirmer sur la vraie base.
-    connu(evts(d, P, "essai").length === 4, "D1", `réponse du serveur perdue pour un essai : il devrait n'être enregistré qu'une fois ; le serveur en a ${evts(d, P, "essai").length} pour 4 essais joués (numéros ${evts(d, P, "essai").map(e => e.donnees.numero).join(",")})`);
+    // Ancien défaut D1, corrigé le 21/12/2026 : l'événement renvoyé porte le même identifiant « u », et q_evenement
+    // (vraie base : sql/2026-12-21_evenement_sans_doublon.sql ; base simulée : serveur_test.js) ne l'enregistre qu'une fois.
+    ok(evts(d, P, "essai").length === 4, `réponse du serveur perdue pour un essai : enregistré une seule fois (${evts(d, P, "essai").length} essais en base pour 4 joués, numéros ${evts(d, P, "essai").map(e => e.donnees.numero).join(",")})`);
     ok(evts(d, P, "fin").length === 1 && evts(d, P, "recompense").length === 1, "… mais rien n'est perdu : la fin et la récompense, bloquées derrière, sont bien arrivées (1 fois chacune)");
   }
 

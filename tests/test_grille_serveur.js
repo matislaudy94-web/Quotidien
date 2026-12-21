@@ -234,7 +234,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
 
     // Rechargement après la fin
     await aller(a.page, `${BASE}/?p=${A}`, false);
-    ok(/Terminée/.test(await a.page.locator("#carte-jour").innerText()) && /Voir mon résultat/.test(await a.page.locator("#btn-jouer").innerText()), "rechargement après la fin : carte « Terminée », « Voir mon résultat »");
+    ok(/terminée/i.test(await a.page.locator("#carte-jour").innerText()) && /Mon résultat/.test(await a.page.locator("#btn-jouer").innerText()), "rechargement après la fin : carte « Grille du jour terminée », « Mon résultat »");
     await a.page.click("#btn-jouer"); await a.page.waitForSelector("#fin:not(.hidden)");
     ok(await a.page.locator("#resume h2").innerText() === "Bravo !" && await a.page.locator("#solution .expl").count() === 4, "rechargement après la fin : résultat et solution complète retrouvés");
     await a.page.waitForTimeout(300); ev = await evts(A);

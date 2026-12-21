@@ -109,7 +109,8 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/^\+\d+ XP de bonus : 1 objectif et \d badges?$/.test(xpA.bonus), "les bonus d'objectif et de badge sont annoncés à part : « " + xpA.bonus + " »");
     ok(/XP au total/.test(xpA.total) && nb(xpA.total) === nb(xpA.heros) + nb(xpA.bonus) && nb(xpA.total) === xpA.lignes.reduce((x, y) => x + y, 0), "détail : total = partie + bonus = somme des lignes (" + xpA.total + ")");
     await pa.click('#nav-bas [data-ecran="accueil"]');
-    ok((await pa.locator("#carte-jour .meta").innerText()).includes("+50 XP gagnés"), "accueil : la carte du jour affiche le même chiffre que le résultat (+50 XP gagnés)");
+    ok((await pa.locator("#carte-jour").innerText()).includes("+50 XP") && await pa.locator("#carte-jour.compacte").count() === 1, "accueil : la carte du jour, réduite à une ligne une fois la grille faite, affiche le même chiffre que le résultat (+50 XP)");
+    ok(await pa.locator('#accueil-continuer:not(.hidden) [data-continuer]').count() >= 2 && await pa.locator("#mini-jeux").isHidden(), "accueil : « Continue à jouer » juste sous la carte du jour (un jeu mis en avant et des tuiles), à la place des tuiles habituelles");
     ok(await pa.locator("footer").isVisible() && !/Test anonyme/.test(await pa.locator("footer").innerText()), "accueil : la mention d'enregistrement est visible, sans « Test anonyme »");
     const ico = await pa.evaluate(async () => {
       const l = document.querySelector('link[rel="apple-touch-icon"]'), r = l ? await fetch(l.href) : null;
@@ -189,6 +190,41 @@ async function jouer(page, groupesAJouer, faux = 0) {
     const finB = d.evenements.find(e => e.participant_id === B && e.type === "fin");
     ok(indB.length === 1 && finB && finB.donnees.indices === 1 && typeof finB.donnees.duree_s === "number", "serveur : 1 événement indice pour B, fin.indices = 1, durée active enregistrée");
     ok(await pb.locator("#solution .lvl").count() === 0, "participant : aucun niveau de groupe affiché dans la solution");
+
+
+    // Grilles bonus (21/12/2026) : 3 par jour, débloquées par la grille du jour, mises en avant dans « Continue à jouer ».
+    const bonusDuJour = (() => {
+      const V = require(path.join(__dirname, "..", "variantes.json")), par = { facile: [], intermediaire: [], difficile: [] };
+      Object.values(V).flat().sort((a, b) => a.id.slice(-1) < b.id.slice(-1) ? -1 : a.id.slice(-1) > b.id.slice(-1) ? 1 : parseInt(a.id.slice(1), 10) - parseInt(b.id.slice(1), 10)).forEach(g => par[g.niveau].push(g));
+      const [y, m, d] = today.split("-").map(Number), k = ((Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 21)) / 86400000) % 30) + 30) % 30;
+      return ["facile", "intermediaire", "difficile"].map(n => par[n][k]);
+    })();
+    ok(/Grille bonus 1\/3/.test(await pb.locator("#continuer .continuer-vedette").innerText()), "fin de la grille du jour (même perdue) : la grille bonus 1/3 est proposée tout de suite");
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-continuer:not(.hidden)");
+    ok(/Grille bonus 1\/3/.test(await pb.locator("#accueil-continuer .continuer-vedette").innerText()), "accueil : la grille bonus 1/3 est le jeu mis en avant");
+    await pb.click('#accueil-continuer [data-continuer="bonus"]'); await pb.waitForSelector(".tile");
+    ok(/Grille bonus/i.test(await pb.locator("#date-grille").innerText()) && /1 \/ 3/.test(await pb.locator("#date-grille").innerText()), "grille bonus : en-tête « Grille bonus · Grille 1 / 3 » : " + (await pb.locator("#date-grille").innerText()).replace(/\n/g, " "));
+    const motsB = await pb.locator(".tile").allInnerTexts(), gB = bonusDuJour[0];
+    ok(gB && gB.groupes.flatMap(x => x.mots).every(w => motsB.map(t => t.trim()).includes(w)), "grille bonus : les 16 mots sont ceux de la facile du jour (" + (gB && gB.id) + ")");
+    for (const gr of gB.groupes) { for (const w of gr.mots) await pb.getByRole("button", { name: w, exact: true }).click(); await pb.getByRole("button", { name: "Valider" }).click(); }
+    await pb.waitForSelector("#fin:not(.hidden)");
+    ok(/Grille bonus réussie/.test(await pb.locator("#resume").innerText()) && await pb.locator("#bonus-suivant").count() === 1 && /2\/3/.test(await pb.locator("#bonus-suivant").innerText()), "fin de grille bonus : « Grille bonus suivante (2/3) »");
+    await pb.waitForTimeout(1200);
+    const evB = (await db()).evenements.filter(e => e.type === "entrainement" && e.donnees && e.participant_id === B && e.donnees.bonus === 1);
+    ok(evB.some(e => e.donnees.action === "fin" && e.grille === gB.id), "grille bonus : événements « entrainement » marqués bonus 1, avec l'identifiant de la grille");
+    await pb.click('#nav-bas [data-ecran="accueil"]');
+    await pb.waitForSelector("#accueil-continuer:not(.hidden)");
+    ok(/Grille bonus 2\/3/.test(await pb.locator("#accueil-continuer .continuer-vedette").innerText()) && (await pb.locator("#carte-jour.compacte").count()) === 1, "retour à l'accueil : la grille bonus 2/3 est proposée, la carte du jour reste réduite");
+    // 3e grille bonus (les deux premières marquées faites) : fin de série, plus de bonus proposé.
+    await pb.evaluate(([id, j]) => localStorage.setItem("quotidien_bonus_" + id, JSON.stringify({ jour: j, faites: [1, 2] })), [B, today]);
+    await pb.reload(); await pb.waitForSelector('#accueil-continuer [data-continuer="bonus"]');
+    ok(/Grille bonus 3\/3/.test(await pb.locator("#accueil-continuer .continuer-vedette").innerText()), "après 2 grilles bonus : la 3/3 est proposée");
+    await pb.click('#accueil-continuer [data-continuer="bonus"]'); await pb.waitForSelector(".tile");
+    for (const gr of bonusDuJour[2].groupes) { for (const w of gr.mots) await pb.getByRole("button", { name: w, exact: true }).click(); await pb.getByRole("button", { name: "Valider" }).click(); }
+    await pb.waitForSelector("#fin:not(.hidden)");
+    ok(/3 grilles bonus du jour sont faites/.test(await pb.locator("#suite-entr").innerText()) && await pb.locator('#continuer-bonus [data-continuer]').count() >= 2 && await pb.locator('#continuer-bonus [data-continuer="bonus"]').count() === 0, "fin de la 3e grille bonus : « les 3 sont faites » et d'autres jeux proposés, sans grille bonus");
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-continuer:not(.hidden)");
+    ok(await pb.locator('#accueil-continuer [data-continuer="bonus"]').count() === 0, "accueil : plus de grille bonus proposée une fois les 3 faites");
 
     console.log("4. Invitation : un nouveau joueur arrive par le lien de A");
     const { page: pi } = await nouveau({}, true);
@@ -345,6 +381,8 @@ async function jouer(page, groupesAJouer, faux = 0) {
     d = await db();
     const recA = d.evenements.filter(e => e.participant_id === A && e.type === "recompense");
     ok(recA.length === 1 && recA[0].donnees.xp === 100 && recA[0].donnees.objectifs.includes("premier_defi") && recA[0].donnees.badges.includes("eclair"), "trace serveur : 1 événement « recompense » pour A, xp 100, objectif premier_defi, badge eclair");
+
+
 
     console.log("8. Captures d'écran");
     await aller(pa, `${BASE}/?p=${A}`, false); await pa.waitForSelector("#carte-xp"); await pa.waitForTimeout(900);

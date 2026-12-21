@@ -15,6 +15,7 @@
     ["Le Havre", "H", true], ["Le Havre", "L", true], ["Le Havre", "A", false], ["L'Oréal", "O", true], ["L'Oréal", "L", true],
     ["Les Simpson", "S", true], ["The Voice", "V", true], ["The Voice", "T", true], ["", "A", false], ["?!", "A", false],
     ["Œuf", "O", true], ["Île", "I", true], ["Âne", "A", true], ["Un", "U", true], ["De Gaulle", "G", true], ["De Gaulle", "D", true],
-    ["Tata", "B", false], ["2CV", "C", false], ["Çà et là", "C", true], ["-Banane", "B", true], ["d'Artagnan", "A", true]
+    ["Tata", "B", false], ["2CV", "C", false], ["Çà et là", "C", true], ["-Banane", "B", true], ["d'Artagnan", "A", true],
+    ["D", "D", false], ["d.", "D", false], ["Dé", "D", true], ["Do", "D", true], ["L'A", "A", false], ["Le D", "D", false], ["Y", "Y", false]
   ]
 }

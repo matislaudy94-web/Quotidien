@@ -544,6 +544,9 @@
   .bac-suite .txt { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; line-height: 1.25; }
   .bac-suite .txt small { display: block; font-weight: 700; font-size: 12.5px; color: var(--muted); }
   .bac-suite .btn { flex: 0 0 auto; margin: 0; min-height: 44px; padding: 8px 12px; font-size: 14px; }
+  /* Bouton « Lancer la partie » / « Je suis prêt » qui suit l'écran quand le vrai bouton est sorti de la vue (réglages plus bas). */
+  .bac-flottant { position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 7; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+  .bac-flottant .btn { pointer-events: auto; margin: 0; min-height: 50px; padding: 10px 26px; box-shadow: 0 var(--depth) 0 var(--ok-edge), 0 10px 26px rgba(0,0,0,.5); }
   details.bac-theme { border-top: 1px solid #e8e0d0; } details.bac-theme:last-of-type { border-bottom: 1px solid #e8e0d0; }
   details.bac-theme summary { cursor: pointer; font-weight: 800; font-size: 14px; min-height: 44px; display: flex; align-items: center; gap: 6px; }
   details.bac-theme summary small { font-weight: 700; color: var(--ink-soft); }
@@ -1823,7 +1826,7 @@
   // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
   const BAC = window.QuotidienBac;
   let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
-  let decalageBac = 0, bacOuvertTrace = false, detailBacOuvert = true, dernierForcageBac = 0, rouletteBac = null, ticSuiteBac = null;
+  let decalageBac = 0, bacOuvertTrace = false, detailBacOuvert = true, dernierForcageBac = 0, rouletteBac = null, ticSuiteBac = null, lancementBac = false, obsBac = null;
   const themesBacOuverts = new Set();   // thèmes dépliés dans le choix des colonnes : gardés d'un affichage à l'autre
   const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
   const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
@@ -1835,7 +1838,7 @@
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   // Les thèmes rangés par famille (« Écrans », « À table »…), pour ne pas afficher 40 pastilles en vrac.
   const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
-  function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; clearInterval(ticSuiteBac); ticSuiteBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
+  function arreterBac() { if (obsBac) { obsBac.disconnect(); obsBac = null; } clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; clearInterval(ticSuiteBac); ticSuiteBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
   // Pendant une manche (compte à rebours, saisie), la barre du bas s'efface : elle gêne le clavier et les faux gestes.
   function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); rendreProfil(); }
 
@@ -1851,8 +1854,8 @@
     el.innerHTML = `${mentionVisiteurBac()}
       <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
-        <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>.</li>
-        <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre. Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
+        <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>. La partie démarre quand <strong>tout le monde est prêt</strong>.</li>
+        <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre (une lettre seule ne compte pas). Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
         <li>Les points se comptent tout seuls : <strong>2 points</strong> si tu es le seul à avoir ce mot, <strong>1 point</strong> si un autre a le même, 0 sinon. Puis la manche suivante part toute seule.</li>
         <li>Une réponse fausse ? Aux résultats, <strong>touchez-la</strong> : elle est annulée si la majorité des autres joueurs la touchent aussi.</li></ul>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
@@ -1917,7 +1920,8 @@
   function planifierSondeBac() {
     clearTimeout(sondeBac); if (!salonOuvert) return;
     const ph = etatSalon && etatSalon.manche ? etatSalon.manche.phase : null, partie = etatSalon && etatSalon.partie;
-    const delai = ["compte_a_rebours", "jeu", "collecte"].includes(ph) ? 1000 : partie && !partie.finie ? 1500 : 2500;
+    const onAttend = !!etatSalon && (etatSalon.membres || []).some(x => x.pret);   // quelqu'un est prêt : le départ doit suivre vite
+    const delai = ["compte_a_rebours", "jeu", "collecte"].includes(ph) || onAttend ? 1000 : partie && !partie.finie ? 1500 : 2500;
     sondeBac = setTimeout(async () => { if (salonOuvert && ecranCourant === "bac" && !document.hidden) await rafraichirSalon(); planifierSondeBac(); }, delai);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && salonOuvert && ecranCourant === "bac") rafraichirSalon(); });
@@ -1949,6 +1953,13 @@
     decalageBac = Date.parse(g.maintenant) - Date.now();
     if (g.membre) BAC.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
     etatSalon = g;
+    // Tout le monde est prêt : c'est le téléphone de l'hôte qui lance la partie (lui seul connaît le nom des colonnes à envoyer).
+    if (tousPretsBac(g) && !lancementBac) {
+      const r = await lancerBac(g);
+      if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
+      if (r && r.ok) { vueSalon = null; return rafraichirSalon(); }
+      if (!r || r.raison !== "pas_prets") { try { await API.rpc("b_pret", { p_code: code, p_joueur: joueurDefi(), p_pret: false }); } catch (e) {} }   // lancement impossible : on ne réessaie pas en boucle
+    }
     // Trace « manche jouée » : une fois, quand les résultats d'une manche que je viens de jouer arrivent.
     if (g.manche && g.manche.phase === "terminee" && saisieBac && saisieBac.code === g.code && saisieBac.numero === g.manche.numero && !saisieBac.tracee) {
       saisieBac.tracee = true; journalBac("manche_jouee", { numero: g.manche.numero, joueurs: (g.manche.copies || []).length }); }
@@ -1958,6 +1969,27 @@
     const sig = signatureSalon(g);
     if (sig !== vueSalon && !saisiePseudo) { vueSalon = sig; rendreSalon(g); }
     lancerTicBac();
+  }
+
+  // ---------- Lancement : personne ne démarre une partie sans les autres ----------
+  // Avant une partie, chaque joueur en ligne dit qu'il est prêt (l'hôte en touchant « Lancer la partie », les autres
+  // « Je suis prêt »). La partie démarre quand tous le sont, et qu'il y a au moins un autre joueur en ligne.
+  function tousPretsBac(g) {
+    if (!g || !g.hote || !g.membre || (g.partie && !g.partie.finie) || (g.manche && g.manche.phase !== "terminee")) return false;
+    const moi = g.membres.find(x => x.moi), autres = g.membres.filter(x => !x.moi && x.en_ligne);
+    return !!moi && !!moi.pret && autres.length > 0 && autres.every(x => x.pret);
+  }
+  // Hôte : une nouvelle partie (colonnes, lettres possibles et durée du moment) ou, pendant une partie, la manche suivante
+  // sans attendre la fin du compte à rebours (le serveur reprend alors les colonnes de la partie).
+  async function lancerBac(g) {
+    if (lancementBac) return null; lancementBac = true;
+    const r0 = Object.assign({ themes: [], duree: BAC.DUREE_DEFAUT, manches: BAC.MANCHES_DEFAUT }, (etatSalon && etatSalon.reglages) || g.reglages || {}), choisies = BAC.colonnes(r0.themes);
+    let r = null;
+    try { r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: choisies.map(c => ({ id: c.id, nom: c.nom })), p_lettres: BAC.lettresPour(choisies), p_duree: r0.duree });
+      if (!r || !r.ok) { if (!r || r.raison !== "pas_prets") toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance la partie.", categories: `Il faut de ${BAC.MIN_COLONNES} à ${BAC.MAX_COLONNES} colonnes.`, ferme: "Ce salon est fermé." }[r && r.raison] || "Lancement impossible."); }
+      else { if (!r.suite) journalBac("partie_lancee", { colonnes: choisies.length, manches: r.manches || r0.manches }); journalBac("manche_lancee", { numero: r.numero }); detailBacOuvert = true; }
+    } catch (e) { toastNav("Connexion impossible."); }
+    lancementBac = false; return r;
   }
 
   // ---------- Copie du joueur : sauvegarde au fil de l'eau, envoi final quand la saisie se ferme ----------
@@ -2071,15 +2103,18 @@
   function brancherCopieBac(o, cible, auBouton) {
     const n = o.categories.length;
     const maj = () => {
-      let bons = 0, faux = 0;
-      for (let i = 0; i < n; i++) { const inp = $("bac-r" + i), v = inp.value.trim(), ok = BAC.commence(v, o.lettre);
-        inp.classList.toggle("ok", ok); inp.classList.toggle("non", !!v && !ok); $("bac-e" + i).textContent = ok ? "✓" : v ? "✗" : ""; if (ok) bons++; else if (v) faux++; }
+      // Une lettre seule (ou un signe) n'est pas un mot : ni ✓ ni ✗ pendant qu'on écrit, un rappel une fois la case quittée.
+      let bons = 0, faux = 0, courts = 0;
+      for (let i = 0; i < n; i++) { const inp = $("bac-r" + i), v = inp.value.trim(), ok = BAC.commence(v, o.lettre), court = !!v && BAC.cle(v).length < 2;
+        inp.classList.toggle("ok", ok); inp.classList.toggle("non", !!v && !ok && !court); $("bac-e" + i).textContent = ok ? "✓" : v && !court ? "✗" : "";
+        if (ok) bons++; else if (court) { if (document.activeElement !== inp) courts++; } else if (v) faux++; }
       if (o.stop) $("bac-stop").disabled = bons < n || !!cible.final;
-      $("bac-aide").textContent = faux ? `✗ : ce mot ne commence pas par ${o.lettre}.` : !o.stop ? "" : bons < n ? `Remplis les ${n} cases pour pouvoir dire STOP.` : "Tout est rempli : dis STOP pour arrêter tout le monde !";
+      $("bac-aide").textContent = faux ? `✗ : ce mot ne commence pas par ${o.lettre}.` : courts ? "Une lettre seule ne compte pas : écris un mot entier." : !o.stop ? "" : bons < n ? `Remplis les ${n} cases pour pouvoir dire STOP.` : "Tout est rempli : dis STOP pour arrêter tout le monde !";
     };
     for (let i = 0; i < n; i++) {
       const inp = $("bac-r" + i);
       inp.addEventListener("input", () => { cible.reponses[i] = inp.value; maj(); });
+      inp.addEventListener("blur", () => setTimeout(() => { if ($("bac-r" + i) === inp && $("bac-aide")) maj(); }, 0));   // l'écran a pu changer entre-temps
       inp.addEventListener("keydown", (ev) => { if (ev.key !== "Enter") return; ev.preventDefault(); const suivant = $("bac-r" + (i + 1)); if (suivant) suivant.focus(); else inp.blur(); });
     }
     $("bac-copie").addEventListener("submit", (ev) => ev.preventDefault());
@@ -2144,14 +2179,14 @@
 
   // ---------- Résultats d'une manche ----------
   // Les points sont comptés par le serveur, sans aucune notation : 2 si le joueur est seul à avoir ce mot, 1 si un autre
-  // joueur a le même, 0 si la case est vide, hors lettre ou refusée. L'application ne sait pas si une réponse est juste
+  // joueur a le même, 0 si la case est vide, réduite à une lettre, hors lettre ou refusée. L'application ne sait pas si une réponse est juste
   // (il n'existe aucune liste de bonnes réponses) : ce sont les joueurs qui contestent, en touchant la réponse.
   const ptsBac = n => `${String(Number(n) || 0).replace(".", ",")} pt${Number(n) >= 2 ? "s" : ""}`;
   const autresBac = (m) => Math.max(0, (m.copies || []).length - 1);
   function etatReponseBac(r, m) {
     const autres = autresBac(m), accords = Math.max(0, autres - r.refus), meme = r.doublon ? "même réponse qu'un autre joueur" : "";
     if (r.auto === "vide") return "pas de réponse";
-    if (r.auto === "lettre") return r.refuse ? `ne commence pas par ${m.lettre}` + (accords ? ` · ${pluriel(accords, "accord")} sur ${autres}` : "")
+    if (r.auto === "lettre" || r.auto === "court") return r.refuse ? (r.auto === "court" ? "une lettre seule, pas un mot" : `ne commence pas par ${m.lettre}`) + (accords ? ` · ${pluriel(accords, "accord")} sur ${autres}` : "")
       : "accordée par les joueurs" + (meme ? " · " + meme : "");
     if (r.refuse) return "refusée par les joueurs";
     return [meme, r.refus ? `contestée par ${pluriel(r.refus, "joueur")} sur ${autres}` : ""].filter(Boolean).join(" · ");
@@ -2159,7 +2194,7 @@
   // La réponse d'un autre joueur est un bouton tant que la manche peut être contestée : la toucher la conteste (ou, si elle
   // est barrée parce qu'elle ne commence pas par la lettre, l'accorde) ; la retoucher annule.
   function ligneReponseBac(cp, i, m, peutToucher) {
-    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, horsLettre = r.auto === "lettre";
+    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, horsLettre = r.auto === "lettre" || r.auto === "court";
     const bouton = peutToucher && !cp.moi && r.auto !== "vide", touche = bouton && !!r.touche;
     const geste = touche ? "annuler" : horsLettre ? "accorder" : "contester";
     const mot = bouton ? `<button type="button" class="rep mot" data-jeton="${esc(r.jeton)}" data-note="${horsLettre !== touche ? 1 : 0}" data-hl="${horsLettre ? 1 : 0}" aria-pressed="${touche ? "true" : "false"}" aria-label="« ${esc(r.texte)} », de ${esc(cp.pseudo)} : ${geste}">${esc(r.texte)}</button>`
@@ -2186,7 +2221,7 @@
       const combien = autres <= 1 ? "" : ` s'il y a ${seuil} joueurs (sur ${autres} autres) à la toucher`;
       resultats = `<div class="panel" id="bac-resultats"><h2>${titreManche} · lettre ${m.lettre}</h2>
         ${classes.length ? `<table class="classement">${classes.map(c => `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${medaille(classes.findIndex(x => x.total === c.total))}</td><td>${esc(c.pseudo)}${c.moi ? " (toi)" : ""}</td><td class="num">+${ptsBac(c.total)}</td></tr>`).join("")}</table>
-        <div class="bac-legende" id="bac-legende"><b>2 pts</b><span>tu es le seul à avoir ce mot.</span><b>1 pt</b><span>un autre joueur a le même mot.</span><b>0</b><span>rien, ou un mot qui ne commence pas par ${m.lettre}.</span></div>
+        <div class="bac-legende" id="bac-legende"><b>2 pts</b><span>tu es le seul à avoir ce mot.</span><b>1 pt</b><span>un autre joueur a le même mot.</span><b>0</b><span>rien, une lettre seule, ou un mot qui ne commence pas par ${m.lettre}.</span></div>
         ${peutToucher ? `<p class="small" id="bac-aide-conteste" style="margin:8px 0 0"><strong>Une réponse fausse ou hors sujet ? Touche-la.</strong> Elle tombe à 0${combien}. Une faute de frappe barrée à tort ? Touche-la aussi, pour l'accorder.</p>` : ""}
         <details class="bac-detail" id="bac-detail" ${detailBacOuvert ? "open" : ""}><summary>Toutes les réponses</summary>${m.categories.map((c, i) => `<div class="bac-vote"><h3>${esc(c.nom)}</h3><ul>${m.copies.map(cp => ligneReponseBac(cp, i, m, peutToucher)).join("")}</ul></div>`).join("")}</details>`
           : `<p class="small">Personne n'a joué cette manche.</p>`}</div>`;
@@ -2210,11 +2245,25 @@
     // Lancement d'une partie (hôte) et réglages communs : seulement quand aucune partie n'est en cours.
     const resume = `Colonnes : ${cols.map(c => esc(c.nom)).join(", ")} · ${regl.manches} manches · ${regl.duree} secondes`;
     const manque = nb < 2 ? "Il faut au moins 2 joueurs. Donne le code ou envoie le lien à tes amis." : cols.length < BAC.MIN_COLONNES ? `Il faut au moins ${BAC.MIN_COLONNES} colonnes.` : "";
+    // Personne ne démarre sans les autres : chacun dit qu'il est prêt, la partie part quand tous les joueurs en ligne le sont.
+    const moi = g.membres.find(x => x.moi) || {}, jePret = !!moi.pret;
+    const attendus = g.membres.filter(x => !x.moi && !x.pret && (x.en_ligne || x.hote)), enLigne = g.membres.filter(x => !x.moi && x.en_ligne).length;
+    const liste = (xs) => xs.map(x => `<strong>${esc(x.pseudo)}</strong>${x.en_ligne ? "" : " (absent)"}`).join(xs.length === 2 ? " et " : ", ");
+    const attente = attendus.length ? `En attente de ${liste(attendus)}.` : !enLigne ? "Aucun autre joueur n'est en ligne dans le salon." : "Tout le monde est prêt : la partie démarre…";
+    const libLancer = g.hote ? (partie ? "Rejouer une partie" : "Lancer la partie") : "Je suis prêt";
+    const action = manque ? (g.hote ? `<button class="btn primary btn-large" id="bac-lancer" disabled>${libLancer}</button><p class="small" style="margin:6px 0 0">${manque}</p>`
+          : `<p style="margin:0">${manque}</p>`)
+      : jePret ? `<p style="margin:0" id="bac-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attente}</p>
+          <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que tout le monde est prêt.</p>
+          <div class="actions" style="margin-top:10px"><button class="btn" id="bac-pas-pret">Annuler</button></div>`
+      : `<button class="btn primary btn-large" id="${g.hote ? "bac-lancer" : "bac-pret"}">${libLancer}</button>
+          <p class="small" id="bac-attente" style="margin:6px 0 0">${g.hote ? "La partie démarre quand les autres joueurs sont prêts aussi : personne ne joue sans les autres. La lettre est tirée au sort devant tout le monde, puis les manches s'enchaînent toutes seules."
+            : `La partie démarre quand tout le monde est prêt, <strong>${esc(hoteNom)}</strong> compris.`}</p>`;
     const lancement = enCours ? "" : `<div class="panel" id="bac-manche"><h2>${partie ? "Nouvelle partie" : "La partie"}</h2>
-      ${g.hote ? `<button class="btn primary btn-large" id="bac-lancer" ${manque ? "disabled" : ""}>${partie ? "Rejouer une partie" : "Lancer la partie"}</button>
-        <p class="small" style="margin:6px 0 0">${manque || "La lettre est tirée au sort devant tout le monde. Ensuite, les manches s'enchaînent toutes seules."}</p>`
-        : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la partie.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : elle démarrera toute seule.</p>`}
+      ${action}
       <p class="small" id="bac-resume" style="margin:8px 0 0;font-weight:800">${resume}</p></div>`;
+    // Le même bouton, flottant en bas de l'écran quand le vrai est sorti de la vue (on règle les colonnes, les manches, la durée plus bas).
+    const flottant = enCours || manque || jePret ? "" : `<div class="bac-flottant hidden" id="bac-flottant"><button class="btn primary" id="bac-flottant-btn">${libLancer}</button></div>`;
     const puce = (c) => `<button type="button" data-col="${c.id}" class="${ids.includes(c.id) ? "on" : ""}" aria-pressed="${ids.includes(c.id) ? "true" : "false"}">${esc(c.nom)}</button>`;
     const vedettes = (B.vedettes || []).map(id => B.categories.find(c => c.id === id)).filter(Boolean);
     const reglages = enCours ? "" : `<div class="panel" id="bac-themes"><h2>Colonnes de la partie</h2>
@@ -2234,7 +2283,7 @@
         ${g.hote ? `<div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${regl.duree === d ? "on" : ""}" aria-pressed="${regl.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div>`
           : `<p class="small" style="margin:4px 0 0">${regl.duree} secondes, réglées par ${esc(hoteNom)}.</p>`}</div>`;
     const joueurs = `<div class="panel"><h2>Joueurs</h2>
-        <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
+        <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}${!enCours && x.pret ? " · prêt ✓" : ""}</span>`).join("")}</div>
         <p class="small" style="margin:8px 0 0">● en ligne dans le salon · ○ absent</p>
         ${g.membres.length < g.max_membres ? `<details ${salonOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalon(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
@@ -2255,7 +2304,7 @@
       ${suite}${fin}${fin ? classement : ""}${resultats}${fin ? "" : classement}
       ${lancement}
       ${nb < 2 ? joueurs + reglages : reglages + joueurs}
-      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
+      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>${flottant}`;
     on("bac-retour", retour);
     on("bac-partager", () => partagerSalon(g));
     on("bac-copier-code", async () => {
@@ -2315,17 +2364,27 @@
     on("bac-classiques", () => regler({ p_theme: "" }, "#bac-classiques"));
     el.querySelectorAll("#bac-choix-manches button").forEach(b => b.addEventListener("click", () => regler({ p_manches: Number(b.dataset.manches) }, `#bac-choix-manches [data-manches="${b.dataset.manches}"]`)));
     el.querySelectorAll("#bac-choix-duree button").forEach(b => b.addEventListener("click", () => regler({ p_duree: Number(b.dataset.duree) }, `#bac-choix-duree [data-duree="${b.dataset.duree}"]`)));
-    // Lancer : une nouvelle partie (colonnes, lettres possibles et durée du moment) ou, pendant une partie, la manche
-    // suivante sans attendre la fin du compte à rebours (le serveur reprend alors les colonnes de la partie).
-    on("bac-lancer", async () => {
-      const b = $("bac-lancer"); b.disabled = true;
-      const r0 = Object.assign({}, regl, (etatSalon && etatSalon.reglages) || {}), choisies = BAC.colonnes(r0.themes);
-      try { const r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: choisies.map(c => ({ id: c.id, nom: c.nom })), p_lettres: BAC.lettresPour(choisies), p_duree: r0.duree });
-        if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance la partie.", categories: `Il faut de ${BAC.MIN_COLONNES} à ${BAC.MAX_COLONNES} colonnes.`, ferme: "Ce salon est fermé." }[r && r.raison] || "Lancement impossible.");
-        else { if (!r.suite) journalBac("partie_lancee", { colonnes: choisies.length, manches: r.manches || r0.manches }); journalBac("manche_lancee", { numero: r.numero }); detailBacOuvert = true; }
-      } catch (e) { toastNav("Connexion impossible."); }
-      vueSalon = null; rafraichirSalon();
-    });
+    // Dire qu'on est prêt (ou se raviser). Pour l'hôte, c'est « Lancer la partie » : elle part dès que les autres sont prêts aussi.
+    const direPret = async (oui) => {
+      el.querySelectorAll("#bac-lancer, #bac-pret, #bac-pas-pret, #bac-flottant-btn").forEach(b => { b.disabled = true; });
+      let r = null;
+      try { r = await API.rpc("b_pret", { p_code: g.code, p_joueur: joueurDefi(), p_pret: oui }); } catch (e) {}
+      if (!r || !r.ok) toastNav("Connexion impossible : réessaie.");
+      else if (oui && attendus.length) toastNav(`Tu es prêt. En attente de ${attendus.map(x => x.pseudo).join(", ")}.`);
+      vueSalon = null; await rafraichirSalon();
+    };
+    if (enCours) on("bac-lancer", async () => { $("bac-lancer").disabled = true; await lancerBac(g); vueSalon = null; rafraichirSalon(); });   // manche suivante sans attendre
+    else on("bac-lancer", () => direPret(true));
+    on("bac-pret", () => direPret(true));
+    on("bac-pas-pret", () => direPret(false));
+    on("bac-flottant-btn", () => direPret(true));
+    // Le bouton flottant n'apparaît que lorsque le vrai bouton n'est plus à l'écran.
+    if (obsBac) { obsBac.disconnect(); obsBac = null; }
+    const vrai = $("bac-lancer") || $("bac-pret"), flot = $("bac-flottant");
+    if (flot && vrai && "IntersectionObserver" in window) {
+      obsBac = new IntersectionObserver((es) => { const f = $("bac-flottant"); if (f) f.classList.toggle("hidden", es[es.length - 1].isIntersecting); });
+      obsBac.observe(vrai);
+    }
     brancherCopie(el);
   }
 
@@ -2368,7 +2427,7 @@
     barreBac(false);
     $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>
       <div class="panel" style="margin-top:8px"><h2>${score}/${s.categories.length} avec la lettre ${s.lettre}</h2>
-        <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée.</p>
+        <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée (une lettre seule ne compte pas).</p>
         <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button><button class="btn btn-large" id="bac-vers-salon">Jouer à plusieurs</button></div></div>
       ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;

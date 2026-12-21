@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Quotidien · Administration</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
 <style>
   :root { --bg:#faf8f4; --surface:#fff; --ink:#1c1b19; --muted:#6b675f; --line:#e3dfd6; --soft:#f1eee7; --accent:#2b5fd9; --bad:#b3261e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161513; --surface:#201f1c; --ink:#f1eee8; --muted:#a29d93; --line:#35332e; --soft:#2a2925; --accent:#8fb0ff; --bad:#f2827a; } }
@@ -99,7 +100,7 @@
         <span class="muted">Les groupes R et S sont attribués en alternance à la création.</span>
       </form>
       <p class="muted">Cliquez « Copier le lien » au moment où vous l'envoyez : cela enregistre « lien envoyé ». Un lien par personne, jamais le même lien à deux personnes.</p>
-      <div class="note"><strong>Message à envoyer avec le lien :</strong> « Salut ! Je teste un petit jeu de mots en français : 16 mots à classer en 4 groupes, environ 3 minutes, anonyme, sans inscription. Voici ton lien : [lien]. <strong>Ce lien est personnel. Pour inviter quelqu'un à jouer, utilise le bouton de partage à la fin de la partie.</strong> Merci ! »
+      <div class="note"><strong>Message à envoyer avec le lien :</strong> « Salut ! Je teste un petit jeu de mots en français : 16 mots à classer en 4 groupes, environ 3 minutes. Aucune inscription, aucun nom demandé. Voici ton lien : [lien]. <strong>Ce lien est personnel. Pour inviter quelqu'un à jouer, utilise le bouton de partage à la fin de la partie.</strong> Merci ! »
       <button class="mini sec" id="btn-copier-message">Copier le message</button></div>
       <div class="scroll"><table id="tab-participants"></table></div>
     </section>
@@ -209,7 +210,7 @@
   }
 
   $("btn-copier-message").addEventListener("click", async (e) => {
-    const t = "Salut ! Je teste un petit jeu de mots en français : 16 mots à classer en 4 groupes, environ 3 minutes, anonyme, sans inscription. Voici ton lien : [lien]. Ce lien est personnel. Pour inviter quelqu'un à jouer, utilise le bouton de partage à la fin de la partie. Merci !";
+    const t = "Salut ! Je teste un petit jeu de mots en français : 16 mots à classer en 4 groupes, environ 3 minutes. Aucune inscription, aucun nom demandé. Voici ton lien : [lien]. Ce lien est personnel. Pour inviter quelqu'un à jouer, utilise le bouton de partage à la fin de la partie. Merci !";
     try { await navigator.clipboard.writeText(t); e.target.textContent = "Copié"; } catch (err) { prompt("Copiez ce message :", t); }
   });
   $("choix-session").addEventListener("change", (e) => { sessionId = e.target.value; charger(); });

@@ -111,6 +111,13 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await pa.click('#nav-bas [data-ecran="accueil"]');
     ok((await pa.locator("#carte-jour .meta").innerText()).includes("+50 XP gagnés"), "accueil : la carte du jour affiche le même chiffre que le résultat (+50 XP gagnés)");
     ok(await pa.locator("footer").isVisible() && !/Test anonyme/.test(await pa.locator("footer").innerText()), "accueil : la mention d'enregistrement est visible, sans « Test anonyme »");
+    const ico = await pa.evaluate(async () => {
+      const l = document.querySelector('link[rel="apple-touch-icon"]'), r = l ? await fetch(l.href) : null;
+      return { statut: r ? r.status : 0, type: r ? r.headers.get("content-type") : "", titre: (document.querySelector('meta[name="apple-mobile-web-app-title"]') || {}).content,
+        manifeste: !!document.querySelector('link[rel="manifest"]'), appli: !!document.querySelector('meta[name="apple-mobile-web-app-capable"]'), adresse: location.search };
+    });
+    ok(ico.statut === 200 && ico.type === "image/png" && ico.titre === "Quotidien", "écran d'accueil du téléphone : icône servie et nom « Quotidien »");
+    ok(!ico.manifeste && !ico.appli && /^\?p=[A-Z0-9]+$/.test(ico.adresse), "raccourci : pas de manifeste ni de mode application, l'adresse reste le lien personnel (" + ico.adresse + ")");
     await pa.click('#nav-bas [data-ecran="jeux"]');
     ok(await pa.locator("footer").isHidden() && !/dans le test/.test(await pa.locator("#ecran-jeux").innerText()), "onglet Jeux : plus de mention d'enregistrement ni de « ne comptent pas dans le test »");
     await pa.click('#nav-bas [data-ecran="stats"]');

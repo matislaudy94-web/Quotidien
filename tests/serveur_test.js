@@ -51,6 +51,7 @@ function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id
 function bacCloturer(m) { if (m.close_le) return; const cs = bacCopies(m);
   for (const r of db.bac_reponses.filter(x => x.manche === m.id)) { const mes = cs.filter(c => c.joueur === r.joueur).sort((a, b) => a.cat - b.cat); r.points = mes.map(c => c.points); r.total = r.points.reduce((a, b) => a + b, 0); }
   m.close_le = maintenant().toISOString(); }
+const bacJeton = (m, joueur, cat) => md5(`${m.id}:${joueur}:${cat}`).slice(0, 12); // fonction SQL _bac_jeton
 const bacVoteFini = (m) => { const rs = db.bac_reponses.filter(r => r.manche === m.id); return rs.length <= 1 || rs.every(r => r.pret); };
 // ---- Grille servie par le serveur (reproduit sql/2026-11-14_grille_serveur.sql, fonction par fonction) ----
 db.grilles_serveur = []; db.parties = [];
@@ -241,12 +242,12 @@ const F = {
     let stop = false;
     if (p_stop && ph === "jeu" && !m.stop_par && rep.every(x => bacCommence(x, m.lettre))) { m.stop_par = j; m.fin_le = new Date(Math.min(t(m.fin_le), maintenant().getTime() + 3000)).toISOString(); stop = true; }
     return { ok: true, stop, fin_le: m.fin_le }; },
-  b_voter({ p_code, p_joueur, p_numero, p_cible, p_categorie, p_note }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
+  b_voter({ p_code, p_joueur, p_numero, p_jeton, p_note }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
     if (bacPhase(m) !== "vote") return { ok: false, raison: "pas_de_vote" };
     const j = String(p_joueur || "").slice(0, 24); if (!db.bac_reponses.some(r => r.manche === m.id && r.joueur === j)) return { ok: false, raison: "pas_joueur" };
-    const mb = db.bac_membres.find(x => x.salon === m.salon && x.pseudo.toLowerCase() === String(p_cible || "").trim().toLowerCase() && db.bac_reponses.some(r => r.manche === m.id && r.joueur === x.joueur));
+    let mb = null, p_categorie = -1; // la réponse est désignée par son jeton anonyme
+    for (const r of db.bac_reponses.filter(x => x.manche === m.id)) for (let c = 0; c < m.categories.length && !mb; c++) if (bacJeton(m, r.joueur, c) === String(p_jeton || "")) { mb = r; p_categorie = c; }
     if (!mb || mb.joueur === j) return { ok: false, raison: "cible" };
-    if (!Number.isInteger(p_categorie) || p_categorie < 0 || p_categorie >= m.categories.length) return { ok: false, raison: "categorie" };
     const i = db.bac_votes.findIndex(v => v.manche === m.id && v.votant === j && v.cible === mb.joueur && v.categorie === p_categorie);
     if (!Number.isInteger(p_note) || p_note < 0 || p_note > 3) return { ok: false, raison: "note" };
     if (p_note === 1) { if (i >= 0) db.bac_votes.splice(i, 1); } // 1 est la note par défaut : pas de ligne
@@ -268,12 +269,18 @@ const F = {
       manche = { numero: m.numero, phase: ph, demarre_le: m.demarre_le, fin_le: m.fin_le, duree_s: m.duree_s, je_participe: !!moi && t(moi.rejoint_le) <= t(m.lancee_le), nb_categories: m.categories.length };
       if (ph !== "compte_a_rebours") { const mb = ms.find(x => x.joueur === m.stop_par), r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === j);
         Object.assign(manche, { lettre: m.lettre, categories: m.categories, stop_par: mb ? mb.pseudo : null, mes_reponses: r ? r.reponses : null, copies_rendues: db.bac_reponses.filter(x => x.manche === m.id).length }); }
-      if (ph === "vote" || ph === "terminee") { const cs = bacCopies(m);
+      if (ph === "vote") { const cs = bacCopies(m), rs = db.bac_reponses.filter(r => r.manche === m.id); // notation anonyme
+        manche.votants = ms.filter(mb => rs.some(r => r.joueur === mb.joueur)).map(mb => ({ pseudo: mb.pseudo, moi: mb.joueur === j, pret: rs.find(r => r.joueur === mb.joueur).pret }));
+        const mes = cs.filter(c => c.joueur === j).sort((a, b) => a.cat - b.cat);
+        manche.ma_copie = rs.some(r => r.joueur === j) ? { total: mes.reduce((a, c) => a + c.points, 0), reponses: mes.map(c => ({ texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon, points: c.points })) } : null;
+        manche.a_noter = m.categories.map((_, i) => cs.filter(c => c.cat === i && c.joueur !== j && c.auto !== "vide").map(c => ({ jeton: bacJeton(m, c.joueur, c.cat), texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon,
+          ma_note: (db.bac_votes.find(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) || { note: 1 }).note })).sort((a, b) => a.jeton < b.jeton ? -1 : 1));
+        manche.vote_fin_le = new Date(t(m.fin_le) + 303000).toISOString(); }
+      if (ph === "terminee") { const cs = bacCopies(m);
         manche.copies = ms.filter(mb => db.bac_reponses.some(r => r.manche === m.id && r.joueur === mb.joueur)).map(mb => { const r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === mb.joueur);
           const mes = cs.filter(c => c.joueur === mb.joueur).sort((a, b) => a.cat - b.cat);
           return { pseudo: mb.pseudo, moi: mb.joueur === j, pret: r.pret, total: mes.reduce((a, c) => a + c.points, 0),
-            reponses: mes.map(c => ({ texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon, points: c.points,
-              ma_note: (db.bac_votes.find(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) || { note: 1 }).note })) }; });
+            reponses: mes.map(c => ({ texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon, points: c.points })) }; });
         manche.vote_fin_le = new Date(t(m.fin_le) + 303000).toISOString(); } }
     const closes = db.bac_manches.filter(x => x.salon === s.code && x.close_le);
     const general = ms.map(mb => { let points = 0, manches = 0, victoires = 0;

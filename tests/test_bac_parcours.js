@@ -121,36 +121,44 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(d2.bac_manches[0].stop_par && d2.bac_reponses.length === 3 && d2.bac_reponses.every(r => r.reponses.length === 5), "3 secondes après le STOP, les 3 copies sont ramassées");
 
     console.log("5. Validation des réponses à plusieurs");
-    // Un joueur note la réponse d'un autre : 0 = faux, 1 = moyen (par défaut), 2 = bien, 3 = très bien.
-    const noter = async (p, cible, cat, note) => { const s = `.bac-notes button[data-cible="${cible}"][data-cat="${cat}"][data-note="${note}"]`; await p.click(s); await p.waitForSelector(s + ".on:not([disabled])"); };
+    // Un joueur note une réponse anonyme, repérée par son texte dans la catégorie : 0 = faux, 1 = moyen (par défaut), 2 = bien, 3 = très bien.
+    const noter = async (p, cat, mot, note) => { const b = () => p.locator(".bac-vote").nth(cat).locator(`li:has(span.rep:text-is("${mot}"))`).first().locator(`button[data-note="${note}"]`);
+      await b().click(); await p.waitForFunction(([c, m, n]) => { const li = [...document.querySelectorAll(".bac-vote")[c].querySelectorAll("li")].find(x => (x.querySelector(".rep") || {}).textContent === m); const bt = li && li.querySelector(`button[data-note="${n}"]`); return !!bt && bt.classList.contains("on") && !bt.disabled; }, [cat, mot, note]); };
+    const jeton = (manche, joueur, cat) => require("crypto").createHash("md5").update(`${manche}:${joueur}:${cat}`, "utf8").digest("hex").slice(0, 12);
     ok((await pa.locator(".bac-vote").count()) === 5 && (await pa.locator(".bac-notes").count()) === 8 && (await pa.locator('.bac-notes button.on[data-note="1"]').count()) === 8, "Alice peut noter les 8 réponses valables des autres (pas les siennes, pas les cases vides ou hors lettre), sur « 1 Moyen » par défaut");
     ok(/Moyen : un mot courant/.test(await texte(pa)) && /Très bien : un mot vraiment recherché/.test(await texte(pa)) && /Il faut 2 « Faux » \(sur 2 autres joueurs\)/.test(await texte(pa)), "légende des notes et seuil de refus expliqués");
-    ok(/pas de réponse/.test(await texte(pa)) && /ne commence pas par B/.test(await texte(pa)) && /même réponse qu'un autre joueur/.test(await texte(pa)), "réponses vides, hors lettre et en double signalées");
+    ok(/ne commence pas par B/.test(await texte(pa)) && /même réponse qu'un autre joueur/.test(await texte(pa)), "réponses hors lettre et en double signalées");
+    const panneaux = (await pa.locator(".bac-vote").allInnerTexts()).join("\n");
+    ok(!/Bob|Chloé/i.test(panneaux) && /Alice \(toi\)/i.test(panneaux) && /Brest/.test(panneaux) && /Bordeaux/.test(panneaux) && /Notation anonyme/.test(await texte(pa)), "notation anonyme : Alice voit les réponses des autres sans aucun nom (seule la sienne est signée)");
+    const dv = await db(), idManche = dv.bac_manches[0].id, joueurDe = ps => dv.bac_membres.find(x => x.pseudo === ps).joueur;
+    const ev = (await rpc("b_etat", { p_code: CODE, p_joueur: joueurDe("Alice") })).manche, brut = JSON.stringify([ev.a_noter, ev.ma_copie]);
+    ok(ev.copies === undefined && !/Bob|Chloé|pseudo/.test(brut) && !brut.includes(joueurDe("Bob")) && !brut.includes(joueurDe("Chloé")) && ev.votants.map(v => v.pseudo).join() === "Alice,Bob,Chloé", "le serveur n'envoie ni le nom ni l'identifiant de l'auteur des réponses à noter (seulement qui participe)");
+    ok(ev.a_noter.length === 5 && ev.a_noter.every(l => l.every((x, i) => i === 0 || l[i - 1].jeton < x.jeton)) && new Set(ev.a_noter.flat().map(x => x.jeton)).size === 9 && ev.a_noter[2].length === 1, "chaque réponse a son jeton, l'ordre suit les jetons (pas l'ordre des joueurs), une case vide n'est pas proposée");
     await pa.screenshot({ path: path.join(CAPT, "bac_4_vote.png"), fullPage: true });
-    await noter(pb, "Alice", 4, 0);
+    await noter(pb, 4, "Banane", 0);
     await pa.waitForFunction(() => /1 refus/.test(document.querySelector("#ecran-bac").innerText));
     ok(!/refusée \(/.test(await texte(pa)), "1 refus sur 2 autres joueurs : la réponse reste valable");
-    await noter(pc, "Alice", 4, 0);
+    await noter(pc, 4, "Banane", 0);
     await pa.waitForFunction(() => /refusée \(2 refus\)/.test(document.querySelector("#ecran-bac").innerText));
     ok(true, "2 « Faux » sur 2 : « Banane » (qui n'est pas un moyen de transport) est refusée, Alice le voit en direct");
-    await noter(pa, "Chloé", 2, 0);
-    await noter(pa, "Bob", 1, 0); await noter(pa, "Bob", 1, 1);
+    await noter(pa, 2, "Bijoux", 0);
+    await noter(pa, 1, "Brest", 0); await noter(pa, 1, "Brest", 1);
     ok((await db()).bac_votes.length === 3, "une note peut être changée : revenir à « 1 » retire le refus (3 refus enregistrés)");
-    const auto = await rpc("b_voter", { p_code: CODE, p_joueur: avantStop.joueur, p_numero: 1, p_cible: "Bob", p_categorie: 0, p_note: 3 });
-    const intrus = await rpc("b_voter", { p_code: CODE, p_joueur: "espion", p_numero: 1, p_cible: "Alice", p_categorie: 0, p_note: 3 });
-    const joueurAlice = (await db()).bac_membres.find(x => x.pseudo === "Alice").joueur;
-    const hors = await rpc("b_voter", { p_code: CODE, p_joueur: joueurAlice, p_numero: 1, p_cible: "Bob", p_categorie: 0, p_note: 9 });
-    ok(!auto.ok && !intrus.ok && !hors.ok && hors.raison === "note" && (await db()).bac_votes.length === 3, "le serveur refuse une note sur sa propre réponse, la note d'un non-joueur et une note hors de 0 à 3");
-    await noter(pb, "Alice", 1, 3); await noter(pc, "Alice", 1, 2);   // Bayonne : (3 + 2) / 2 = 2,5 → 3
+    const auto = await rpc("b_voter", { p_code: CODE, p_joueur: joueurDe("Bob"), p_numero: 1, p_jeton: jeton(idManche, joueurDe("Bob"), 0), p_note: 3 });
+    const intrus = await rpc("b_voter", { p_code: CODE, p_joueur: "espion", p_numero: 1, p_jeton: jeton(idManche, joueurDe("Alice"), 0), p_note: 3 });
+    const hors = await rpc("b_voter", { p_code: CODE, p_joueur: joueurDe("Alice"), p_numero: 1, p_jeton: jeton(idManche, joueurDe("Bob"), 0), p_note: 9 });
+    const faux = await rpc("b_voter", { p_code: CODE, p_joueur: joueurDe("Alice"), p_numero: 1, p_jeton: "000000000000", p_note: 2 });
+    ok(!auto.ok && auto.raison === "cible" && !intrus.ok && !hors.ok && hors.raison === "note" && !faux.ok && faux.raison === "cible" && (await db()).bac_votes.length === 3, "le serveur refuse une note sur sa propre réponse, la note d'un non-joueur, une note hors de 0 à 3 et un jeton inconnu");
+    await noter(pb, 1, "Bayonne", 3); await noter(pc, 1, "Bayonne", 2);   // Bayonne : (3 + 2) / 2 = 2,5 → 3
     await pa.waitForFunction(() => /très bien/.test(document.querySelector("#ecran-bac").innerText) && /3 pts/.test(document.querySelector("#ecran-bac").innerText));
     ok(true, "Alice voit en direct la note de sa réponse (« très bien », 3 pts)");
-    await noter(pb, "Alice", 2, 2);                                   // Bermuda : (2 + 1 par défaut) / 2 = 1,5 → 2
-    await noter(pc, "Alice", 3, 3);                                   // Bienveillant : (3 + 1) / 2 = 2
-    await noter(pc, "Alice", 0, 3);                                   // Bleu : même réponse que Bob → un demi-point quoi qu'il arrive
-    await noter(pa, "Bob", 4, 2); await noter(pc, "Bob", 4, 3);       // Le brise-glace : 2,5 → 3
-    await noter(pb, "Chloé", 2, 3);                                   // Bijoux : Alice dit « Faux », il reste la note de Bob → 3
-    await noter(pa, "Chloé", 3, 2);                                   // Bavard : (2 + 1) / 2 = 1,5 → 2
-    await noter(pa, "Chloé", 4, 3); await noter(pb, "Chloé", 4, 2);   // Bicyclette : 2,5 → 3
+    await noter(pb, 2, "Bermuda", 2);                                   // Bermuda : (2 + 1 par défaut) / 2 = 1,5 → 2
+    await noter(pc, 3, "Bienveillant", 3);                                   // Bienveillant : (3 + 1) / 2 = 2
+    await noter(pc, 0, "Bleu", 3);                                   // Bleu : même réponse que Bob → un demi-point quoi qu'il arrive
+    await noter(pa, 4, "Le brise-glace", 2); await noter(pc, 4, "Le brise-glace", 3);       // Le brise-glace : 2,5 → 3
+    await noter(pb, 2, "Bijoux", 3);                                   // Bijoux : Alice dit « Faux », il reste la note de Bob → 3
+    await noter(pa, 3, "Bavard", 2);                                   // Bavard : (2 + 1) / 2 = 1,5 → 2
+    await noter(pa, 4, "Bicyclette", 3); await noter(pb, 4, "Bicyclette", 2);   // Bicyclette : 2,5 → 3
     await pa.screenshot({ path: path.join(CAPT, "bac_4_vote_notes.png"), fullPage: true });
     await pa.click("#bac-pret"); await pb.click("#bac-pret");
     await pa.waitForFunction(() => /En attente de : Chloé/.test(document.querySelector("#ecran-bac").innerText));
@@ -167,7 +175,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+9,5 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+7,5 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
     ok(/Classement général/.test(tp) && /1 manche gagnée/.test(tp) && await pa.locator("#nav-bas").isVisible(), "classement général, manches gagnées ; la barre du bas revient");
     await pa.click("#bac-detail summary");
-    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && /0,5 pt\b/.test(await texte(pa)) && !/0,5 pts/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0, "détail : toutes les réponses, avec leur mention et leurs points ; plus de boutons de note");
+    ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && /0,5 pt\b/.test(await texte(pa)) && !/0,5 pts/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0 && /Bob/i.test(await pa.locator("#bac-detail").innerText()) && /Chloé/i.test(await pa.locator("#bac-detail").innerText()), "détail : toutes les réponses, avec leur mention et leurs points ; les noms sont révélés, plus de boutons de note");
     await pa.screenshot({ path: path.join(CAPT, "bac_5_resultats.png"), fullPage: true });
     ok(/Lancer la manche 2/.test(await texte(pa)) && /Alice.* lance la manche 2/s.test(await texte(pc)), "l'hôte peut lancer la manche 2, les autres attendent");
 

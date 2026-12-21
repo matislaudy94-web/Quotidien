@@ -8,6 +8,8 @@
 -- un demi-point (0,5) si un autre joueur a donné la même réponse : toujours moins qu'une réponse trouvée seul ;
 -- 0 si elle est vide, hors lettre ou refusée.
 -- (Notes de 1 à 3 depuis le 21/12/2026 au soir ; la première version donnait 10 ou 5 points, sans notes.)
+-- Notation anonyme : pendant la notation, le serveur n'envoie pas l'auteur des réponses des autres joueurs, seulement
+-- un jeton par réponse, et les range dans un ordre différent à chaque catégorie. Les noms sont donnés aux résultats.
 --
 -- Tables séparées de celles du test (aucun lien avec participants / evenements), illisibles avec la clé publique :
 -- tout passe par les fonctions b_*. Le « joueur » est l'identifiant aléatoire du navigateur (comme pour le Défi) ;
@@ -157,6 +159,13 @@ language sql stable set search_path to '' as $$
   from c
 $$;
 
+-- Jeton d'une réponse pendant la notation anonyme : ne dit pas qui l'a écrite (l'identifiant d'appareil qui entre dans
+-- le calcul n'est jamais envoyé aux autres joueurs) et change à chaque manche et à chaque catégorie.
+create or replace function public._bac_jeton(p_manche bigint, p_joueur text, p_cat int) returns text
+language sql immutable set search_path to '' as $$
+  select substr(md5(p_manche::text || ':' || p_joueur || ':' || p_cat::text), 1, 12)
+$$;
+
 -- Clôture : fige les points de chaque copie. Sans effet si la manche est déjà close.
 create or replace function public._bac_cloturer(p_manche bigint) returns void
 language plpgsql set search_path to '' as $$
@@ -277,25 +286,26 @@ begin
   return jsonb_build_object('ok', true, 'stop', v_stop, 'fin_le', m.fin_le);
 end $$;
 
--- ---------- Voter : noter la réponse d'un autre joueur (0 refusée, 1 moyen, 2 bien, 3 très bien) ----------
+-- ---------- Voter : noter une réponse anonyme, désignée par son jeton (0 refusée, 1 moyen, 2 bien, 3 très bien) ----------
 drop function if exists public.b_voter(text, text, int, text, int, boolean);   -- première version : refuser ou non
-create or replace function public.b_voter(p_code text, p_joueur text, p_numero int, p_cible text, p_categorie int, p_note int) returns jsonb
+drop function if exists public.b_voter(text, text, int, text, int, int);       -- deuxième version : réponse désignée par le pseudo
+create or replace function public.b_voter(p_code text, p_joueur text, p_numero int, p_jeton text, p_note int) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_cible text;
+declare m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_cible text; v_cat int;
 begin
   select * into m from public.bac_manches where salon = upper(btrim(coalesce(p_code, ''))) and numero = p_numero for update;
   if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
   if public._bac_phase(m.id) <> 'vote' then return jsonb_build_object('ok', false, 'raison', 'pas_de_vote'); end if;
   if not exists (select 1 from public.bac_reponses where manche = m.id and joueur = v_j) then return jsonb_build_object('ok', false, 'raison', 'pas_joueur'); end if;
-  select r.joueur into v_cible from public.bac_reponses r join public.bac_membres mb on mb.salon = m.salon and mb.joueur = r.joueur
-    where r.manche = m.id and lower(mb.pseudo) = lower(btrim(coalesce(p_cible, '')));
+  select r.joueur, g.i into v_cible, v_cat
+    from public.bac_reponses r cross join generate_series(0, jsonb_array_length(m.categories) - 1) as g(i)
+    where r.manche = m.id and public._bac_jeton(m.id, r.joueur, g.i) = coalesce(p_jeton, '') limit 1;
   if v_cible is null or v_cible = v_j then return jsonb_build_object('ok', false, 'raison', 'cible'); end if;
-  if p_categorie is null or p_categorie < 0 or p_categorie >= jsonb_array_length(m.categories) then return jsonb_build_object('ok', false, 'raison', 'categorie'); end if;
   if p_note is null or p_note < 0 or p_note > 3 then return jsonb_build_object('ok', false, 'raison', 'note'); end if;
   if p_note = 1 then   -- 1 est la note par défaut : pas de ligne
-    delete from public.bac_votes where manche = m.id and votant = v_j and cible = v_cible and categorie = p_categorie;
+    delete from public.bac_votes where manche = m.id and votant = v_j and cible = v_cible and categorie = v_cat;
   else
-    insert into public.bac_votes (manche, votant, cible, categorie, note) values (m.id, v_j, v_cible, p_categorie, p_note)
+    insert into public.bac_votes (manche, votant, cible, categorie, note) values (m.id, v_j, v_cible, v_cat, p_note)
     on conflict (manche, votant, cible, categorie) do update set note = excluded.note;
   end if;
   return jsonb_build_object('ok', true, 'note', p_note);
@@ -355,7 +365,25 @@ begin
         'mes_reponses', (select reponses from public.bac_reponses where manche = m.id and joueur = v_j),
         'copies_rendues', (select count(*)::int from public.bac_reponses where manche = m.id));
     end if;
-    if v_phase in ('vote', 'terminee') then
+    if v_phase = 'vote' then
+      -- Notation anonyme : qui a fini de noter, ma propre copie, et les réponses des autres sans leur auteur.
+      v_manche := v_manche || jsonb_build_object(
+        'votants', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', mb.pseudo, 'moi', mb.joueur = v_j, 'pret', r.pret) order by mb.rejoint_le, mb.pseudo), '[]'::jsonb)
+          from public.bac_reponses r join public.bac_membres mb on mb.salon = s.code and mb.joueur = r.joueur where r.manche = m.id),
+        'ma_copie', case when exists (select 1 from public.bac_reponses r where r.manche = m.id and r.joueur = v_j) then
+          (select jsonb_build_object('total', trim_scale(sum(c.points)), 'reponses', jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus,
+              'refuse', c.refuse, 'doublon', c.doublon, 'points', c.points) order by c.cat))
+           from public._bac_copies(m.id) c where c.joueur = v_j) end,
+        'a_noter', (select coalesce(jsonb_agg(x.liste order by x.cat), '[]'::jsonb) from (
+          select g.i as cat, coalesce((
+            select jsonb_agg(jsonb_build_object('jeton', public._bac_jeton(m.id, c.joueur, c.cat), 'texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
+                'doublon', c.doublon, 'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), 1))
+              order by public._bac_jeton(m.id, c.joueur, c.cat))
+            from public._bac_copies(m.id) c where c.cat = g.i and c.joueur <> v_j and c.auto <> 'vide'), '[]'::jsonb) as liste
+          from generate_series(0, jsonb_array_length(m.categories) - 1) as g(i)) x),
+        'vote_fin_le', m.fin_le + interval '3 seconds' + interval '5 minutes');
+    end if;
+    if v_phase = 'terminee' then
       select coalesce(jsonb_agg(jsonb_build_object('pseudo', mb.pseudo, 'moi', mb.joueur = v_j, 'pret', r.pret, 'total', x.total,
           'reponses', x.reponses) order by mb.rejoint_le, mb.pseudo), '[]'::jsonb)
         into v_copies
@@ -363,8 +391,7 @@ begin
       join public.bac_membres mb on mb.salon = s.code and mb.joueur = r.joueur
       join lateral (
         select trim_scale(sum(c.points)) as total, jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
-            'doublon', c.doublon, 'points', c.points,
-            'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), 1)) order by c.cat) as reponses
+            'doublon', c.doublon, 'points', c.points) order by c.cat) as reponses
         from public._bac_copies(m.id) c where c.joueur = r.joueur) x on true
       where r.manche = m.id;
       v_manche := v_manche || jsonb_build_object('copies', v_copies, 'vote_fin_le', m.fin_le + interval '3 seconds' + interval '5 minutes');
@@ -391,13 +418,14 @@ begin
 end $$;
 
 -- ---------- Droits : seules les fonctions b_* sont appelables avec la clé publique ----------
+revoke all on function public._bac_jeton(bigint, text, int) from public, anon, authenticated;
 revoke all on function public._bac_norme(text), public._bac_sans_article(text), public._bac_cle(text), public._bac_commence(text, text),
   public._bac_phase(bigint), public._bac_copies(bigint), public._bac_cloturer(bigint), public._bac_vote_fini(bigint) from public, anon, authenticated;
 revoke all on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
-  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, int), public.b_pret(text, text, int),
+  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int), public.b_pret(text, text, int),
   public.b_cloturer(text, text), public.b_etat(text, text) from public, authenticated;
 grant execute on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
-  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int, int), public.b_pret(text, text, int),
+  public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int), public.b_pret(text, text, int),
   public.b_cloturer(text, text), public.b_etat(text, text) to anon;
 
 commit;

@@ -802,7 +802,7 @@
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
-  <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris, tes notes et tes points sont visibles par les joueurs du salon, pendant 30 jours. N'écris rien de personnel dans tes réponses.</p>
+  <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Pendant la notation, les réponses sont montrées sans nom ; ton pseudo apparaît à côté des tiennes aux résultats. Les notes que tu donnes ne sont jamais montrées une par une. N'écris rien de personnel dans tes réponses.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -1729,7 +1729,7 @@
     const m = g.manche;
     if (g.membre && m && m.je_participe && (m.phase === "jeu" || m.phase === "collecte")) return "copie#" + m.numero;
     if (g.membre && m && m.phase === "compte_a_rebours") return "compte#" + m.numero + (m.je_participe ? "" : "#spectateur");
-    return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues], g.general, g.membre, g.hote, g.ouvert]);
+    return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues, m.votants, m.ma_copie, m.a_noter], g.general, g.membre, g.hote, g.ouvert]);
   }
 
   async function rafraichirSalon() {
@@ -1882,31 +1882,41 @@
     rendreAttenteBac(g, on, retour);
   }
 
-  // Une réponse dans la liste d'une catégorie (vote ou résultats).
+  // Une réponse dans la liste d'une catégorie : la mienne pendant la notation, ou toutes aux résultats (avec les noms).
   const NOTES_BAC = ["", "moyen", "bien", "très bien"];
   // Points affichés à la française : « 0,5 pt », « 1 pt », « 7,5 pts » (une réponse en double vaut un demi-point).
   const ptsBac = n => `${String(Number(n) || 0).replace(".", ",")} pt${Number(n) >= 2 ? "s" : ""}`;
   function ligneReponseBac(cp, i, m, peutVoter) {
     const r = cp.reponses[i], nul = r.auto !== "ok" || r.refuse, clos = m.phase === "terminee";
-    // Je note les réponses valables des autres tant que le vote est ouvert ; ailleurs, on montre les points.
-    const aNoter = peutVoter && !clos && !cp.moi && r.auto === "ok", montrePoints = clos || cp.moi || !peutVoter;
+    const montrePoints = clos || cp.moi || !peutVoter;
     const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)`
       : (r.doublon ? "même réponse qu'un autre joueur" : montrePoints ? NOTES_BAC[r.points] || "" : "") + (r.refus ? `${r.doublon || montrePoints ? " · " : ""}${r.refus} refus` : "");
-    const boutons = aNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} » de ${esc(cp.pseudo)}">${[[0, "✗", "Faux"], [1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, mot]) =>
-      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-cible="${esc(cp.pseudo)}" data-cat="${i}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${mot}</button>`).join("")}</div>` : "";
-    return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}${aNoter ? " a-noter" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
-      ${aNoter ? boutons : `<span class="pts${nul ? " zero" : ""}">${montrePoints || r.auto !== "ok" ? ptsBac(r.points) : ""}</span>`}</li>`;
+    return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
+      <span class="pts${nul ? " zero" : ""}">${montrePoints || r.auto !== "ok" ? ptsBac(r.points) : ""}</span></li>`;
+  }
+
+  // Une réponse d'un autre joueur pendant la notation : anonyme (le serveur n'envoie pas son auteur, seulement un jeton).
+  // Les noms ne s'affichent qu'aux résultats, pour qu'on note le mot et pas la personne.
+  function ligneAnonymeBac(r, m, peutNoter) {
+    const nul = r.auto !== "ok" || r.refuse, aNoter = peutNoter && r.auto === "ok";
+    const etat = r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)` : (r.doublon ? "même réponse qu'un autre joueur" : "") + (r.refus ? `${r.doublon ? " · " : ""}${r.refus} refus` : "");
+    const boutons = aNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} »">${[[0, "✗", "Faux"], [1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, mot]) =>
+      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-jeton="${esc(r.jeton)}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${mot}</button>`).join("")}</div>` : "";
+    return `<li class="${nul ? "nul" : ""}${aNoter ? " a-noter" : ""}"><div class="txt"><span class="rep">${esc(r.texte)}</span>${etat ? `<span class="etat">${etat}</span>` : ""}</div>
+      ${aNoter ? boutons : `<span class="pts zero">${r.auto !== "ok" ? ptsBac(0) : ""}</span>`}</li>`;
   }
 
   function rendreVoteBac(g, on) {
-    const m = g.manche, el = $("ecran-bac"), copies = m.copies || [], moi = copies.find(c => c.moi);
+    const m = g.manche, el = $("ecran-bac"), copies = m.votants || [], moi = copies.find(c => c.moi), aNoter = m.a_noter || [];
     const autres = Math.max(0, copies.length - 1), seuil = Math.floor(autres / 2) + 1, attendus = copies.filter(c => !c.pret).map(c => c.pseudo);
+    const maCopie = moi && m.ma_copie ? { pseudo: moi.pseudo, moi: true, reponses: m.ma_copie.reponses } : null;
     el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>
       <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On note les réponses</span></div></div>
       ${moi ? `<div class="panel" style="margin-top:8px"><h2>Note les réponses des autres</h2>
         <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : ça n'existe pas ou ça ne va pas dans la catégorie.</span></div>
-        <p class="small" style="margin:8px 0 0">Sans note de ta part, c'est 1. Chaque réponse gagne la moyenne des notes reçues ; deux joueurs avec la même réponse n'ont qu'un demi-point chacun. Il faut ${seuil} « Faux » (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour annuler une réponse.</p></div>` : `<p class="sous-ecran">Tu regardes cette manche : tu joueras la suivante.</p>`}
-      ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${copies.map(cp => ligneReponseBac(cp, i, m, !!moi)).join("")}</ul></div>`).join("")}
+        <p class="small" style="margin:8px 0 0">Sans note de ta part, c'est 1. Chaque réponse gagne la moyenne des notes reçues ; deux joueurs avec la même réponse n'ont qu'un demi-point chacun. Il faut ${seuil} « Faux » (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour annuler une réponse.</p>
+        <p class="small" style="margin:8px 0 0"><strong>Notation anonyme :</strong> tu ne sais pas qui a écrit quoi, et l'ordre change à chaque catégorie. Les noms s'affichent à la fin.</p></div>` : `<p class="sous-ecran">Tu regardes cette manche : tu joueras la suivante.</p>`}
+      ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${maCopie ? ligneReponseBac(maCopie, i, m, true) : ""}${(aNoter[i] || []).map(r => ligneAnonymeBac(r, m, !!moi)).join("") || (maCopie ? `<li class="nul"><div class="txt"><span class="etat">Aucune réponse des autres joueurs.</span></div></li>` : `<li class="nul"><div class="txt"><span class="etat">Aucune réponse.</span></div></li>`)}</ul></div>`).join("")}
       <div class="panel"><div class="actions-fin" style="margin-top:0">
         ${moi ? (moi.pret ? `<p style="margin:0">Tes notes sont envoyées.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de noter</button>`) : ""}
         ${g.hote ? `<button class="btn btn-large" id="bac-clore">Terminer la notation maintenant</button>` : ""}
@@ -1915,7 +1925,7 @@
       if (b.classList.contains("on")) return;
       const groupe = b.parentNode.querySelectorAll("button");
       groupe.forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.disabled = true; });
-      try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_cible: b.dataset.cible, p_categorie: Number(b.dataset.cat), p_note: Number(b.dataset.note) }); } catch (e) { toastNav("Connexion impossible."); }
+      try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_jeton: b.dataset.jeton, p_note: Number(b.dataset.note) }); } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon();
     }));
     on("bac-pret", async () => { const b = $("bac-pret"); b.disabled = true;

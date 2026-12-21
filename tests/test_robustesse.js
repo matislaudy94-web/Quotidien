@@ -23,7 +23,7 @@ const { spawn } = require("child_process");
 const path = require("path");
 const PORT = Number(process.env.PORT || 8790), BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
-const SCRIPTS = ["api.js", "grilles.js", "entrainement.js", "variantes.js", "defi_banque.js", "defi.js", "intrus_banque.js", "intrus.js", "expressions_banque.js", "expression.js", "progression.js"];
+const SCRIPTS = ["api.js", "grilles.js", "entrainement.js", "defi_banque.js", "defi.js", "intrus_banque.js", "intrus.js", "expressions_banque.js", "expression.js", "progression.js"];
 
 let echecs = 0, nbOk = 0, nbConnus = 0, nbNotes = 0;
 const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg); if (cond) nbOk++; else echecs++; };
@@ -289,6 +289,16 @@ const mesures = (page) => page.evaluate(() => ({
       if (!vu) bloques.push(`${s} → « ${await texte(y.page, "#chargement") || "écran vide"} »`);
       await y.ctx.close();
     }
+    // d) Poids de la page : les versions de rechange (variantes.js, 155 Ko) ne sont chargées qu'en démo.
+    for (const [url, attendu, qui] of [[`${BASE}/?p=${P}`, false, "participant"], [`${BASE}/?demo=1`, true, "démo"]]) {
+      const z = await nouveau(appareil), vus = [];
+      z.page.on("request", r => vus.push(r.url()));
+      await z.page.goto(url); await z.page.waitForSelector("#btn-jouer, #erreur:not(.hidden)", { timeout: 8000 }).catch(() => {});
+      const charge = vus.some(u => /\/variantes\.js(\?|$)/.test(u));
+      const versions = await z.page.evaluate(() => Object.keys(window.QUOTIDIEN_VARIANTES || {}).length);
+      ok(charge === attendu && (versions > 0) === attendu && errJs(z.page).length === 0, `${qui} : variantes.js ${attendu ? "chargé" : "non chargé"} (${versions} grilles avec versions de rechange) ${errJs(z.page).join(" | ")}`);
+      await z.ctx.close();
+    }
     // (index.html, demarrer() : toute exception de _demarrer() est rattrapée et affichée comme une panne de connexion.)
     ok(bloques.length === 0, `un fichier du jeu ne se charge pas (réseau instable, ${SCRIPTS.length} fichiers essayés un par un) : jamais de « Chargement… » sans fin, l'accueil ou un message avec « Réessayer » apparaît ${bloques.join(" ; ")}`);
   }
@@ -434,7 +444,7 @@ const mesures = (page) => page.evaluate(() => ({
   // 5. Paramètres d'URL hostiles
   // =====================================================================================================
   async function scenarioUrl(appareil) {
-    const propre = async (page) => (await page.evaluate(() => ({ xss: window.__xss === 1, img: document.querySelectorAll('img, script:not([src]):not(:last-of-type), iframe, svg[onload]').length, brut: /onerror|<script|javascript:/i.test(document.querySelector("main").innerHTML) })));
+    const propre = async (page) => (await page.evaluate(() => ({ xss: window.__xss === 1, img: document.querySelectorAll('img, script:not([src]):not(:last-of-type):not(#charger-variantes), iframe, svg[onload]').length, brut: /onerror|<script|javascript:/i.test(document.querySelector("main").innerHTML) })));
     const charge = "<img src=x onerror=window.__xss=1>";
     const nbP = async () => (await db()).participants.length;
     // a) ?groupe= hostile, visiteur sans identifiant (ami qui reçoit un lien de Défi trafiqué)

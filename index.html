@@ -811,7 +811,9 @@
 <script src="api.js"></script>
 <script src="grilles.js"></script>
 <script src="entrainement.js"></script>
-<script src="variantes.js"></script>
+<!-- Versions de rechange des grilles (155 Ko, 20 % du poids de la page) : elles ne servent qu'en démo, donc elles ne sont
+     chargées qu'avec ?demo=1. Chargement bloquant (comme les autres fichiers) : QUOTIDIEN_VARIANTES existe avant le jeu. -->
+<script id="charger-variantes">if (new URLSearchParams(location.search).get("demo") === "1") document.write('<script src="variantes.js"><\/script>');</script>
 <script src="defi_banque.js"></script>
 <script src="defi.js"></script>
 <script src="intrus_banque.js"></script>

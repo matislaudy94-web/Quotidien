@@ -409,6 +409,8 @@
   .sommaire a:active { transform: translateY(3px); box-shadow: 0 1px 0 #b4a9df; }
 
   /* ---------- Mini-jeu « Expression mystère » ---------- */
+  .bonus-fini { text-align: center; font-weight: 700; margin: 0 0 8px; }
+  .mode-badge.bonus { background: var(--c0); box-shadow: 0 2px 0 var(--c0e); }
   .mode-badge.expr { background: #ffab5c; box-shadow: 0 2px 0 #d27321; }
   .mini-jeu.orange { background: #ffab5c; box-shadow: 0 5px 0 #d27321; animation-delay: .08s; }
   .carte-jeu.orange { --accent: #ffab5c; --accent-e: #d27321; }
@@ -913,7 +915,7 @@
   // (ouverture, debut, fin, solution, passe). Jamais compté dans les indicateurs du test.
   function journalEntr(action, donnees) {
     if (DEMO || !participant) return;
-    envoyer("entrainement", mode === "entr" && grille ? grille.id : null, Object.assign({ action }, donnees || {}));
+    envoyer("entrainement", mode === "entr" && grille ? grille.id : null, Object.assign({ action }, mode === "entr" && grille && grille.bonus ? { bonus: grille.bonus.n, bonus_jour: grille.bonus.jour } : {}, donnees || {}));
   }
   function envoyer(type, idGrille, donnees) {
     // « u » : identifiant unique de l'événement. Si la réponse du serveur se perd, l'événement est renvoyé et peut être
@@ -1186,7 +1188,7 @@
   function parentDe(nom) {
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -2079,17 +2081,65 @@
       ${o.extra || ""}
       <button class="btn btn-large btn-jeu" id="jeu-${o.id}-btn">${o.bouton}</button></article>`;
   }
+  // ---------- Grilles bonus (21/12/2026) ----------
+  // 3 grilles de plus par jour, débloquées par la grille du jour (proposées seulement une fois celle-ci faite), pour les
+  // participants. Elles viennent des versions de rechange de la démo (variantes.json : 30 faciles, 30 intermédiaires,
+  // 30 difficiles, contrôlées comme le calendrier : une seule solution, aucun mot du calendrier ni de l'entraînement).
+  // Chaque jour : une facile, une intermédiaire, une difficile, les mêmes pour tout le monde ; le cycle dure 30 jours.
+  // Elles se jouent avec la mécanique de l'entraînement (sauvegarde, XP à la première réussite, événements
+  // « entrainement » avec le champ bonus), jamais comme une grille du jour. variantes.js n'est chargé qu'au premier clic.
+  const BONUS_PAR_JOUR = 3, BONUS_DEPART = "2026-12-21";
+  const bonusActif = () => !DEMO && !!participant && (CFG.bonus || "tous") === "tous";
+  const cleBonus = () => "quotidien_bonus_" + participant.id;
+  // État du jour : { jour, faites: [numéros terminés] } ; un autre jour = rien de fait.
+  function etatBonus() { const b = store.get(cleBonus()); return b && b.jour === jourParis() && Array.isArray(b.faites) ? b : { jour: jourParis(), faites: [] }; }
+  function marquerBonusFait(n) { const b = etatBonus(); if (!b.faites.includes(n)) b.faites.push(n); store.set(cleBonus(), b); }
+  const prochainBonus = () => { const f = etatBonus().faites; for (let n = 1; n <= BONUS_PAR_JOUR; n++) if (!f.includes(n)) return n; return 0; };
+  let chargementVariantes = null;
+  function chargerVariantes() {
+    if (window.QUOTIDIEN_VARIANTES) return Promise.resolve(window.QUOTIDIEN_VARIANTES);
+    if (!chargementVariantes) chargementVariantes = new Promise((ok, ko) => {
+      const sc = document.createElement("script"); sc.src = "variantes.js";
+      sc.onload = () => window.QUOTIDIEN_VARIANTES ? ok(window.QUOTIDIEN_VARIANTES) : ko(new Error("variantes vides"));
+      sc.onerror = () => { chargementVariantes = null; sc.remove(); ko(new Error("variantes.js injoignable")); };
+      document.head.appendChild(sc);
+    });
+    return chargementVariantes;
+  }
+  function grillesBonus(V, iso) {
+    const par = { facile: [], intermediaire: [], difficile: [] };
+    // Toutes les « b » puis toutes les « c » : deux versions d'une même grille ne tombent jamais deux jours de suite.
+    const cleTri = (g) => [g.id.slice(-1), parseInt(g.id.slice(1), 10)];
+    Object.values(V).flat().filter(g => g && par[g.niveau]).sort((a, b) => { const x = cleTri(a), y = cleTri(b); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]; })
+      .forEach(g => par[g.niveau].push(g));
+    const nb = Math.min(...Object.values(par).map(l => l.length)); if (!nb) return [];
+    const [a, m, j] = iso.split("-").map(Number), [a0, m0, j0] = BONUS_DEPART.split("-").map(Number);
+    const k = ((Math.round((Date.UTC(a, m - 1, j) - Date.UTC(a0, m0 - 1, j0)) / 86400000) % nb) + nb) % nb;
+    return ["facile", "intermediaire", "difficile"].map((niv, i) => Object.assign({}, par[niv][k], { bonus: { n: i + 1, total: BONUS_PAR_JOUR, jour: iso } }));
+  }
+  function ouvrirBonus(n) {
+    chargerVariantes().then(V => {
+      const g = grillesBonus(V, jourParis())[n - 1];
+      if (!g) return toastNav("Pas de grille bonus disponible pour le moment.");
+      ouvrirGrilleEntr(g);
+    }, () => toastNav("Impossible de charger la grille bonus. Vérifie ta connexion et réessaie."));
+  }
+
   // ---------- « Continue à jouer » ----------
   // Ce qu'on propose quand la grille du jour est finie (écran de fin, accueil) : jouer tout de suite, sans chercher.
   // Le premier jeu est mis en avant : une autre grille de l'entraînement s'il en reste (même jeu que la grille du jour),
   // sinon un jeu jamais essayé, sinon les jeux rapides. Les autres suivent en tuiles. Aucune donnée inventée.
   function jeuxSuivants() {
     const l = [];
+    const nb = bonusActif() ? prochainBonus() : 0, faitesB = bonusActif() ? etatBonus().faites.length : 0;
+    if (nb) l.push({ id: "bonus", couleur: "violet", ico: "🎁", nom: `Grille bonus ${nb}/${BONUS_PAR_JOUR}`, neuf: true,
+      accroche: `Débloquée par ta grille du jour : 16 mots, 4 groupes. ${BONUS_PAR_JOUR} nouvelles grilles bonus chaque jour.`,
+      court: `${faitesB}/${BONUS_PAR_JOUR} faites`, bouton: faitesB ? "Grille bonus suivante" : "Jouer la grille bonus", action: () => ouvrirBonus(nb) });
     if (entrainementActif() && ENTR.grilles.length) {
       const st = statutsEntr(), i = prochainEntr(st);
-      if (i >= 0) l.push({ id: "entr", couleur: "bleu", ico: "🧩", nom: "Une autre grille", neuf: true,
+      if (i >= 0) l.push({ id: "entr", couleur: "bleu", ico: "🧩", nom: nb ? "Entraînement" : "Une autre grille", neuf: true,
         accroche: `16 mots, 4 groupes, comme la grille du jour : exercice ${i + 1} sur ${ENTR.grilles.length} du parcours d'entraînement.`,
-        court: `Exercice ${i + 1}/${ENTR.grilles.length}`, bouton: st[i] === "en_cours" ? "Reprendre ma grille" : "Jouer une autre grille",
+        court: `${st[i] === "en_cours" ? "En cours · " : ""}Exercice ${i + 1}/${ENTR.grilles.length}`, bouton: st[i] === "en_cours" ? "Reprendre ma grille" : "Jouer une autre grille",
         action: () => ouvrirExercice(ENTR.grilles[i].id) });
     }
     const ex = exprActif() ? EX.lire(profilDefi()) : null;
@@ -2108,8 +2158,9 @@
     if (eb) l.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac", neuf: false, ami: true,
       accroche: "Une lettre, 5 catégories, chacun sur son téléphone. Envoie le lien à tes amis.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: ouvrirBac });
-    // En avant : l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
-    const k = l.findIndex(o => o.id === "entr") >= 0 ? l.findIndex(o => o.id === "entr") : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
+    // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
+    const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
+    const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
     if (k > 0) l.unshift(l.splice(k, 1)[0]);
     return l;
   }
@@ -2131,7 +2182,8 @@
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
     const avecEntr = entrainementActif() && ENTR.grilles.length > 0;
     const stE = avecEntr ? statutsEntr() : [], iE = avecEntr ? prochainEntr(stE) : -1, reussisE = stE.filter(x => x === "reussi").length;
-    const journalE = PROG.lireJournal(profil()).filter(e => e.mode === "entrainement");
+    const idsE = new Set(ENTR.grilles.map(g => g.id)); // les grilles bonus, jouées comme l'entraînement, n'y comptent pas
+    const journalE = PROG.lireJournal(profil()).filter(e => e.mode === "entrainement" && idsE.has(e.grille));
     const sansErreur = journalE.filter(e => e.gagne && !e.erreurs && !e.indices && (e.tentative || 1) <= 1).length;
     // Rappel de la grille du jour si elle n'est pas encore jouée : elle reste l'activité centrale.
     const jourFait = !grille || (DEMO ? reussiesDemo().has(grille.id) : !!(store.get("quotidien_etat_" + (participant ? participant.id : "") + "_" + grille.id) || {}).fin);
@@ -2456,6 +2508,10 @@
   }
   function ouvrirExercice(id) {
     const g = ENTR.grilles.find(x => x.id === id); if (!g) return;
+    ouvrirGrilleEntr(g);
+  }
+  function ouvrirGrilleEntr(g) {
+    const id = g.id;
     if (mode !== "entr") { chronoPause(); if (etat) sauver(); sauvegardeJour = { grille, etat }; mode = "entr"; etat = null; selection = []; }
     else if (!grille || grille.id !== id) { chronoPause(); if (etat) sauver(); etat = null; selection = []; }
     grille = g; fini = false;
@@ -2828,7 +2884,7 @@
   function htmlRecompenses(g) {
     if (!g) return "";
     const lignes = [];
-    lignes.push(`<li><span class="ico">${etat.gagne ? "✅" : "🧩"}</span>${etat.gagne ? (mode === "entr" ? "Exercice réussi" : "Grille résolue") : "Partie terminée"}${g.sansFaute ? " · sans faute" : ""}${(etat.indices || []).length ? ` · ${(etat.indices || []).length} indice${(etat.indices || []).length > 1 ? "s" : ""} (−${15 * (etat.indices || []).length})` : ""}<span class="plus">+${g.xpPartie} XP</span></li>`);
+    lignes.push(`<li><span class="ico">${etat.gagne ? "✅" : "🧩"}</span>${etat.gagne ? (mode === "entr" ? (grille.bonus ? "Grille bonus réussie" : "Exercice réussi") : "Grille résolue") : "Partie terminée"}${g.sansFaute ? " · sans faute" : ""}${(etat.indices || []).length ? ` · ${(etat.indices || []).length} indice${(etat.indices || []).length > 1 ? "s" : ""} (−${15 * (etat.indices || []).length})` : ""}<span class="plus">+${g.xpPartie} XP</span></li>`);
     g.objectifs.forEach(o => lignes.push(`<li><span class="ico">🎯</span>Objectif : ${o.titre}<span class="plus">+${o.xp} XP</span></li>`));
     g.badges.forEach(b => lignes.push(`<li><span class="ico">${b.icone}</span>Badge : ${b.nom}<span class="plus">+${PROG.BAREME.badge} XP</span></li>`));
     const p = progression(); const b = barreXp(p);
@@ -2854,10 +2910,16 @@
     const num = indexGrille(grille) + 1;
     const tous = grille.distante ? grille.mots.slice() : grille.groupes.flatMap(g => g.mots);
     const etatAvant = etat;
+    if (mode === "entr" && grille.bonus) {
+      $("date-grille").innerHTML = `<span class="mode-badge bonus">Grille bonus</span><br>Grille <b>${grille.bonus.n} / ${grille.bonus.total}</b> du jour`;
+      $("tagline").textContent = "En plus de la grille du jour : retrouve les 4 groupes de 4 mots.";
+    }
     if (mode === "entr") {
+      if (!grille.bonus) {
       const k = ENTR.grilles.indexOf(grille), ch = chapitreDe(grille);
       $("date-grille").innerHTML = `<span class="mode-badge">Entraînement</span><br>Exercice <b>${k + 1} / ${ENTR.grilles.length}</b>`;
       $("tagline").textContent = `Chapitre ${ch.n} · ${ch.titre}`;
+      }
       // Reprise : la partie en mémoire, sinon la sauvegarde locale, si elle n'est pas terminée. Sinon : nouvelle tentative.
       const sauve = store.get(cleEtatEntr(grille.id));
       etat = (etatAvant && etatAvant.grilleId === grille.id && !etatAvant.fin) ? etatAvant : (sauve && !sauve.fin && sauve.grilleId === grille.id ? sauve : null);
@@ -3255,6 +3317,7 @@
     sauver();
     if (DEMO && mode !== "entr" && gagne) marquerReussieDemo(grille.id);
     if (DEMO && mode !== "entr") avancerVersion(grille.id);
+    if (mode === "entr" && grille.bonus && grille.bonus.jour === etatBonus().jour) marquerBonusFait(grille.bonus.n);
     if (mode === "entr") journalEntr("fin", { gagne, erreurs: etat.erreurs, groupes_trouves: trouvesParJoueur.length, duree_s: dureeActiveS(), indices: (etat.indices || []).length, tentative: etat.tentative });
     journal("fin", { gagne, erreurs: etat.erreurs, groupes_trouves: trouvesParJoueur.map(i => grille.groupes[i].categorie),
       nb_groupes_trouves: trouvesParJoueur.length, duree_s: dureeActiveS(), duree_brute_s: Math.round((etat.fin - etat.debut) / 1000), nb_essais: etat.essais.length, indices: (etat.indices || []).length });
@@ -3485,7 +3548,7 @@
     let rec = "";
     const dernierGainEntr = dernierGain;
     if (gagne && dernierGain) rec = htmlRecompenses(dernierGain);
-    else if (gagne && infoGain) rec = `<div class="recompenses"><p class="small" style="margin:0;text-align:center;color:var(--muted)">${infoGain === "solution" ? "Tu avais consulté la solution : cette réussite ne rapporte pas d'XP." : "Exercice déjà réussi : rejouer ne rapporte pas d'XP."}</p></div>`;
+    else if (gagne && infoGain) rec = `<div class="recompenses"><p class="small" style="margin:0;text-align:center;color:var(--muted)">${infoGain === "solution" ? "Tu avais consulté la solution : cette réussite ne rapporte pas d'XP." : (grille.bonus ? "Grille bonus déjà réussie" : "Exercice déjà réussi") + " : rejouer ne rapporte pas d'XP."}</p></div>`;
     $("recompenses").innerHTML = rec;
     if (gagne && dernierGain) { const p = progression(), b = barreXp(p); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.querySelector("#bloc-recompenses .barre i"); if (i) i.style.width = b.pct + "%"; })); vibrer(20); }
     dernierGain = null; infoGain = null;
@@ -3495,12 +3558,13 @@
     $("resume").innerHTML = `
       <div class="heros">
         <h2 class="titre-victoire ${gagne ? "gagne" : ""}">${gagne ? "Bravo !" : "Pas cette fois"}</h2>
-        <p>${gagne ? `Exercice réussi${etat.tentative > 1 ? ` (tentative ${etat.tentative})` : ""} avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}.` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. La solution reste cachée : réessaie, ou passe à la suite.`}</p></div>
+        <p>${gagne ? `${grille.bonus ? "Grille bonus réussie" : "Exercice réussi"}${etat.tentative > 1 ? ` (tentative ${etat.tentative})` : ""} avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}.` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. La solution reste cachée : réessaie, ou passe à la suite.`}</p></div>
       <div class="stats">
         <div class="stat"><div class="v">${tp.length}/4</div><div class="l">Groupes</div></div>
         <div class="stat"><div class="v">${etat.erreurs}</div><div class="l">Erreur${etat.erreurs > 1 ? "s" : ""}</div></div>
         <div class="stat"><div class="v">${tempsCourt}</div><div class="l">Temps</div></div>
       </div>${gagne ? htmlGainHeros(dernierGainEntr) : ""}`;
+    document.querySelectorAll("#suite-entr").forEach(e => e.remove());
     $("fin-actions").innerHTML = `<div class="panel" id="suite-entr"></div>`;
     $("fin-partage").classList.add("hidden");
     rendreSolution(gagne, tp, chapitreDe(grille).astuce);
@@ -3526,7 +3590,30 @@
     on("entr-reessayer", nouvelleTentative);
     on("entr-passer", () => { if (!(metaEntr()[grille.id] || {}).reussi) majMetaEntr(grille.id, { passe: true }); journalEntr("passe", { tentative: etat.tentative });
       if (suivant) ouvrirExercice(suivant.id); else ouvrirEntrainement(); });
+    // Grille bonus : la suite (grille suivante, autres jeux) juste sous le résultat, avant les explications.
+    if (grille.bonus) { $("suite").after(suite); finBonus(suite, gagne, meta); }
     brancherNav(suite);
+  }
+  // Fin d'une grille bonus : la suivante, ou « Continue à jouer » quand les 3 sont faites.
+  function finBonus(suite, gagne, meta) {
+    const apres = prochainBonus(), total = grille.bonus.total;
+    const lien = `<button class="lien-discret" data-ecran="accueil">Accueil</button>`;
+    if (gagne && apres) suite.innerHTML = `<div class="actions-fin">
+        <button class="btn primary btn-large" id="bonus-suivant">Grille bonus suivante (${apres}/${total})</button>
+        <div class="rang"><button class="btn" id="entr-revoir">Revoir les solutions</button></div>${lien}</div>`;
+    else if (gagne) suite.innerHTML = `<p class="bonus-fini">Les ${total} grilles bonus du jour sont faites. 3 nouvelles demain, après ta grille du jour.</p><div class="continuer" id="continuer-bonus"></div>
+        <div class="actions-fin"><button class="btn" id="entr-revoir">Revoir les solutions</button>${lien}</div>`;
+    else suite.innerHTML = `<div class="actions-fin">
+        <button class="btn primary btn-large" id="entr-reessayer">Réessayer${meta.solutionVue ? " (sans XP)" : ""}</button>
+        ${apres ? `<button class="btn btn-large" id="bonus-suivant">Passer à la grille bonus ${apres}/${total}</button>` : ""}
+        <p class="small" style="text-align:center;margin:0">La solution et les explications s'affichent une fois la grille réussie.</p>${lien}</div>`;
+    const b = $("bonus-suivant"); if (b) b.addEventListener("click", () => { b.disabled = true; ouvrirBonus(apres); });
+    const rv = $("entr-revoir"); if (rv) rv.addEventListener("click", () => $("solution").scrollIntoView({ behavior: "smooth", block: "start" }));
+    const re = $("entr-reessayer"); if (re) re.addEventListener("click", () => { re.disabled = true; nouvelleTentative(); });
+    if (gagne && apres) ctaCollant(b, `Grille bonus ${apres}/${total} débloquée`, "Encore une grille aujourd'hui", "Suivante →", () => ouvrirBonus(apres));
+    else if (!gagne) ctaCollant(re, "Grille bonus pas encore réussie", "Réessaie, ou passe à la suivante", "Réessayer", nouvelleTentative);
+    else cacherCta();
+    if (gagne && !apres) blocContinuer($("continuer-bonus"), "Continue à jouer");
   }
 
   async function partager() {
@@ -3576,7 +3663,7 @@
   $("tuto-suiv").addEventListener("click", () => { if (etapeTuto === 3) $("dlg-regles").close(); else montrerEtape(etapeTuto + 1); });
   $("dlg-regles").addEventListener("close", () => montrerEtape(1));
   montrerEtape(1);
-  $("btn-quitter").addEventListener("click", () => { if (essaiEnCours) return; chronoPause(); sauver(); if (mode === "entr") ouvrirEntrainement(); else ouvrirAccueil(); });
+  $("btn-quitter").addEventListener("click", () => { if (essaiEnCours) return; chronoPause(); sauver(); if (mode === "entr" && !grille.bonus) ouvrirEntrainement(); else ouvrirAccueil(); });
   $("btn-indice").addEventListener("click", donnerIndice);
   $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());

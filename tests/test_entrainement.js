@@ -69,14 +69,14 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     // Écran de fin simplifié (13/11/2026) : l'avis et l'entraînement sont deux boutons d'une liste, dans cet ordre.
     ok(await page.locator("#plus-avis").isVisible() && await page.locator("#btn-partager").isVisible(), "écran de fin du jour : questionnaire et invitation présents");
     // Depuis le 21/12/2026 : « Continue à jouer » juste sous le rendez-vous de demain, une autre grille (entraînement) en avant.
-    ok(await page.locator('#continuer:not(.hidden) .continuer-vedette [data-continuer="entr"]').count() === 1
-      && await page.evaluate(() => document.getElementById("suite").nextElementSibling.id === "continuer"), "écran de fin du jour : « Continue à jouer » sous le rendez-vous de demain, une autre grille en avant");
+    ok(await page.locator('#continuer:not(.hidden) .continuer-vedette [data-continuer="bonus"]').count() === 1 && await page.locator('#continuer .continuer-autres [data-continuer="entr"]').count() === 1
+      && await page.evaluate(() => document.getElementById("suite").nextElementSibling.id === "continuer"), "écran de fin du jour : « Continue à jouer » sous le rendez-vous de demain, la grille bonus en avant, l'entraînement juste à côté");
     const xpJour = (await xpDe(page, A, "g1")).partie;
     ok(xpJour === 50, "grille du jour facile résolue avec 1 erreur : 50 XP (barème inchangé) → " + xpJour);
 
     console.log("4. Ouvrir le mode entraînement");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector('#accueil-continuer [data-continuer="entr"]');
-    ok(await page.locator("#btn-jouer.primary").count() === 0 && /Jouer une autre grille/.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "grille du jour terminée : « Mon résultat » n'est plus le bouton principal, « Jouer une autre grille » est mis en avant");
+    ok(await page.locator("#btn-jouer.primary").count() === 0 && /Jouer la grille bonus/.test(await page.locator('#accueil-continuer .continuer-vedette').innerText()) && /Exercice 1\/\d+/.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "grille du jour terminée : « Mon résultat » n'est plus le bouton principal, la grille bonus est mise en avant, l’entraînement en tuile");
     await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-entr-btn"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     ok(/Jouer l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "écran entraînement : « Jouer l'exercice 1 »");
     ok(await page.locator(".exo:not([disabled])").count() === 1 && await page.locator(".exo.verrouille").count() === E.length - 1, "seul l'exercice 1 est ouvert, les autres verrouillés");
@@ -170,7 +170,7 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     ok(await page.locator('.exo.passe[data-exo="e04"]').count() === 1, "l'exercice 4 apparaît comme « passé », rejouable plus tard");
     await page.waitForTimeout(3000); // temps passé hors de la partie
     await page.reload(); await page.waitForSelector('#accueil-continuer [data-continuer="entr"]');
-    ok(/Reprendre ma grille/.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "accueil (grille du jour faite) : « Reprendre ma grille » mis en avant pour l'exercice en cours");
+    ok(/En cours · Exercice 5\//.test(await page.locator('#accueil-continuer [data-continuer="entr"]').innerText()), "accueil (grille du jour faite) : l'exercice en cours est signalé « En cours »");
     await page.click('#accueil-continuer [data-continuer="entr"]'); await page.waitForSelector(".tile");
     ok(await page.locator("#trouves .group").count() === 1 && await page.locator("#points .coeur.used").count() === 1, "après rechargement : 1 groupe trouvé et 1 erreur conservés");
     ok(await page.locator(".tile.sel").count() === 2, "les 2 mots sélectionnés sont conservés");

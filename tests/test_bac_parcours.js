@@ -212,6 +212,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const tp = await texte(pa);
     ok(/Manche 1 · lettre B/.test(tp) && /Chloé\s*\+9,5 pts/.test(tp.replace(/\n/g, " ")) && /Alice \(toi\)\s*\+7,5 pts/.test(tp.replace(/\n/g, " ")), "résultats de la manche affichés, du premier au dernier");
     ok(/Classement général/.test(tp) && /1 manche gagnée/.test(tp) && await pa.locator("#nav-bas").isVisible(), "classement général, manches gagnées ; la barre du bas revient");
+    // Personnages des joueurs (21/12/2026) : chaque ligne d'un classement montre le personnage du joueur, ou l'initiale de son pseudo s'il n'en a pas (visiteur).
+    const lignesAv = await pa.$$eval("#ecran-bac .classement tr", trs => trs.map(t => ({ dessin: t.querySelectorAll(".nom-av .avatar-svg").length, initiale: t.querySelectorAll(".nom-av .av-initiale").length })));
+    ok(lignesAv.length >= 4 && lignesAv.every(l => l.dessin + l.initiale === 1) && lignesAv.some(l => l.dessin === 1), "classements de la manche et général : un personnage (ou une initiale) devant chaque pseudo, " + lignesAv.length + " lignes");
+    ok(await pa.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "les classements avec personnages ne débordent pas");
     await pa.click("#bac-detail summary");
     ok(/refusée \(2 refus\)/.test(await texte(pa)) && /Banane/.test(await texte(pa)) && /très bien/.test(await texte(pa)) && /moyen/.test(await texte(pa)) && /0,5 pt\b/.test(await texte(pa)) && !/0,5 pts/.test(await texte(pa)) && (await pa.locator(".bac-notes").count()) === 0 && /Bob/i.test(await pa.locator("#bac-detail").innerText()) && /Chloé/i.test(await pa.locator("#bac-detail").innerText()), "détail : toutes les réponses, avec leur mention et leurs points ; les noms sont révélés, plus de boutons de note");
     await pa.screenshot({ path: path.join(CAPT, "bac_5_resultats.png"), fullPage: true });

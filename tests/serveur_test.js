@@ -26,6 +26,17 @@ const jour = (d) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" 
 const nid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 // ---- Petit bac (reproduit sql/2026-12-21_petit_bac.sql, fonction par fonction) ----
 db.bac_salons = []; db.bac_membres = []; db.bac_manches = []; db.bac_reponses = []; db.bac_votes = [];
+// Personnage des joueurs. _avatar_propre : seulement les 11 choix du catalogue, valeurs courtes en minuscules ; null si rien d'utilisable.
+db.compteurs = { amis_avatar: 0 };
+const AV_CLES = ["bouche", "chapeau", "cheveux", "coiffure", "costume", "espece", "fond", "lunettes", "tenue", "tuile", "yeux"];
+function avatarPropre(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p) || JSON.stringify(p).length > 1000) return null;
+  const r = {}; for (const k of AV_CLES) { const v = p[k]; if (v == null || typeof v === "object") continue; if (/^[a-z0-9_-]{1,24}$/.test(String(v))) r[k] = String(v); }
+  return Object.keys(r).length ? r : null;
+}
+// /__test/base_sans_avatar?oui=1 : la base d'avant ce fichier SQL (pas de clé « avatar » dans les états, pas de fonction amis_avatar).
+let baseSansAvatar = false;
+const avecAvatar = (m, ligne) => baseSansAvatar ? m : Object.assign(m, { avatar: ligne.avatar || null });
 const BAC_AVEC = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ", BAC_SANS = "aaaaaaceeeeiiiinooooouuuuyy";
 function bacNorme(x) { let r = ""; for (const c of String(x == null ? "" : x).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")) { const i = BAC_AVEC.indexOf(c); r += i < 0 ? c : BAC_SANS[i]; } return r.replace(/[^a-z0-9]+/g, " ").trim(); }
 const bacSansArticle = (n) => n.replace(/^(?:le|la|les|l|un|une|des|du|de|d|the) /, "") || n;
@@ -160,6 +171,14 @@ const F = {
     if (p_paliers == null || p_paliers < 0 || p_paliers > 30 || p_temps_ms == null || p_temps_ms < p_paliers * 500 || p_temps_ms > 900000) return { ok: false, raison: "invalide" };
     const x = db.scores.find(y => y.salon === String(p_code).toUpperCase().trim() && y.joueur === p_joueur && y.paliers == null); if (!x) return { ok: false };
     x.paliers = p_paliers; x.temps_ms = p_temps_ms; return { ok: true }; },
+  // Personnage des joueurs (sql/2026-12-21_personnage_joueurs.sql) : recopié dans tous les salons et groupes du joueur.
+  amis_avatar({ p_joueur, p_avatar }) {
+    if (baseSansAvatar) { const e = new Error("Could not find the function public.amis_avatar(p_avatar, p_joueur) in the schema cache"); e.status = 404; throw e; }
+    db.compteurs.amis_avatar++;
+    const j = String(p_joueur || "").slice(0, 24), a = avatarPropre(p_avatar);
+    if (j.length < 6) return { ok: false, raison: "joueur" }; if (!a) return { ok: false, raison: "avatar" };
+    const texte = JSON.stringify(a), poser = (liste) => { let n = 0; liste.forEach(x => { if (String(x.joueur).slice(0, 24) === j && JSON.stringify(x.avatar || null) !== texte) { x.avatar = JSON.parse(texte); n++; } }); return n; };
+    return { ok: true, salons: poser(db.bac_membres), groupes: poser(db.membres) }; },
   g_creer({ p_joueur, p_pseudo, p_nom }) { const ps = pseudoOk(p_pseudo); if (String(p_joueur || "").length < 6 || !ps) return { ok: false, raison: "pseudo" };
     const code = nid(); db.groupes.push({ code, nom: pseudoOk(p_nom) || "Groupe de " + ps, hote: p_joueur, max_membres: 6, expire_le: new Date(maintenant().getTime() + 30 * 86400000).toISOString() });
     db.membres.push({ groupe: code, joueur: p_joueur, pseudo: ps, rejoint_le: maintenant().toISOString(), vu_le: maintenant().toISOString() }); return { ok: true, code }; },
@@ -180,7 +199,7 @@ const F = {
       return { pseudo: mb.pseudo, moi: mb.joueur === p_joueur, points, manches, victoires, paliers }; })
       .sort((a, b) => b.points - a.points || b.victoires - a.victoires || b.paliers - a.paliers || a.pseudo.localeCompare(b.pseudo));
     return { existe: true, code: g.code, nom: g.nom, ouvert: t(g.expire_le) > now.getTime(), max_membres: g.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: g.hote === p_joueur,
-      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === g.hote, moi: x.joueur === p_joueur, en_ligne: now.getTime() - t(x.vu_le) < 12000 })),
+      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === g.hote, moi: x.joueur === p_joueur, en_ligne: now.getTime() - t(x.vu_le) < 12000 }, x)),
       manche: m ? { numero: m.numero, demarre_le: m.demarre_le, statut: statutManche(m), cloturable: cloturable(m), je_participe: !!moi && t(moi.rejoint_le) <= t(m.lancee_le),
         mon_resultat: (r => r ? { paliers: r.paliers, temps_ms: r.temps_ms, termine: !!r.termine_le } : null)(db.resultats.find(r => r.manche === m.id && r.joueur === p_joueur)),
         resultats: db.resultats.filter(r => r.manche === m.id).map(r => ({ pseudo: ms.find(x => x.joueur === r.joueur).pseudo, moi: r.joueur === p_joueur, paliers: r.paliers, temps_ms: r.temps_ms, termine: !!r.termine_le })) } : null,
@@ -304,7 +323,7 @@ const F = {
         points += r.total; manches++; if (r.total > 0 && r.total === Math.max(...rs.map(x => x.total || 0))) victoires++; }
       return { pseudo: mb.pseudo, moi: mb.joueur === j, points, manches, victoires }; }).sort((a, b) => b.points - a.points || b.victoires - a.victoires || a.pseudo.localeCompare(b.pseudo));
     return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j, reglages: { themes: s.themes.slice(), duree: s.duree_s },
-      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000 })), manche,
+      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000 }, x)), manche,
       manches_jouees: closes.length, lettres_jouees: db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero).map(x => x.lettre).join(""),
       categories_jouees: [...new Set(db.bac_manches.filter(x => x.salon === s.code).flatMap(x => x.categories.map(c => c.id)))], general }; },
   a_sessions({ code }) { admin(code); return db.sessions.slice().reverse(); },
@@ -337,6 +356,7 @@ const serveur = http.createServer((req, res) => {
     const m = bacDerniere(String(url.searchParams.get("code")).toUpperCase()), banque = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "bac.json"), "utf8"));
     const cats = String(url.searchParams.get("ids") || "").split(",").map(id => banque.categories.find(c => c.id === id)).filter(Boolean).map(c => ({ id: c.id, nom: c.nom }));
     if (m && cats.length === 5) m.categories = cats; res.end(m && cats.length === 5 ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/base_sans_avatar") { baseSansAvatar = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let corps = ""; req.on("data", c => corps += c); req.on("end", () => {

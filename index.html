@@ -403,6 +403,23 @@
   .amis-code .champ { width: 100%; min-width: 0; } #amis-champ-code { text-transform: uppercase; letter-spacing: .08em; }
   .panel .btn.btn-jaune { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
   .panel .btn.btn-jaune:active { box-shadow: 0 1px 0 var(--c0e); }
+  /* Joueurs d'un salon ou d'un groupe, vus par les autres : personnage (ou initiale du pseudo), pseudo, présence */
+  .joueurs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; }
+  .joueur { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; animation: arrivee .35s cubic-bezier(.2,.9,.3,1.3); }
+  .joueur-av { position: relative; display: block; width: 56px; height: 56px; }
+  .joueur-av .avatar-svg, .av-initiale { display: block; border-radius: 50%; }
+  .av-initiale { display: flex; align-items: center; justify-content: center; flex: none; font-family: var(--title); font-weight: 700; color: var(--ink); text-transform: uppercase; }
+  .av-initiale::before { content: attr(data-i); } /* hors du texte de la page : l'initiale ne se mêle pas au pseudo quand on copie ou lit la ligne */
+  .av-initiale.c0 { background: var(--c0); } .av-initiale.c1 { background: var(--c1); } .av-initiale.c2 { background: var(--c2); } .av-initiale.c3 { background: var(--c3); }
+  .joueur-etat { position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; border-radius: 50%; background: var(--ok); border: 3px solid var(--cream); }
+  .joueur.absent .joueur-etat { background: #b3aac9; }
+  .joueur.absent .joueur-av > :first-child { opacity: .45; filter: grayscale(.7); }
+  .joueur-nom { max-width: 100%; margin-top: 6px; font-family: var(--title); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .joueur-info { font-size: 11.5px; font-weight: 800; line-height: 1.3; color: #17713a; }
+  .joueur.absent .joueur-info, .joueur-info small { color: var(--ink-soft); }
+  .joueur-info small { display: block; font-size: 11px; font-weight: 700; }
+  .nom-av { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; vertical-align: middle; }
+  .nom-av .avatar-svg, .nom-av .av-initiale { flex: none; }
   .amis-ligne { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .amis-ligne .qui { flex: 1; min-width: 0; }
   .amis-ligne .qui strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .amis-ligne .btn { flex: none; min-height: 44px; }
   .vers-amis { display: flex; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 10px 10px 14px; margin: 18px 0 6px; box-shadow: 0 4px 0 var(--plate-edge); font-weight: 800; font-size: 14px; }
@@ -962,7 +979,7 @@
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Pendant la notation, les réponses sont montrées sans nom ; ton pseudo apparaît à côté des tiennes aux résultats. Les notes que tu donnes ne sont jamais montrées une par une. N'écris rien de personnel dans tes réponses.</p>
-  <p><strong>Ton personnage :</strong> son apparence reste dans ton navigateur, elle n'est pas envoyée. Le pseudo que tu lui donnes n'est montré qu'aux joueurs des groupes et des salons que tu rejoins.</p>
+  <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon ou un groupe, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon ou ce groupe, pour que ses joueurs voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -1497,6 +1514,7 @@
     if (!g || !g.existe) { arreterSondeGroupe(); $("ecran-defi").innerHTML = `<div class="panel"><h2>Groupe introuvable</h2><p>Ce lien ou ce code ne correspond à aucun groupe. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="g-solo">Jouer au Défi en solo</button></div></div>`; $("g-solo").addEventListener("click", ouvrirDefi); return; }
     decalageServeur = Date.parse(g.maintenant) - Date.now();
     if (g.membre) DF.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom, cree: new Date().toISOString() });
+    publierAvatarSiBesoin(g);
     // Badge Champion : gagner une manche terminée avec au moins 2 classés
     const mt = g.manche;
     if (mt && mt.statut === "terminee") { const cl = mt.resultats.filter(r => r.termine).sort(DF.comparer); if (cl.length >= 2 && cl[0].moi && DF.comparer(cl[0], cl[1]) < 0) { const b = DF.marquerChampion(profilDefi()); if (b) toastNav("Badge débloqué : " + b.icone + " " + b.nom); } }
@@ -1518,8 +1536,8 @@
     const pts = (i) => { // points du petit bac, égalités comprises
       const r = classes[i]; const rang = classes.findIndex(x => DF.comparer(x, r) === 0); return classes.length - rang; };
     const tableau = (m.resultats.length ? `<table class="classement">${classes.map((r, i) => { const rang = classes.findIndex(x => DF.comparer(x, r) === 0);
-        return `<tr class="${r.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][rang] || rang + 1}</td><td>${esc(r.pseudo)}${r.moi ? " (toi)" : ""}</td><td class="num">${r.paliers} pal.</td><td class="num small">${fmtDuree(r.temps_ms)}</td>${m.statut === "terminee" ? `<td class="num">+${pts(i)} pt${pts(i) > 1 ? "s" : ""}</td>` : ""}</tr>`; }).join("")}
-        ${enCours.map(r => `<tr class="${r.moi ? "moi" : ""}"><td class="rang">⏳</td><td>${esc(r.pseudo)}${r.moi ? " (toi)" : ""}</td><td class="num small" colspan="${m.statut === "terminee" ? 3 : 2}">${m.statut === "terminee" ? "abandon" : "joue…"}</td></tr>`).join("")}</table>` : "");
+        return `<tr class="${r.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][rang] || rang + 1}</td><td>${htmlNomJoueur(g, r)}</td><td class="num">${r.paliers} pal.</td><td class="num small">${fmtDuree(r.temps_ms)}</td>${m.statut === "terminee" ? `<td class="num">+${pts(i)} pt${pts(i) > 1 ? "s" : ""}</td>` : ""}</tr>`; }).join("")}
+        ${enCours.map(r => `<tr class="${r.moi ? "moi" : ""}"><td class="rang">⏳</td><td>${htmlNomJoueur(g, r)}</td><td class="num small" colspan="${m.statut === "terminee" ? 3 : 2}">${m.statut === "terminee" ? "abandon" : "joue…"}</td></tr>`).join("")}</table>` : "");
     if (m.statut === "compte_a_rebours") return `<h2>Manche ${m.numero}</h2>${m.je_participe ? `<div class="compte"><span class="compte-lib">Départ dans</span><span class="compte-chiffres" id="compte-manche">5</span></div>` : `<p>La manche ${m.numero} démarre. Tu es arrivé après son lancement : tu joueras la suivante.</p>`}`;
     if (m.statut === "en_cours") {
       const r = m.mon_resultat;
@@ -1538,7 +1556,8 @@
     if (!g.membre) {
       el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
         <span class="mode-badge defi">Groupe</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
-        <p class="sous-ecran">${g.membres.length}/${g.max_membres} membres : ${g.membres.map(x => esc(x.pseudo)).join(", ")}. On joue des manches de Défi express ensemble, comme au petit bac.</p>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} membres. On joue des manches de Défi express ensemble, comme au petit bac.</p>
+        <div class="panel" style="margin-top:8px"><h2>Déjà dans le groupe</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Ce groupe est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce groupe est complet (${g.max_membres} membres).</p></div>`
           : `<div class="panel"><h2>Rejoindre le groupe</h2><form id="form-rejoindre"><label class="small" for="champ-pseudo">Ton pseudo (visible par le groupe)</label>
             <input class="champ" id="champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
@@ -1561,14 +1580,14 @@
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="g-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} membres · ${g.manches_jouees} manche${g.manches_jouees > 1 ? "s" : ""} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
       <div class="panel" style="margin-top:8px"><h2>Membres</h2>
-        <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
-        <p class="small" style="margin:8px 0 0">● en ligne sur l'écran du groupe · ○ absent</p>
+        ${htmlJoueurs(g.membres)}
+        <p class="small" style="margin:10px 0 0">« Connecté » : dans le groupe en ce moment.</p>
         ${g.membres.length < g.max_membres ? `<details ${groupeOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${g.max_membres - g.membres.length} place${g.max_membres - g.membres.length > 1 ? "s" : ""})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienGroupe(g.code)}" aria-label="Lien du groupe"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="g-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="g-copie">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
       <div class="panel" id="g-manche">${htmlManche(g)}</div>
-      ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map((x) => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires && y.paliers === x.paliers); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${x.victoires} victoire${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
+      ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map((x) => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires && y.paliers === x.paliers); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${htmlNomJoueur(g, x)}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${x.victoires} victoire${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
         <p class="small" style="margin:8px 0 0">Points par manche : le premier marque autant de points qu'il y a de joueurs classés, le dernier 1 point. Dans une manche, à égalité de paliers, le plus rapide passe devant. Au général, à égalité de points : le plus de victoires, puis le plus de paliers ; sinon ex æquo.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="g-retour">Retour à « Entre amis »</button></div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
@@ -1956,6 +1975,7 @@
     }
     decalageBac = Date.parse(g.maintenant) - Date.now();
     if (g.membre) BAC.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
+    publierAvatarSiBesoin(g);
     etatSalon = g;
     await suivreMancheBac(g);
     if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
@@ -2102,7 +2122,8 @@
     if (!g.membre) {
       barreBac(false);
       el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
-        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs : ${g.membres.map(x => esc(x.pseudo)).join(", ")}. On joue au petit bac : une lettre, ${BAC.NB_CATEGORIES} catégories, chacun sur son téléphone.</p>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue au petit bac : une lettre, ${BAC.NB_CATEGORIES} catégories, chacun sur son téléphone.</p>
+        <div class="panel" style="margin-top:8px"><h2>Déjà dans le salon</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
           : `<div class="panel"><h2>Rejoindre le salon</h2><form id="bac-form-rejoindre"><label class="small" for="bac-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
             <input class="champ" id="bac-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
@@ -2227,7 +2248,7 @@
     if (m && m.copies) {
       const classes = m.copies.slice().sort((a, b) => b.total - a.total);
       resultats = `<div class="panel"><h2>Manche ${m.numero} · lettre ${m.lettre}</h2>
-        ${classes.length ? `<table class="classement">${classes.map(c => `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${medaille(classes.findIndex(x => x.total === c.total))}</td><td>${esc(c.pseudo)}${c.moi ? " (toi)" : ""}</td><td class="num">+${ptsBac(c.total)}</td></tr>`).join("")}</table>
+        ${classes.length ? `<table class="classement">${classes.map(c => `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${medaille(classes.findIndex(x => x.total === c.total))}</td><td>${htmlNomJoueur(g, c)}</td><td class="num">+${ptsBac(c.total)}</td></tr>`).join("")}</table>
         <details class="bac-detail" id="bac-detail" ${detailBacOuvert ? "open" : ""}><summary>Voir toutes les réponses</summary>${m.categories.map((c, i) => `<div class="bac-vote"><h3>${esc(c.nom)}</h3><ul>${m.copies.map(cp => ligneReponseBac(cp, i, m, false)).join("")}</ul></div>`).join("")}</details>`
           : `<p class="small">Personne n'a joué cette manche.</p>`}</div>`;
     }
@@ -2243,8 +2264,8 @@
           ${g.hote ? `<div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${regl.duree === d ? "on" : ""}" aria-pressed="${regl.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div>`
             : `<p class="small" style="margin:4px 0 0">${regl.duree} secondes, réglées par ${esc(hoteNom)}.</p>`}</details></div>`;
     const joueurs = `<div class="panel"><h2>Joueurs</h2>
-        <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
-        <p class="small" style="margin:8px 0 0">● en ligne dans le salon · ○ absent</p>
+        ${htmlJoueurs(g.membres)}
+        <p class="small" style="margin:10px 0 0">« Connecté » : dans le salon en ce moment.</p>
         ${g.membres.length < g.max_membres ? `<details ${salonOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalon(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bac-partager">Partager l'invitation</button></div>
@@ -2252,10 +2273,10 @@
     el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="bac-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
-      ${resultats}
+      ${resultats || joueurs}
       <div class="panel" id="bac-manche"><h2>Manche ${prochain}</h2>${lancement}</div>
-      ${nb < 2 ? joueurs + themes : themes + joueurs}
-      ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
+      ${resultats ? joueurs : ""}${themes}
+      ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${htmlNomJoueur(g, x)}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
         <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). Un demi-point si un autre joueur a la même, 0 si elle est vide ou refusée. Hors lettre : 0, sauf si les joueurs l'accordent.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
     on("bac-retour", retour);
@@ -2542,7 +2563,7 @@
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
-        <div class="txt"><b>${pseudo ? esc(pseudo) : "Sans pseudo"}</b><small>${avatarActif() ? `Les autres joueurs ${pseudo ? "voient" : "verront"} ton pseudo, pas ton personnage.` : `Les autres joueurs ${pseudo ? "voient" : "verront"} ton pseudo.`}</small></div>
+        <div class="txt"><b>${pseudo ? esc(pseudo) : "Sans pseudo"}</b><small>${avatarActif() ? `Les autres joueurs ${pseudo ? "voient" : "verront"} ton personnage et ton pseudo.` : `Les autres joueurs ${pseudo ? "voient" : "verront"} ton pseudo.`}</small></div>
         ${avatarActif() ? `<button class="pill-niveau" id="amis-modifier" type="button">Modifier</button>` : ""}</div>
       <div class="panel"><h2>Rejoindre une partie</h2><p class="small" style="margin:0 0 10px">Un ami t'a donné un code ? Il marche pour un salon du petit bac comme pour un groupe du Défi. Avec un lien d'invitation, tu arrives directement dans la partie.</p>
         <form id="amis-form"><div class="amis-code">
@@ -3125,6 +3146,49 @@
   const niveauJoueur = () => progression().niveau.n;
   const monAvatar = () => AV.lire(profil(), niveauJoueur());
   const htmlAvatar = (taille, a) => AV.svg(a || monAvatar(), { taille, niveau: niveauJoueur() });
+  // ---------- Personnage vu par les autres joueurs (salons du petit bac, groupes du Défi), depuis le 21/12/2026 ----------
+  // Le navigateur envoie les 11 choix de son personnage (jamais de texte libre) ; la base les recopie dans les salons et les
+  // groupes du joueur, et les renvoie avec le pseudo et la présence de chaque membre (b_etat, g_etat).
+  const personnagesMontres = () => !!AV && ((CFG.avatar || "tous") === "tous" || (CFG.avatar === "demo" && DEMO)); // même pour un visiteur invité
+  const avatarPublic = () => { const a = monAvatar(), r = {}; AV.PARTIES.forEach(p => { r[p] = a[p]; }); return r; };
+  const memeAvatar = (a, b) => AV.PARTIES.every(p => (a || {})[p] === (b || {})[p]);
+  let avatarEnvoi = { cle: "", le: 0, enCours: false };
+  // Appelée à chaque état reçu d'un salon ou d'un groupe dont on est membre : si la base n'a pas (ou plus) le bon personnage,
+  // on le lui envoie. Une base qui n'a pas encore la colonne « avatar » ne renvoie pas cette clé : on n'appelle alors rien.
+  // Le même personnage n'est pas renvoyé pour le même salon avant une minute (15 s après un échec), pour ne jamais insister en boucle.
+  function publierAvatarSiBesoin(g) {
+    if (!avatarActif() || !g || !g.membre || !Array.isArray(g.membres)) return;
+    const moi = g.membres.find(x => x.moi);
+    if (!moi || !("avatar" in moi)) return;
+    const mien = avatarPublic(), cle = g.code + "|" + JSON.stringify(mien);
+    if (memeAvatar(moi.avatar, mien) || avatarEnvoi.enCours) return;
+    if (avatarEnvoi.cle === cle && Date.now() - avatarEnvoi.le < 60000) return;
+    avatarEnvoi = { cle, le: Date.now(), enCours: true };
+    API.rpc("amis_avatar", { p_joueur: joueurDefi(), p_avatar: mien })
+      .catch(() => { avatarEnvoi.le = Date.now() - 45000; })
+      .then(() => { avatarEnvoi.enCours = false; });
+  }
+  // Dessin d'un joueur : son personnage s'il en a envoyé un, sinon l'initiale de son pseudo sur une pastille de couleur.
+  // AV.svg revérifie chaque choix dans le catalogue : une valeur inconnue venue de la base devient le choix par défaut.
+  function htmlAvatarJoueur(x, taille, i) {
+    if (personnagesMontres()) {
+      if (x.moi && avatarActif()) return htmlAvatar(taille);
+      if (x.avatar && typeof x.avatar === "object" && !Array.isArray(x.avatar)) return AV.svg(x.avatar, { taille });
+    }
+    return `<span class="av-initiale c${i % 4}" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * .46)}px" aria-hidden="true" data-i="${esc(Array.from(String(x.pseudo || "?").trim())[0] || "?")}"></span>`;
+  }
+  // Liste des joueurs d'un salon ou d'un groupe : personnage, pseudo, et « Connecté » (la personne a cet écran ouvert en ce moment) ou « Absent ».
+  function htmlJoueurs(membres) {
+    return `<ul class="joueurs">${membres.map((x, i) => `<li class="joueur${x.en_ligne ? "" : " absent"}${x.moi ? " moi" : ""}" data-pseudo="${esc(x.pseudo)}">
+      <span class="joueur-av">${htmlAvatarJoueur(x, 56, i)}<span class="joueur-etat" aria-hidden="true"></span></span>
+      <b class="joueur-nom">${esc(x.pseudo)}</b>
+      <span class="joueur-info">${x.en_ligne ? "Connecté" : "Absent"}${x.hote || x.moi ? `<small>${[x.hote ? "hôte" : "", x.moi ? "toi" : ""].filter(Boolean).join(" · ")}</small>` : ""}</span></li>`).join("")}</ul>`;
+  }
+  // Dans un classement : petit personnage devant le pseudo (retrouvé parmi les membres : les pseudos d'un salon sont tous différents).
+  function htmlNomJoueur(g, x) {
+    const i = g.membres.findIndex(y => y.pseudo === x.pseudo), mb = i >= 0 ? g.membres[i] : {};
+    return `<span class="nom-av">${htmlAvatarJoueur({ pseudo: x.pseudo, moi: x.moi, avatar: mb.avatar }, 26, Math.max(0, i))}<span>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</span></span>`;
+  }
   // Objets du personnage gagnés par une montée de niveau (un niveau peut en sauter un autre).
   function objetsGagnes(g) {
     if (!g || !g.montee || !avatarActif()) return [];

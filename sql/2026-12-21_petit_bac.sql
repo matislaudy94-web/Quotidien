@@ -25,6 +25,8 @@
 -- la lettre (pas les catégories) pour que chaque téléphone anime le tirage et s'arrête au même moment.
 -- Retour arrière : supprimer les fonctions b_* et _bac_*, puis les tables bac_* (aucune autre table n'en dépend).
 -- Reproduit à l'identique par tests/serveur_test.js.
+-- Depuis sql/2026-12-21_personnage_joueurs.sql : bac_membres a une colonne « avatar » et b_etat la renvoie pour chaque membre.
+-- La version en vigueur de b_etat est dans ce second fichier : le réappliquer après celui-ci.
 
 begin;
 
@@ -400,6 +402,7 @@ begin
   return jsonb_build_object('ok', true, 'reglages', jsonb_build_object('themes', v_themes, 'duree', v_duree));
 end $$;
 
+-- Remplacée par sql/2026-12-21_personnage_joueurs.sql (même fonction, plus « avatar » dans chaque membre).
 create or replace function public.b_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.bac_salons; m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24);

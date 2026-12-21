@@ -4,12 +4,17 @@
 -- d'un groupe du Défi ne voyaient que le pseudo et la présence (« en_ligne » : vu sur l'écran du salon ou du groupe
 -- depuis moins de 12 secondes). Ce fichier ajoute le personnage :
 --   1. une colonne « avatar » (jsonb, vide par défaut) dans bac_membres et defi_membres ;
---   2. amis_avatar(p_joueur, p_avatar) : le navigateur y envoie la description de son personnage ; elle est recopiée
+--   2. perso_avatar(p_joueur, p_avatar) : le navigateur y envoie la description de son personnage ; elle est recopiée
 --      dans tous les salons et groupes dont ce joueur est membre. Seul le joueur peut changer la sienne : il faut
 --      son identifiant, que les autres ne reçoivent jamais ;
 --   3. b_etat et g_etat renvoient « avatar » pour chaque membre, à côté de « pseudo » et « en_ligne ». Rien d'autre
 --      ne change dans ces deux fonctions (b_etat remplace celle de sql/2026-12-21_petit_bac.sql ; g_etat celle qui
 --      était dans la base, dont le texte n'était pas dans ce dossier).
+--
+-- Podium de fin de partie du petit bac (même jour) : à points égaux, le plus rapide passe devant.
+--   4. b_repondre ne change « maj_le » (bac_reponses) que si la copie change : c'est l'heure de la dernière réponse écrite ;
+--   5. b_etat renvoie « temps » pour chaque joueur du classement (secondes mises à écrire ses réponses, toutes manches
+--      de la partie) et classe par points, puis par temps. Aucune colonne nouvelle pour cela.
 --
 -- Ce qui est gardé : seulement les 11 choix du catalogue (espèce, peau, coiffure, couleur des cheveux, yeux, bouche,
 -- lunettes, chapeau, costume, tenue, fond), chacun un identifiant court en minuscules. Tout le reste est écarté
@@ -18,18 +23,18 @@
 -- Le serveur ne vérifie pas le niveau du joueur : un objet de niveau (couronne…) peut être envoyé sans l'avoir gagné.
 --
 -- Compatibilité : les fonctions existantes gardent leurs paramètres. Un navigateur resté sur l'ancienne version du
--- jeu ignore la clé « avatar » ; la nouvelle version, devant une base sans ce fichier, n'appelle pas amis_avatar
+-- jeu ignore la clé « avatar » ; la nouvelle version, devant une base sans ce fichier, n'appelle pas perso_avatar
 -- (elle attend de voir la clé « avatar » dans b_etat / g_etat) et montre l'initiale du pseudo à la place.
 -- À appliquer après sql/2026-12-21_petit_bac.sql.
--- Retour arrière : réappliquer b_etat de sql/2026-12-21_petit_bac.sql, retirer « 'avatar', x.avatar » de g_etat,
--- supprimer amis_avatar et _avatar_propre, puis les deux colonnes « avatar ».
+-- Retour arrière : réappliquer b_etat et b_repondre de sql/2026-12-21_petit_bac.sql, retirer « 'avatar', x.avatar » de g_etat,
+-- supprimer perso_avatar et _avatar_propre, puis les deux colonnes « avatar ».
 -- Reproduit à l'identique par tests/serveur_test.js.
 
 begin;
 
 alter table public.bac_membres add column if not exists avatar jsonb;
 alter table public.defi_membres add column if not exists avatar jsonb;
--- amis_avatar cherche les lignes d'un joueur sans connaître ses salons.
+-- perso_avatar cherche les lignes d'un joueur sans connaître ses salons.
 create index if not exists bac_membres_joueur on public.bac_membres (joueur);
 create index if not exists defi_membres_joueur on public.defi_membres (joueur);
 
@@ -43,7 +48,7 @@ language sql immutable set search_path to '' as $$
         and e.v ~ '^[a-z0-9_-]{1,24}$') end
 $$;
 
-create or replace function public.amis_avatar(p_joueur text, p_avatar jsonb) returns jsonb
+create or replace function public.perso_avatar(p_joueur text, p_avatar jsonb) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare v_j text := left(coalesce(p_joueur, ''), 24); v_a jsonb := public._avatar_propre(p_avatar); v_salons int; v_groupes int;
 begin
@@ -56,22 +61,66 @@ begin
   return jsonb_build_object('ok', true, 'salons', v_salons, 'groupes', v_groupes);
 end $$;
 
--- b_etat : identique à sql/2026-12-21_petit_bac.sql, plus « avatar » dans chaque membre.
+-- ---------- Petit bac : le temps de chaque joueur, pour départager les égalités au podium ----------
+-- b_repondre : identique à sql/2026-12-21_petit_bac.sql, sauf « maj_le », qui ne bouge plus quand la copie renvoyée est
+-- la même (chaque téléphone renvoie sa copie à la fin de la manche : sans cela tout le monde aurait le même temps).
+create or replace function public.b_repondre(p_code text, p_joueur text, p_numero int, p_reponses jsonb, p_stop boolean) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24); v_phase text; v_nb int; v_rep jsonb; v_stop boolean := false;
+begin
+  select * into m from public.bac_manches where salon = upper(btrim(coalesce(p_code, ''))) and numero = p_numero for update;
+  if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
+  select * into v_moi from public.bac_membres where salon = m.salon and joueur = v_j;
+  if not found then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
+  if v_moi.rejoint_le > m.lancee_le then return jsonb_build_object('ok', false, 'raison', 'arrive_apres'); end if;
+  v_phase := public._bac_phase(m.id);
+  if v_phase = 'compte_a_rebours' then return jsonb_build_object('ok', false, 'raison', 'pas_encore'); end if;
+  if v_phase not in ('jeu', 'collecte') then return jsonb_build_object('ok', false, 'raison', 'trop_tard'); end if;
+  v_nb := jsonb_array_length(m.categories);
+  select coalesce(jsonb_agg(left(btrim(regexp_replace(coalesce(case when jsonb_typeof(p_reponses) = 'array' then p_reponses ->> g.i end, ''), '[[:cntrl:]<>]', '', 'g')), 40) order by g.i), '[]'::jsonb)
+    into v_rep from generate_series(0, v_nb - 1) as g(i);
+  -- maj_le = dernière MODIFICATION de la copie : un renvoi identique (l'envoi final de la collecte) ne la change pas.
+  insert into public.bac_reponses as br (manche, joueur, reponses) values (m.id, v_j, v_rep)
+  on conflict (manche, joueur) do update set reponses = excluded.reponses,
+    maj_le = case when br.reponses is distinct from excluded.reponses then now() else br.maj_le end;
+  if coalesce(p_stop, false) and v_phase = 'jeu' and m.stop_par is null
+     and not exists (select 1 from jsonb_array_elements_text(v_rep) x where not public._bac_commence(x, m.lettre)) then
+    update public.bac_manches set stop_par = v_j, fin_le = least(fin_le, now() + interval '3 seconds') where id = m.id returning * into m;
+    v_stop := true;
+  end if;
+  return jsonb_build_object('ok', true, 'stop', v_stop, 'fin_le', m.fin_le);
+end $$;
+
+-- b_etat : identique à sql/2026-12-21_petit_bac.sql, plus « avatar » dans chaque membre et « temps » dans le classement.
 create or replace function public.b_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.bac_salons; m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24);
-  v_phase text; v_manche jsonb := null; v_participe boolean; v_copies jsonb;
+  v_phase text; v_manche jsonb := null; v_participe boolean; v_copies jsonb; v_debut int := 1; v_nb int := 0; v_suite boolean := false;
 begin
   select * into s from public.bac_salons where code = upper(btrim(coalesce(p_code, '')));
   if not found then return jsonb_build_object('existe', false); end if;
   update public.bac_membres set vu_le = now() where salon = s.code and joueur = v_j returning * into v_moi;
+  if s.partie is not null then v_debut := (s.partie ->> 'debut')::int; v_nb := (s.partie ->> 'nb')::int; end if;
   select * into m from public.bac_manches where salon = s.code order by numero desc limit 1;
   if m.id is not null then
     v_phase := public._bac_phase(m.id);
-    if v_phase = 'a_clore' or (v_phase = 'vote' and public._bac_vote_fini(m.id)) then
+    if v_phase = 'a_clore' then
       perform public._bac_cloturer(m.id);
       select * into m from public.bac_manches where id = m.id;
       v_phase := 'terminee';
+    end if;
+    -- La partie continue : la manche suivante part toute seule 30 secondes après les résultats, dès que 2 joueurs sont
+    -- en ligne. Au bout de 10 minutes sans manche, la partie est abandonnée (elle est rendue comme « finie »).
+    v_suite := v_phase = 'terminee' and s.partie is not null and m.numero >= v_debut and m.numero < v_debut + v_nb - 1
+      and m.close_le > now() - interval '10 minutes';
+    if v_suite and v_moi.joueur is not null and now() >= m.close_le + interval '30 seconds'
+       and (select count(*) from public.bac_membres where salon = s.code and vu_le > now() - interval '12 seconds') >= 2 then
+      perform 1 from public.bac_salons where code = s.code for update;
+      if not exists (select 1 from public.bac_manches where salon = s.code and numero > m.numero) then
+        perform public._bac_nouvelle_manche(s.code, s.partie -> 'categories', s.partie ->> 'lettres', (s.partie ->> 'duree')::int);
+      end if;
+      select * into m from public.bac_manches where salon = s.code order by numero desc limit 1;
+      v_phase := public._bac_phase(m.id); v_suite := false;
     end if;
     v_participe := v_moi.joueur is not null and v_moi.rejoint_le <= m.lancee_le;
     v_manche := jsonb_build_object('numero', m.numero, 'phase', v_phase, 'demarre_le', m.demarre_le, 'fin_le', m.fin_le, 'duree_s', m.duree_s,
@@ -82,56 +131,48 @@ begin
         'mes_reponses', (select reponses from public.bac_reponses where manche = m.id and joueur = v_j),
         'copies_rendues', (select count(*)::int from public.bac_reponses where manche = m.id));
     end if;
-    if v_phase = 'vote' then
-      -- Notation anonyme : qui a fini de noter, ma propre copie, et les réponses des autres sans leur auteur.
-      v_manche := v_manche || jsonb_build_object(
-        'votants', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', mb.pseudo, 'moi', mb.joueur = v_j, 'pret', r.pret) order by mb.rejoint_le, mb.pseudo), '[]'::jsonb)
-          from public.bac_reponses r join public.bac_membres mb on mb.salon = s.code and mb.joueur = r.joueur where r.manche = m.id),
-        'ma_copie', case when exists (select 1 from public.bac_reponses r where r.manche = m.id and r.joueur = v_j) then
-          (select jsonb_build_object('total', trim_scale(sum(c.points)), 'reponses', jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus,
-              'refuse', c.refuse, 'doublon', c.doublon, 'points', c.points) order by c.cat))
-           from public._bac_copies(m.id) c where c.joueur = v_j) end,
-        'a_noter', (select coalesce(jsonb_agg(x.liste order by x.cat), '[]'::jsonb) from (
-          select g.i as cat, coalesce((
-            select jsonb_agg(jsonb_build_object('jeton', public._bac_jeton(m.id, c.joueur, c.cat), 'texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
-                'doublon', c.doublon, 'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), case when c.auto = 'ok' then 1 else 0 end))
-              order by public._bac_jeton(m.id, c.joueur, c.cat))
-            from public._bac_copies(m.id) c where c.cat = g.i and c.joueur <> v_j and c.auto <> 'vide'), '[]'::jsonb) as liste
-          from generate_series(0, jsonb_array_length(m.categories) - 1) as g(i)) x),
-        'vote_fin_le', m.fin_le + interval '3 seconds' + interval '5 minutes');
-    end if;
     if v_phase = 'terminee' then
-      select coalesce(jsonb_agg(jsonb_build_object('pseudo', mb.pseudo, 'moi', mb.joueur = v_j, 'pret', r.pret, 'total', x.total,
+      -- Résultats : toutes les copies, avec les noms. « touche » : j'ai touché cette réponse (contestée ou accordée).
+      select coalesce(jsonb_agg(jsonb_build_object('pseudo', mb.pseudo, 'moi', mb.joueur = v_j, 'total', x.total,
           'reponses', x.reponses) order by mb.rejoint_le, mb.pseudo), '[]'::jsonb)
         into v_copies
       from public.bac_reponses r
       join public.bac_membres mb on mb.salon = s.code and mb.joueur = r.joueur
       join lateral (
         select trim_scale(sum(c.points)) as total, jsonb_agg(jsonb_build_object('texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
-            'doublon', c.doublon, 'points', c.points) order by c.cat) as reponses
+            'doublon', c.doublon, 'points', c.points, 'jeton', public._bac_jeton(m.id, c.joueur, c.cat),
+            'touche', exists (select 1 from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat)) order by c.cat) as reponses
         from public._bac_copies(m.id) c where c.joueur = r.joueur) x on true
       where r.manche = m.id;
-      v_manche := v_manche || jsonb_build_object('copies', v_copies, 'vote_fin_le', m.fin_le + interval '3 seconds' + interval '5 minutes');
+      v_manche := v_manche || jsonb_build_object('copies', v_copies,
+        'contestable', m.close_le > now() - interval '10 minutes' and exists (select 1 from public.bac_reponses where manche = m.id and joueur = v_j),
+        'suite_le', case when v_suite then m.close_le + interval '30 seconds' end);
     end if;
   end if;
   return jsonb_build_object('existe', true, 'code', s.code, 'nom', s.nom, 'ouvert', s.expire_le > now(), 'max_membres', s.max_membres,
     'maintenant', now(), 'membre', v_moi.joueur is not null, 'hote', s.hote = v_j,
-    'reglages', jsonb_build_object('themes', s.themes, 'duree', s.duree_s),
+    'reglages', jsonb_build_object('themes', s.themes, 'duree', s.duree_s, 'manches', s.nb_manches),
+    'partie', case when s.partie is null or m.id is null or m.numero < v_debut then null else jsonb_build_object('nb', v_nb, 'manche', m.numero - v_debut + 1,
+      'finie', v_phase = 'terminee' and not v_suite) end,
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', pseudo, 'hote', joueur = s.hote, 'moi', joueur = v_j,
         'en_ligne', vu_le > now() - interval '12 seconds', 'avatar', avatar) order by rejoint_le, pseudo), '[]'::jsonb) from public.bac_membres where salon = s.code),
     'manche', v_manche,
-    'manches_jouees', (select count(*)::int from public.bac_manches where salon = s.code and close_le is not null),
+    'manches_jouees', (select count(*)::int from public.bac_manches where salon = s.code and close_le is not null and numero >= v_debut),
     'lettres_jouees', coalesce((select string_agg(lettre, '' order by numero) from public.bac_manches where salon = s.code), ''),
-    'categories_jouees', coalesce((select jsonb_agg(distinct e.v ->> 'id') from public.bac_manches mm cross join lateral jsonb_array_elements(mm.categories) as e(v) where mm.salon = s.code), '[]'::jsonb),
-    'general', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', g.pseudo, 'moi', g.moi, 'points', g.points, 'manches', g.manches, 'victoires', g.victoires)
-        order by g.points desc, g.victoires desc, g.pseudo), '[]'::jsonb)
+    -- Classement de la partie. « temps » : secondes mises à écrire ses réponses, de l'apparition de la lettre à la dernière
+    -- modification de sa copie (au plus la durée de la manche), toutes manches comprises. À points égaux, le plus rapide
+    -- passe devant ; un joueur qui n'a joué aucune manche reste derrière.
+    'general', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', g.pseudo, 'moi', g.moi, 'points', g.points, 'manches', g.manches, 'victoires', g.victoires, 'temps', g.temps)
+        order by g.points desc, (g.manches = 0), g.temps, g.victoires desc, g.pseudo), '[]'::jsonb)
       from (select mb.pseudo, mb.joueur = v_j as moi, trim_scale(coalesce(sum(t.total), 0)) as points, count(t.total)::int as manches,
-              (count(*) filter (where t.total > 0 and t.total = t.max_total))::int as victoires
+              (count(*) filter (where t.total > 0 and t.total = t.max_total))::int as victoires,
+              round(coalesce(sum(t.secondes), 0)::numeric, 1) as temps
             from public.bac_membres mb
             left join lateral (
-              select r.total, (select max(r2.total) from public.bac_reponses r2 where r2.manche = r.manche) as max_total
+              select r.total, (select max(r2.total) from public.bac_reponses r2 where r2.manche = r.manche) as max_total,
+                greatest(0, least(extract(epoch from (r.maj_le - mm.demarre_le)), extract(epoch from (mm.fin_le - mm.demarre_le)))) as secondes
               from public.bac_reponses r join public.bac_manches mm on mm.id = r.manche
-              where mm.salon = s.code and mm.close_le is not null and r.joueur = mb.joueur) t on true
+              where mm.salon = s.code and mm.close_le is not null and mm.numero >= v_debut and r.joueur = mb.joueur) t on true
             where mb.salon = s.code group by mb.pseudo, mb.joueur) g));
 end $$;
 
@@ -169,10 +210,10 @@ begin
     'manches_jouees', (select count(*) from public.defi_manches where groupe = g.code and public._g_statut(id) = 'terminee'));
 end $$;
 
--- ---------- Droits : amis_avatar est appelable avec la clé publique, _avatar_propre ne l'est pas ----------
+-- ---------- Droits : perso_avatar est appelable avec la clé publique, _avatar_propre ne l'est pas ----------
 -- (b_etat et g_etat gardent les droits qu'elles avaient : « create or replace » ne les change pas.)
 revoke all on function public._avatar_propre(jsonb) from public, anon, authenticated;
-revoke all on function public.amis_avatar(text, jsonb) from public, authenticated;
-grant execute on function public.amis_avatar(text, jsonb) to anon;
+revoke all on function public.perso_avatar(text, jsonb) from public, authenticated;
+grant execute on function public.perso_avatar(text, jsonb) to anon;
 
 commit;

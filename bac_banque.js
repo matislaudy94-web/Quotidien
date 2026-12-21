@@ -3,6 +3,38 @@
 window.QUOTIDIEN_BAC = {
  "version": 1,
  "lettres": "ABCDEFGHIJLMNOPRSTV",
+ "defaut": [
+  "prenom",
+  "animal",
+  "metier",
+  "pays",
+  "ville"
+ ],
+ "vedettes": [
+  "prenom",
+  "animal",
+  "metier",
+  "pays",
+  "ville",
+  "capitale",
+  "objet",
+  "fruit_legume",
+  "couleur",
+  "vetement",
+  "corps",
+  "transport",
+  "marque",
+  "film",
+  "serie",
+  "chanteur",
+  "chanson",
+  "sport",
+  "sportif",
+  "plat",
+  "boisson",
+  "celebrite_fr",
+  "qualite_defaut"
+ ],
  "familles": [
   {
    "id": "debut",
@@ -305,6 +337,11 @@ window.QUOTIDIEN_BAC = {
  ],
  "categories": [
   {
+   "id": "prenom",
+   "nom": "Prénom",
+   "theme": "classique"
+  },
+  {
    "id": "prenom_f",
    "nom": "Prénom féminin",
    "theme": "classique"
@@ -336,13 +373,19 @@ window.QUOTIDIEN_BAC = {
    "theme": "classique"
   },
   {
-   "id": "ville_france",
-   "nom": "Ville de France",
+   "id": "ville",
+   "nom": "Ville",
    "theme": "classique"
   },
   {
-   "id": "objet_maison",
-   "nom": "Objet de la maison",
+   "id": "capitale",
+   "nom": "Capitale",
+   "theme": "classique",
+   "sauf": "EFGI"
+  },
+  {
+   "id": "objet",
+   "nom": "Objet",
    "theme": "classique"
   },
   {
@@ -561,12 +604,6 @@ window.QUOTIDIEN_BAC = {
    "theme": "choses"
   },
   {
-   "id": "capitale",
-   "nom": "Capitale d'un pays",
-   "theme": "geo_monde",
-   "sauf": "EFGI"
-  },
-  {
    "id": "ville_monde",
    "nom": "Ville du monde (hors de France)",
    "theme": "geo_monde"
@@ -652,6 +689,11 @@ window.QUOTIDIEN_BAC = {
    "nom": "Paysage ou lieu naturel",
    "theme": "atlas",
    "sauf": "AEHN"
+  },
+  {
+   "id": "ville_france",
+   "nom": "Ville de France",
+   "theme": "france"
   },
   {
    "id": "departement",
@@ -1785,6 +1827,11 @@ window.QUOTIDIEN_BAC = {
    "nom": "Phénomène naturel ou météo",
    "theme": "nature",
    "sauf": "HJL"
+  },
+  {
+   "id": "objet_maison",
+   "nom": "Objet de la maison",
+   "theme": "maison"
   },
   {
    "id": "salle_de_bain",

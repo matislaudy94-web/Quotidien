@@ -1,10 +1,12 @@
 // Mini-jeu « Petit bac » : moteur (lecture d'une réponse, tirage d'une manche, mémoire locale). Aucune XP, aucun lien
 // avec la grille du jour. La banque (bac.json → bac_banque.js) ne contient que des catégories : il n'y a pas de liste de
-// bonnes réponses, ce sont les joueurs qui valident les réponses entre eux. Les points sont calculés par le serveur
+// bonnes réponses : les points sont automatiques (2 seul, 1 en double) et les joueurs peuvent contester une réponse. Les points sont calculés par le serveur
 // (fonctions b_*, voir README) ; ce fichier applique les mêmes règles de lecture pour l'aide à la saisie et le solo.
 (function () {
   const BANQUE = window.QUOTIDIEN_BAC || { version: 0, lettres: "", themes: [], categories: [] };
   const NB_CATEGORIES = 5, DUREES = [60, 90, 120], DUREE_DEFAUT = 90, MAX_REPONSE = 40, LETTRES_MIN = 4;
+  // À plusieurs : de 3 à 8 colonnes choisies par les joueurs, les mêmes à chaque manche ; 3, 5, 7 ou 10 manches par partie.
+  const MIN_COLONNES = 3, MAX_COLONNES = 8, MANCHES = [3, 5, 7, 10], MANCHES_DEFAUT = 5;
 
   // Lecture d'une réponse : minuscules, sans accents, tout signe remplacé par une espace. Même table que le serveur
   // (fonction SQL _bac_norme) : toute modification doit être faite des deux côtés.
@@ -17,7 +19,7 @@
   // Un article en tête ne compte pas : « Le Havre » vaut pour H (et aussi pour L).
   const ARTICLE = /^(?:le|la|les|l|un|une|des|du|de|d|the) /;
   function sansArticle(n) { const s = n.replace(ARTICLE, ""); return s || n; }
-  // Clé de comparaison : deux réponses de même clé sont « la même réponse » (un demi-point chacune, quelles que soient les notes).
+  // Clé de comparaison : deux réponses de même clé sont « la même réponse » (1 point chacune au lieu de 2).
   function cle(t) { return sansArticle(norme(t)).replace(/ /g, ""); }
   function commence(t, lettre) {
     const n = norme(t), l = String(lettre || "").toLowerCase();
@@ -50,6 +52,21 @@
       if (lettres.length >= LETTRES_MIN) break;
     }
     return { categories: meilleur.choisies.map(c => ({ id: c.id, nom: c.nom })), lettres: meilleur.lettres.join("") };
+  }
+  // Colonnes d'une partie à plusieurs : celles que les joueurs ont cochées (identifiants de catégories, dans l'ordre où
+  // elles ont été cochées, 8 au plus) ; si rien de valable n'est coché, les colonnes par défaut de la banque.
+  function colonnes(ids) {
+    const trouver = (liste) => (liste || []).map(id => BANQUE.categories.find(c => c.id === id)).filter(Boolean).filter((c, i, t) => t.indexOf(c) === i).slice(0, MAX_COLONNES);
+    const choisies = trouver(ids);
+    return choisies.length ? choisies : trouver(BANQUE.defaut);
+  }
+  // Lettres jouables avec ces colonnes : celles qu'aucune colonne n'écarte (« sauf »). S'il en reste moins de 4, on ajoute
+  // les lettres écartées par le moins de colonnes, pour que la partie ait toujours de quoi tourner.
+  function lettresPour(cats) {
+    const tout = BANQUE.lettres.split(""), manque = (l) => cats.filter(c => (c.sauf || "").includes(l)).length;
+    let ok = tout.filter(l => manque(l) === 0);
+    for (let n = 1; ok.length < LETTRES_MIN && n <= cats.length; n++) ok = tout.filter(l => manque(l) <= n);
+    return ok.join("");
   }
   // Tour de lettres : les lettres tombées depuis la dernière fois qu'une lettre est revenue. Une lettre ne revient que
   // lorsque toutes les lettres possibles sont passées ; à ce moment un nouveau tour commence avec elle.
@@ -99,6 +116,7 @@
     return { record, etat: e };
   }
 
-  window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, norme, cle, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres,
+  window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, MIN_COLONNES, MAX_COLONNES, MANCHES, MANCHES_DEFAUT,
+    norme, cle, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres, colonnes, lettresPour,
     lire, memoriserSalon, oublierSalon, noterLettreSolo, enregistrerSolo };
 })();

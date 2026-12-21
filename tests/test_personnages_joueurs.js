@@ -59,12 +59,12 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const avA = await habiller(pa, A, { espece: "chat", coiffure: "boucles", cheveux: "roux", yeux: "rieurs", bouche: "rire", costume: "pirate", chapeau: "tricorne", lunettes: "cache" });
     ok(avA.espece === "chat" && avA.costume === "pirate" && avA.chapeau === "tricorne", "personnage d'Alice : chat pirate (" + choix(avA) + ")");
     const d0 = await db();
-    ok(d0.compteurs.amis_avatar === 0, "hors d'un salon, rien n'est envoyé (aucun appel à amis_avatar)");
+    ok(d0.compteurs.perso_avatar === 0, "hors d'un salon, rien n'est envoyé (aucun appel à perso_avatar)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-moi");
     ok(/personnage et ton pseudo/.test(await pa.locator("#amis-moi").innerText()), "onglet Amis : « Les autres joueurs verront ton personnage et ton pseudo »");
     await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
     await pa.fill("#bac-champ-pseudo", "Alice"); await pa.fill("#bac-champ-nom", "Les cousins"); await pa.click("#bac-form-salon button[type=submit]"); await pa.waitForSelector("#bac-code");
-    const CODE = (await pa.locator("#bac-code").innerText()).trim();
+    const CODE = (await pa.locator("#bac-code").textContent()).trim();
     await pa.waitForSelector(".joueurs .joueur");
     const tA = await tuile(pa, "Alice");
     ok(tA && sansId(tA.dessin) === await dessinDe(pa, avA, 56), "Alice voit son personnage dans la liste des joueurs (56 px)");
@@ -73,7 +73,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(mA && choix(mA.avatar) === choix(avA), "la base a reçu les 11 choix du personnage d'Alice");
     ok(mA && Object.keys(mA.avatar).length === 11 && !("choisi" in mA.avatar) && !("v" in mA.avatar), "et rien d'autre (11 clés, pas de pseudo ni de réglage interne)");
     await pa.waitForTimeout(6000); // deux actualisations du salon plus tard
-    ok((await db()).compteurs.amis_avatar === 1, "un seul envoi : le personnage n'est pas renvoyé à chaque actualisation");
+    ok((await db()).compteurs.perso_avatar === 1, "un seul envoi : le personnage n'est pas renvoyé à chaque actualisation");
 
     console.log("2. Bob rejoint avec le code : chacun voit le personnage, le pseudo et la présence de l'autre");
     const { page: pb } = await nouveau();
@@ -110,7 +110,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(!!revenu && revenu.info === "Connecté", "Bob rouvre le salon : « Connecté » de nouveau");
 
     console.log("4. Bob change de personnage dans l'éditeur : Alice voit le nouveau");
-    const envoisAvant = (await db()).compteurs.amis_avatar;
+    const envoisAvant = (await db()).compteurs.perso_avatar;
     await pb.click("#btn-profil"); await pb.waitForSelector("#btn-avatar-prog"); await pb.click("#btn-avatar-prog"); await pb.waitForSelector("#dlg-avatar[open]");
     await pb.click('.av-opt[data-partie="espece"][data-id="renard"]'); await pb.click("#av-enregistrer"); await pb.waitForSelector("#dlg-avatar:not([open])", { state: "attached" });
     const avB2 = Object.assign({}, avB, { espece: "renard" });
@@ -118,7 +118,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const attenduB2 = await dessinDe(pa, avB2, 56);
     ok(attenduB2 !== attenduB && !!await attendre(async () => { const t = await tuile(pa, "Bob"); return t && t.dessin && sansId(t.dessin) === attenduB2; }), "Alice voit Bob en renard, sans rien faire");
     const d4 = await db();
-    ok(d4.bac_membres.find(x => x.pseudo === "Bob").avatar.espece === "renard" && d4.compteurs.amis_avatar === envoisAvant + 1, "un envoi de plus, pas davantage");
+    ok(d4.bac_membres.find(x => x.pseudo === "Bob").avatar.espece === "renard" && d4.compteurs.perso_avatar === envoisAvant + 1, "un envoi de plus, pas davantage");
 
     console.log("5. Groupe du Défi : mêmes personnages, même présence");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-defi-groupe-btn");
@@ -147,28 +147,28 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     console.log("7. Un invité non participant (sans personnage) : il voit les autres, on voit son initiale");
     const { page: pv } = await nouveau();
     await pv.goto(`${BASE}/?bac=${CODE}`); await pv.waitForSelector("#bac-form-rejoindre");
-    const envois7 = (await db()).compteurs.amis_avatar;
+    const envois7 = (await db()).compteurs.perso_avatar;
     await pv.fill("#bac-form-rejoindre input", "Zoé"); await pv.click("#bac-form-rejoindre button[type=submit]"); await pv.waitForSelector("#bac-code");
     const vA = await attendre(async () => { const t = await tuile(pv, "Alice"); return t && t.dessin ? t : null; });
     ok(!!vA && sansId(vA.dessin) === await dessinDe(pv, avA, 56), "l'invitée voit le personnage d'Alice");
     const tZ = await attendre(async () => tuile(pc, "Zoé"));
     ok(tZ && tZ.dessin === null && tZ.initiale === "Z" && tZ.info === "Connecté", "les autres voient l'invitée avec l'initiale « Z » sur une pastille, « Connecté »");
     await pv.waitForTimeout(3000);
-    ok((await db()).compteurs.amis_avatar === envois7, "l'invitée n'envoie aucun personnage");
+    ok((await db()).compteurs.perso_avatar === envois7, "l'invitée n'envoie aucun personnage");
 
     console.log("8. Nettoyage côté base : seuls les choix du catalogue sont gardés");
     const idB = (await db()).bac_membres.find(x => x.pseudo === "Bob").joueur;
-    const r1 = await rpc("amis_avatar", { p_joueur: idB, p_avatar: { espece: "chat", tuile: "<img src=x onerror=alert(1)>", fond: "A B", pseudo: "Texte libre", coiffure: { x: 1 }, yeux: "x".repeat(25), bouche: null } });
+    const r1 = await rpc("perso_avatar", { p_joueur: idB, p_avatar: { espece: "chat", tuile: "<img src=x onerror=alert(1)>", fond: "A B", pseudo: "Texte libre", coiffure: { x: 1 }, yeux: "x".repeat(25), bouche: null } });
     const stocke = (await db()).bac_membres.find(x => x.pseudo === "Bob").avatar;
     ok(r1.ok && JSON.stringify(stocke) === '{"espece":"chat"}', "balise, majuscules, texte libre, objet, valeur trop longue : écartés ; reste " + JSON.stringify(stocke));
-    const refus = [await rpc("amis_avatar", { p_joueur: idB, p_avatar: ["chat"] }), await rpc("amis_avatar", { p_joueur: idB, p_avatar: "chat" }), await rpc("amis_avatar", { p_joueur: idB, p_avatar: { x: "y" } }), await rpc("amis_avatar", { p_joueur: idB, p_avatar: { espece: "chat", x: "a".repeat(2000) } })];
+    const refus = [await rpc("perso_avatar", { p_joueur: idB, p_avatar: ["chat"] }), await rpc("perso_avatar", { p_joueur: idB, p_avatar: "chat" }), await rpc("perso_avatar", { p_joueur: idB, p_avatar: { x: "y" } }), await rpc("perso_avatar", { p_joueur: idB, p_avatar: { espece: "chat", x: "a".repeat(2000) } })];
     ok(refus.every(r => r.ok === false && r.raison === "avatar"), "liste, texte, aucune clé connue, description trop longue : refusés");
-    ok((await rpc("amis_avatar", { p_joueur: "abc", p_avatar: { espece: "chat" } })).raison === "joueur" && (await rpc("amis_avatar", { p_joueur: "inconnu-123456", p_avatar: { espece: "chat" } })).salons === 0, "identifiant trop court refusé ; identifiant inconnu : aucune ligne touchée");
+    ok((await rpc("perso_avatar", { p_joueur: "abc", p_avatar: { espece: "chat" } })).raison === "joueur" && (await rpc("perso_avatar", { p_joueur: "inconnu-123456", p_avatar: { espece: "chat" } })).salons === 0, "identifiant trop court refusé ; identifiant inconnu : aucune ligne touchée");
     // Bob a toujours le groupe ouvert et la base n'a plus son vrai personnage. Son navigateur ne renvoie pas le même
     // personnage au même groupe avant une minute (garde-fou contre un envoi en boucle) ; il le remet à la prochaine ouverture.
-    const envois8 = (await db()).compteurs.amis_avatar;
+    const envois8 = (await db()).compteurs.perso_avatar;
     await pb.waitForTimeout(6000);
-    ok((await db()).compteurs.amis_avatar === envois8, "pas d'envoi en boucle : le même personnage n'est pas renvoyé au même groupe dans la minute");
+    ok((await db()).compteurs.perso_avatar === envois8, "pas d'envoi en boucle : le même personnage n'est pas renvoyé au même groupe dans la minute");
     await pb.goto(`${BASE}/?p=${B}&groupe=${CODEG}`); await pb.waitForSelector("#g-code");
     const remis = await attendre(async () => { const m = (await db()).membres.find(x => x.groupe === CODEG && x.pseudo === "Bob"); return m && m.avatar && m.avatar.espece === "renard"; }, 10000);
     ok(!!remis, "à la prochaine ouverture du groupe, le navigateur de Bob remet son vrai personnage dans la base");
@@ -188,8 +188,8 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("10. iPhone SE, salon complet (6 joueurs, pseudos de 16 caractères)");
     const s6 = await rpc("b_creer", { p_joueur: "joueur-se-000001", p_pseudo: "Maximilien-Alexa", p_nom: "Grand salon" });
-    await rpc("amis_avatar", { p_joueur: "joueur-se-000001", p_avatar: { espece: "ours", costume: "magicien" } });
-    for (let i = 2; i <= 6; i++) { const j = "joueur-se-00000" + i; await rpc("b_rejoindre", { p_code: s6.code, p_joueur: j, p_pseudo: ["", "", "Élisabeth-Marie1", "WWWWWWWWWWWWWWWW", "Léo", "Anne-Charlotte12", "Ça"][i] }); if (i % 2) await rpc("amis_avatar", { p_joueur: j, p_avatar: { espece: ["chat", "robot", "renard"][i % 3], chapeau: "tricorne" } }); }
+    await rpc("perso_avatar", { p_joueur: "joueur-se-000001", p_avatar: { espece: "ours", costume: "magicien" } });
+    for (let i = 2; i <= 6; i++) { const j = "joueur-se-00000" + i; await rpc("b_rejoindre", { p_code: s6.code, p_joueur: j, p_pseudo: ["", "", "Élisabeth-Marie1", "WWWWWWWWWWWWWWWW", "Léo", "Anne-Charlotte12", "Ça"][i] }); if (i % 2) await rpc("perso_avatar", { p_joueur: j, p_avatar: { espece: ["chat", "robot", "renard"][i % 3], chapeau: "tricorne" } }); }
     const { page: ps } = await nouveau(devices["iPhone SE"]);
     await ps.goto(`${BASE}/?p=${C}&bac=${s6.code}`); await ps.waitForSelector(".joueurs .joueur");
     ok(await ps.locator("#ecran-bac .joueurs .joueur").count() === 6 && await sansDebord(ps), "6 joueurs affichés, pas de débordement horizontal (320 px)");
@@ -201,14 +201,14 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("11. Base sans la colonne « avatar » (avant le fichier SQL) : le jeu marche comme avant");
     await fetch(BASE + "/__test/base_sans_avatar?oui=1");
-    const envois11 = (await db()).compteurs.amis_avatar;
+    const envois11 = (await db()).compteurs.perso_avatar;
     await pc.goto(`${BASE}/?p=${C}&bac=${CODE}`); await pc.waitForSelector("#bac-form-rejoindre");
     await pc.fill("#bac-form-rejoindre input", "Chloé"); await pc.click("#bac-form-rejoindre button[type=submit]"); await pc.waitForSelector("#bac-code");
     await pc.waitForTimeout(6000);
     const tC = await tuile(pc, "Chloé"), tAc = await tuile(pc, "Alice");
     ok(tC && sansId(tC.dessin) === await dessinDe(pc, avC, 56) && tC.info === "Connecté toi", "Chloé rejoint le salon et se voit avec son personnage");
     ok(tAc && tAc.dessin === null && tAc.initiale === "A", "les autres joueurs : initiale du pseudo, en attendant");
-    ok((await db()).compteurs.amis_avatar === envois11, "aucun appel à amis_avatar tant que la base n'a pas la colonne");
+    ok((await db()).compteurs.perso_avatar === envois11, "aucun appel à perso_avatar tant que la base n'a pas la colonne");
     await fetch(BASE + "/__test/base_sans_avatar?oui=0");
     const apres = await attendre(async () => { const m = (await db()).bac_membres.find(x => x.salon === CODE && x.pseudo === "Chloé"); return m && m.avatar && m.avatar.espece === "robot"; }, 10000);
     ok(!!apres, "dès que la base a la colonne, le personnage de Chloé part tout seul");
@@ -216,11 +216,11 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     console.log("12. Interrupteur avatar: \"aucun\" : pas de personnage, initiales pour tout le monde, rien d'envoyé");
     const off = await nouveau();
     await off.page.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",avatar:"aucun"};` }));
-    const envois12 = (await db()).compteurs.amis_avatar;
+    const envois12 = (await db()).compteurs.perso_avatar;
     await off.page.goto(`${BASE}/?p=${C}&bac=${CODE}`); await off.page.waitForSelector(".joueurs .joueur");
     await off.page.waitForTimeout(3000);
     ok(await off.page.locator("#ecran-bac .joueurs .avatar-svg").count() === 0 && await off.page.locator("#ecran-bac .joueurs .av-initiale").count() === await off.page.locator("#ecran-bac .joueurs .joueur").count(), "liste des joueurs : initiales seulement, présence toujours affichée");
-    ok((await db()).compteurs.amis_avatar === envois12, "aucun personnage envoyé");
+    ok((await db()).compteurs.perso_avatar === envois12, "aucun personnage envoyé");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript ni requête en échec " + erreurs.join(" | "));
   } catch (e) { console.log("  ÉCHEC scénario interrompu : " + (e && e.stack || e)); echecs++; }

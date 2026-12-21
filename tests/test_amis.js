@@ -81,7 +81,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
     ok(await ongletAllume(pa) === "amis" && await pa.inputValue("#bac-champ-pseudo") === "Matis", "« Créer un salon » ouvre le formulaire du petit bac, pseudo déjà rempli, onglet Amis allumé");
     await pa.fill("#bac-champ-nom", "Les cousins"); await pa.click("#bac-form-salon button[type=submit]"); await pa.waitForSelector("#bac-code");
-    const codeSalon = (await pa.locator("#bac-code").innerText()).trim();
+    const codeSalon = (await pa.locator("#bac-code").textContent()).trim();
     ok(/^[A-Z0-9]{6}$/.test(codeSalon) && await ongletAllume(pa) === "amis", "salon créé (code " + codeSalon + "), toujours dans l'onglet Amis");
     const { page: pb } = await nouveau();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
@@ -90,7 +90,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pb.waitForFunction(() => /déjà pris/.test(document.getElementById("amis-err").textContent));
     ok(true, "pseudo déjà pris dans le salon : le message du petit bac est repris tel quel");
     await pb.fill("#amis-champ-pseudo", "Lina"); await pb.click("#amis-form button[type=submit]"); await pb.waitForSelector("#bac-code");
-    ok((await pb.locator("#bac-code").innerText()).trim() === codeSalon && /Les cousins/.test(await pb.locator("#ecran-bac").innerText()), "le code (tapé en minuscules) mène au salon du petit bac");
+    ok((await pb.locator("#bac-code").textContent()).trim() === codeSalon && /Les cousins/.test(await pb.locator("#ecran-bac").innerText()), "le code (tapé en minuscules) mène au salon du petit bac");
     ok(await ongletAllume(pb) === "amis", "le salon appartient à l'onglet Amis");
 
     console.log("6. Créer un groupe du Défi depuis Amis, le rejoindre avec le même champ");
@@ -120,7 +120,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pb.click("#g-retour"); await pb.waitForSelector("#ecran-amis:not(.hidden)");
     ok(true, "« Retour à Entre amis » depuis un groupe");
     await pb.click('#amis-parties [data-partie="bac"]'); await pb.waitForSelector("#bac-code");
-    ok((await pb.locator("#bac-code").innerText()).trim() === codeSalon, "« Ouvrir » rouvre le salon");
+    ok((await pb.locator("#bac-code").textContent()).trim() === codeSalon, "« Ouvrir » rouvre le salon");
     await pb.goBack(); await pb.waitForSelector("#bac-creer"); await pb.goBack(); await pb.waitForSelector("#ecran-amis:not(.hidden)");
     ok(true, "retours depuis un salon : accueil du petit bac, puis onglet Amis");
     await pb.click("#amis-bac-regles"); await pb.waitForSelector("#bac-solo");

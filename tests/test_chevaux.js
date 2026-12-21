@@ -1,4 +1,4 @@
-// Tests du moteur des PETITS CHEVAUX (chevaux.js), sans navigateur : plateau, règles (6 pour sortir, prises, cases sûres,
+// Tests du moteur des PETITS CHEVAUX (chevaux.js), sans navigateur : plateau, règles (1 ou 6 pour sortir, prises, cases sûres,
 // nombre exact, trois 6), robot, noms de robots, parties complètes, mémoire locale. Lancer : node tests/test_chevaux.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const RACINE = path.join(__dirname, "..");
@@ -26,9 +26,11 @@ ok(JSON.stringify(C.PLACES_PAR_NB[2]) === "[0,2]" && C.PLACES_PAR_NB[3].length =
 
 console.log("2. Sortir de l'écurie");
 let e = etat([[-1, -1], [-1, -1]]);
-ok([1, 2, 3, 4, 5].every(d => C.coups(e, d).length === 0) && C.coups(e, 6).length === 2 && C.coupsDistincts(e, 6).length === 1, "sans 6, aucun cheval ne sort ; avec un 6, oui (un seul coup distinct : les chevaux à l'écurie se valent)");
+ok([2, 3, 4, 5].every(d => C.coups(e, d).length === 0) && [1, 6].every(d => C.coups(e, d).join() === "0,1"), "avec 2, 3, 4 ou 5, aucun cheval ne sort ; avec un 1 ou un 6, n'importe lequel peut sortir");
 let r = lance(e, 3);
-ok(r.evt.suite === "passe" && r.etat.tour === 1 && r.etat.de == null, "pas de 6 et tous les chevaux à l'écurie : le tour passe");
+ok(r.evt.suite === "passe" && r.etat.tour === 1 && r.etat.de == null, "un 3 et tous les chevaux à l'écurie : le tour passe");
+r = C.jouer(lance(e, 1).etat, 1);
+ok(r.etat.pions[0].join() === "-1,0" && !r.evt.rejoue && r.etat.tour === 1 && r.etat.six === 0, "un 1 : le cheval choisi sort sur sa case de départ, mais on ne rejoue pas (seul le 6 fait rejouer)");
 r = lance(e, 6); const sorti = C.jouer(r.etat, 0);
 ok(r.evt.suite === "choix" && sorti.etat.pions[0][0] === 0 && sorti.etat.tour === 0 && sorti.evt.rejoue && sorti.etat.six === 1, "un 6 : le cheval se pose sur sa case de départ, et le joueur rejoue");
 ok(C.jouer(r.etat, 5) === null && C.jouer(lance(e, 3).etat, 0) === null, "coups impossibles refusés (cheval inexistant, pas de dé à jouer)");
@@ -39,7 +41,7 @@ e = etat([[9, -1], [37, -1]]);
 ok(C.caseAbs(0, 11) === C.caseAbs(2, 37), "deux joueurs se croisent sur la même case de la piste");
 r = C.jouer(lance(e, 2).etat, 0);
 ok(r.etat.pions[1][0] === -1 && r.evt.prises.length === 1 && r.etat.tour === 0 && r.evt.rejoue, "arriver sur un cheval adverse le renvoie à l'écurie, et on rejoue");
-ok(lance(r.etat, 3).etat.pions[1][0] === -1 && C.coups(Object.assign({}, r.etat, { tour: 1 }), 5).length === 0 && C.coupsDistincts(Object.assign({}, r.etat, { tour: 1 }), 6).length === 1, "le cheval pris doit refaire un 6 pour ressortir");
+ok(lance(r.etat, 3).etat.pions[1][0] === -1 && C.coups(Object.assign({}, r.etat, { tour: 1 }), 5).length === 0 && [1, 6].every(d => C.coups(Object.assign({}, r.etat, { tour: 1 }), d).length === 2), "le cheval pris doit refaire un 1 ou un 6 pour ressortir");
 e = etat([[6, -1], [34, -1]]); // la case absolue 8 est sûre
 r = C.jouer(lance(e, 2).etat, 0);
 ok(C.estSure(8) && r.etat.pions[1][0] === 34 && r.evt.prises.length === 0 && r.etat.tour === 1, "sur une case sûre (étoile), pas de prise : les deux chevaux cohabitent");
@@ -96,6 +98,9 @@ for (const [joueurs, nb] of [[2, 2], [3, 2], [4, 2], [2, 4], [4, 4]]) {
 }
 const tirages = Array.from({ length: 6000 }, ((rnd) => () => C.tirerDe(rnd))(alea(7)));
 ok([1, 2, 3, 4, 5, 6].every(v => { const k = tirages.filter(x => x === v).length; return k > 850 && k < 1150; }), "le dé est équilibré (6 000 lancers)");
+
+const R = C.RYTHME, dep = C.lancer(etat([[4, -1], [-1, -1]]), 5), av = C.jouer(dep.etat, 0);
+ok(C.duree([dep.evt, av.evt]) === R.de + R.resultat + 5 * R.pas && R.pas >= 300 && C.duree([]) === 0, `rythme : un 5 joué se regarde en ${C.duree([dep.evt, av.evt]) / 1000} s (dé, résultat, puis un arrêt sur chacune des 5 cases)`);
 
 console.log("8. Noms de robots");
 const rndN = alea(42), noms = []; for (let i = 0; i < 3000; i++) noms.push(C.nomRobot(rndN, noms.slice(-3)));

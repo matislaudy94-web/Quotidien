@@ -294,17 +294,9 @@ create or replace function public._ch_coups(e jsonb, p_de int) returns int[]
 language sql immutable set search_path to '' as $$
   select coalesce(array_agg(x.i order by x.i), '{}'::int[])
   from (select (t.ord - 1)::int as i, t.v::int as p from jsonb_array_elements_text(e -> 'pions' -> ((e ->> 'tour')::int)) with ordinality as t(v, ord)) x
-  where (x.p = -1 and p_de = 6) or (x.p >= 0 and x.p < 56 and x.p + p_de <= 56)
+  where (x.p = -1 and p_de in (1, 6)) or (x.p >= 0 and x.p < 56 and x.p + p_de <= 56)
 $$;
--- Les mêmes, sans les doublons (deux chevaux au même endroit donnent le même coup).
-create or replace function public._ch_distincts(e jsonb, p_de int) returns int[]
-language sql immutable set search_path to '' as $$
-  select coalesce(array_agg(y.i order by y.i), '{}'::int[])
-  from (select min(x.i) as i
-        from (select (t.ord - 1)::int as i, t.v::int as p from jsonb_array_elements_text(e -> 'pions' -> ((e ->> 'tour')::int)) with ordinality as t(v, ord)) x
-        where (x.p = -1 and p_de = 6) or (x.p >= 0 and x.p < 56 and x.p + p_de <= 56)
-        group by x.p) y
-$$;
+drop function if exists public._ch_distincts(jsonb, int);   -- servait à jouer seul un coup forcé : le joueur choisit toujours
 
 -- Lancer le dé : renvoie {etat, evt}, ou null si ce n'est pas le moment.
 create or replace function public._ch_lancer(e jsonb, p_de int) returns jsonb
@@ -417,37 +409,46 @@ begin
   return meilleur;
 end $$;
 
+-- Temps que mettent les téléphones à montrer des événements, en millisecondes (RYTHME et duree dans chevaux.js).
+create or replace function public._ch_duree(p_evts jsonb) returns int
+language sql immutable set search_path to '' as $$
+  select coalesce(sum(case when v ->> 't' = 'de'
+      then 600 + case v ->> 'suite' when 'passe' then 1000 when 'trois_six' then 1200 else 450 end
+      else case when (v ->> 'depuis')::int = -1 then 600 else 320 * ((v ->> 'vers')::int - (v ->> 'depuis')::int) end
+         + case when jsonb_array_length(v -> 'prises') > 0 then 1100 when (v ->> 'vers')::int = 56 and not (v ->> 'gagne')::boolean then 900 else 0 end
+      end), 0)::int
+  from jsonb_array_elements(p_evts) as t(v)
+$$;
+
 -- =====================================================================================================================
 -- Petits chevaux : salons
 -- =====================================================================================================================
--- Une action sur la partie en cours : lancer le dé si aucun n'est en attente, puis déplacer un cheval.
--- p_auto : le serveur choisit (robot, joueur absent). Sinon p_pion désigne le cheval ; sans p_pion, le coup n'est joué
--- que s'il est forcé (un seul coup possible). Renvoie false si le coup demandé n'est pas permis.
+-- Une action sur la partie en cours. p_auto (robot, joueur absent) : lancer le dé si besoin, puis déplacer le cheval
+-- choisi par le serveur. Sinon : lancer le dé, ou, s'il est déjà lancé, déplacer le cheval p_pion ; un joueur choisit
+-- toujours lui-même, même quand un seul cheval peut bouger. Renvoie false si le coup demandé n'est pas permis.
 create or replace function public._ch_agir(p_code text, p_pion int, p_auto boolean) returns boolean
 language plpgsql set search_path to '' as $$
-declare s public.chevaux_salons; e jsonb; r jsonb; v_journal jsonb; v_pion int := p_pion; v_gagnant text;
+declare s public.chevaux_salons; e jsonb; r jsonb; v_journal jsonb; v_pion int := p_pion; v_gagnant text; v_evts jsonb := '[]'::jsonb; v_duree int;
 begin
   select * into s from public.chevaux_salons where code = p_code for update;
   if not found or s.etat is null or jsonb_typeof(s.etat -> 'gagnant') <> 'null' then return false; end if;
-  e := s.etat; v_journal := s.journal;
+  e := s.etat;
   if jsonb_typeof(e -> 'de') = 'null' then
     r := public._ch_lancer(e, 1 + floor(random() * 6)::int);
-    e := r -> 'etat'; v_journal := v_journal || jsonb_build_array(r -> 'evt');
-    if r -> 'evt' ->> 'suite' = 'choix' then
-      if p_auto then v_pion := public._ch_choisir(e);
-      elsif cardinality(public._ch_distincts(e, (e ->> 'de')::int)) = 1 then v_pion := (public._ch_distincts(e, (e ->> 'de')::int))[1];
-      else v_pion := null; end if;
-    else v_pion := null; end if;
+    e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt');
+    v_pion := case when p_auto and r -> 'evt' ->> 'suite' = 'choix' then public._ch_choisir(e) end;
   elsif p_auto then v_pion := public._ch_choisir(e);
   elsif v_pion is null then return false; end if;
   if v_pion is not null then
     r := public._ch_jouer(e, v_pion);
     if r is null then return false; end if;
-    e := r -> 'etat'; v_journal := v_journal || jsonb_build_array(r -> 'evt');
+    e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt');
   end if;
   select coalesce(jsonb_agg(x.v order by x.o), '[]'::jsonb) into v_journal
-  from (select t.v, t.o from jsonb_array_elements(v_journal) with ordinality as t(v, o) order by t.o desc limit 24) x;
-  update public.chevaux_salons set etat = e, journal = v_journal, tour_le = now(), agir_le = now() + interval '1700 milliseconds',
+  from (select t.v, t.o from jsonb_array_elements(s.journal || v_evts) with ordinality as t(v, o) order by t.o desc limit 24) x;
+  -- Le chrono du joueur suivant part quand les téléphones ont fini de montrer ce coup ; un robot attend un peu plus.
+  v_duree := public._ch_duree(v_evts);
+  update public.chevaux_salons set etat = e, journal = v_journal, tour_le = now() + make_interval(secs => v_duree / 1000.0), agir_le = now() + make_interval(secs => (v_duree + 700) / 1000.0),
     finie_le = case when jsonb_typeof(e -> 'gagnant') <> 'null' then now() end
   where code = p_code;
   if jsonb_typeof(e -> 'gagnant') <> 'null' then
@@ -568,7 +569,7 @@ begin
   return jsonb_build_object('ok', true, 'numero', s.partie + 1);
 end $$;
 
--- Le joueur du tour lance le dé. Si un seul coup est possible, il est joué dans la foulée.
+-- Le joueur du tour lance le dé. Il choisit ensuite son cheval (c_coup), sauf si aucun ne peut bouger.
 create or replace function public.c_de(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.chevaux_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, '')));
@@ -767,7 +768,7 @@ end $$;
 -- Droits : seules les fonctions am_* et c_* sont appelables avec la clé publique
 -- =====================================================================================================================
 revoke all on function public._amis_pseudo(text), public._amis_en_ligne(timestamptz, timestamptz),
-  public._ch_abs(int, int), public._ch_sure(int), public._ch_coups(jsonb, int), public._ch_distincts(jsonb, int), public._ch_lancer(jsonb, int),
+  public._ch_abs(int, int), public._ch_sure(int), public._ch_coups(jsonb, int), public._ch_duree(jsonb), public._ch_lancer(jsonb, int),
   public._ch_jouer(jsonb, int), public._ch_menace(jsonb, int, int), public._ch_noter(jsonb, int), public._ch_choisir(jsonb),
   public._ch_agir(text, int, boolean), public._ch_vue(text, text), public._tchat_masquer(text) from public, anon, authenticated;
 revoke all on function public.am_profil(text, text), public.am_pouls(text, text, boolean), public.am_ajouter(text, text), public.am_demander(text, text, text),

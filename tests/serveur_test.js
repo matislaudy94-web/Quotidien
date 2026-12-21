@@ -345,16 +345,16 @@ const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == 
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
   if (!chEnCours(s)) return false;
-  let e = s.etat, journal = s.journal.slice(), p = pion;
+  let e = s.etat, p = pion; const evts = [];
   if (e.de == null) {
     const file = chDes[s.code], r = CH.lancer(e, file && file.length ? file.shift() : 1 + Math.floor(Math.random() * 6));
-    e = r.etat; journal.push(r.evt);
-    if (r.evt.suite === "choix") { const d = CH.coupsDistincts(e, e.de); p = auto ? CH.choisir(e) : d.length === 1 ? d[0] : null; } else p = null;
+    e = r.etat; evts.push(r.evt);
+    p = auto && r.evt.suite === "choix" ? CH.choisir(e) : null;
   } else if (auto) p = CH.choisir(e);
   else if (p == null) return false;
-  if (p != null) { const r = CH.jouer(e, p); if (!r) return false; e = r.etat; journal.push(r.evt); }
-  const now = maintenant();
-  s.etat = e; s.journal = journal.slice(-24); s.tour_le = now.toISOString(); s.agir_le = new Date(now.getTime() + 1700).toISOString(); s.finie_le = e.gagnant != null ? now.toISOString() : null;
+  if (p != null) { const r = CH.jouer(e, p); if (!r) return false; e = r.etat; evts.push(r.evt); }
+  const now = maintenant(), fin = now.getTime() + CH.duree(evts);
+  s.etat = e; s.journal = s.journal.concat(evts).slice(-24); s.tour_le = new Date(fin).toISOString(); s.agir_le = new Date(fin + CH.RYTHME.souffle).toISOString(); s.finie_le = e.gagnant != null ? now.toISOString() : null;
   if (e.gagnant != null) { const g = s.sieges[e.gagnant].joueur;
     db.chevaux_membres.filter(m => m.salon === s.code && s.sieges.some(x => x.joueur === m.joueur)).forEach(m => { m.parties++; if (m.joueur === g) m.victoires++; m.auto = false; m.retards = 0; }); }
   return true;

@@ -1,5 +1,5 @@
 // Tests de bout en bout des PETITS CHEVAUX et des AMIS (Playwright, émulation iPhone) : partie rapide contre un robot
-// (6 pour sortir, choix du cheval, prise, reprise, victoire, sons), liste d'amis (demande par lien ou par code, acceptée
+// (1 ou 6 pour sortir, choix du cheval, prise, reprise, victoire, sons), liste d'amis (demande par lien ou par code, acceptée
 // ou refusée, en ligne / hors ligne), partie entre amis en un geste (invitation reçue où que soit l'ami), salon à
 // 3 téléphones + 1 robot (dé tiré par le serveur, réactions, prise, victoire, pilote automatique), visiteur non
 // participant, mesures du test non contaminées, petit bac et Défi entre amis, ami hors ligne, interrupteur « essai »,
@@ -20,6 +20,8 @@ const texte = (page, id = "ecran-chevaux") => page.locator("#" + id).innerText()
 const attendre = (page, re, id = "ecran-chevaux", timeout = 8000) => page.waitForFunction(([i, s, f]) => new RegExp(s, f).test(document.getElementById(i).innerText), [id, re.source, re.flags], { timeout });
 // Le dé « qui appelle » est animé : le clic se fait sans attendre qu'il soit immobile.
 const lancer = (page) => page.locator("#ch-de").click({ force: true });
+// Toucher un de ses chevaux ; attendre que ce soit à moi de choisir.
+const toucher = async (page, j, i) => { await page.waitForSelector(`#ch-p-${j}-${i}.jouable:not([disabled])`, { timeout: 15000 }); await page.locator(`#ch-p-${j}-${i}`).click({ force: true }); };
 const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), fullPage: true });
 
 (async () => {
@@ -51,19 +53,19 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-chevaux-btn");
     const carte = await pa.locator("#jeu-chevaux").innerText();
-    ok(/Petits chevaux/.test(carte) && /Fais un 6 pour sortir/.test(carte) && /de 2 à 4 entre amis/.test(carte), "onglet Jeux : carte « Petits chevaux » dans « Entre amis »");
+    ok(/Petits chevaux/.test(carte) && /Fais un 1 ou un 6 pour sortir/.test(carte) && /de 2 à 4 entre amis/.test(carte), "onglet Jeux : carte « Petits chevaux » dans « Entre amis »");
     ok(/Retrouve tes amis/.test(await pa.locator(".bande-amis").innerText()), "onglet Jeux : bande « amis » avec l'accès à la liste");
     await capture(pa, "chevaux_0_onglet_jeux.png");
     await pa.click("#jeu-chevaux-btn"); await pa.waitForSelector("#ch-solo");
     const acc = await texte(pa);
-    ok(/Il faut un 6 pour sortir/.test(acc) && /renvoie à son écurie/.test(acc) && /nombre exact/.test(acc) && /trois 6 de suite/i.test(acc), "règles affichées (6 pour sortir, prise, nombre exact, trois 6)");
+    ok(/Il faut un 1 ou un 6 pour sortir/.test(acc) && /Seul le 6 fait rejouer/.test(acc) && /renvoie à son écurie/.test(acc) && /nombre exact/.test(acc) && /trois 6 de suite/i.test(acc), "règles affichées (1 ou 6 pour sortir, prise, nombre exact, trois 6)");
     ok(/des robots 🤖/.test(acc) || /robots/.test(acc), "les adversaires de la partie rapide sont annoncés comme des robots");
     await pa.waitForTimeout(300); await capture(pa, "chevaux_1_accueil.png");
 
     console.log("2. Partie rapide contre un robot");
     await pa.click("#ecran-chevaux details summary"); await pa.click('[data-reglage="adversaires"] button[data-v="1"]');
     ok(/1 adversaire, 2 chevaux/.test(await texte(pa)), "réglage : 1 adversaire, 2 chevaux chacun");
-    await forcer(pa, [3, 6, 2, 6, 5, 1, 6]);
+    await forcer(pa, [3, 6, 2, 6, 5, 1, 1, 2, 6]);
     await pa.click("#ch-solo"); await pa.waitForSelector("#ch-plateau");
     ok((await pa.locator(".ch-pion").count()) === 4 && (await pa.locator(".ch-joueur").count()) === 2 && /🤖/.test(await pa.locator(".ch-joueur").nth(1).innerText()), "plateau : 4 chevaux, 2 joueurs, l'adversaire est marqué 🤖");
     ok(await pa.locator("#nav-bas").isHidden(), "pendant la partie, la barre de navigation s'efface");
@@ -73,25 +75,43 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await lancer(pa);
     await attendre(pa, /aucun cheval ne peut bouger/);
     ok(true, "un 3 sans cheval sorti : le tour passe");
-    // Le robot fait 6 (il sort un cheval), rejoue 2, puis c'est à moi : 6 (un seul coup possible : sortie), puis 5.
+    // Le robot fait 6 (il sort un cheval), rejoue 2, puis c'est à moi : 6 (je choisis qui sort), puis 5.
     await pa.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 15000 });
     let e1 = (await solo(pa, A)).etat;
     ok(e1.pions[1].includes(2) && e1.tour === 0, "le robot a fait 6 puis 2 : son cheval est sorti et a avancé de 2");
-    await lancer(pa); await attendre(pa, /Encore à toi/, "ecran-chevaux", 8000);
+    await lancer(pa); await pa.waitForSelector(".ch-pion.jouable:not([disabled])", { timeout: 8000 });
+    ok((await pa.locator(".ch-pion.jouable").count()) === 2 && (await pa.locator("#ch-choix button").count()) === 0 && /touche le cheval que tu veux sortir/.test(await pa.locator("#ch-msg").innerText()),
+      "un 6 : mes deux chevaux peuvent sortir, rien n'est joué ni proposé à ma place, je touche celui que je veux");
+    await toucher(pa, 0, 1); await attendre(pa, /Encore à toi/, "ecran-chevaux", 8000);
     e1 = (await solo(pa, A)).etat;
-    ok(e1.pions[0][0] === 0 && e1.tour === 0 && e1.six === 1, "j'ai fait 6 : mon cheval sort de l'écurie, et je rejoue");
-    await lancer(pa); // 5 : un seul cheval peut bouger, il avance d'office ; le robot joue 1, puis c'est de nouveau à moi
-    await pa.waitForFunction((p) => { const s = window.QuotidienChevaux.lire(p).solo; return s.etat.tour === 0 && s.etat.pions[1].includes(3) && !document.querySelector("#ch-de").disabled; }, A, { timeout: 15000 });
+    ok(e1.pions[0].join() === "-1,0" && e1.tour === 0 && e1.six === 1, "le cheval que j'ai touché (le 2e) sort de l'écurie, et je rejoue");
+    // 5 : un seul cheval peut bouger, mais c'est encore moi qui le touche. Le toucher vaut pour le plus proche de mes chevaux.
+    await lancer(pa); await pa.waitForSelector(".ch-pion.jouable:not([disabled])", { timeout: 8000 });
+    ok((await pa.locator(".ch-pion.jouable").count()) === 1 && (await solo(pa, A)).etat.pions[0].join() === "-1,0", "un 5, un seul cheval possible : le jeu attend que je le touche");
+    const ecurie = await pa.locator("#ch-p-0-0").boundingBox(); await pa.mouse.click(ecurie.x + ecurie.width / 2, ecurie.y + ecurie.height / 2);
+    ok(/il faut un 1 ou un 6 pour sortir ce cheval/.test(await pa.locator("#ch-msg").innerText()) && (await solo(pa, A)).etat.de === 5, "toucher un cheval qui ne peut pas bouger : on m'explique pourquoi, aucun autre n'avance");
+    // Mouvement : on relève la case du cheval pendant qu'il avance.
+    await pa.evaluate(() => { const el = document.getElementById("ch-p-0-1"); window.__arrets = []; window.__traces = 0; let avant = el.style.left + el.style.top;
+      window.__suivi = setInterval(() => { const c = el.style.left + el.style.top; window.__traces = Math.max(window.__traces, document.querySelectorAll(".ch-trace").length);
+        if (c !== avant) { window.__arrets.push(performance.now()); avant = c; } }, 10); });
+    const pres = await pa.locator("#ch-p-0-1").boundingBox(); await pa.mouse.click(pres.x + pres.width / 2 - 14, pres.y + pres.height / 2 + 12);
+    await pa.waitForFunction(() => window.__arrets.length >= 5, null, { timeout: 8000 });
+    const arrets = await pa.evaluate(() => window.__arrets.slice(0, 5)), ecarts = arrets.slice(1).map((t, i) => t - arrets[i]);
+    ok(ecarts.length === 4 && ecarts.every(x => x > 280 && x < 900), `toucher juste à côté suffit ; le cheval s'arrête sur chacune des 5 cases (${ecarts.map(x => Math.round(x)).join(", ")} ms d'une case à l'autre)`);
+    await capture(pa, "chevaux_13_mouvement.png");
+    await pa.waitForFunction(() => !document.querySelector(".ch-trace"), null, { timeout: 8000 });
+    ok((await pa.evaluate(() => { clearInterval(window.__suivi); return window.__traces; })) === 5, "il laisse sa trace sur les cases quittées, effacée à l'arrivée");
+    // Le robot joue 1 : il a le choix entre sortir et avancer. Puis 1 pour moi : le second cheval peut sortir aussi.
+    await pa.waitForFunction((p) => { const s = window.QuotidienChevaux.lire(p).solo; return s.etat.tour === 0 && s.etat.n > 8 && !document.querySelector("#ch-de").disabled; }, A, { timeout: 15000 });
     await lancer(pa);
-    await pa.waitForFunction(() => document.querySelectorAll("#ch-choix [data-pion]").length === 2, null, { timeout: 15000 });
+    await pa.waitForFunction(() => document.querySelectorAll(".ch-pion.jouable:not([disabled])").length === 2, null, { timeout: 15000 });
     e1 = (await solo(pa, A)).etat;
-    ok(e1.pions[0][0] === 5 && e1.de === 6, "5 puis, au tour suivant, un 6 : deux coups possibles, le jeu me laisse choisir");
-    const choix = await pa.locator("#ch-choix").innerText();
-    ok(/Sortir un cheval/.test(choix) && /Avancer de 6/.test(choix) && (await pa.locator(".ch-pion.jouable").count()) === 2, "choix proposé en boutons et sur les chevaux (sortir un cheval, ou avancer de 6)");
+    ok(e1.pions[0].join() === "-1,5" && e1.de === 1, "au tour suivant, un 1 : sortir un cheval ou avancer de 1, le jeu me laisse choisir");
+    ok((await pa.locator("#ch-choix button").count()) === 0 && /Cheval 1 : sortir de l'écurie/.test(await pa.getAttribute("#ch-p-0-0", "aria-label")) && /Cheval 2 : avancer de 1/.test(await pa.getAttribute("#ch-p-0-1", "aria-label")), "pas de bouton de proposition ; un lecteur d'écran annonce ce que ferait chaque cheval");
     await capture(pa, "chevaux_3_choix.png");
-    await pa.click('#ch-choix [data-pion="1"]');
-    await pa.waitForFunction((p) => { const s = window.QuotidienChevaux.lire(p).solo; return s && s.etat.pions[0][1] === 0; }, A);
-    ok(true, "le cheval choisi sort de l'écurie");
+    await pa.locator("#ch-p-0-0").focus(); await pa.keyboard.press("Enter");
+    await pa.waitForFunction((p) => { const s = window.QuotidienChevaux.lire(p).solo; return s && s.etat.pions[0].join() === "0,5"; }, A);
+    ok((await solo(pa, A)).etat.tour === 1, "le cheval choisi (au clavier) sort avec un 1 ; le 1 ne fait pas rejouer");
 
     console.log("3. Reprise, prise et victoire");
     await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
@@ -103,9 +123,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await pa.evaluate((p) => { const C = window.QuotidienChevaux, s = C.lire(p).solo; Object.assign(s.etat, { pions: [[27, 5], [3, -1]], tour: 0, de: null, six: 0 }); C.garderSolo(p, s); }, A);
     await pa.click("#jeu-chevaux-btn"); await pa.waitForSelector("#ch-reprendre"); await forcer(pa, [2, 1, 1, 1]);
     await pa.click("#ch-reprendre"); await pa.waitForSelector("#ch-de.a-toi:not([disabled])");
-    await lancer(pa); await pa.waitForSelector('#ch-choix [data-pion]');
-    ok(/prendre/.test(await pa.locator("#ch-choix").innerText()), "le bouton annonce la prise possible");
-    await pa.click('#ch-choix [data-pion="0"]');
+    await lancer(pa); await toucher(pa, 0, 0);
     await attendre(pa, /à l'écurie ! Tu rejoues/);
     e1 = (await solo(pa, A)).etat;
     ok(e1.pions[1][0] === -1 && e1.pions[0][0] === 29 && e1.tour === 0, "prise : le cheval du robot retourne à l'écurie, et je rejoue");
@@ -114,8 +132,13 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
     await pa.evaluate((p) => { const C = window.QuotidienChevaux, s = C.lire(p).solo; Object.assign(s.etat, { pions: [[56, 54], [3, -1]], tour: 0, de: null, six: 0 }); C.garderSolo(p, s); }, A);
     await pa.click("#ch-reprendre"); await pa.waitForSelector("#ch-de.a-toi:not([disabled])");
-    await lancer(pa); await pa.waitForSelector("#ch-rejouer", { timeout: 8000 });
+    await lancer(pa); await toucher(pa, 0, 1); await pa.waitForSelector("#ch-rejouer", { timeout: 8000 });
     ok(/Victoire/.test(await texte(pa)) && /2\/2 à la maison/.test(await texte(pa)), "le dernier cheval rentre avec le nombre exact : victoire et classement");
+    ok(await pa.locator("#ch-plateau").isHidden() && (await pa.locator(".ch-podium .marche").count()) === 2 && /2\/2/.test(await pa.locator("#ch-marche-1").innerText()) && (await pa.locator("#ch-general tr").count()) === 2 && /1 victoire sur 1 partie/.test(await texte(pa)),
+      "page de fin à la place du plateau : podium, classement général, bilan des parties rapides");
+    await pa.click("#ch-voir-plateau"); const revu = await pa.locator("#ch-plateau").isVisible(); await pa.click("#ch-voir-plateau");
+    ok(revu && await pa.locator("#ch-plateau").isHidden(), "« Voir le plateau » : la position finale se montre et se cache");
+    await pa.waitForTimeout(3000);
     ok(await pa.evaluate((p) => { const l = window.QuotidienChevaux.lire(p); return l.parties === 1 && l.victoires === 1 && !l.solo; }, A), "la partie est comptée (1 partie, 1 victoire), plus de partie à reprendre");
     await capture(pa, "chevaux_5_victoire.png");
 
@@ -275,13 +298,13 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     const notesCoupees = await pa.evaluate(() => window.__notes);
     await lancer(pa);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
-    await lancer(pb);
+    await lancer(pb); await toucher(pb, 1, 0);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     ok((await pa.evaluate(() => window.__notes)) === notesCoupees && (await pb.evaluate(() => window.__notes)) > 0, "son coupé chez Alice : plus une note ; Bob, lui, entend les dés");
     await pa.click("#btn-son"); await pa.click('#dlg-son [data-son="bruitages"]'); await pa.click("#dlg-son [data-close]");
     let d = await db(), sl = d.chevaux_salons.find(x => x.code === CODE);
-    ok(sl.etat.pions[1][0] === 0 && sl.etat.tour === 1 && sl.etat.six === 1, "Bob fait 6 : son cheval sort (coup unique joué d'office), il rejoue");
-    await lancer(pb);
+    ok(sl.etat.pions[1][0] === 0 && sl.etat.tour === 1 && sl.etat.six === 1, "Bob fait 6 : son cheval sort quand il le touche, il rejoue");
+    await lancer(pb); await toucher(pb, 1, 0);
     await pc.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     await capture(pc, "chevaux_7_partie_salon.png");
     await lancer(pc);
@@ -295,7 +318,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await outil(`/__test/chevaux_etat?code=${CODE}`, { pions: [[9, -1], [50, -1], [-1, -1], [-1, -1]], tour: 0, de: null, six: 0, n: 100 });
     await pa.waitForFunction(() => /^À toi|Encore à toi/.test(document.querySelector("#ch-msg").textContent) && !document.querySelector("#ch-de").disabled, null, { timeout: 8000 });
     await pa.waitForTimeout(1200); // les trois téléphones se calent sur la position imposée
-    await lancer(pa);
+    await lancer(pa); await toucher(pa, 0, 0);
     await attendre(pb, /Alice renvoie toi à l'écurie/, "ecran-chevaux", 8000);
     d = await db(); sl = d.chevaux_salons.find(x => x.code === CODE);
     ok(sl.etat.pions[1][0] === -1 && sl.etat.pions[0][0] === 11 && sl.etat.tour === 0, "prise en salon : le cheval de Bob retourne à l'écurie, Alice rejoue ; Bob le voit");
@@ -303,7 +326,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     // Pilote automatique : Chloé laisse passer deux fois son tour.
     for (let k = 0; k < 2; k++) {
       await outil(`/__test/chevaux_etat?code=${CODE}`, { tour: 2, de: null, six: 0, n: 200 + k * 50 });
-      await outil(`/__test/chevaux_temps?code=${CODE}&ms=31000`);
+      await outil(`/__test/chevaux_temps?code=${CODE}&ms=40000`);
       for (let i = 0; i < 40; i++) { const m = (await db()).chevaux_membres.find(x => x.salon === CODE && x.pseudo === "Chloé"); if (m.retards > k || m.auto) break; await pa.waitForTimeout(250); }
     }
     await attendre(pc, /Pilote automatique/, "ecran-chevaux", 8000);
@@ -316,12 +339,15 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await outil(`/__test/chevaux_etat?code=${CODE}`, { pions: [[56, 54], [3, -1], [-1, -1], [-1, -1]], tour: 0, de: null, six: 0, n: 400 });
     await pa.waitForFunction(() => /^À toi|Encore à toi/.test(document.querySelector("#ch-msg").textContent) && !document.querySelector("#ch-de").disabled, null, { timeout: 8000 });
     await pa.waitForTimeout(1200);
-    await lancer(pa);
+    await lancer(pa); await toucher(pa, 0, 1);
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#ch-vers-attente", { timeout: 9000 })));
     ok(/Victoire/.test(await texte(pa)) && /Alice gagne la partie/.test(await texte(pb)), "Alice rentre son dernier cheval : victoire annoncée chez tous");
     d = await db();
     ok(d.chevaux_membres.find(x => x.pseudo === "Alice" && x.salon === CODE).victoires === 1 && d.chevaux_membres.filter(x => x.salon === CODE).every(x => x.parties === 1), "le salon compte la partie et la victoire");
-    await capture(pb, "chevaux_9_fin_salon.png");
+    ok((await pb.locator(".ch-podium .marche").count()) === 3 && /Alice/.test(await pb.locator("#ch-marche-1").innerText()) && /Bob/.test(await pb.locator("#ch-marche-2").innerText()) && (await pb.locator("#ch-general tr").count()) === 4
+      && /Alice\s*1 sur 1 partie/.test(await pb.locator("#ch-cumul").innerText()) && await pb.locator("#ch-plateau").isHidden() && await pb.locator("#ch-tchat").isVisible(),
+      "page de fin chez Bob : podium à trois marches, classement général des 4 joueurs, victoires dans ce salon ; la discussion reste ouverte dessous");
+    await pb.waitForTimeout(900); await capture(pb, "chevaux_9_fin_salon.png");
     await pa.click("#ch-vers-attente"); await pa.waitForSelector("#ch-lancer");
     ok(/Partie 1 : Alice gagne/.test(await texte(pa)) && /Lancer la partie 2/.test(await texte(pa)), "retour au salon : résultat de la partie 1, l'hôte peut lancer la partie 2");
 

@@ -789,10 +789,10 @@
   /* ---------- Petits chevaux ---------- */
   .mode-badge.chevaux { background: #7fe0c8; box-shadow: 0 2px 0 #36a288; }
   .carte-jeu.menthe { --accent: #7fe0c8; --accent-e: #36a288; }
-  .ch-joueur.p0, .ch-pion.p0, .ch-de.p0, .ch-puce.p0 { --coul: #ff8585; --coul-e: #c94a4a; }
-  .ch-joueur.p1, .ch-pion.p1, .ch-de.p1, .ch-puce.p1 { --coul: var(--c1); --coul-e: var(--c1e); }
-  .ch-joueur.p2, .ch-pion.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
-  .ch-joueur.p3, .ch-pion.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
+  .ch-joueur.p0, .ch-pion.p0, .ch-trace.p0, .ch-de.p0, .ch-puce.p0 { --coul: #ff8585; --coul-e: #c94a4a; }
+  .ch-joueur.p1, .ch-pion.p1, .ch-trace.p1, .ch-de.p1, .ch-puce.p1 { --coul: var(--c1); --coul-e: var(--c1e); }
+  .ch-joueur.p2, .ch-pion.p2, .ch-trace.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
+  .ch-joueur.p3, .ch-pion.p3, .ch-trace.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
   .ch-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
   .ch-entete .mode-badge { margin-bottom: 0; } .ch-entete .lien-discret { padding: 6px 2px; text-align: right; min-height: 44px; }
   .ch-entete-actions { display: flex; align-items: center; gap: 16px; flex: none; }
@@ -818,12 +818,12 @@
   #ch-pions { position: absolute; inset: 6px; }
   .ch-pion { position: absolute; width: 6.2%; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--ink); background: var(--coul); color: var(--ink);
     font-size: clamp(10px, 3.4vw, 16px); line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.4); z-index: 1;
-    transition: left .11s linear, top .11s linear, width .15s; -webkit-tap-highlight-color: transparent; }
-  .ch-pion:disabled { color: var(--ink); opacity: 1; }
+    transition: left .17s ease-in-out, top .17s ease-in-out, width .15s; -webkit-tap-highlight-color: transparent; }
+  .ch-pion:disabled { color: var(--ink); opacity: 1; pointer-events: none; } /* le toucher va au plateau, qui cherche le cheval visé */
   .ch-pion.petit { width: 4.6%; font-size: clamp(8px, 2.5vw, 12px); border-width: 1.5px; }
-  .ch-pion.bouge { z-index: 4; box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .ch-pion.bouge { z-index: 5; width: 8%; box-shadow: 0 0 0 2px #fff, 0 6px 0 rgba(0,0,0,.4); }
+  .ch-trace { position: absolute; width: 5.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 28%; background: var(--coul); border: 1.5px solid var(--ink); opacity: .55; pointer-events: none; }
   .ch-pion.jouable { z-index: 3; cursor: pointer; animation: ch-appel .9s ease-in-out infinite; }
-  .ch-pion.jouable::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; } /* zone tactile élargie */
   @keyframes ch-appel { 0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); } 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); } }
   .ch-zone { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--plate); border-radius: var(--r-l); padding: 10px 12px; box-shadow: 0 4px 0 var(--plate-edge); }
   .ch-info { flex: 1; min-width: 0; } #ch-msg { margin: 0; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; min-height: 39px; display: flex; align-items: center; }
@@ -840,6 +840,18 @@
   .ch-choix { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
   .ch-choix .btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 15px; }
   .ch-puce { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--coul); border: 2px solid var(--ink); vertical-align: -2px; }
+  .ch-page-fin { text-align: center; padding-top: 6px; } .ch-page-fin .panel { text-align: left; } .ch-page-fin .titre-ecran { outline: none; }
+  .ch-podium { list-style: none; margin: 14px 0 16px; padding: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+  .marche { flex: 1 1 0; max-width: 150px; min-width: 0; display: flex; flex-direction: column; align-items: center; color: #fff; }
+  .marche.p0 { --coul: #ff8585; --coul-e: #c94a4a; } .marche.p1 { --coul: var(--c1); --coul-e: var(--c1e); } .marche.p2 { --coul: var(--c0); --coul-e: var(--c0e); } .marche.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
+  .marche.m1 { order: 2; } .marche.m2 { order: 1; } .marche.m3 { order: 3; }
+  .marche .jeton { width: 46px; height: 46px; border-radius: 50%; background: var(--coul); border: 3px solid var(--ink); box-shadow: 0 0 0 3px #fff; color: var(--ink); font-size: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+  .marche.m1 .jeton { width: 62px; height: 62px; font-size: 36px; }
+  .marche b { max-width: 100%; font-size: 14.5px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; } .marche small { font-size: 12px; font-weight: 700; color: #cfc8ee; margin-bottom: 6px; }
+  .marche .bloc { width: 100%; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--coul); border-radius: var(--r-m) var(--r-m) 0 0; box-shadow: inset 0 -8px 0 var(--coul-e); transform-origin: bottom; animation: ch-monte .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .marche.m1 .bloc { height: 118px; font-size: 44px; animation-delay: .3s; } .marche.m2 .bloc { height: 84px; animation-delay: .15s; }
+  .marche .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @keyframes ch-monte { from { transform: scaleY(0); } }
   .ch-tchat { margin-top: 12px; }
   .ch-tchat-liste { max-height: 132px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 2px solid #d6cdf5; border-radius: var(--r-s); padding: 8px 10px; }
   .ch-tchat-liste p { margin: 0 0 4px; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
@@ -851,7 +863,7 @@
   .ch-dit { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 6; margin: 0; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 8px 12px; font-size: 14px; font-weight: 600;
     line-height: 1.3; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); pointer-events: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ch-dit b { font-weight: 800; } .ch-dit.neuf { animation: ch-bulle .3s cubic-bezier(.2, 1.4, .4, 1); }
-  @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit { animation: none !important; transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit, .marche .bloc { animation: none !important; transition: none; } }
 </style>
 </head>
 <body>
@@ -2817,6 +2829,7 @@
   const RAISONS_CH = { complet: "Ce salon est complet (4 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
     inconnu: "Code de salon introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de salons créés aujourd'hui sur cet appareil." };
   const mentionVisiteurCh = () => visiteurChevaux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux petits chevaux.</p>` : "";
+  const RYTHME_CH = CHX ? CHX.RYTHME : {};   // vitesse de la partie : tout se règle dans chevaux.js (et _ch_duree côté serveur)
   const pauseCh = (ms) => new Promise(r => setTimeout(r, ms));
   // Sons et vibrations : de petites notes fabriquées par le navigateur (aucun fichier son), coupées d'un geste (« Son »
   // en haut du plateau, choix gardé sur l'appareil). Les vibrations n'existent pas sur iPhone (Safari ne les propose pas).
@@ -2861,10 +2874,10 @@
     barreBac(false);
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     el.innerHTML = `${mentionVisiteurCh()}
-      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Fais un 6, sors de l'écurie, rentre à la maison</h2>
+      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
-        <li>Il faut un <strong>6</strong> pour sortir un cheval de l'écurie. Un 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
-        <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 6. Et tu rejoues.</li>
+        <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
+        <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 1 ou un 6. Et tu rejoues.</li>
         <li>Les cases de départ et les cases <strong>étoilées</strong> protègent : pas de prise dessus.</li>
         <li>Après un tour de plateau, le cheval monte son couloir et entre à la maison avec le <strong>nombre exact</strong>.</li>
         <li>Le premier qui rentre <strong>tous ses chevaux</strong> gagne.</li></ul>
@@ -3037,7 +3050,7 @@
       const rangs = CHX.classement(p.etat);
       derniere = `<div class="panel"><h2>Partie ${p.numero} : ${esc(p.sieges[p.etat.gagnant].pseudo)} gagne</h2><table class="classement">${rangs.map((r, i) => { const s = p.sieges[r.j];
         return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${p.etat.nb} à la maison</td></tr>`; }).join("")}</table>
-        <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le plateau</button></div></div>`;
+        <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le podium</button></div></div>`;
     }
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">Voir la partie</button></div>`
@@ -3118,14 +3131,14 @@
     monterPlateauCh("Partie rapide");
     viderFileCh();
   }
-  // Une action en solo, comme _ch_agir côté serveur : lancer le dé si besoin, puis déplacer un cheval (choisi, forcé,
-  // ou décidé par le robot).
+  // Une action en solo, comme _ch_agir côté serveur : le joueur lance le dé, puis choisit toujours lui-même son cheval ;
+  // un robot (auto) fait les deux d'un coup.
   function actionSoloCh(pion, auto) {
     const P = partieCh; if (!P || P.mode !== "solo" || P.anim || P.cible.gagnant != null) return;
     let e = P.cible, p = pion; const evts = [];
     if (e.de == null) {
       const r = CHX.lancer(e, CHX.tirerDe()); e = r.etat; evts.push(r.evt); P.lancers++;
-      if (r.evt.suite === "choix") { const d = CHX.coupsDistincts(e, e.de); p = auto ? CHX.choisir(e) : d.length === 1 ? d[0] : null; } else p = null;
+      p = auto && r.evt.suite === "choix" ? CHX.choisir(e) : null;
     } else if (auto) p = CHX.choisir(e);
     else if (p == null) return;
     if (p != null) { const r = CHX.jouer(e, p); if (!r) return; e = r.etat; evts.push(r.evt); }
@@ -3169,16 +3182,40 @@
     el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
     debloquerSonCh();
     $("ch-de").addEventListener("click", lancerDeCh);
-    el.querySelectorAll(".ch-pion").forEach(b => b.addEventListener("click", () => { if (Number(b.dataset.j) === P.moi) choisirPionCh(Number(b.dataset.i)); }));
+    $("ch-plateau").addEventListener("click", toucherPlateauCh);
     placerPionsCh(); rendreJoueursCh(); majDeCh(P.cible.tour, P.cible.de); rendreControlesCh();
     clearInterval(ticCh); ticCh = P.mode === "salon" ? setInterval(majTempsCh, 250) : null;
     window.scrollTo(0, 0);
+  }
+  // Toucher le plateau : on prend le plus proche de mes chevaux, pour que des pions serrés sur un petit écran restent
+  // faciles à viser. S'il ne peut pas bouger, on dit pourquoi au lieu d'en avancer un autre.
+  function toucherPlateauCh(ev) {
+    const P = partieCh; if (!P || P.anim || P.attente || P.moi == null || P.moi !== P.cible.tour || P.cible.de == null || P.cible.gagnant != null) return;
+    const cible = ev.target.closest(".ch-pion");
+    if (ev.detail === 0) { if (cible && Number(cible.dataset.j) === P.moi) choisirPionCh(Number(cible.dataset.i)); return; }   // clavier, lecteur d'écran
+    const zone = $("ch-pions").getBoundingClientRect(); let pion = null, mini = Math.max(28, zone.width / 15 * 1.3);
+    P.cible.pions[P.moi].forEach((p, i) => { if (p >= CHX.MAISON) return;
+      const r = $(`ch-p-${P.moi}-${i}`).getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
+      if (d < mini) { mini = d; pion = i; } });
+    if (pion == null) return;
+    if (CHX.coups(P.cible, P.cible.de).includes(pion)) return choisirPionCh(pion);
+    msgCh(P.cible.pions[P.moi][pion] === -1 ? `Tu as fait ${P.cible.de} : il faut un 1 ou un 6 pour sortir ce cheval.` : `Ce cheval ne peut pas avancer de ${P.cible.de} : choisis-en un autre.`);
+  }
+  // Un pas du cheval en mouvement : il saute sur la case, s'y arrête, et laisse sa trace sur celle qu'il quitte.
+  function pasCh(j, i, pos) {
+    const P = partieCh, el = $(`ch-p-${j}-${i}`), avant = P.etat.pions[j][i];
+    if (avant >= 0) { const [x, y] = CHX.tourner(...CHX.centre(P.etat.places[j], avant, i), P.quarts), t = document.createElement("i");
+      t.className = `ch-trace p${P.etat.places[j]}`; t.style.left = (x / 15 * 100) + "%"; t.style.top = (y / 15 * 100) + "%"; $("ch-pions").prepend(t); }
+    P.etat.pions[j][i] = pos; placerPionsCh();
+    if (el && el.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const T = "translate(-50%, -50%)"; el.animate([{ transform: T }, { transform: `translate(-50%, -85%) scale(1.15)`, offset: .45 }, { transform: T }], { duration: 190, easing: "ease-in-out" }); }
   }
   function placerPionsCh() {
     const P = partieCh; if (!P) return;
     const pos = [], tas = {};
     P.etat.pions.forEach((liste, j) => liste.forEach((p, i) => { const [x, y] = CHX.tourner(...CHX.centre(P.etat.places[j], p, i), P.quarts), cle = Math.round(x * 4) + ":" + Math.round(y * 4);
-      const hors = p === -1 || p >= CHX.MAISON; if (!hors) (tas[cle] = tas[cle] || []).push(pos.length); pos.push({ j, i, x, y, hors, cle }); }));
+      const hors = p === -1 || p >= CHX.MAISON || P.enMain === `${j}-${i}`;   // le cheval en mouvement passe au centre des cases
+       if (!hors) (tas[cle] = tas[cle] || []).push(pos.length); pos.push({ j, i, x, y, hors, cle }); }));
     const DEC = [[-0.2, -0.2], [0.2, 0.2], [0.2, -0.2], [-0.2, 0.2]];
     pos.forEach((o, n) => { const el = $(`ch-p-${o.j}-${o.i}`); if (!el) return;
       const groupe = !o.hors && tas[o.cle].length > 1 ? tas[o.cle] : null, k = groupe ? groupe.indexOf(n) : 0, d = groupe ? DEC[k % 4] : [0, 0];
@@ -3281,7 +3318,7 @@
   async function animerDeCh(j, v) {
     const de = $("ch-de"); if (!de) return;
     de.className = `ch-de p${partieCh.etat.places[j]} roule`;
-    for (let k = 0; k < 5; k++) { de.innerHTML = htmlDeCh(1 + Math.floor(Math.random() * 6)); await pauseCh(75); if (!$("ch-de")) return; }
+    for (let k = 0; k < 6; k++) { de.innerHTML = htmlDeCh(1 + Math.floor(Math.random() * 6)); await pauseCh(RYTHME_CH.de / 6); if (!$("ch-de")) return; }
     de.classList.remove("roule"); de.innerHTML = htmlDeCh(v);
   }
   const msgCh = (t) => { const m = $("ch-msg"); if (m) m.textContent = t; };
@@ -3298,21 +3335,23 @@
       if (evt.t === "de") {
         msgCh(moi ? "Tu lances le dé…" : `${qui} lance le dé…`); effetCh("de", moi ? 20 : 0);
         await animerDeCh(evt.j, evt.de); if (!vivant()) return;
-        if (evt.suite === "passe") { msgCh(moi ? `${evt.de} : aucun cheval ne peut bouger.` : `${evt.de} : ${qui} ne peut pas bouger.`); await pauseCh(650); }
-        else if (evt.suite === "trois_six") { msgCh(moi ? "Trois 6 de suite : ton tour passe." : `Trois 6 de suite : le tour de ${qui} passe.`); await pauseCh(800); }
-        else { msgCh(moi ? `Tu as fait ${evt.de}.` : `${qui} a fait ${evt.de}.`); await pauseCh(180); }
+        if (evt.suite === "passe") { msgCh(moi ? `${evt.de} : aucun cheval ne peut bouger.` : `${evt.de} : ${qui} ne peut pas bouger.`); await pauseCh(RYTHME_CH.passe); }
+        else if (evt.suite === "trois_six") { msgCh(moi ? "Trois 6 de suite : ton tour passe." : `Trois 6 de suite : le tour de ${qui} passe.`); await pauseCh(RYTHME_CH.trois_six); }
+        else { msgCh(moi ? `Tu as fait ${evt.de}.` : `${qui} a fait ${evt.de}.`); await pauseCh(RYTHME_CH.resultat); }
       } else {
         const etapes = evt.depuis === -1 ? [0] : Array.from({ length: evt.vers - evt.depuis }, (_, k) => evt.depuis + k + 1);
-        const pion = $(`ch-p-${evt.j}-${evt.pion}`); if (pion) pion.classList.add("bouge");
-        for (const pos of etapes) { P.etat.pions[evt.j][evt.pion] = pos; placerPionsCh(); effetCh(evt.depuis === -1 ? "sortie" : "pas"); await pauseCh(evt.depuis === -1 ? 260 : 120); if (!vivant()) return; }
-        if (pion) pion.classList.remove("bouge");
+        const pion = $(`ch-p-${evt.j}-${evt.pion}`), sort = evt.depuis === -1; if (pion) pion.classList.add("bouge");
+        P.enMain = `${evt.j}-${evt.pion}`;
+        msgCh(sort ? (moi ? "Ton cheval sort de l'écurie." : `${qui} sort un cheval.`) : moi ? `Tu avances de ${evt.de}.` : `${qui} avance de ${evt.de}.`);
+        for (const pos of etapes) { pasCh(evt.j, evt.pion, pos); effetCh(sort ? "sortie" : "pas"); await pauseCh(sort ? RYTHME_CH.sortie : RYTHME_CH.pas); if (!vivant()) return; }
+        P.enMain = null; if (pion) pion.classList.remove("bouge"); placerPionsCh();
+        document.querySelectorAll(".ch-trace").forEach(t => t.remove());
         if (evt.prises.length) {
           evt.prises.forEach(([k, q]) => { P.etat.pions[k][q] = -1; }); placerPionsCh();
           const victimes = [...new Set(evt.prises.map(([k]) => P.sieges[k].moi ? "toi" : P.sieges[k].pseudo))].join(", ");
           effetCh("prise", evt.prises.some(([k]) => P.sieges[k].moi) ? [70, 50, 140] : moi ? 40 : 0);
-          msgCh(moi ? `Tu renvoies ${victimes === "toi" ? "ton propre cheval" : victimes} à l'écurie ! Tu rejoues.` : `${qui} renvoie ${victimes} à l'écurie !`); await pauseCh(700);
-        } else if (evt.vers === CHX.MAISON && !evt.gagne) { effetCh("maison", moi ? 30 : 0); msgCh(moi ? "Un cheval à la maison ! Tu rejoues." : `${qui} rentre un cheval à la maison.`); await pauseCh(600); }
-        else if (evt.depuis === -1) { msgCh(moi ? "Ton cheval sort de l'écurie." : `${qui} sort un cheval.`); await pauseCh(200); }
+          msgCh(moi ? `Tu renvoies ${victimes === "toi" ? "ton propre cheval" : victimes} à l'écurie ! Tu rejoues.` : `${qui} renvoie ${victimes} à l'écurie !`); await pauseCh(RYTHME_CH.prise);
+        } else if (evt.vers === CHX.MAISON && !evt.gagne) { effetCh("maison", moi ? 30 : 0); msgCh(moi ? "Un cheval à la maison ! Tu rejoues." : `${qui} rentre un cheval à la maison.`); await pauseCh(RYTHME_CH.maison); }
         rendreJoueursCh(evt.j);
       }
       P.dernierJ = evt.j;
@@ -3322,14 +3361,14 @@
     if (!vivant()) return;
     P.etat = clone(P.cible); placerPionsCh(); rendreJoueursCh(); rendreControlesCh();
     if (P.cible.gagnant != null) return finPartieCh();
-    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieCh === P) actionSoloCh(null, true); }, 520); }
+    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieCh === P) actionSoloCh(null, true); }, RYTHME_CH.souffle); }
   }
 
   // Ce que le joueur peut faire maintenant : lancer le dé, choisir un cheval, ou regarder les autres jouer.
   function rendreControlesCh() {
     const P = partieCh; if (!P || P.anim) return;
     const e = P.cible, de = $("ch-de"), zone = $("ch-choix");
-    zone.innerHTML = ""; document.querySelectorAll(".ch-pion").forEach(b => { b.classList.remove("jouable"); b.disabled = true; });
+    zone.innerHTML = ""; document.querySelectorAll(".ch-pion").forEach(b => { b.classList.remove("jouable"); b.disabled = true; b.setAttribute("aria-label", `Cheval ${Number(b.dataset.i) + 1} de ${P.sieges[b.dataset.j].pseudo}`); });
     if (e.gagnant != null) { de.disabled = true; return; }
     const j = e.tour, aMoi = P.moi === j, siege = P.sieges[j];
     majDeCh(j, e.de);
@@ -3345,14 +3384,10 @@
       if (P.sonTour !== e.n) { P.sonTour = e.n; if (P.dernierJ !== j) effetCh("tour", 30); }
       de.disabled = !!P.attente; de.classList.add("a-toi"); msgCh(e.six ? "Encore à toi : relance le dé !" : "À toi : touche le dé pour le lancer."); return; }
     de.disabled = true;
-    const possibles = CHX.coups(e, e.de), distincts = CHX.coupsDistincts(e, e.de);
-    possibles.forEach(i => { const b = $(`ch-p-${j}-${i}`); if (b) { b.classList.add("jouable"); b.disabled = !!P.attente; } });
-    msgCh(`Tu as fait ${e.de} : touche le cheval à déplacer.`);
-    // Les mêmes choix en boutons, sous le plateau : plus faciles à toucher que les pions sur un petit écran.
-    zone.innerHTML = distincts.map(i => { const depuis = e.pions[j][i], vers = CHX.destination(depuis, e.de), r = CHX.jouer(e, i);
-      const lib = depuis === -1 ? "Sortir un cheval" : vers === CHX.MAISON ? "Rentrer à la maison" : r.evt.prises.length ? `Avancer de ${e.de} et prendre` : vers > CHX.DERNIERE_PISTE ? `Monter le couloir (${e.de})` : `Avancer de ${e.de}${CHX.estSure(CHX.caseAbs(e.places[j], vers)) ? " (case sûre)" : ""}`;
-      return `<button class="btn" data-pion="${i}" ${P.attente ? "disabled" : ""}><span class="ch-puce p${e.places[j]}"></span> Cheval ${i + 1} : ${lib}</button>`; }).join("");
-    zone.querySelectorAll("[data-pion]").forEach(b => b.addEventListener("click", () => choisirPionCh(Number(b.dataset.pion))));
+    // Le joueur choisit sur le plateau : les chevaux qui peuvent bouger sont entourés, aucun coup n'est proposé ni joué d'office.
+    CHX.coups(e, e.de).forEach(i => { const b = $(`ch-p-${j}-${i}`); if (!b) return;
+      b.classList.add("jouable"); b.disabled = !!P.attente; b.setAttribute("aria-label", `Cheval ${i + 1} : ${e.pions[j][i] === -1 ? "sortir de l'écurie" : `avancer de ${e.de}`}`); });
+    msgCh(`Tu as fait ${e.de} : touche le cheval que tu veux ${e.pions[j].every(p => p === -1 || p >= CHX.MAISON) ? "sortir" : "jouer"}.`);
   }
   function majTempsCh() {
     const P = partieCh, z = $("ch-temps"); if (!P || !z || P.mode !== "salon") return;
@@ -3388,23 +3423,41 @@
 
   function finPartieCh() {
     const P = partieCh; if (!P || P.fini) return; P.fini = true;
-    const e = P.cible, rangs = CHX.classement(e), gagnant = P.sieges[e.gagnant], gagne = P.moi === e.gagnant, medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
+    const e = P.cible, rangs = CHX.classement(e), gagnant = P.sieges[e.gagnant], gagne = P.moi === e.gagnant;
     msgCh(gagne ? "Tous tes chevaux sont rentrés : tu gagnes !" : `${gagnant.pseudo} a rentré tous ses chevaux.`);
     effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0);
     barreBac(false);
     if (P.mode === "solo") { CHX.enregistrerPartie(profilDefi(), gagne); journalCh("solo_fin", { gagne, lancers: P.lancers, joueurs: P.sieges.length, chevaux: e.nb }); }
     else if (P.moi != null) journalCh("partie_finie", { gagne, numero: P.numero });
-    $("ch-fin").innerHTML = `<div class="panel"><h2>${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
-      <table class="classement">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
-      <div class="actions-fin">${P.mode === "solo" ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
-        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div></div>
-      ${visiteurChevaux || P.mode === "salon" ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+    // Le dernier cheval vient d'arriver : on laisse voir le plateau un instant, puis la page du podium prend sa place.
+    if (P.dernierJ == null) return montrerPodiumCh(rangs, gagne);
+    setTimeout(() => { if (partieCh === P && ecranCourant === "chevaux") montrerPodiumCh(rangs, gagne); }, 1300);
+  }
+  // Page de fin : podium, classement général de la partie, puis (salon) le cumul des victoires depuis l'ouverture du salon.
+  function montrerPodiumCh(rangs, gagne) {
+    const P = partieCh, e = P.cible, solo = P.mode === "solo", gagnant = P.sieges[e.gagnant];
+    const nom = (s) => `${esc(s.pseudo)}${s.bot ? " 🤖" : ""}`;
+    const marche = (i) => { if (!rangs[i]) return ""; const s = P.sieges[rangs[i].j];
+      return `<li class="marche m${i + 1} p${s.place}" id="ch-marche-${i + 1}"><span class="jeton" aria-hidden="true">♞\uFE0E</span><b>${nom(s)}</b><small>${s.moi && s.pseudo !== "Toi" ? "toi · " : ""}${rangs[i].rentres}/${e.nb} 🏠</small><span class="bloc"><span aria-hidden="true">${["🥇", "🥈", "🥉"][i]}</span><span class="cache">${i + 1}${i ? "e" : "er"}</span></span></li>`; };
+    const membres = !solo && etatSalonCh && etatSalonCh.membres.filter(m => m.parties) || [], cumul = membres.slice().sort((x, y) => y.victoires - x.victoires || x.parties - y.parties);
+    const bilan = solo ? CHX.lire(profilDefi()) : null;
+    $("ch-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="ch-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
+      <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
+      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
+        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div>
+      <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td><span class="ch-puce p${s.place}"></span> ${nom(s)}${s.moi && s.pseudo !== "Toi" ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
+        ${solo ? `<p class="small" style="margin:10px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>
+      ${cumul.length > 1 ? `<div class="panel"><h2>Victoires dans ce salon</h2><table class="classement" id="ch-cumul">${cumul.map(m => `<tr class="${m.moi ? "moi" : ""}"><td class="rang">${1 + cumul.filter(x => x.victoires > m.victoires).length}</td><td>${esc(m.pseudo)}${m.moi ? " (toi)" : ""}</td><td class="num">${m.victoires} sur ${pluriel(m.parties, "partie")}</td></tr>`).join("")}</table></div>` : ""}
+      <div class="actions"><button class="lien-discret" id="ch-voir-plateau">Voir le plateau</button>${solo ? `<button class="lien-discret" data-ecran="jeux">Retour aux jeux</button>` : ""}</div></div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const plateau = (visible) => ["ch-entete", "ch-joueurs", "ch-plateau", "ch-zone", "ch-choix", "ch-reactions"].forEach(c => { const z = document.querySelector(`#ecran-chevaux > .${c}`); if (z) z.classList.toggle("hidden", !visible); });
     on("ch-rejouer", () => lancerSoloCh(false));
     on("ch-vers-salon", ouvrirChevaux);
     on("ch-vers-attente", () => { salonCh.voirAttente = P.numero; vueCh = null; recevoirSalonCh(etatSalonCh); window.scrollTo(0, 0); });
+    on("ch-voir-plateau", () => { const b = $("ch-voir-plateau"), montre = b.dataset.visible !== "1"; b.dataset.visible = montre ? "1" : ""; plateau(montre); b.textContent = montre ? "Cacher le plateau" : "Voir le plateau"; window.scrollTo(0, 0); });
     brancherNav($("ch-fin"));
-    $("ch-fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    plateau(false); window.scrollTo(0, 0); $("ch-titre-fin").focus({ preventScroll: true });
+    if (gagne && P.dernierJ != null) confettis();
   }
   function quitterPartieCh() {
     const P = partieCh; if (!P) return ouvrirChevaux();
@@ -3555,7 +3608,7 @@
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
     const ec = chevauxActif() ? CHX.lire(profilDefi()) : null;
     if (ec) cartes.amis.push({ id: "chevaux", couleur: "menthe", ico: "🐴", nom: "Petits chevaux",
-      phrase: "Fais un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
+      phrase: "Fais un 1 ou un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
       infos: ["⏱ 5 à 15 min", "👥 Seul contre des robots, ou de 2 à 4 entre amis", "🎲 Hasard · un peu de tactique"],
       etat: ec.solo ? "Une partie rapide est en cours : <b>reprends-la</b>." : ec.parties ? `<b>${pluriel(ec.victoires, "victoire")}</b> sur ${pluriel(ec.parties, "partie")} rapide${ec.parties > 1 ? "s" : ""}` : "Une partie rapide tout de suite, ou un salon avec tes amis.",
       bouton: ec.solo ? "Reprendre" : ec.parties || ec.salons.length ? "Rejouer" : "Jouer maintenant", action: ouvrirChevaux });
@@ -4562,7 +4615,7 @@
     clearTimeout(minuterieToast);
     minuterieToast = setTimeout(() => { b.classList.add("sort"); setTimeout(() => { if (b.parentNode) b.remove(); }, 220); }, 1700);
   }
-  function vibrer(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function vibrer(ms) { try { const act = navigator.userActivation; if (act && !act.hasBeenActive) return; /* refusé (et signalé en erreur) avant le premier toucher */ if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
   // ---------- Indices ----------
   // Un indice met en évidence deux mots d'un même groupe non trouvé (le plus facile restant), sans donner la catégorie.

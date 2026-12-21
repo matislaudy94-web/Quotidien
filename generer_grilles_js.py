@@ -42,3 +42,11 @@ open("expressions_banque.js", "w").write(
     "// Banque du mini-jeu « Expression mystère » (vérifiée par verifier_expressions.py, relue avant publication).\n"
     "window.QUOTIDIEN_EXPRESSIONS = " + json.dumps(ex, ensure_ascii=False, indent=1) + ";\n")
 print("expressions_banque.js régénéré :", len(ex["expressions"]), "expressions (version", str(ex.get("version")) + ")")
+# Mini-jeu « Petit bac » (bac.json) : thèmes et catégories, vérifiés par verifier_bac.py. Aucune réponse n'est stockée :
+# ce sont les joueurs qui valident les réponses entre eux.
+bc = json.load(open("bac.json")) if os.path.exists("bac.json") else {"version": 0, "lettres": "", "themes": [], "categories": []}
+open("bac_banque.js", "w").write(
+    "// Fichier généré depuis bac.json par : python3 generer_grilles_js.py\n"
+    "// Banque du mini-jeu « Petit bac » (vérifiée par verifier_bac.py).\n"
+    "window.QUOTIDIEN_BAC = " + json.dumps(bc, ensure_ascii=False, indent=1) + ";\n")
+print("bac_banque.js régénéré :", len(bc["categories"]), "catégories en", len(bc["themes"]), "thèmes (version", str(bc.get("version")) + ")")

@@ -1,0 +1,20 @@
+{
+  "_": "Cas partagés entre bac.js (tests/test_bac.js) et le SQL (_bac_norme, _bac_cle, _bac_commence) : les deux doivent donner les mêmes résultats.",
+  "norme": [
+    ["  Éléphant ", "elephant"], ["Le Havre", "le havre"], ["L'Île-d'Yeu", "l ile d yeu"], ["Cœur", "coeur"], ["Ex æquo", "ex aequo"],
+    ["Saint-Étienne !", "saint etienne"], ["ÇA", "ca"], ["Noël", "noel"], ["Ångström", "angstrom"], ["piña colada", "pina colada"],
+    ["", ""], ["  ", ""], ["?!", ""], ["H&M", "h m"], ["2CV", "2cv"], ["M. Pokora", "m pokora"]
+  ],
+  "cle": [
+    ["Le Havre", "havre"], ["le havre", "havre"], ["HAVRE", "havre"], ["L'Oréal", "oreal"], ["Les Simpson", "simpson"], ["Simpson", "simpson"],
+    ["The Voice", "voice"], ["Un", "un"], ["La", "la"], ["De Gaulle", "gaulle"], ["Des", "des"], ["Bébé", "bebe"], ["bebe", "bebe"],
+    ["Saint-Malo", "saintmalo"], ["saint malo", "saintmalo"], ["d'Artagnan", "artagnan"], ["Du", "du"], ["Une histoire", "histoire"]
+  ],
+  "commence": [
+    ["Banane", "B", true], ["banane", "B", true], ["  bébé", "B", true], ["Éléphant", "E", true], ["éléphant", "A", false],
+    ["Le Havre", "H", true], ["Le Havre", "L", true], ["Le Havre", "A", false], ["L'Oréal", "O", true], ["L'Oréal", "L", true],
+    ["Les Simpson", "S", true], ["The Voice", "V", true], ["The Voice", "T", true], ["", "A", false], ["?!", "A", false],
+    ["Œuf", "O", true], ["Île", "I", true], ["Âne", "A", true], ["Un", "U", true], ["De Gaulle", "G", true], ["De Gaulle", "D", true],
+    ["Tata", "B", false], ["2CV", "C", false], ["Çà et là", "C", true], ["-Banane", "B", true], ["d'Artagnan", "A", true]
+  ]
+}

@@ -445,6 +445,48 @@
   .expl-intrus .t { margin: 0; font-weight: 800; }
   .expl-intrus .t b { background: var(--c0); border-radius: 5px; padding: 0 5px; box-shadow: 0 2px 0 var(--c0e); }
 
+  /* ---------- Petit bac ---------- */
+  .mode-badge.bac { background: #ff9d7a; box-shadow: 0 2px 0 #c9603f; }
+  .carte-jeu.corail { --accent: #ff9d7a; --accent-e: #c9603f; }
+  .bac-tete { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+  .bac-lettre { flex: 0 0 auto; width: 76px; height: 76px; border-radius: var(--r-m); background: var(--c0); color: var(--ink); box-shadow: 0 5px 0 var(--c0e);
+    display: grid; place-items: center; font-family: var(--title); font-weight: 700; font-size: 50px; line-height: 1; }
+  .bac-chrono { flex: 1; min-width: 0; }
+  .bac-chrono .t { display: block; font-family: var(--title); font-weight: 700; font-size: 32px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+  .bac-chrono .t small { font-size: 15px; color: var(--muted); }
+  .bac-barre { height: 10px; border-radius: var(--pill); background: rgba(255,255,255,.16); overflow: hidden; margin-top: 6px; }
+  .bac-barre i { display: block; height: 100%; background: var(--c1); border-radius: var(--pill); transition: width .2s linear; }
+  .bac-tete.urgent .bac-barre i { background: #ff8a8a; } .bac-tete.urgent .bac-chrono .t { color: #ffb3b3; }
+  .bac-stop-msg { background: var(--c3); color: var(--ink); font-weight: 800; border-radius: var(--r-s); padding: 8px 12px; margin: 0 0 10px; text-align: center; box-shadow: 0 3px 0 var(--c3e); }
+  .bac-ligne { display: block; margin: 0 0 10px; }
+  .bac-cat { display: block; font-weight: 800; font-size: 14px; margin: 0 0 4px; }
+  .bac-champ { position: relative; display: block; }
+  .bac-champ .champ { padding-right: 40px; }
+  .bac-champ .champ.ok { border-color: #37b26c; background: #f1fbf5; } .bac-champ .champ.non { border-color: #e2685f; background: #fff4f3; }
+  .bac-etat { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 800; font-size: 18px; pointer-events: none; }
+  .champ.ok + .bac-etat { color: #1f8a4c; } .champ.non + .bac-etat { color: #c0392b; }
+  .bac-vote ul { list-style: none; margin: 0; padding: 0; }
+  .bac-vote li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e8e0d0; }
+  .bac-vote li:last-child { border-bottom: 0; }
+  .bac-vote li.moi { background: #fff3c4; margin: 0 -8px; padding: 8px; border-radius: var(--r-s); }
+  .bac-vote .txt { min-width: 0; display: flex; flex-direction: column; }
+  .bac-vote .qui, .bac-vote .etat { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+  .bac-vote .rep { font-family: var(--title); font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+  .bac-vote li.nul .rep { text-decoration: line-through; color: #6f6788; }
+  .bac-vote .pts { flex: 0 0 auto; font-family: var(--title); font-weight: 700; font-size: 16px; color: #1f8a4c; white-space: nowrap; }
+  .bac-vote .pts.zero { color: #6f6788; }
+  .bac-vote h3 { font-size: 15px; margin: 14px 0 2px; }
+  .panel .bac-refus { flex: 0 0 auto; min-height: 44px; padding: 8px 12px; margin: 0; font-size: 14px; }
+  .panel .bac-refus.on { background: #ffd9d6; color: #a3261c; box-shadow: 0 var(--depth) 0 #e2a39d; }
+  .bac-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .bac-themes button, .bac-themes span { font: inherit; font-weight: 800; font-size: 13.5px; border-radius: var(--pill); padding: 8px 12px; border: 2px solid #d6cdf5; background: #fff; color: var(--ink); }
+  .bac-themes button { cursor: pointer; min-height: 44px; } .bac-themes button.on { background: var(--c0); border-color: var(--c0e); }
+  .bac-themes.lecture span { background: rgba(255,255,255,.1); border-color: transparent; color: #fff; padding: 6px 10px; }
+  .bac-famille { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); margin: 10px 0 0; }
+  .bac-famille.clair { color: var(--muted); }
+  .bac-detail { margin-top: 10px; } .bac-detail summary, .bac-liste summary { cursor: pointer; font-weight: 800; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+  .bac-liste summary { color: #fff; text-decoration: underline; }
+
   /* ---------- Défi express ---------- */
   .carte-defi::before { background: var(--c3); }
   .carte-defi h2 { font-size: 21px; }
@@ -618,6 +660,7 @@
   <section id="ecran-entrainement" class="ecran hidden" aria-label="Mode entraînement"></section>
   <section id="ecran-defi" class="ecran hidden" aria-label="Défi express"></section>
   <section id="ecran-defi-jeu" class="ecran hidden" aria-label="Défi express, partie en cours"></section>
+  <section id="ecran-bac" class="ecran hidden" aria-label="Petit bac"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -753,6 +796,7 @@
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
+  <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris, tes votes et tes points sont visibles par les joueurs du salon, pendant 30 jours. N'écris rien de personnel dans tes réponses.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -768,6 +812,8 @@
 <script src="intrus.js"></script>
 <script src="expressions_banque.js"></script>
 <script src="expression.js"></script>
+<script src="bac_banque.js"></script>
+<script src="bac.js"></script>
 <script src="progression.js"></script>
 <script>
 (function () {
@@ -802,6 +848,7 @@
   const pParam = (params.get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
   const token = (params.get("r") || "").replace(/[^a-f0-9]/gi, "") || null;
   const invParam = (params.get("inv") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
+  const bacParam = (params.get("bac") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const defiParam = (params.get("groupe") || params.get("defi") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const visiteId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   // Identifiant d'appareil : aléatoire, propre à ce navigateur, sans lien avec la personne.
@@ -901,6 +948,15 @@
   async function _demarrer() {
     // Lien de Défi ouvert par quelqu'un qui ne participe pas au test : on ne l'inscrit PAS au test,
     // il joue seulement au Défi (aucune visite, aucun participant créé).
+    // Même règle pour le lien d'un salon de petit bac : le visiteur ne voit que le petit bac.
+    if (bacParam && window.QuotidienBac && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurBac = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Salon de petit bac : ton pseudo, ta présence, tes réponses et tes points sont visibles par les joueurs du salon pendant 30 jours. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      ouvrirSalon(bacParam);
+      return;
+    }
     if (defiParam && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true;
       $("chargement").classList.add("hidden");
@@ -922,11 +978,12 @@
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
-      if (defiParam) ouvrirGroupe(defiParam);
+      if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même).
+    let entree = token ? "rappel" : defiParam || bacParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     try {
       if (!pid) {
@@ -968,7 +1025,7 @@
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
-      if (defiParam) ouvrirGroupe(defiParam);
+      if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
     } catch (e) {
       throw e;
     }
@@ -1040,9 +1097,10 @@
     ecranCourant = nom;
     if (nom !== "jeu" && typeof cacherCta === "function") cacherCta();
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
-    ["accueil", "jeu", "jeux", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
+    ["accueil", "jeu", "jeux", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé : les écrans des jeux (Défi, entraînement, mot intrus) appartiennent à l'onglet « Jeux ».
-    const onglet = { defi: "jeux", "defi-jeu": "jeux", entrainement: "jeux", intrus: "jeux", expression: "jeux" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
+    const onglet = { defi: "jeux", "defi-jeu": "jeux", entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
     document.querySelectorAll("#nav-bas button").forEach(b => { const on = b.dataset.ecran === onglet; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     synchroHistorique(nom);
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
@@ -1065,7 +1123,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -1086,8 +1144,9 @@
     else if (!entreeHistorique) { history.pushState({ quotidien: 1 }, "", location.href); entreeHistorique = true; }
   }
   function parentDe(nom) {
+    if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux" }[nom] || "accueil";
+    return { jeu: mode === "entr" ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1096,6 +1155,9 @@
     if (dlg) { dlg.close(); if (ecranCourant !== "accueil") synchroHistorique(ecranCourant); return; }
     if (ecranCourant === "accueil") return;
     if (ecranCourant === "defi-jeu" && partieDefi && !partieDefi.fin) { synchroHistorique("defi-jeu"); toastNav("Pour quitter la partie, touche « Abandonner »."); return; }
+    if (ecranCourant === "bac" && mancheBacEnCours()) { synchroHistorique("bac"); toastNav("La manche est en cours : reste jusqu'au STOP."); return; }
+    if (ecranCourant === "bac" && (salonOuvert || soloBac)) { ouvrirBac(); return; } // d'un salon ou du solo : retour à l'accueil du petit bac
+    if (ecranCourant === "bac" && visiteurBac) { synchroHistorique("bac"); return; }
     if (ecranCourant === "jeu" && essaiEnCours) { synchroHistorique("jeu"); return; } // réponse du serveur attendue (grille distante)
     if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden")) { chronoPause(); sauver(); }
     naviguer(parentDe(ecranCourant));
@@ -1544,6 +1606,399 @@
     return j(t) === auj ? "aujourd'hui" : j(t) === hier ? "hier" : new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
   }
 
+  // ---------- Mini-jeu « Petit bac » (à plusieurs téléphones) ----------
+  // Un salon à code, comme les groupes du Défi ; l'hôte lance des manches : une lettre, 5 catégories, un chrono.
+  // Le serveur (fonctions b_*, voir README) garde les copies, les votes et les points ; le navigateur de l'hôte tire les
+  // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
+  const BAC = window.QuotidienBac;
+  let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
+  let decalageBac = 0, bacOuvertTrace = false, reglagesBacOuverts = false, detailBacOuvert = false, dernierForcageBac = 0;
+  const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
+  const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
+  const lienSalon = (code) => location.origin + location.pathname + "?bac=" + code;
+  const journalBac = (action, donnees) => journalMini("bac", action, donnees);
+  const RAISONS_B = { complet: "Ce salon est complet (6 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
+    inconnu: "Code de salon introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de salons créés aujourd'hui sur cet appareil." };
+  const mentionVisiteurBac = () => visiteurBac ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au petit bac.</p>` : "";
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  // Les thèmes rangés par famille (« Écrans », « À table »…), pour ne pas afficher 40 pastilles en vrac.
+  const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
+  function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; }
+  // Pendant une manche (compte à rebours, saisie, vote), la barre du bas s'efface : elle gêne le clavier et les faux gestes.
+  function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); }
+
+  function ouvrirBac() {
+    quitterJeuPrincipal(); arreterBac(); salonOuvert = null; soloBac = null;
+    if (!bacOuvertTrace) { bacOuvertTrace = true; journalBac("ouverture", {}); }
+    afficherEcran("bac"); rendreBacAccueil();
+  }
+
+  function rendreBacAccueil() {
+    const eb = BAC.lire(profilDefi()), el = $("ecran-bac"), B = BAC.BANQUE;
+    barreBac(false);
+    el.innerHTML = `${mentionVisiteurBac()}
+      <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, ${BAC.NB_CATEGORIES} catégories, à vos téléphones</h2>
+      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+        <li>Une <strong>lettre</strong> est tirée au sort avec <strong>${BAC.NB_CATEGORIES} catégories</strong> : trouve pour chacune un mot qui commence par cette lettre.</li>
+        <li>Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
+        <li>Ensuite, vous <strong>validez les réponses ensemble</strong> : une réponse est annulée si la majorité des autres joueurs la refuse.</li>
+        <li><strong>10 points</strong> pour une réponse que tu es le seul à avoir donnée, <strong>5 points</strong> si un autre joueur a la même.</li></ul>
+        <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
+        <div class="rang"><button class="btn" id="bac-rejoindre">Rejoindre un salon</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
+        <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p></div>
+      <div id="bac-form"></div>
+      ${eb.salons.length ? `<div class="panel"><h2>Mes salons</h2>${eb.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <h2 class="titre-ecran">${B.categories.length} catégories, ${B.themes.length} thèmes</h2>
+      <p class="sous-ecran">L'hôte choisit les thèmes de la partie, ou mélange tout.${eb.solo.parties ? ` Ton meilleur entraînement : ${eb.solo.meilleur}/${BAC.NB_CATEGORIES} (${pluriel(eb.solo.parties, "partie")}).` : ""}</p>
+      <details class="bac-liste"><summary>Voir les ${B.themes.length} thèmes</summary>
+        ${famillesBac().map(f => `<p class="bac-famille clair">${esc(f.nom)}</p><div class="bac-themes lecture">${f.themes.map(t => `<span>${t.icone} ${esc(t.nom)}</span>`).join("")}</div>`).join("")}</details>
+      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+    $("bac-creer").addEventListener("click", () => formulaireSalon("creer"));
+    $("bac-rejoindre").addEventListener("click", () => formulaireSalon("rejoindre"));
+    $("bac-solo").addEventListener("click", lancerBacSolo);
+    el.querySelectorAll("[data-salon]").forEach(b => b.addEventListener("click", () => ouvrirSalon(b.dataset.salon)));
+    brancherNav(el);
+  }
+
+  function formulaireSalon(type) {
+    const zone = $("bac-form");
+    zone.innerHTML = `<div class="panel"><h2>${type === "creer" ? "Créer un salon" : "Rejoindre un salon"}</h2>
+      <form id="bac-form-salon">
+        ${type === "creer" ? `<label class="small" for="bac-champ-nom">Nom du salon</label><input class="champ" id="bac-champ-nom" maxlength="16" placeholder="Ex. Les cousins" style="margin-bottom:10px">`
+          : `<label class="small" for="bac-champ-code">Code du salon (6 caractères)</label><input class="champ" id="bac-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        <label class="small" for="bac-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
+        <input class="champ" id="bac-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${type === "creer" ? "Créer le salon" : "Rejoindre"}</button></div>
+        <p class="small" id="bac-err" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    $("bac-form-salon").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const pseudo = $("bac-champ-pseudo").value.trim().replace(/[<>"&]/g, "").slice(0, 16);
+      if (!pseudo) { $("bac-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo);
+      const bt = ev.target.querySelector("button"); bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        if (type === "creer") {
+          const r = await API.rpc("b_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_nom: ($("bac-champ-nom").value || "").trim() });
+          if (!r || !r.ok) throw new Error(RAISONS_B[r && r.raison] || "Création impossible.");
+          journalBac("salon_cree", {});
+          return ouvrirSalon(r.code, true);
+        }
+        const code = ($("bac-champ-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_B[r && r.raison] || "Impossible de rejoindre ce salon.");
+        if (!r.deja) journalBac("salon_rejoint", {});
+        ouvrirSalon(code);
+      } catch (e) { $("bac-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = type === "creer" ? "Créer le salon" : "Rejoindre"; }
+    });
+  }
+
+  async function ouvrirSalon(code, vientDeCreer) {
+    quitterJeuPrincipal(); arreterBac(); soloBac = null;
+    afficherEcran("bac");
+    salonOuvert = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer }; etatSalon = null; vueSalon = null; saisieBac = null; detailBacOuvert = false;
+    $("ecran-bac").innerHTML = `<span class="mode-badge bac">Salon</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement du salon…</div>`;
+    await rafraichirSalon();
+    planifierSondeBac();
+  }
+  // Rythme des mises à jour : 1 s pendant le compte à rebours et la saisie, 1,5 s pendant le vote, 2,5 s en attente.
+  function planifierSondeBac() {
+    clearTimeout(sondeBac); if (!salonOuvert) return;
+    const ph = etatSalon && etatSalon.manche ? etatSalon.manche.phase : null;
+    const delai = ["compte_a_rebours", "jeu", "collecte"].includes(ph) ? 1000 : ph === "vote" ? 1500 : 2500;
+    sondeBac = setTimeout(async () => { if (salonOuvert && ecranCourant === "bac" && !document.hidden) await rafraichirSalon(); planifierSondeBac(); }, delai);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && salonOuvert && ecranCourant === "bac") rafraichirSalon(); });
+
+  // Ce qui, en changeant, impose de redessiner l'écran. Pendant la saisie, la vue ne dépend que du numéro de manche :
+  // le chrono et le message STOP sont mis à jour à part, pour ne jamais effacer ce que le joueur est en train d'écrire.
+  function signatureSalon(g) {
+    const m = g.manche;
+    if (g.membre && m && m.je_participe && (m.phase === "jeu" || m.phase === "collecte")) return "copie#" + m.numero;
+    if (g.membre && m && m.phase === "compte_a_rebours") return "compte#" + m.numero + (m.je_participe ? "" : "#spectateur");
+    return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues], g.general, g.membre, g.hote, g.ouvert]);
+  }
+
+  async function rafraichirSalon() {
+    if (!salonOuvert) return;
+    const code = salonOuvert.code, el = $("ecran-bac");
+    let g;
+    try { g = await API.rpc("b_etat", { p_code: code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (!etatSalon) { el.innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="bac-reessayer">Réessayer</button></div></div>`; $("bac-reessayer").addEventListener("click", () => ouvrirSalon(code)); }
+      return;
+    }
+    if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
+    if (!g || !g.existe) {
+      arreterBac(); salonOuvert = null; BAC.oublierSalon(profilDefi(), code); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bac-retour">Retour au petit bac</button></div></div>`;
+      $("bac-retour").addEventListener("click", ouvrirBac); return;
+    }
+    decalageBac = Date.parse(g.maintenant) - Date.now();
+    if (g.membre) BAC.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
+    etatSalon = g;
+    await suivreMancheBac(g);
+    if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
+    const actif = document.activeElement, saisiePseudo = !g.membre && actif && actif.tagName === "INPUT" && el.contains(actif);
+    const sig = signatureSalon(g);
+    if (sig !== vueSalon && !saisiePseudo) { vueSalon = sig; rendreSalon(g); }
+    lancerTicBac();
+  }
+
+  // ---------- Copie du joueur : sauvegarde au fil de l'eau, envoi final quand la saisie se ferme ----------
+  const copieBac = (n) => Array.from({ length: n }, (_, i) => String((saisieBac && saisieBac.reponses[i]) || "").trim().slice(0, BAC.MAX_REPONSE));
+  async function envoyerCopieBac(stop) {
+    const s = saisieBac; if (!s) return null;
+    const rep = copieBac(s.n);
+    try { const r = await API.rpc("b_repondre", { p_code: s.code, p_joueur: joueurDefi(), p_numero: s.numero, p_reponses: rep, p_stop: !!stop }); if (r && r.ok) s.envoye = JSON.stringify(rep); return r; }
+    catch (e) { return null; }
+  }
+  async function suivreMancheBac(g) {
+    const m = g.manche;
+    if (!g.membre || !m || !m.je_participe || (m.phase !== "jeu" && m.phase !== "collecte")) return;
+    if (!saisieBac || saisieBac.code !== g.code || saisieBac.numero !== m.numero)
+      saisieBac = { code: g.code, numero: m.numero, n: m.nb_categories, reponses: (m.mes_reponses || []).slice(), envoye: null, final: false };
+    if (m.phase === "collecte") { if (!saisieBac.final) { saisieBac.final = true; verrouillerCopieBac(); await envoyerCopieBac(false); } return; }
+    if (JSON.stringify(copieBac(saisieBac.n)) !== saisieBac.envoye) await envoyerCopieBac(false); // le tout premier envoi signale aussi « je joue »
+  }
+  function verrouillerCopieBac() {
+    const f = $("bac-copie"); if (!f) return;
+    f.querySelectorAll("input, button").forEach(x => { x.disabled = true; });
+    if (document.activeElement && f.contains(document.activeElement)) document.activeElement.blur();
+  }
+
+  // Chrono commun, calé sur l'heure du serveur. Sert aussi à l'entraînement solo (heure locale).
+  function lancerTicBac() {
+    clearInterval(ticBac); ticBac = null;
+    const actif = () => soloBac ? !soloBac.final : !!(etatSalon && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
+    if (!actif()) return;
+    const tic = () => {
+      if (!actif() || ecranCourant !== "bac") { clearInterval(ticBac); ticBac = null; return; }
+      const forcer = () => { if (Date.now() - dernierForcageBac > 500) { dernierForcageBac = Date.now(); rafraichirSalon(); } };
+      const m = soloBac ? null : etatSalon.manche, now = Date.now() + (soloBac ? 0 : decalageBac);
+      if (m && m.phase === "compte_a_rebours") { const reste = Date.parse(m.demarre_le) - now, c = $("bac-compte"); if (c) c.textContent = Math.max(0, Math.ceil(reste / 1000)); if (reste <= 0) forcer(); return; }
+      const fin = soloBac ? soloBac.fin : Date.parse(m.fin_le), duree = soloBac ? soloBac.duree : m.duree_s, reste = fin - now, sec = Math.max(0, Math.ceil(reste / 1000));
+      const r = $("bac-reste"); if (!r) return;
+      r.textContent = sec; $("bac-jauge").style.width = Math.max(0, Math.min(100, reste / (duree * 10))) + "%"; $("bac-tete").classList.toggle("urgent", reste < 10000);
+      const msg = $("bac-stop-msg");
+      if (msg && m && (m.stop_par || reste <= 0)) { msg.classList.remove("hidden"); msg.textContent = reste > 0 ? `STOP ! ${m.stop_par} a tout rempli : plus que ${sec} s.` : (m.stop_par ? `STOP ! ${m.stop_par} a tout rempli. ` : "Temps écoulé. ") + "On ramasse les copies…"; }
+      if (reste > 0) return;
+      if (soloBac) return finirBacSolo();
+      if (saisieBac && !saisieBac.final) { saisieBac.final = true; verrouillerCopieBac(); envoyerCopieBac(false); }
+      if (reste < -3000) forcer(); // la collecte dure 3 s côté serveur : ensuite, le vote
+    };
+    tic(); ticBac = setInterval(tic, 200);
+  }
+
+  // Formulaire de saisie, commun au salon et au solo. « cible » = objet qui garde les réponses ({ reponses, final }).
+  function htmlCopieBac(o) {
+    const n = o.categories.length;
+    return `<div class="bac-tete" id="bac-tete"><div class="bac-lettre" id="bac-lettre" aria-label="Lettre ${o.lettre}">${o.lettre}</div>
+        <div class="bac-chrono"><span class="t"><span id="bac-reste">–</span><small> s</small></span><div class="bac-barre"><i id="bac-jauge" style="width:100%"></i></div></div></div>
+      <p class="bac-stop-msg hidden" id="bac-stop-msg" role="status"></p>
+      <form class="panel bac-copie" id="bac-copie" autocomplete="off" style="margin-top:0">
+        ${o.categories.map((c, i) => `<label class="bac-ligne" for="bac-r${i}"><span class="bac-cat">${esc(c.nom)}</span>
+          <span class="bac-champ"><input class="champ" id="bac-r${i}" maxlength="${BAC.MAX_REPONSE}" autocapitalize="sentences" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="${i < n - 1 ? "next" : "done"}" placeholder="${o.lettre}…" value="${esc(o.reponses[i] || "")}"><i class="bac-etat" id="bac-e${i}" aria-hidden="true"></i></span></label>`).join("")}
+        <button type="button" class="btn primary btn-large" id="bac-stop" style="margin-top:14px">${o.bouton}</button>
+        <p class="small" id="bac-aide" style="margin:6px 0 0;text-align:center" aria-live="polite"></p></form>`;
+  }
+  function brancherCopieBac(o, cible, auBouton) {
+    const n = o.categories.length;
+    const maj = () => {
+      let bons = 0, faux = 0;
+      for (let i = 0; i < n; i++) { const inp = $("bac-r" + i), v = inp.value.trim(), ok = BAC.commence(v, o.lettre);
+        inp.classList.toggle("ok", ok); inp.classList.toggle("non", !!v && !ok); $("bac-e" + i).textContent = ok ? "✓" : v ? "✗" : ""; if (ok) bons++; else if (v) faux++; }
+      if (o.stop) $("bac-stop").disabled = bons < n || !!cible.final;
+      $("bac-aide").textContent = faux ? `✗ : ce mot ne commence pas par ${o.lettre}.` : !o.stop ? "" : bons < n ? `Remplis les ${n} cases pour pouvoir dire STOP.` : "Tout est rempli : dis STOP pour arrêter tout le monde !";
+    };
+    for (let i = 0; i < n; i++) {
+      const inp = $("bac-r" + i);
+      inp.addEventListener("input", () => { cible.reponses[i] = inp.value; maj(); });
+      inp.addEventListener("keydown", (ev) => { if (ev.key !== "Enter") return; ev.preventDefault(); const suivant = $("bac-r" + (i + 1)); if (suivant) suivant.focus(); else inp.blur(); });
+    }
+    $("bac-copie").addEventListener("submit", (ev) => ev.preventDefault());
+    $("bac-stop").addEventListener("click", auBouton);
+    maj();
+  }
+
+  function rendreSalon(g) {
+    const el = $("ecran-bac"), m = g.manche, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = () => { arreterBac(); salonOuvert = null; ouvrirBac(); };
+    if (!g.membre) {
+      barreBac(false);
+      el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs : ${g.membres.map(x => esc(x.pseudo)).join(", ")}. On joue au petit bac : une lettre, ${BAC.NB_CATEGORIES} catégories, chacun sur son téléphone.</p>
+        ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
+          : `<div class="panel"><h2>Rejoindre le salon</h2><form id="bac-form-rejoindre"><label class="small" for="bac-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
+            <input class="champ" id="bac-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc(store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
+            <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Rejoindre</button></div><p class="small" id="bac-err" style="color:#c0392b"></p></form></div>`}
+        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
+      const f = $("bac-form-rejoindre");
+      if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = $("bac-champ-pseudo").value.trim().replace(/[<>"&]/g, "").slice(0, 16); if (!pseudo) return;
+        store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("b_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+          if (!r || !r.ok) { $("bac-err").textContent = RAISONS_B[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalBac("salon_rejoint", {}); vueSalon = null; if (document.activeElement) document.activeElement.blur(); rafraichirSalon();
+        } catch (e) { $("bac-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("bac-retour", retour);
+      return;
+    }
+    const phase = m ? m.phase : null;
+    barreBac(["compte_a_rebours", "jeu", "collecte", "vote"].includes(phase));
+    if (phase === "compte_a_rebours" || ((phase === "jeu" || phase === "collecte") && !m.je_participe)) {
+      el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)}</span><div class="panel"><h2>Manche ${m.numero}</h2>
+        ${!m.je_participe ? `<p>La manche ${m.numero} est en cours. Tu es arrivé après son lancement : tu joueras la suivante.</p>`
+          : `<div class="compte"><span class="compte-lib">Départ dans</span><span class="compte-chiffres" id="bac-compte">5</span></div><p class="small" style="text-align:center">Une lettre et ${m.nb_categories} catégories vont s'afficher. Prépare tes pouces.</p>`}</div>`;
+      return;
+    }
+    if (phase === "jeu" || phase === "collecte") {
+      const o = { lettre: m.lettre, categories: m.categories, reponses: (saisieBac && saisieBac.reponses) || m.mes_reponses || [], bouton: "STOP !", stop: true };
+      el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>${htmlCopieBac(o)}`;
+      brancherCopieBac(o, saisieBac, async () => {
+        const b = $("bac-stop"); b.disabled = true;
+        const r = await envoyerCopieBac(true);
+        if (!r || !r.ok) { toastNav(r && r.raison === "trop_tard" ? "Trop tard : la saisie est fermée." : "Connexion impossible : réessaie."); b.disabled = !!(saisieBac && saisieBac.final); return; }
+        rafraichirSalon();
+      });
+      if (saisieBac && saisieBac.final) verrouillerCopieBac();
+      return;
+    }
+    if (phase === "vote") return rendreVoteBac(g, on);
+    rendreAttenteBac(g, on, retour);
+  }
+
+  // Une réponse dans la liste d'une catégorie (vote ou résultats).
+  function ligneReponseBac(cp, i, m, peutVoter) {
+    const r = cp.reponses[i], nul = r.auto !== "ok" || r.refuse, clos = m.phase === "terminee";
+    const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)` : (r.doublon ? "même réponse qu'un autre joueur" : "seul à l'avoir") + (r.refus ? ` · ${r.refus} refus` : "");
+    return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
+      ${peutVoter && !cp.moi && r.auto === "ok" ? `<button class="btn bac-refus${r.mon_refus ? " on" : ""}" data-cible="${esc(cp.pseudo)}" data-cat="${i}" aria-pressed="${r.mon_refus ? "true" : "false"}">${r.mon_refus ? "Refusée ✗" : "Refuser"}</button>` : `<span class="pts${nul ? " zero" : ""}">${clos || r.auto !== "ok" || cp.moi || !peutVoter ? `${r.points} pt${r.points > 1 ? "s" : ""}` : ""}</span>`}</li>`;
+  }
+
+  function rendreVoteBac(g, on) {
+    const m = g.manche, el = $("ecran-bac"), copies = m.copies || [], moi = copies.find(c => c.moi);
+    const autres = Math.max(0, copies.length - 1), seuil = Math.floor(autres / 2) + 1, attendus = copies.filter(c => !c.pret).map(c => c.pseudo);
+    el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>
+      <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On valide les réponses</span></div></div>
+      <p class="sous-ecran">${moi ? `Touche « Refuser » à côté d'une réponse qui ne va pas. Il faut ${pluriel(seuil, "refus").replace("refuss", "refus")} (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour l'annuler.` : "Tu regardes cette manche : tu joueras la suivante."}</p>
+      ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${copies.map(cp => ligneReponseBac(cp, i, m, !!moi)).join("")}</ul></div>`).join("")}
+      <div class="panel"><div class="actions-fin" style="margin-top:0">
+        ${moi ? (moi.pret ? `<p style="margin:0">Ton vote est envoyé.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de voter</button>`) : ""}
+        ${g.hote ? `<button class="btn btn-large" id="bac-clore">Clore les votes maintenant</button>` : ""}
+        <p class="small" style="margin:0">Tu peux changer d'avis tant que les votes ne sont pas clos. Sans nouvelles de tout le monde, ils se ferment seuls au bout de 5 minutes.</p></div></div>`;
+    el.querySelectorAll(".bac-refus").forEach(b => b.addEventListener("click", async () => {
+      const refus = !b.classList.contains("on"); b.classList.toggle("on", refus); b.textContent = refus ? "Refusée ✗" : "Refuser"; b.disabled = true;
+      try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_cible: b.dataset.cible, p_categorie: Number(b.dataset.cat), p_refus: refus }); } catch (e) { toastNav("Connexion impossible."); }
+      vueSalon = null; rafraichirSalon();
+    }));
+    on("bac-pret", async () => { const b = $("bac-pret"); b.disabled = true;
+      try { await API.rpc("b_pret", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero }); journalBac("manche_jouee", { numero: m.numero, joueurs: copies.length }); } catch (e) { toastNav("Connexion impossible."); }
+      vueSalon = null; rafraichirSalon(); });
+    on("bac-clore", async () => { const b = $("bac-clore"); if (!b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer : clore les votes"; return; }
+      b.disabled = true; try { await API.rpc("b_cloturer", { p_code: g.code, p_joueur: joueurDefi() }); } catch (e) {} vueSalon = null; rafraichirSalon(); });
+  }
+
+  // Salle d'attente : résultats de la dernière manche, lancement de la suivante (hôte), joueurs, classement général.
+  function rendreAttenteBac(g, on, retour) {
+    const el = $("ecran-bac"), m = g.manche, prochain = (m ? m.numero : 0) + 1, nb = g.membres.length, eb = BAC.lire(profilDefi()), B = BAC.BANQUE;
+    const hoteNom = (g.membres.find(x => x.hote) || {}).pseudo || "l'hôte", medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
+    const nomTheme = (id) => (B.themes.find(t => t.id === id) || {}).nom || id;
+    const choisis = eb.themes.filter(id => B.themes.some(t => t.id === id));
+    let resultats = "";
+    if (m && m.copies) {
+      const classes = m.copies.slice().sort((a, b) => b.total - a.total);
+      resultats = `<div class="panel"><h2>Manche ${m.numero} · lettre ${m.lettre}</h2>
+        ${classes.length ? `<table class="classement">${classes.map(c => `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${medaille(classes.findIndex(x => x.total === c.total))}</td><td>${esc(c.pseudo)}${c.moi ? " (toi)" : ""}</td><td class="num">+${c.total} pt${c.total > 1 ? "s" : ""}</td></tr>`).join("")}</table>
+        <details class="bac-detail" id="bac-detail" ${detailBacOuvert ? "open" : ""}><summary>Voir toutes les réponses</summary>${m.categories.map((c, i) => `<div class="bac-vote"><h3>${esc(c.nom)}</h3><ul>${m.copies.map(cp => ligneReponseBac(cp, i, m, false)).join("")}</ul></div>`).join("")}</details>`
+          : `<p class="small">Personne n'a joué cette manche.</p>`}</div>`;
+    }
+    const lancement = g.hote ? `<button class="btn primary btn-large" id="bac-lancer" ${nb < 2 ? "disabled" : ""}>Lancer la manche ${prochain}</button>
+        ${nb < 2 ? `<p class="small" style="margin:6px 0 0">Il faut au moins 2 joueurs. Envoie le lien ou le code à tes amis.</p>` : `<p class="small" style="margin:6px 0 0">Tout le monde démarre ensemble après un compte à rebours de 5 secondes.</p>`}
+        <details id="bac-reglages" style="margin-top:10px" ${reglagesBacOuverts ? "open" : ""}><summary class="small" style="cursor:pointer;font-weight:800">Thèmes : ${!choisis.length ? `tout mélangé (${B.themes.length} thèmes)` : choisis.length <= 3 ? choisis.map(nomTheme).map(esc).join(", ") : pluriel(choisis.length, "thème") + " choisis"} · ${eb.duree} secondes</summary>
+          <div id="bac-choix-themes"><div class="bac-themes"><button type="button" data-theme="" class="${choisis.length ? "" : "on"}" aria-pressed="${choisis.length ? "false" : "true"}">🎲 Tout mélanger</button></div>
+            ${famillesBac().map(f => `<p class="bac-famille">${esc(f.nom)}</p><div class="bac-themes">${f.themes.map(t => `<button type="button" data-theme="${t.id}" class="${choisis.includes(t.id) ? "on" : ""}" aria-pressed="${choisis.includes(t.id) ? "true" : "false"}">${t.icone} ${esc(t.nom)}</button>`).join("")}</div>`).join("")}</div>
+          <p class="bac-famille">Durée d'une manche</p>
+          <div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${eb.duree === d ? "on" : ""}" aria-pressed="${eb.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div></details>`
+      : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la manche ${prochain}.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : la manche démarrera toute seule.</p>`;
+    el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
+      <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      <p class="sous-ecran">Code <strong id="bac-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
+      ${resultats}
+      <div class="panel" id="bac-manche"><h2>Manche ${prochain}</h2>${lancement}</div>
+      <div class="panel"><h2>Joueurs</h2>
+        <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
+        <p class="small" style="margin:8px 0 0">● en ligne dans le salon · ○ absent</p>
+        ${g.membres.length < g.max_membres ? `<details ${salonOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalon(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bac-partager">Partager l'invitation</button></div>
+          <p class="small lien-partage hidden" id="bac-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
+      ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${x.points} pt${x.points > 1 ? "s" : ""}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
+        <p class="small" style="margin:8px 0 0">10 points par réponse que tu es seul à avoir donnée, 5 si un autre joueur a la même, 0 si elle est vide, hors lettre ou refusée.</p></div>` : ""}
+      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
+    on("bac-retour", retour);
+    on("bac-partager", () => partagerSalon(g));
+    const redessiner = () => { vueSalon = null; if (etatSalon) { vueSalon = signatureSalon(etatSalon); rendreSalon(etatSalon); } };
+    const dr = $("bac-reglages"); if (dr) dr.addEventListener("toggle", () => { reglagesBacOuverts = dr.open; });
+    const dd = $("bac-detail"); if (dd) dd.addEventListener("toggle", () => { detailBacOuvert = dd.open; });
+    el.querySelectorAll("#bac-choix-themes button").forEach(b => b.addEventListener("click", () => {
+      const id = b.dataset.theme, cur = BAC.lire(profilDefi()).themes;
+      BAC.reglages(profilDefi(), { themes: !id ? [] : cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id) }); reglagesBacOuverts = true; redessiner(); }));
+    el.querySelectorAll("#bac-choix-duree button").forEach(b => b.addEventListener("click", () => { BAC.reglages(profilDefi(), { duree: Number(b.dataset.duree) }); reglagesBacOuverts = true; redessiner(); }));
+    on("bac-lancer", async () => {
+      const b = $("bac-lancer"); b.disabled = true;
+      const r0 = BAC.lire(profilDefi()), tirage = BAC.tirerManche({ themes: r0.themes, deja: g.categories_jouees });
+      const nbThemes = r0.themes.filter(id => B.themes.some(t => t.id === id)).length;
+      try { const r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: tirage.categories, p_lettres: tirage.lettres, p_duree: r0.duree });
+        if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance les manches." }[r && r.raison] || "Lancement impossible.");
+        else { journalBac("manche_lancee", { numero: r.numero, themes: nbThemes || "tous" }); detailBacOuvert = false; }
+      } catch (e) { toastNav("Connexion impossible."); }
+      vueSalon = null; rafraichirSalon();
+    });
+    brancherCopie(el);
+  }
+
+  async function partagerSalon(g) {
+    const pseudo = store.get("quotidien_pseudo") || "Quelqu'un";
+    const texte = `🔤 PETIT BAC — ${pseudo} t'invite dans le salon « ${g.nom} » : une lettre, ${BAC.NB_CATEGORIES} catégories, chacun sur son téléphone (2 à 6 joueurs).\nCode : ${g.code}\n${lienSalon(g.code)}`;
+    try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
+    catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+    const c = $("bac-copie-ok"); if (c) c.classList.remove("hidden");
+  }
+
+  // ---------- Entraînement solo : 60 secondes, personne pour valider (seule la lettre est contrôlée) ----------
+  function lancerBacSolo() {
+    arreterBac(); salonOuvert = null;
+    const eb = BAC.lire(profilDefi()), tirage = BAC.tirerManche({ deja: eb.solo.deja }), lettre = BAC.tirerLettre(tirage.lettres, eb.solo.lettres);
+    soloBac = { lettre, categories: tirage.categories, reponses: [], final: false, duree: 60, fin: Date.now() + 60000 };
+    journalBac("solo_debut", {});
+    barreBac(true);
+    const o = { lettre, categories: tirage.categories, reponses: [], bouton: "J'ai fini", stop: false };
+    $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>${htmlCopieBac(o)}`;
+    brancherCopieBac(o, soloBac, finirBacSolo);
+    window.scrollTo(0, 0);
+    lancerTicBac();
+  }
+  function finirBacSolo() {
+    const s = soloBac; if (!s || s.final) return;
+    s.final = true; clearInterval(ticBac); ticBac = null;
+    const lignes = s.categories.map((c, i) => { const v = String(s.reponses[i] || "").trim(); return { nom: c.nom, v, ok: BAC.commence(v, s.lettre) }; });
+    const score = lignes.filter(l => l.ok).length, res = BAC.enregistrerSolo(profilDefi(), { score, lettre: s.lettre, ids: s.categories.map(c => c.id) });
+    journalBac("solo_fin", { score });
+    barreBac(false);
+    $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>
+      <div class="panel" style="margin-top:8px"><h2>${score}/${s.categories.length} avec la lettre ${s.lettre}</h2>
+        <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée.</p>
+        <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
+        <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button><button class="btn btn-large" id="bac-vers-salon">Jouer à plusieurs</button></div></div>
+      ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
+    $("bac-rejouer").addEventListener("click", lancerBacSolo);
+    $("bac-vers-salon").addEventListener("click", () => { soloBac = null; ouvrirBac(); });
+    brancherNav($("ecran-bac"));
+    window.scrollTo(0, 0);
+  }
+
   // ---------- Onglet Jeux ----------
   // Chaque carte ne montre que des données réellement enregistrées ; un jeu non développé n'apparaît pas comme jouable.
   function ouvrirJeux() { quitterJeuPrincipal(); revenirJour(); rendreJeux(); afficherEcran("jeux"); }
@@ -1564,7 +2019,7 @@
     const sansErreur = journalE.filter(e => e.gagne && !e.erreurs && !e.indices && (e.tentative || 1) <= 1).length;
     // Rappel de la grille du jour si elle n'est pas encore jouée : elle reste l'activité centrale.
     const jourFait = !grille || (DEMO ? reussiesDemo().has(grille.id) : !!(store.get("quotidien_etat_" + (participant ? participant.id : "") + "_" + grille.id) || {}).fin);
-    const cartes = { rapides: [], progresser: [], challenger: [] };
+    const cartes = { rapides: [], amis: [], progresser: [], challenger: [] };
     if (ed) cartes.rapides.push({ id: "defi", couleur: "rose", ico: "⚡", nom: "Défi express",
       phrase: "Regroupe les mots par catégorie avant la fin du chrono. Les paliers grandissent.",
       infos: ["⏱ 1 à 3 min", "🧠 Rapidité · catégories", "👥 Seul ou en groupe (2 à 6)"],
@@ -1581,6 +2036,12 @@
       infos: [`⏱ 2 min · ${IN.TAILLE_SERIE} questions`, "🧠 Logique · vocabulaire", "📖 Une explication à chaque réponse"],
       etat: ei.meilleur != null ? `Ton meilleur score : <b>${ei.meilleur}/${IN.TAILLE_SERIE}</b> · ${ei.series} série${ei.series > 1 ? "s" : ""}` : `${IN.BANQUE.questions.length} questions vérifiées, tirées au hasard.`,
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null;
+    if (eb) cartes.amis.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac",
+      phrase: `Une lettre, ${BAC.NB_CATEGORIES} catégories : le premier qui a tout rempli dit STOP. Vous validez les réponses ensemble.`,
+      infos: ["⏱ 3 à 5 min par manche", "👥 De 2 à 6 joueurs, chacun sur son téléphone", `🗂 ${BAC.BANQUE.categories.length} catégories · ${BAC.BANQUE.themes.length} thèmes`],
+      etat: eb.salons.length ? `Ton dernier salon : <b>${esc(eb.salons[0].titre || eb.salons[0].code)}</b>` : "Crée un salon et envoie le lien à tes amis.",
+      bouton: eb.salons.length ? "Rejouer" : "Jouer à plusieurs", action: ouvrirBac });
     if (avecEntr) {
       const chap = ENTR.chapitres.map(c => { const ids = ENTR.grilles.map((g, k) => [g, k]).filter(([g]) => g.chapitre === c.n); const ok = ids.filter(([, k]) => stE[k] === "reussi").length;
         return `<li class="${ok === ids.length ? "fait" : ok ? "encours" : ""}" title="${c.titre}"><b>${ok === ids.length ? "✓" : c.n}</b>${c.titre}</li>`; }).join("");
@@ -1611,6 +2072,7 @@
       <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
       ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
+      ${section("amis", "Entre amis", "À plusieurs, chacun sur son téléphone.")}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
       ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}`;
     Object.values(cartes).flat().forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
@@ -2183,6 +2645,7 @@
     if (nom === "jeux") { ouvrirJeux(); return; }
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
+    if (nom === "bac") { ouvrirBac(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }
     if (nom === "accueil") { if (verifierJour()) return; revenirJour(); rendreAccueil(); }

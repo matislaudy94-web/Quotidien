@@ -14,6 +14,10 @@ window.QUOTIDIEN_CONFIG = {
   // Mini-jeu « Expression mystère » : "tous", "demo" ou "aucun". Hors mesures du test (événements « minijeu »).
   // Il rapporte de l'XP (+5 par expression trouvée la 1re fois), sans toucher aux statistiques de la grille du jour.
   expression: "tous",
+  // Mini-jeu « Petit bac » (salons de 2 à 6 joueurs, chacun sur son téléphone) : "tous", "demo" ou "aucun".
+  // Hors mesures du test (événements « minijeu »), aucune XP. Changer cette valeur change le produit testé : le noter
+  // dans le journal du README. Le lien d'un salon (?bac=CODE) reste jouable par un visiteur qui ne participe pas au test.
+  bac: "tous",
   // Grille servie par le serveur : false = la grille du jour vient de grilles.js, comme depuis le début (solutions lisibles
   // dans le navigateur). true = le jeu demande la grille du jour au serveur (fonction q_grille) ; si elle est dans la table
   // grilles_serveur, seuls ses 16 mots sont envoyés et chaque essai est jugé par le serveur (q_essai, q_indice) : la

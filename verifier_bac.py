@@ -7,6 +7,8 @@ Contrôles bloquants :
 - catégories : identifiant unique (minuscules, chiffres, « _ », 24 caractères au plus), nom unique de 3 à 60 caractères,
   thème existant ; « sauf » = lettres du jeu, distinctes, où la catégorie n'a pas assez de réponses connues ;
   il doit rester au moins 8 lettres jouables par catégorie ;
+- « vedettes » (colonnes proposées en premier dans un salon) et « defaut » (colonnes jouées si le salon n'a rien choisi) :
+  catégories existantes, distinctes ; les colonnes par défaut gardent au moins 12 lettres communes ;
 - tirage : pour chaque thème seul et pour le mélange, 2 000 manches tirées par le moteur (bac.js, via Node) doivent toutes
   avoir 5 catégories distinctes et au moins 3 lettres communes ; ce contrôle est fait par tests/test_bac.js.
 Le contrôle automatique ne remplace pas la relecture : « sauf » est un jugement éditorial (au moins deux ou trois réponses
@@ -52,6 +54,15 @@ def main():
     for t in themes:
         n = sum(1 for c in cats if c.get("theme") == t.get("id"))
         if n < 5: err.append(f"thème {t.get('id')} : {n} catégories (5 au moins)")
+    # Colonnes proposées en premier (« vedettes ») et colonnes jouées quand le salon n'a rien choisi (« defaut »).
+    ids_c = {c.get("id") for c in cats}
+    for cle, mini, maxi in (("vedettes", 8, 30), ("defaut", 3, 8)):
+        liste = d.get(cle, [])
+        if not isinstance(liste, list) or not mini <= len(liste) <= maxi or len(set(liste)) != len(liste): err.append(f"{cle} : de {mini} à {maxi} identifiants distincts")
+        for i in liste:
+            if i not in ids_c: err.append(f"{cle} : catégorie inconnue ({i})")
+    communes = [l for l in lettres if all(l not in c.get("sauf", "") for c in cats if c.get("id") in d.get("defaut", []))]
+    if len(communes) < 12: err.append(f"defaut : {len(communes)} lettres communes seulement (12 au moins)")
     if err:
         print("ERREURS :"); [print(" -", e) for e in err]; sys.exit(1)
     print(f"OK : {len(cats)} catégories en {len(themes)} thèmes et {len(familles)} familles, lettres {lettres}")

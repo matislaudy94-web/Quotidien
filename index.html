@@ -59,6 +59,18 @@
     width: 44px; height: 44px; font-size: 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); flex: none;
     transition: background-color .12s, transform .08s; }
   .icon-btn:active { transform: translateY(2px); }
+  #btn-son { font-size: 18px; } #btn-son.coupe { opacity: .6; }
+  /* Partie de la grille en cours : trois boutons dans l'en-tête, le logo se serre (et se réduit à son Q sur les petits écrans). */
+  header.serre .logo span { width: min(27px, calc((100vw - 212px) / 9)); }
+  @media (max-width: 374px) { header.serre .logo span:nth-child(n+2) { display: none; } header.serre .logo span { width: 27px; } }
+  /* Réglages du son */
+  .reglage-son { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: #ece5ff;
+    box-shadow: 0 var(--depth) 0 #c5b8f0; color: var(--ink); font-family: var(--text); text-align: left; cursor: pointer; }
+  .reglage-son .ico { font-size: 22px; flex: none; width: 30px; text-align: center; } .reglage-son .txt { flex: 1; min-width: 0; }
+  .reglage-son b { display: block; font-family: var(--title); font-weight: 600; font-size: 17px; } .reglage-son small { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+  .reglage-son .bascule { flex: none; width: 46px; height: 28px; border-radius: var(--pill); background: #b9b0d6; position: relative; transition: background-color .15s; }
+  .reglage-son .bascule::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+  .reglage-son[aria-checked="true"] .bascule { background: var(--ok-edge); } .reglage-son[aria-checked="true"] .bascule::after { transform: translateX(18px); }
   .date-grille { text-align: center; margin: 12px 0 0; font-family: var(--title); font-weight: 600; font-size: 16px; color: #fff; }
   .date-grille b { color: var(--c0); font-weight: 700; }
   .tagline { color: var(--muted); font-size: 14px; font-weight: 700; margin: 2px 0 14px; text-align: center; }
@@ -634,6 +646,7 @@
     <h1 class="logo" aria-label="Quotidien"><span>Q</span><span>U</span><span>O</span><span>T</span><span>I</span><span>D</span><span>I</span><span>E</span><span>N</span></h1>
     <div class="row-entete" style="display:flex;gap:8px;align-items:center">
       <button class="icon-btn icon-rond hidden" id="btn-quitter" aria-label="Quitter la partie et revenir à l'accueil" title="Retour à l'accueil">←</button>
+      <button class="icon-btn icon-rond" id="btn-son" aria-haspopup="dialog" aria-label="Son" title="Son">🔊</button>
       <button class="icon-btn icon-rond" id="btn-regles" aria-haspopup="dialog" aria-label="Règles" title="Règles">?</button>
     </div>
   </header>
@@ -792,6 +805,14 @@
   </div>
 </div></dialog>
 
+<dialog id="dlg-son" aria-labelledby="son-titre"><div class="dlg">
+  <h2 id="son-titre">Son</h2>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="musique"><span class="ico" aria-hidden="true">🎵</span><span class="txt"><b>Musique d'ambiance</b><small>Calme dans les menus, plus rapide pendant le Défi express.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
+  <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
+</div></dialog>
+
 <dialog id="dlg-vie-privee"><div class="dlg">
   <h2>Données enregistrées</h2>
   <p>Ce jeu est un prototype en test. Pour savoir si les grilles sont réussies, nous enregistrons, avec un identifiant aléatoire :</p>
@@ -824,6 +845,7 @@
 <script src="bac_banque.js"></script>
 <script src="bac.js"></script>
 <script src="progression.js"></script>
+<script src="son.js"></script>
 <script>
 (function () {
   "use strict";
@@ -835,6 +857,8 @@
   const LIB_DIFF = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   const MAX_ERREURS = 4;
   const PROG = window.QuotidienProgression;
+  // Son (son.js) : musique d'ambiance et bruitages. Si le fichier manque, le jeu tourne sans son.
+  const SON = window.QuotidienSon || { reglages: () => ({ musique: false, bruitages: false }), regler() {}, ambiance() {}, preparer() {}, urgence() {}, jouer() {} };
   const LIB_NIV = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
@@ -1120,6 +1144,10 @@
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || visiteurDefi);
     $("btn-quitter").classList.toggle("hidden", !partieEnCours);
+    document.querySelector("header").classList.toggle("serre", partieEnCours);
+    // Musique : plus rapide pendant une partie de Défi, calme partout ailleurs. Elle est préparée dès l'écran du Défi.
+    SON.ambiance(nom === "defi-jeu" && partieDefi && !partieDefi.fin ? "express" : "calme");
+    if (nom === "defi") SON.preparer("express");
     // 2. En démo, le sélecteur de grille n'apparaît que sur l'accueil
     if (DEMO) $("banniere-demo").classList.toggle("hidden", nom !== "accueil");
     document.querySelector("main").classList.toggle("avec-nav", !partieEnCours && nom !== "defi-jeu" && !visiteurDefi);
@@ -1394,6 +1422,7 @@
   }
 
   // Compte à rebours commun (heure du serveur) ; départ automatique pour les membres présents sur l'écran du groupe.
+  let secCompteSon = null; // dernier chiffre du décompte annoncé par un bip
   function gererCompteManche(g) {
     const m = g.manche;
     if (!m || m.statut !== "compte_a_rebours" || !m.je_participe || m.mon_resultat) {
@@ -1411,6 +1440,8 @@
     const tic = () => {
       const reste = depart - (Date.now() + decalageServeur), el = $("compte-manche");
       if (el) el.textContent = Math.max(0, Math.ceil(reste / 1000));
+      const sec = Math.ceil(reste / 1000);
+      if (el && sec !== secCompteSon) { secCompteSon = sec; SON.jouer(sec > 0 ? "compte" : "depart"); }
       if (reste <= 0) { clearInterval(minuterieCompteManche); minuterieCompteManche = null; if (ecranCourant === "defi" && groupeOuvert && groupeOuvert.code === g.code) jouerManche(g.code); }
     };
     tic(); minuterieCompteManche = setInterval(tic, 200);
@@ -1462,6 +1493,10 @@
     b.querySelector("i").style.width = Math.max(0, Math.min(100, 100 * r / DF.DUREE_MS)) + "%";
     b.querySelector("b").textContent = Math.max(0, Math.ceil(r / 1000)) + " s";
     b.classList.toggle("urgent", r < 8000);
+    // Dernières secondes : tic-tac à chaque seconde (de plus en plus pressant) et musique légèrement accélérée.
+    SON.urgence(r < 8000);
+    const sec = Math.ceil(r / 1000);
+    if (r > 0 && r < 8000 && sec !== P.secSon) { P.secSon = sec; SON.jouer("tic", sec); }
     if (r <= 0) finDefi("temps");
   }
   function rendreDefiJeu() {
@@ -1492,12 +1527,13 @@
       const gi = DF.groupeDe(P.palier, P.selection);
       if (gi >= 0) {
         P.trouves.push(gi); P.selection = []; vibrer(25);
+        if (P.trouves.length < P.palier.groupes.length) SON.jouer("bon");
         ajusterDefi(DF.BONUS_MS); flottant("+2 s", "plus");
         P.verrou = false;
         if (P.trouves.length === P.palier.groupes.length) return palierReussi();
         rendreDefiJeu();
       } else {
-        ajusterDefi(-DF.PENALITE_MS); P.erreurs++; P.erreursPalier++; vibrer([40, 30, 40]);
+        ajusterDefi(-DF.PENALITE_MS); P.erreurs++; P.erreursPalier++; vibrer([40, 30, 40]); SON.jouer("faux");
         flottant("−2 s", "moins");
         const fautes = P.selection.slice(); P.selection = [];
         $("defi-plateau").querySelectorAll(".tile.sel").forEach(t => { t.classList.remove("sel"); t.classList.add("faux"); });
@@ -1509,6 +1545,7 @@
   function palierReussi() {
     const P = partieDefi; clearInterval(minuterieDefi);
     figerDefi(); P.pause = true; // le chrono s'arrête pendant l'animation « Palier réussi »
+    SON.jouer("palier");
     const duree = P.ecoule - P.debutPalier;
     P.temps = P.ecoule; P.meilleur = P.meilleur == null ? duree : Math.min(P.meilleur, duree);
     P.serie = P.erreursPalier ? 0 : P.serie + 1; P.serieMax = Math.max(P.serieMax, P.serie);
@@ -1549,6 +1586,7 @@
   async function finDefi(raison) {
     const P = partieDefi; if (!P || P.fin) return;
     figerDefi(); P.fin = raison; clearInterval(minuterieDefi);
+    SON.jouer(raison === "temps" ? "fin" : raison === "complet" ? "victoire" : null); SON.ambiance("calme");
     const annonce = $("annonce-format"); if (annonce) annonce.remove();
     // Pendant l'animation « Palier réussi », le palier en cours est déjà gagné.
     const paliers = raison === "complet" ? DF.MAX_PALIERS : (P.pause ? P.n : P.n - 1);
@@ -1788,6 +1826,7 @@
   }
 
   // Chrono commun, calé sur l'heure du serveur. Sert aussi à l'entraînement solo (heure locale).
+  let sonBac = { cle: null };
   function lancerTicBac() {
     clearInterval(ticBac); ticBac = null;
     const actif = () => soloBac ? !soloBac.final : !!(etatSalon && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
@@ -1796,11 +1835,17 @@
       if (!actif() || ecranCourant !== "bac") { clearInterval(ticBac); ticBac = null; return; }
       const forcer = () => { if (Date.now() - dernierForcageBac > 500) { dernierForcageBac = Date.now(); rafraichirSalon(); } };
       const m = soloBac ? null : etatSalon.manche, now = Date.now() + (soloBac ? 0 : decalageBac);
-      if (m && m.phase === "compte_a_rebours") { const reste = Date.parse(m.demarre_le) - now, c = $("bac-compte"); if (c) c.textContent = Math.max(0, Math.ceil(reste / 1000)); if (reste <= 0) forcer(); return; }
+      // Sons de la manche, une seule fois chacun : bips du décompte, tic-tac des 10 dernières secondes, STOP, fin du temps.
+      const cle = soloBac ? soloBac : (salonOuvert ? salonOuvert.code : "") + "#" + m.numero; if (sonBac.cle !== cle) sonBac = { cle, sec: null, stop: false, fin: false };
+      if (m && m.phase === "compte_a_rebours") { const reste = Date.parse(m.demarre_le) - now, c = $("bac-compte"), s = Math.max(0, Math.ceil(reste / 1000)); if (c) c.textContent = s;
+        if (c && s !== sonBac.sec) { sonBac.sec = s; SON.jouer(s > 0 ? "compte" : "depart"); } if (reste <= 0) forcer(); return; }
       const fin = soloBac ? soloBac.fin : Date.parse(m.fin_le), duree = soloBac ? soloBac.duree : m.duree_s, reste = fin - now, sec = Math.max(0, Math.ceil(reste / 1000));
       const r = $("bac-reste"); if (!r) return;
       r.textContent = sec; $("bac-jauge").style.width = Math.max(0, Math.min(100, reste / (duree * 10))) + "%"; $("bac-tete").classList.toggle("urgent", reste < 10000);
       const msg = $("bac-stop-msg");
+      if (m && m.stop_par && reste > 0 && !sonBac.stop) { sonBac.stop = true; SON.jouer("stop"); }
+      if (reste > 0 && reste < 10000 && sec !== sonBac.sec) { sonBac.sec = sec; SON.jouer("tic", sec); }
+      if (reste <= 0 && !sonBac.fin) { sonBac.fin = true; SON.jouer("fin"); }
       if (msg && m && (m.stop_par || reste <= 0)) { msg.classList.remove("hidden"); msg.textContent = reste > 0 ? `STOP ! ${m.stop_par} a tout rempli : plus que ${sec} s.` : (m.stop_par ? `STOP ! ${m.stop_par} a tout rempli. ` : "Temps écoulé. ") + "On ramasse les copies…"; }
       if (reste > 0) return;
       if (soloBac) return finirBacSolo();
@@ -2196,7 +2241,7 @@
     const P = partieExpr; if (!P || !P.choix || P.reponses[P.i]) return; // un seul enregistrement, même en cas de clics répétés
     const x = P.q[P.i], juste = P.choix === x.mot;
     P.reponses[P.i] = { id: x.id, choix: P.choix, juste };
-    vibrer(juste ? 25 : [40, 30, 40]);
+    vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("expr-valider").disabled = true; $("expr-valider").classList.add("hidden");
     $("ecran-expression").querySelectorAll("[data-prop]").forEach(b => {
       b.disabled = true; const m = b.dataset.prop;
@@ -2305,7 +2350,7 @@
     const P = partieIntrus; if (!P || P.reponses[P.i]) return;
     const q = P.serie[P.i], juste = mot === q.intrus;
     P.reponses[P.i] = { id: q.id, choix: mot, juste };
-    vibrer(juste ? 25 : [40, 30, 40]);
+    vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("ecran-intrus").querySelectorAll("[data-mot]").forEach(b => {
       b.disabled = true; const m = b.dataset.mot;
       if (m === q.intrus) { b.classList.add("juste"); b.querySelector("span").textContent = "✓ " + m; }
@@ -3018,7 +3063,7 @@
       etat.trouves.push(gi);
       const envol = selection.slice();
       selection = []; if (mode === "entr") etat.selection = [];
-      toast(["Bien vu !", "Bravo !", "Excellent !", "Parfait !"][etat.trouves.length - 1] || "Bien vu !", "bon"); vibrer(30);
+      toast(["Bien vu !", "Bravo !", "Excellent !", "Parfait !"][etat.trouves.length - 1] || "Bien vu !", "bon"); vibrer(30); SON.jouer("bon");
       sauver();
       const complet = etat.trouves.length === 4;
       if (complet) fini = true;
@@ -3027,7 +3072,7 @@
       return;
     } else {
       etat.erreurs++;
-      toast(unDeMoins ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", unDeMoins ? "presque" : "faux"); vibrer([40, 40, 40]);
+      toast(unDeMoins ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", unDeMoins ? "presque" : "faux"); vibrer([40, 40, 40]); SON.jouer("faux");
       coeurPerdu = true;
       tuilesFausses = selection.slice();
       if (etat.erreurs >= MAX_ERREURS) { sauver(); return terminer(false); }
@@ -3157,7 +3202,7 @@
   }
 
   function terminer(gagne) {
-    chronoPause();
+    chronoPause(); SON.jouer(gagne ? "victoire" : "defaite");
     etat.fin = Date.now(); etat.gagne = gagne;
     // Règle (depuis le 20/12/2026) : la grille du jour d'un participant montre sa solution à la fin, réussie ou non,
     // parce qu'elle ne se rejoue pas. La démo et l'entraînement, qui se retentent, ne la révèlent pas après un échec.
@@ -3498,6 +3543,16 @@
   $("btn-indice").addEventListener("click", donnerIndice);
   $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());
+  // Son : le bouton de l'en-tête ouvre les deux réglages (musique, bruitages), modifiables à tout moment.
+  function rendreSon() {
+    const r = SON.reglages(), actif = r.musique || r.bruitages, b = $("btn-son");
+    b.textContent = actif ? "🔊" : "🔇"; b.classList.toggle("coupe", !actif);
+    b.setAttribute("aria-label", actif ? "Son (activé)" : "Son (coupé)");
+    document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.setAttribute("aria-checked", r[i.dataset.son] ? "true" : "false"));
+  }
+  $("btn-son").addEventListener("click", () => { rendreSon(); $("dlg-son").showModal(); });
+  document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.addEventListener("click", () => { SON.regler(i.dataset.son, !SON.reglages()[i.dataset.son]); rendreSon(); }));
+  rendreSon();
   document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
 

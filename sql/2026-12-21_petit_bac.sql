@@ -6,8 +6,12 @@
 -- Sans note d'un joueur, c'est 1. Une réponse est refusée si plus de la moitié des AUTRES joueurs la refusent.
 -- Points d'une réponse valide : moyenne des notes des autres joueurs qui ne l'ont pas refusée, arrondie (1 à 3) ;
 -- un demi-point (0,5) si un autre joueur a donné la même réponse : toujours moins qu'une réponse trouvée seul ;
--- 0 si elle est vide, hors lettre ou refusée.
+-- 0 si elle est vide, refusée, ou hors lettre et non accordée par les joueurs (voir plus bas).
 -- (Notes de 1 à 3 depuis le 21/12/2026 au soir ; la première version donnait 10 ou 5 points, sans notes.)
+-- Réponse hors lettre (21/12/2026 au soir) : elle n'est plus perdue d'office. Les autres joueurs peuvent l'accorder
+-- (faute de frappe, mot mal écrit) en lui donnant une note : elle compte si plus de la moitié d'entre eux le font.
+-- Sans rien faire, elle reste à 0. Règle commune aux deux cas : il faut plus de la moitié des autres joueurs pour
+-- changer la décision de départ (acceptée si le mot commence par la lettre, refusée sinon).
 -- Notation anonyme : pendant la notation, le serveur n'envoie pas l'auteur des réponses des autres joueurs, seulement
 -- un jeton par réponse, et les range dans un ordre différent à chaque catégorie. Les noms sont donnés aux résultats.
 --
@@ -77,11 +81,10 @@ alter table public.bac_reponses alter column total type numeric;
 alter table public.bac_salons add column if not exists themes jsonb not null default '[]'::jsonb;   -- thèmes choisis en commun ([] = tout mélanger)
 alter table public.bac_salons add column if not exists duree_s int not null default 90;            -- durée d'une manche, réglée par l'hôte
 alter table public.bac_votes add column if not exists note int not null default 0;
-do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'bac_votes_note_valide') then
-    alter table public.bac_votes add constraint bac_votes_note_valide check (note in (0, 2, 3));
-  end if;
-end $$;
+-- Une ligne n'existe que si la note diffère de la note de départ : 1 pour une réponse qui commence par la lettre,
+-- 0 pour une réponse hors lettre (pour laquelle un 1 doit donc pouvoir être écrit).
+alter table public.bac_votes drop constraint if exists bac_votes_note_valide;
+alter table public.bac_votes add constraint bac_votes_note_valide check (note between 0 and 3);
 create index if not exists bac_manches_salon on public.bac_manches (salon, numero desc);
 
 alter table public.bac_salons enable row level security;
@@ -150,18 +153,28 @@ language sql stable set search_path to '' as $$
     select rep.joueur, rep.cat, rep.texte, public._bac_cle(rep.texte) as cle,
       case when public._bac_norme(rep.texte) = '' then 'vide'
            when public._bac_commence(rep.texte, (select lettre from m)) then 'ok' else 'lettre' end as auto,
-      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note = 0) as refus,
-      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note > 1) as nb_plus,
-      (select coalesce(sum(v.note), 0)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note > 1) as somme_plus
+      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note = 0) as nb_faux,
+      (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note >= 1) as nb_notes,
+      (select coalesce(sum(v.note), 0)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note >= 1) as somme_notes
     from rep),
-  b as (select a.*, (a.auto = 'ok' and a.refus * 2 > (select nb from act) - 1) as refuse from a),
-  c as (select b.*, (b.auto = 'ok' and not b.refuse) as valide,
-          exists (select 1 from b b2 where b2.cat = b.cat and b2.joueur <> b.joueur and b2.auto = 'ok' and not b2.refuse and b2.cle = b.cle) as meme
+  -- « pour » : les autres joueurs qui acceptent la réponse ; « somme » : le total de leurs notes.
+  -- Réponse qui commence par la lettre : ceux qui ne disent rien l'acceptent avec la note 1.
+  -- Réponse hors lettre : ceux qui ne disent rien la refusent ; seuls ceux qui lui donnent une note l'acceptent.
+  p as (select a.*,
+      case a.auto when 'ok' then (select nb from act) - 1 - a.nb_faux when 'lettre' then a.nb_notes else 0 end as pour,
+      case a.auto when 'ok' then a.somme_notes + ((select nb from act) - 1 - a.nb_faux - a.nb_notes) when 'lettre' then a.somme_notes else 0 end as somme
+    from a),
+  b as (select p.*, case when p.auto = 'vide' then 0 else greatest((select nb from act) - 1 - p.pour, 0) end as refus,
+      case p.auto when 'ok' then ((select nb from act) - 1 - p.pour) * 2 > (select nb from act) - 1
+                  when 'lettre' then not (p.pour * 2 > (select nb from act) - 1) else false end as refuse
+    from p),
+  c as (select b.*, (b.auto <> 'vide' and not b.refuse) as valide,
+          exists (select 1 from b b2 where b2.cat = b.cat and b2.joueur <> b.joueur and b2.auto <> 'vide' and not b2.refuse and b2.cle = b.cle) as meme
         from b)
   select c.joueur, c.cat, c.texte, c.auto, c.refus, c.refuse, (c.valide and c.meme) as doublon,
     case when not c.valide then 0::numeric when c.meme then 0.5
-         when (select nb from act) - 1 - c.refus <= 0 then 1::numeric
-         else round((c.somme_plus + ((select nb from act) - 1 - c.refus - c.nb_plus))::numeric / ((select nb from act) - 1 - c.refus)) end as points
+         when c.pour <= 0 then 1::numeric
+         else round(c.somme::numeric / c.pour) end as points
   from c
 $$;
 
@@ -303,7 +316,7 @@ drop function if exists public.b_voter(text, text, int, text, int, boolean);   -
 drop function if exists public.b_voter(text, text, int, text, int, int);       -- deuxième version : réponse désignée par le pseudo
 create or replace function public.b_voter(p_code text, p_joueur text, p_numero int, p_jeton text, p_note int) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_cible text; v_cat int;
+declare m public.bac_manches; v_j text := left(coalesce(p_joueur, ''), 24); v_cible text; v_cat int; v_depart int;
 begin
   select * into m from public.bac_manches where salon = upper(btrim(coalesce(p_code, ''))) and numero = p_numero for update;
   if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
@@ -314,7 +327,10 @@ begin
     where r.manche = m.id and public._bac_jeton(m.id, r.joueur, g.i) = coalesce(p_jeton, '') limit 1;
   if v_cible is null or v_cible = v_j then return jsonb_build_object('ok', false, 'raison', 'cible'); end if;
   if p_note is null or p_note < 0 or p_note > 3 then return jsonb_build_object('ok', false, 'raison', 'note'); end if;
-  if p_note = 1 then   -- 1 est la note par défaut : pas de ligne
+  -- Note de départ : 1 si la réponse commence par la lettre, 0 sinon. Une note égale à la note de départ ne laisse pas de ligne.
+  select case when public._bac_commence(coalesce(r.reponses ->> v_cat, ''), m.lettre) then 1 else 0 end into v_depart
+    from public.bac_reponses r where r.manche = m.id and r.joueur = v_cible;
+  if p_note = v_depart then
     delete from public.bac_votes where manche = m.id and votant = v_j and cible = v_cible and categorie = v_cat;
   else
     insert into public.bac_votes (manche, votant, cible, categorie, note) values (m.id, v_j, v_cible, v_cat, p_note)
@@ -421,7 +437,7 @@ begin
         'a_noter', (select coalesce(jsonb_agg(x.liste order by x.cat), '[]'::jsonb) from (
           select g.i as cat, coalesce((
             select jsonb_agg(jsonb_build_object('jeton', public._bac_jeton(m.id, c.joueur, c.cat), 'texte', c.texte, 'auto', c.auto, 'refus', c.refus, 'refuse', c.refuse,
-                'doublon', c.doublon, 'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), 1))
+                'doublon', c.doublon, 'ma_note', coalesce((select v.note from public.bac_votes v where v.manche = m.id and v.votant = v_j and v.cible = c.joueur and v.categorie = c.cat), case when c.auto = 'ok' then 1 else 0 end))
               order by public._bac_jeton(m.id, c.joueur, c.cat))
             from public._bac_copies(m.id) c where c.cat = g.i and c.joueur <> v_j and c.auto <> 'vide'), '[]'::jsonb) as liste
           from generate_series(0, jsonb_array_length(m.categories) - 1) as g(i)) x),

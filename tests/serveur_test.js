@@ -40,13 +40,15 @@ function bacPhase(m) { const now = maintenant().getTime();
 function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id), nb = m.categories.length, lignes = [];
   for (const r of rs) for (let i = 0; i < nb; i++) { const texte = String(r.reponses[i] == null ? "" : r.reponses[i]).trim();
     const auto = bacNorme(texte) === "" ? "vide" : bacCommence(texte, m.lettre) ? "ok" : "lettre";
-    const vs = db.bac_votes.filter(v => v.manche === m.id && v.cible === r.joueur && v.categorie === i), refus = vs.filter(v => v.note === 0).length;
-    const plus = vs.filter(v => v.note > 1);
-    lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, refus, nbPlus: plus.length, sommePlus: plus.reduce((a, v) => a + v.note, 0), refuse: auto === "ok" && refus * 2 > rs.length - 1 }); }
-  for (const c of lignes) { const valide = c.auto === "ok" && !c.refuse;
-    const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto === "ok" && !d.refuse && d.cle === c.cle);
-    const votants = rs.length - 1 - c.refus; // les autres joueurs qui n'ont pas refusé ; sans note, ils comptent pour 1
-    c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 0.5 : votants <= 0 ? 1 : Math.round((c.sommePlus + (votants - c.nbPlus)) / votants); }
+    const vs = db.bac_votes.filter(v => v.manche === m.id && v.cible === r.joueur && v.categorie === i), autres = rs.length - 1;
+    const nbFaux = vs.filter(v => v.note === 0).length, notes = vs.filter(v => v.note >= 1), sommeNotes = notes.reduce((a, v) => a + v.note, 0);
+    // « pour » : les autres joueurs qui acceptent la réponse. Elle commence par la lettre : qui ne dit rien l'accepte (note 1). Hors lettre : qui ne dit rien la refuse.
+    const pour = auto === "ok" ? autres - nbFaux : auto === "lettre" ? notes.length : 0, somme = auto === "ok" ? sommeNotes + (autres - nbFaux - notes.length) : auto === "lettre" ? sommeNotes : 0;
+    lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, pour, somme, refus: auto === "vide" ? 0 : Math.max(autres - pour, 0),
+      refuse: auto === "ok" ? (autres - pour) * 2 > autres : auto === "lettre" ? !(pour * 2 > autres) : false }); }
+  for (const c of lignes) { const valide = c.auto !== "vide" && !c.refuse;
+    const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto !== "vide" && !d.refuse && d.cle === c.cle);
+    c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 0.5 : c.pour <= 0 ? 1 : Math.round(c.somme / c.pour); }
   return lignes; }
 function bacCloturer(m) { if (m.close_le) return; const cs = bacCopies(m);
   for (const r of db.bac_reponses.filter(x => x.manche === m.id)) { const mes = cs.filter(c => c.joueur === r.joueur).sort((a, b) => a.cat - b.cat); r.points = mes.map(c => c.points); r.total = r.points.reduce((a, b) => a + b, 0); }
@@ -252,7 +254,8 @@ const F = {
     if (!mb || mb.joueur === j) return { ok: false, raison: "cible" };
     const i = db.bac_votes.findIndex(v => v.manche === m.id && v.votant === j && v.cible === mb.joueur && v.categorie === p_categorie);
     if (!Number.isInteger(p_note) || p_note < 0 || p_note > 3) return { ok: false, raison: "note" };
-    if (p_note === 1) { if (i >= 0) db.bac_votes.splice(i, 1); } // 1 est la note par défaut : pas de ligne
+    const depart = bacCommence(String(mb.reponses[p_categorie] == null ? "" : mb.reponses[p_categorie]), m.lettre) ? 1 : 0; // note de départ : pas de ligne
+    if (p_note === depart) { if (i >= 0) db.bac_votes.splice(i, 1); }
     else if (i >= 0) db.bac_votes[i].note = p_note; else db.bac_votes.push({ manche: m.id, votant: j, cible: mb.joueur, categorie: p_categorie, note: p_note });
     return { ok: true, note: p_note }; },
   b_pret({ p_code, p_joueur, p_numero }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
@@ -287,7 +290,7 @@ const F = {
         const mes = cs.filter(c => c.joueur === j).sort((a, b) => a.cat - b.cat);
         manche.ma_copie = rs.some(r => r.joueur === j) ? { total: mes.reduce((a, c) => a + c.points, 0), reponses: mes.map(c => ({ texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon, points: c.points })) } : null;
         manche.a_noter = m.categories.map((_, i) => cs.filter(c => c.cat === i && c.joueur !== j && c.auto !== "vide").map(c => ({ jeton: bacJeton(m, c.joueur, c.cat), texte: c.texte, auto: c.auto, refus: c.refus, refuse: c.refuse, doublon: c.doublon,
-          ma_note: (db.bac_votes.find(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) || { note: 1 }).note })).sort((a, b) => a.jeton < b.jeton ? -1 : 1));
+          ma_note: (db.bac_votes.find(v => v.manche === m.id && v.votant === j && v.cible === c.joueur && v.categorie === c.cat) || { note: c.auto === "ok" ? 1 : 0 }).note })).sort((a, b) => a.jeton < b.jeton ? -1 : 1));
         manche.vote_fin_le = new Date(t(m.fin_le) + 303000).toISOString(); }
       if (ph === "terminee") { const cs = bacCopies(m);
         manche.copies = ms.filter(mb => db.bac_reponses.some(r => r.manche === m.id && r.joueur === mb.joueur)).map(mb => { const r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === mb.joueur);

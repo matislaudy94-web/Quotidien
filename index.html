@@ -500,11 +500,15 @@
   .bac-vote .pts.zero { color: #6f6788; }
   .bac-vote h3 { font-size: 15px; margin: 14px 0 2px; }
   .bac-vote li.a-noter { flex-wrap: wrap; }
-  .bac-notes { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .bac-notes { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+  /* Le mot lui-même est un bouton : on le touche pour le compter faux (il se barre), on le retouche pour annuler. */
+  .bac-vote button.mot { align-self: flex-start; font-family: var(--title); font-weight: 700; font-size: 18px; line-height: 1.2; text-align: left; overflow-wrap: anywhere; min-height: 44px; padding: 6px 12px; margin: 0 0 2px;
+    border-radius: var(--r-s); border: 2px dashed #b9aee6; background: #fff; color: var(--ink); cursor: pointer; }
+  .bac-vote li.faux-moi button.mot { text-decoration: line-through; background: #ffd9d6; border: 2px solid #c4483d; color: #a3261c; }
+  .bac-vote .etat.conseil { font-weight: 700; color: #a3261c; }
   .panel .bac-notes button { font: inherit; font-weight: 800; font-size: 13px; line-height: 1.15; min-height: 44px; padding: 4px 2px; margin: 0; border-radius: var(--r-s); border: 2px solid #d6cdf5; background: #fff; color: var(--ink); cursor: pointer; }
   .panel .bac-notes button b { display: block; font-family: var(--title); font-size: 16px; }
   .panel .bac-notes button.on { background: #e7f6ec; border-color: #1f8a4c; color: #14603a; }
-  .panel .bac-notes button.on[data-note="0"] { background: #ffd9d6; border-color: #c4483d; color: #a3261c; }
   .bac-legende { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 14px; }
   .bac-legende b { font-family: var(--title); }
   .bac-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
@@ -1711,7 +1715,7 @@
         <li>Une <strong>lettre</strong> est tirée au sort avec <strong>${BAC.NB_CATEGORIES} catégories</strong> : trouve pour chacune un mot qui commence par cette lettre. Jamais deux fois la même lettre tant qu'il en reste.</li>
         <li>Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
         <li>Ensuite, vous <strong>notez les réponses des autres</strong> : <strong>1 point</strong> pour un mot courant, <strong>2</strong> pour un bon mot, <strong>3</strong> pour un mot vraiment recherché. Ta réponse gagne la moyenne des notes reçues.</li>
-        <li>Une réponse fausse est <strong>annulée</strong> si la majorité des autres joueurs la refuse. Même réponse qu'un autre joueur : <strong>un demi-point</strong> seulement.</li></ul>
+        <li>Vous décidez ensemble : une réponse fausse est <strong>annulée</strong> si la majorité des autres joueurs la refuse (on touche le mot), et un mot mal écrit ou une faute de frappe peut quand même être <strong>accordé</strong>. Même réponse qu'un autre joueur : <strong>un demi-point</strong> seulement.</li></ul>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
         <div class="rang"><button class="btn" id="bac-rejoindre">Rejoindre un salon</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
         <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p></div>
@@ -2000,24 +2004,37 @@
   const NOTES_BAC = ["", "moyen", "bien", "très bien"];
   // Points affichés à la française : « 0,5 pt », « 1 pt », « 7,5 pts » (une réponse en double vaut un demi-point).
   const ptsBac = n => `${String(Number(n) || 0).replace(".", ",")} pt${Number(n) >= 2 ? "s" : ""}`;
+  // Nombre d'autres joueurs de la manche, et mention d'une réponse : hors lettre, elle ne compte que si plus de la moitié
+  // des autres joueurs l'accordent (faute de frappe, mot mal écrit) ; sinon elle compte, sauf si plus de la moitié la refusent.
+  const autresBac = (m) => Math.max(0, (m.votants || m.copies || []).length - 1);
+  function etatReponseBac(r, m, mention) {
+    const accords = Math.max(0, autresBac(m) - r.refus), suite = r.doublon ? "même réponse qu'un autre joueur" : mention || "";
+    if (r.auto === "vide") return "pas de réponse";
+    if (r.auto === "lettre") return r.refuse ? `ne commence pas par ${m.lettre}` + (accords ? ` · ${pluriel(accords, "accord")} sur ${autresBac(m)}` : "")
+      : `accordée par les joueurs (ne commence pas par ${m.lettre})` + (suite ? " · " + suite : "");
+    return r.refuse ? `refusée (${r.refus} refus)` : suite + (r.refus ? `${suite ? " · " : ""}${r.refus} refus` : "");
+  }
   function ligneReponseBac(cp, i, m, peutVoter) {
-    const r = cp.reponses[i], nul = r.auto !== "ok" || r.refuse, clos = m.phase === "terminee";
+    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, clos = m.phase === "terminee";
     const montrePoints = clos || cp.moi || !peutVoter;
-    const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)`
-      : (r.doublon ? "même réponse qu'un autre joueur" : montrePoints ? NOTES_BAC[r.points] || "" : "") + (r.refus ? `${r.doublon || montrePoints ? " · " : ""}${r.refus} refus` : "");
+    const etat = etatReponseBac(r, m, montrePoints ? NOTES_BAC[r.points] || "" : "");
     return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
       <span class="pts${nul ? " zero" : ""}">${montrePoints || r.auto !== "ok" ? ptsBac(r.points) : ""}</span></li>`;
   }
 
   // Une réponse d'un autre joueur pendant la notation : anonyme (le serveur n'envoie pas son auteur, seulement un jeton).
   // Les noms ne s'affichent qu'aux résultats, pour qu'on note le mot et pas la personne.
+  // Le mot est un bouton : le toucher le compte faux (note 0), le retoucher annule (note 1). Les boutons 1, 2, 3 donnent une note,
+  // y compris à une réponse hors lettre, que l'on accorde ainsi malgré la faute.
   function ligneAnonymeBac(r, m, peutNoter) {
-    const nul = r.auto !== "ok" || r.refuse, aNoter = peutNoter && r.auto === "ok";
-    const etat = r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)` : (r.doublon ? "même réponse qu'un autre joueur" : "") + (r.refus ? `${r.doublon ? " · " : ""}${r.refus} refus` : "");
-    const boutons = aNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} »">${[[0, "✗", "Faux"], [1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, mot]) =>
-      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-jeton="${esc(r.jeton)}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${mot}</button>`).join("")}</div>` : "";
-    return `<li class="${nul ? "nul" : ""}${aNoter ? " a-noter" : ""}"><div class="txt"><span class="rep">${esc(r.texte)}</span>${etat ? `<span class="etat">${etat}</span>` : ""}</div>
-      ${aNoter ? boutons : `<span class="pts zero">${r.auto !== "ok" ? ptsBac(0) : ""}</span>`}</li>`;
+    const fauxMoi = peutNoter && r.ma_note === 0, etat = etatReponseBac(r, m, "");
+    const conseil = !fauxMoi ? "" : r.auto === "lettre" ? "Faute de frappe ? Donne-lui une note pour l'accorder." : "Tu la comptes fausse : touche le mot pour annuler.";
+    const mot = peutNoter ? `<button type="button" class="rep mot" data-jeton="${esc(r.jeton)}" data-note="${fauxMoi ? 1 : 0}" aria-pressed="${fauxMoi ? "true" : "false"}" aria-label="« ${esc(r.texte)} » : ${fauxMoi ? "ne plus compter faux" : "compter faux"}">${esc(r.texte)}</button>`
+      : `<span class="rep">${esc(r.texte)}</span>`;
+    const boutons = peutNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} »">${[[1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, nom]) =>
+      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-jeton="${esc(r.jeton)}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${nom}</button>`).join("")}</div>` : "";
+    return `<li class="${r.refuse ? "nul" : ""}${peutNoter ? " a-noter" : ""}${fauxMoi ? " faux-moi" : ""}"><div class="txt">${mot}${etat ? `<span class="etat">${etat}</span>` : ""}${conseil ? `<span class="etat conseil">${conseil}</span>` : ""}</div>
+      ${peutNoter ? boutons : `<span class="pts zero">${r.refuse ? ptsBac(0) : ""}</span>`}</li>`;
   }
 
   function rendreVoteBac(g, on) {
@@ -2027,18 +2044,20 @@
     el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>
       <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On note les réponses</span></div></div>
       ${moi ? `<div class="panel" style="margin-top:8px"><h2>Note les réponses des autres</h2>
-        <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : ça n'existe pas ou ça ne va pas dans la catégorie.</span></div>
+        <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : <strong>touche le mot</strong>, il se barre. Touche-le encore pour annuler.</span></div>
         <p class="small" style="margin:8px 0 0">Sans note de ta part, c'est 1. Chaque réponse gagne la moyenne des notes reçues ; deux joueurs avec la même réponse n'ont qu'un demi-point chacun. Il faut ${seuil} « Faux » (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour annuler une réponse.</p>
+        <p class="small" style="margin:8px 0 0"><strong>Faute de frappe, mot mal écrit ?</strong> C'est vous qui décidez. Une réponse qui ne commence pas par ${m.lettre} est barrée d'office, mais vous pouvez l'accorder en lui donnant une note : elle compte s'il y a ${pluriel(seuil, "note")} (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}).</p>
         <p class="small" style="margin:8px 0 0"><strong>Notation anonyme :</strong> tu ne sais pas qui a écrit quoi, et l'ordre change à chaque catégorie. Les noms s'affichent à la fin.</p></div>` : `<p class="sous-ecran">Tu regardes cette manche : tu joueras la suivante.</p>`}
       ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${maCopie ? ligneReponseBac(maCopie, i, m, true) : ""}${(aNoter[i] || []).map(r => ligneAnonymeBac(r, m, !!moi)).join("") || (maCopie ? `<li class="nul"><div class="txt"><span class="etat">Aucune réponse des autres joueurs.</span></div></li>` : `<li class="nul"><div class="txt"><span class="etat">Aucune réponse.</span></div></li>`)}</ul></div>`).join("")}
       <div class="panel"><div class="actions-fin" style="margin-top:0">
         ${moi ? (moi.pret ? `<p style="margin:0">Tes notes sont envoyées.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de noter</button>`) : ""}
         ${g.hote ? `<button class="btn btn-large" id="bac-clore">Terminer la notation maintenant</button>` : ""}
         <p class="small" style="margin:0">Tu peux changer une note tant que la notation n'est pas terminée. Sans nouvelles de tout le monde, elle se termine seule au bout de 5 minutes.</p></div></div>`;
-    el.querySelectorAll(".bac-notes button").forEach(b => b.addEventListener("click", async () => {
+    el.querySelectorAll(".bac-vote [data-jeton]").forEach(b => b.addEventListener("click", async () => {
       if (b.classList.contains("on")) return;
-      const groupe = b.parentNode.querySelectorAll("button");
-      groupe.forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.disabled = true; });
+      const li = b.closest("li"), note = Number(b.dataset.note);
+      li.classList.toggle("faux-moi", note === 0);   // retour immédiat, avant la réponse du serveur
+      li.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.parentNode.classList.contains("bac-notes")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); } });
       try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_jeton: b.dataset.jeton, p_note: Number(b.dataset.note) }); } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon();
     }));
@@ -2090,7 +2109,7 @@
       <div class="panel" id="bac-manche"><h2>Manche ${prochain}</h2>${lancement}</div>
       ${nb < 2 ? joueurs + themes : themes + joueurs}
       ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
-        <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). Un demi-point si un autre joueur a la même, 0 si elle est vide, hors lettre ou refusée.</p></div>` : ""}
+        <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). Un demi-point si un autre joueur a la même, 0 si elle est vide ou refusée. Hors lettre : 0, sauf si les joueurs l'accordent.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
     on("bac-retour", retour);
     on("bac-partager", () => partagerSalon(g));

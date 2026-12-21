@@ -146,12 +146,21 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(d2.bac_manches[0].stop_par && d2.bac_reponses.length === 3 && d2.bac_reponses.every(r => r.reponses.length === 5), "3 secondes après le STOP, les 3 copies sont ramassées");
 
     console.log("5. Validation des réponses à plusieurs");
-    // Un joueur note une réponse anonyme, repérée par son texte dans la catégorie : 0 = faux, 1 = moyen (par défaut), 2 = bien, 3 = très bien.
-    const noter = async (p, cat, mot, note) => { const b = () => p.locator(".bac-vote").nth(cat).locator(`li:has(span.rep:text-is("${mot}"))`).first().locator(`button[data-note="${note}"]`);
-      await b().click(); await p.waitForFunction(([c, m, n]) => { const li = [...document.querySelectorAll(".bac-vote")[c].querySelectorAll("li")].find(x => (x.querySelector(".rep") || {}).textContent === m); const bt = li && li.querySelector(`button[data-note="${n}"]`); return !!bt && bt.classList.contains("on") && !bt.disabled; }, [cat, mot, note]); };
+    // Un joueur note une réponse anonyme, repérée par son texte dans la catégorie : 1 = moyen (par défaut), 2 = bien, 3 = très bien avec les boutons ;
+    // 0 = faux en touchant le mot lui-même (il se barre).
+    const ligne = (p, cat, mot) => p.locator(".bac-vote").nth(cat).locator(`li.a-noter:has(.rep:text-is("${mot}"))`).first();
+    const noter = async (p, cat, mot, note) => {
+      if (note === 0) { if (await ligne(p, cat, mot).evaluate(li => li.classList.contains("faux-moi"))) throw new Error(mot + " est déjà compté faux"); await ligne(p, cat, mot).locator("button.mot").click(); }
+      else await ligne(p, cat, mot).locator(`.bac-notes button[data-note="${note}"]`).click();
+      await p.waitForFunction(([c, m, n]) => { const li = [...document.querySelectorAll(".bac-vote")[c].querySelectorAll("li.a-noter")].find(x => (x.querySelector(".rep") || {}).textContent === m); if (!li || li.querySelector("button.mot").disabled) return false;
+        return n === 0 ? li.classList.contains("faux-moi") && !li.querySelector(".bac-notes button.on") : !li.classList.contains("faux-moi") && li.querySelector(`.bac-notes button[data-note="${n}"]`).classList.contains("on"); }, [cat, mot, note]); };
     const jeton = (manche, joueur, cat) => require("crypto").createHash("md5").update(`${manche}:${joueur}:${cat}`, "utf8").digest("hex").slice(0, 12);
-    ok((await pa.locator(".bac-vote").count()) === 5 && (await pa.locator(".bac-notes").count()) === 8 && (await pa.locator('.bac-notes button.on[data-note="1"]').count()) === 8, "Alice peut noter les 8 réponses valables des autres (pas les siennes, pas les cases vides ou hors lettre), sur « 1 Moyen » par défaut");
-    ok(/Moyen : un mot courant/.test(await texte(pa)) && /Très bien : un mot vraiment recherché/.test(await texte(pa)) && /Il faut 2 « Faux » \(sur 2 autres joueurs\)/.test(await texte(pa)), "légende des notes et seuil de refus expliqués");
+    ok((await pa.locator(".bac-vote").count()) === 5 && (await pa.locator(".bac-notes").count()) === 9 && (await pa.locator("button.mot").count()) === 9 && (await pa.locator('.bac-notes button.on[data-note="1"]').count()) === 8 && (await pa.locator(".bac-notes button").count()) === 27,
+      "Alice peut noter les 9 réponses des autres (pas les siennes, pas les cases vides) : 3 boutons de note chacune, les 8 qui commencent par B sur « 1 Moyen » par défaut");
+    ok((await pa.locator("li.faux-moi").count()) === 1 && /Gentil/.test(await pa.locator("li.faux-moi").innerText()) && /ne commence pas par B/.test(await pa.locator("li.faux-moi").innerText()) && /Faute de frappe \? Donne-lui une note/.test(await pa.locator("li.faux-moi").innerText()),
+      "« Gentil » ne commence pas par B : barré d'office, mais Alice peut l'accorder en lui donnant une note");
+    ok(/Moyen : un mot courant/.test(await texte(pa)) && /Très bien : un mot vraiment recherché/.test(await texte(pa)) && /touche le mot/.test(await texte(pa)) && /Il faut 2 « Faux » \(sur 2 autres joueurs\)/.test(await texte(pa)) && /elle compte s'il y a 2 notes \(sur 2 autres joueurs\)/.test(await texte(pa)),
+      "légende : les notes, « touche le mot » pour compter faux, les seuils pour annuler et pour accorder");
     ok(/ne commence pas par B/.test(await texte(pa)) && /même réponse qu'un autre joueur/.test(await texte(pa)), "réponses hors lettre et en double signalées");
     const panneaux = (await pa.locator(".bac-vote").allInnerTexts()).join("\n");
     ok(!/Bob|Chloé/i.test(panneaux) && /Alice \(toi\)/i.test(panneaux) && /Brest/.test(panneaux) && /Bordeaux/.test(panneaux) && /Notation anonyme/.test(await texte(pa)), "notation anonyme : Alice voit les réponses des autres sans aucun nom (seule la sienne est signée)");
@@ -174,6 +183,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const hors = await rpc("b_voter", { p_code: CODE, p_joueur: joueurDe("Alice"), p_numero: 1, p_jeton: jeton(idManche, joueurDe("Bob"), 0), p_note: 9 });
     const faux = await rpc("b_voter", { p_code: CODE, p_joueur: joueurDe("Alice"), p_numero: 1, p_jeton: "000000000000", p_note: 2 });
     ok(!auto.ok && auto.raison === "cible" && !intrus.ok && !hors.ok && hors.raison === "note" && !faux.ok && faux.raison === "cible" && (await db()).bac_votes.length === 3, "le serveur refuse une note sur sa propre réponse, la note d'un non-joueur, une note hors de 0 à 3 et un jeton inconnu");
+    // Une seule voix pour accorder « Gentil » (hors lettre) sur 2 autres joueurs : ce n'est pas plus de la moitié, il reste à 0.
+    await noter(pa, 3, "Gentil", 2);
+    await pb.waitForFunction(() => /ne commence pas par B · 1 accord sur 2/.test(document.querySelector("#ecran-bac").innerText));
+    ok(/0 pt/.test(await pb.locator(".bac-vote").nth(3).locator("li.moi").innerText()) && !(await ligne(pa, 3, "Gentil").evaluate(li => li.classList.contains("faux-moi"))), "Alice accorde « Gentil » : Bob voit « 1 accord sur 2 », pas assez pour compter");
     await noter(pb, 1, "Bayonne", 3); await noter(pc, 1, "Bayonne", 2);   // Bayonne : (3 + 2) / 2 = 2,5 → 3
     await pa.waitForFunction(() => /très bien/.test(document.querySelector("#ecran-bac").innerText) && /3 pts/.test(document.querySelector("#ecran-bac").innerText));
     ok(true, "Alice voit en direct la note de sa réponse (« très bien », 3 pts)");
@@ -223,9 +236,25 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(true, "arrivé pendant la manche : « tu joueras la suivante »");
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#bac-r0", { timeout: 9000 })));
     const l2 = m2.lettre;
-    await pa.fill("#bac-r0", l2 + "aaa"); await pa.waitForTimeout(1300);
+    await pa.fill("#bac-r0", l2 + "aaa"); await pb.fill("#bac-r0", "Kiwi"); await pa.waitForTimeout(1300);   // « Kiwi » : aucune manche ne se joue avec K
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=600`);
     await pa.waitForSelector("#bac-clore", { timeout: 12000 });
+    await Promise.all([pa, pc].map(p => p.waitForSelector("button.mot", { timeout: 8000 })));
+    // Les joueurs décident : « Kiwi » (hors lettre) est accordé par les 2 autres joueurs, et compte avec la moyenne de leurs notes.
+    await noter(pa, 0, "Kiwi", 2);
+    await pb.waitForFunction(() => /1 accord sur 2/.test(document.querySelector("#ecran-bac").innerText));
+    await noter(pc, 0, "Kiwi", 3);
+    await pb.waitForFunction(() => /accordée par les joueurs/.test(document.querySelector("#ecran-bac").innerText) && /3 pts/.test(document.querySelector("#ecran-bac").innerText));
+    ok(/accordée par les joueurs \(ne commence pas par/.test(await texte(pa)) && !(await pb.locator(".bac-vote").nth(0).locator("li.moi").evaluate(li => li.classList.contains("nul"))), "2 notes sur 2 : « Kiwi » est accordé, Bob le voit en direct avec 3 points (notes 2 et 3)");
+    // Toucher le mot le compte faux, le retoucher annule.
+    await noter(pc, 0, l2 + "aaa", 0);
+    await pa.waitForFunction(() => /1 refus/.test(document.querySelector("#ecran-bac").innerText));
+    ok(/touche le mot pour annuler/.test(await ligne(pc, 0, l2 + "aaa").innerText()) && (await db()).bac_votes.filter(v => v.manche === 2 && v.note === 0).length === 1, "Chloé touche le mot d'Alice : il est barré chez elle, 1 « Faux » enregistré, Alice voit « 1 refus »");
+    await ligne(pc, 0, l2 + "aaa").locator("button.mot").click();
+    await pc.waitForFunction(() => !document.querySelector("li.faux-moi") && document.querySelectorAll('.bac-notes button.on[data-note="1"]').length >= 1);
+    await pa.waitForFunction(() => !/1 refus/.test(document.querySelector("#ecran-bac").innerText));
+    ok((await db()).bac_votes.filter(v => v.manche === 2).map(v => v.note).sort().join() === "2,3", "elle retouche le mot : le « Faux » est retiré, il ne reste que les 2 notes de « Kiwi »");
+    await pa.screenshot({ path: path.join(CAPT, "bac_4b_vote_accord.png"), fullPage: true });
     ok(await pa.locator("#bac-r0").count() === 0 && /Aaa/i.test(await texte(pa)), "temps écoulé : les copies sont ramassées telles quelles, le vote s'ouvre");
     // Le retardataire ne joue pas la manche : il n'a pas de chrono local et relit le salon toutes les secondes. Son écran
     // passe donc au vote jusqu'à une seconde après celui des joueurs : on attend ce passage au lieu de lire tout de suite.
@@ -236,7 +265,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const d4 = await db();
     ok(d4.bac_manches[1].close_le && /Lancer la manche 3/.test(await texte(pa)) && /4\/6 joueurs/.test(await texte(pa)), "manche 2 close, 4 joueurs pour la manche 3");
     const gen = (await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).general;
-    ok(gen.slice(0, 2).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Chloé 9.5 1, Alice 8.5 1" && gen.find(x => x.pseudo === "Bob").points === 4 && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Chloé 9,5 points, Alice 8,5 (7,5 + 1), 1 manche gagnée chacune, Bob 4, Dan n'a pas encore joué");
+    ok(gen.slice(0, 3).map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Chloé 9.5 1, Alice 8.5 0, Bob 7 1" && gen.find(x => x.pseudo === "Dan").manches === 0, "classement général : Chloé 9,5 points, Alice 8,5 (7,5 + 1), Bob 7 (4 + 3 pour « Kiwi » accordé : il gagne la manche 2), Dan n'a pas encore joué");
     ok(!JSON.stringify(await rpc("b_etat", { p_code: CODE, p_joueur: "espion" })).includes(d4.bac_membres[0].joueur), "l'état du salon ne contient aucun identifiant d'appareil");
 
     console.log("8. Navigation");

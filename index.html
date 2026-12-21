@@ -59,6 +59,18 @@
     width: 44px; height: 44px; font-size: 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); flex: none;
     transition: background-color .12s, transform .08s; }
   .icon-btn:active { transform: translateY(2px); }
+  #btn-son { font-size: 18px; } #btn-son.coupe { opacity: .6; }
+  /* Partie de la grille en cours : trois boutons dans l'en-tête, le logo se serre (et se réduit à son Q sur les petits écrans). */
+  header.serre .logo span { width: min(27px, calc((100vw - 212px) / 9)); }
+  @media (max-width: 374px) { header.serre .logo span:nth-child(n+2) { display: none; } header.serre .logo span { width: 27px; } }
+  /* Réglages du son */
+  .reglage-son { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: #ece5ff;
+    box-shadow: 0 var(--depth) 0 #c5b8f0; color: var(--ink); font-family: var(--text); text-align: left; cursor: pointer; }
+  .reglage-son .ico { font-size: 22px; flex: none; width: 30px; text-align: center; } .reglage-son .txt { flex: 1; min-width: 0; }
+  .reglage-son b { display: block; font-family: var(--title); font-weight: 600; font-size: 17px; } .reglage-son small { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+  .reglage-son .bascule { flex: none; width: 46px; height: 28px; border-radius: var(--pill); background: #b9b0d6; position: relative; transition: background-color .15s; }
+  .reglage-son .bascule::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+  .reglage-son[aria-checked="true"] .bascule { background: var(--ok-edge); } .reglage-son[aria-checked="true"] .bascule::after { transform: translateX(18px); }
   .date-grille { text-align: center; margin: 12px 0 0; font-family: var(--title); font-weight: 600; font-size: 16px; color: #fff; }
   .date-grille b { color: var(--c0); font-weight: 700; }
   .tagline { color: var(--muted); font-size: 14px; font-weight: 700; margin: 2px 0 14px; text-align: center; }
@@ -339,6 +351,21 @@
 
   /* ---------- Accueil : tuiles des jeux (Défi, mot intrus, entraînement) ---------- */
   .mini-jeux { margin-top: 18px; }
+  /* Grille du jour faite : carte réduite à une ligne, puis « Continue à jouer » (21/12/2026). */
+  .carte-jour.compacte { padding: 12px 12px 10px 14px; overflow: clip; } /* clip : le focus du bouton ne peut plus faire défiler la carte (le rond décoratif dépasse à droite) */
+  .carte-jour.compacte::before { width: 90px; height: 90px; top: -45px; right: -45px; }
+  .cj-ligne { display: flex; align-items: center; gap: 10px; }
+  .cj-ok { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--ok); box-shadow: 0 3px 0 var(--ok-edge); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; }
+  .cj-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+  .cj-txt b { font-family: var(--title); font-size: 17px; }
+  .cj-txt span { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+  .carte-jour.compacte .btn.btn-petit { width: auto; flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; margin: 0; }
+  .carte-jour.compacte .cj-prochaine { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .carte-jour.compacte .compte { margin: 10px 0 0; }
+  .continuer { margin-top: 18px; }
+  .continuer .carte-jeu { margin-top: 0; }
+  .continuer-autres { margin-top: 14px; }
+  .mini-jeu.corail { background: #ff9d7a; box-shadow: 0 5px 0 #c9603f; animation-delay: .12s; }
   .mini-titre { font-family: var(--title); font-weight: 700; font-size: 20px; color: #fff; margin: 0 2px 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .mini-titre span { font-size: 13px; color: var(--muted); font-weight: 600; }
   .lien-titre { margin-left: auto; background: none; border: 0; color: var(--c0); font-family: var(--title); font-weight: 600; font-size: 14px; cursor: pointer; padding: 6px 2px; min-height: 36px; }
@@ -394,6 +421,8 @@
   .sommaire a:active { transform: translateY(3px); box-shadow: 0 1px 0 #b4a9df; }
 
   /* ---------- Mini-jeu « Expression mystère » ---------- */
+  .bonus-fini { text-align: center; font-weight: 700; margin: 0 0 8px; }
+  .mode-badge.bonus { background: var(--c0); box-shadow: 0 2px 0 var(--c0e); }
   .mode-badge.expr { background: #ffab5c; box-shadow: 0 2px 0 #d27321; }
   .mini-jeu.orange { background: #ffab5c; box-shadow: 0 5px 0 #d27321; animation-delay: .08s; }
   .carte-jeu.orange { --accent: #ffab5c; --accent-e: #d27321; }
@@ -452,6 +481,17 @@
   .bac-lettre { flex: 0 0 auto; width: 76px; height: 76px; border-radius: var(--r-m); background: var(--c0); color: var(--ink); box-shadow: 0 5px 0 var(--c0e);
     display: grid; place-items: center; font-family: var(--title); font-weight: 700; font-size: 50px; line-height: 1; }
   .bac-chrono { flex: 1; min-width: 0; }
+  /* Tirage de la lettre : la lumière court sur les cases, ralentit, puis la lettre tirée se pose en grand. */
+  .roul { display: flex; flex-direction: column; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-m); padding: 14px 10px 12px; margin: 8px 0 10px; box-shadow: inset 0 3px 8px rgba(0,0,0,.4); }
+  .roul-lettre { width: 96px; height: 96px; border-radius: var(--r-m); background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center; font-family: var(--title); font-weight: 700; font-size: 62px; line-height: 1; }
+  .roul-lettre.pose { background: var(--c0); color: var(--ink); box-shadow: 0 5px 0 var(--c0e); animation: roul-pose .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes roul-pose { 0% { transform: scale(.7); } 60% { transform: scale(1.2); } 100% { transform: none; } }
+  .roul-cases { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 280px; }
+  .roul-cases i { font-style: normal; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.1); color: #fff; font-weight: 800; font-size: 15px; }
+  .roul-cases i.grise { opacity: .3; text-decoration: line-through; }
+  .roul-cases i.on { background: #fff; color: var(--ink); transform: scale(1.14); }
+  .roul-cases i.tiree { background: var(--c0); color: var(--ink); box-shadow: 0 3px 0 var(--c0e); transform: scale(1.14); }
+  .roul-msg { margin: 0; min-height: 18px; font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; }
   .bac-chrono .t { display: block; font-family: var(--title); font-weight: 700; font-size: 32px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
   .bac-chrono .t small { font-size: 15px; color: var(--muted); }
   .bac-barre { height: 10px; border-radius: var(--pill); background: rgba(255,255,255,.16); overflow: hidden; margin-top: 6px; }
@@ -477,11 +517,15 @@
   .bac-vote .pts.zero { color: #6f6788; }
   .bac-vote h3 { font-size: 15px; margin: 14px 0 2px; }
   .bac-vote li.a-noter { flex-wrap: wrap; }
-  .bac-notes { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+  .bac-notes { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+  /* Le mot lui-même est un bouton : on le touche pour le compter faux (il se barre), on le retouche pour annuler. */
+  .bac-vote button.mot { align-self: flex-start; font-family: var(--title); font-weight: 700; font-size: 18px; line-height: 1.2; text-align: left; overflow-wrap: anywhere; min-height: 44px; padding: 6px 12px; margin: 0 0 2px;
+    border-radius: var(--r-s); border: 2px dashed #b9aee6; background: #fff; color: var(--ink); cursor: pointer; }
+  .bac-vote li.faux-moi button.mot { text-decoration: line-through; background: #ffd9d6; border: 2px solid #c4483d; color: #a3261c; }
+  .bac-vote .etat.conseil { font-weight: 700; color: #a3261c; }
   .panel .bac-notes button { font: inherit; font-weight: 800; font-size: 13px; line-height: 1.15; min-height: 44px; padding: 4px 2px; margin: 0; border-radius: var(--r-s); border: 2px solid #d6cdf5; background: #fff; color: var(--ink); cursor: pointer; }
   .panel .bac-notes button b { display: block; font-family: var(--title); font-size: 16px; }
   .panel .bac-notes button.on { background: #e7f6ec; border-color: #1f8a4c; color: #14603a; }
-  .panel .bac-notes button.on[data-note="0"] { background: #ffd9d6; border-color: #c4483d; color: #a3261c; }
   .bac-legende { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 14px; }
   .bac-legende b { font-family: var(--title); }
   .bac-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
@@ -625,6 +669,70 @@
   .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
   .confetti i { position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 3px; animation: tombe 1.6s ease-in forwards; }
   @keyframes tombe { to { transform: translateY(105vh) rotate(540deg); } }
+  /* ---------- Personnage (avatar) ---------- */
+  /* Jaune pour ses boutons : le vert reste réservé à la grille du jour. */
+  .avatar-svg { display: block; border-radius: 50%; }
+  .av-rond { flex: none; border-radius: 50%; line-height: 0; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  /* Profil en haut à droite : le personnage du joueur, un toucher ouvre la Progression. Il prend la place du bouton
+     « quitter » (jamais affichés ensemble). Avec le son et les règles, cela fait trois boutons : le logo se resserre
+     (tuiles plus étroites, lettres plus petites) mais reste entier, même sur un petit écran. */
+  header.avec-profil .logo { font-size: min(20px, calc((100vw - 212px) / 9 * .95)); }
+  header.avec-profil .logo span { width: min(27px, calc((100vw - 212px) / 9)); }
+  @media (max-width: 374px) { header.avec-profil .logo { gap: 2px; font-size: max(13px, calc((100vw - 206px) / 9 * .95)); }
+    header.avec-profil .logo span { width: calc((100vw - 206px) / 9); height: 26px; border-radius: 6px; } }
+  .av-profil { position: relative; flex: none; width: 44px; height: 44px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; line-height: 0;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 3px 0 2px rgba(0,0,0,.3); -webkit-tap-highlight-color: transparent; transition: transform .08s ease; }
+  .av-profil:active { transform: translateY(2px); }
+  .av-profil[aria-current="page"] { box-shadow: 0 0 0 3px var(--c0), 0 3px 0 3px rgba(0,0,0,.3); }
+  .av-point { position: absolute; right: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--c0); box-shadow: 0 0 0 2px var(--bg1); }
+  .xp-rang { display: flex; align-items: center; gap: 14px; }
+  .xp-rang .xp-corps { flex: 1; min-width: 0; }
+  .carte-xp .xp-rang .ligne { flex-wrap: wrap; row-gap: 0; }
+  .carte-xp .av-pseudo { font-family: var(--title); font-weight: 600; font-size: 15px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .carte-xp .av-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+  .av-nouveau { margin-top: 12px; }
+  .av-nouveau .etiquette { display: inline-block; font-family: var(--title); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--c0); margin-right: 6px; }
+  .av-nouveau p { margin: 0; font-size: 14px; color: var(--light); }
+  .av-btn2 { border: 0; border-radius: var(--pill); min-height: 44px; padding: 0 6px; background: rgba(255,255,255,.14); color: #fff; font-family: var(--title); font-weight: 600; font-size: 15px;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+  .av-btn2:active { transform: translateY(2px); }
+  .av-btn2.jaune { background: var(--c0); color: var(--ink); box-shadow: inset 0 -3px 0 var(--c0e); font-weight: 700; }
+  .av-actions { display: grid; grid-template-columns: 52px 1fr 1.25fr; gap: 8px; margin-top: 12px; }
+  #dlg-avatar .btn.btn-av { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
+  #dlg-avatar .btn.btn-av:active { box-shadow: 0 1px 0 var(--c0e); }
+  #dlg-avatar .btn { background: #ece5ff; box-shadow: 0 var(--depth) 0 #c5b8f0; }
+  /* L'éditeur tient toujours dans l'écran : seule la liste des options défile. */
+  #dlg-avatar { max-height: none; overflow: visible; }
+  .av-editeur { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; max-height: calc(100vh - 34px); max-height: calc(100dvh - 34px); }
+  .av-editeur > * { flex: none; }
+  .av-editeur h2 { margin: 0; }
+  .av-tete { display: flex; align-items: center; gap: 12px; }
+  .av-tete .av-cote { flex: 1; min-width: 0; display: grid; gap: 8px; }
+  .av-tete label { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+  .av-tete .btn { width: 100%; padding: 8px 10px; min-height: 44px; font-size: 15px; }
+  .av-onglets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .av-onglets button { border: 0; border-radius: var(--pill); min-height: 44px; background: #ece5ff; color: var(--ink); font-family: var(--title); font-weight: 600;
+    font-size: 13px; box-shadow: 0 3px 0 #c5b8f0; cursor: pointer; padding: 0 1px; margin-bottom: 3px; -webkit-tap-highlight-color: transparent; }
+  .av-onglets button[aria-selected="true"] { background: var(--ink); color: #fff; box-shadow: 0 3px 0 #0f0a2e; }
+  .av-editeur .av-options { flex: 0 1 300px; min-height: 96px; overflow-y: auto; padding: 2px 3px 6px; margin: 0 -3px; overscroll-behavior: contain; }
+  .av-options h3 { font-family: var(--title); font-weight: 700; font-size: 14px; margin: 8px 0 6px; color: var(--ink-soft); }
+  .av-options h3:first-child { margin-top: 0; }
+  .av-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+  .av-choix.couleurs { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); }
+  .av-opt { position: relative; border: 0; padding: 4px; border-radius: var(--r-m); background: #ece5ff; box-shadow: 0 3px 0 #c5b8f0; margin-bottom: 3px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; min-height: 48px; -webkit-tap-highlight-color: transparent; }
+  .av-opt .avatar-svg { width: 100%; height: auto; max-width: 62px; }
+  .av-opt[aria-pressed="true"] { background: var(--sel); box-shadow: 0 3px 0 var(--sel-edge), inset 0 0 0 3px #fff; }
+  .av-opt.verrou { cursor: default; }
+  .av-opt.verrou .avatar-svg { opacity: .5; filter: grayscale(.7); }
+  .av-cadenas { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: var(--pill);
+    font-size: 10.5px; font-weight: 800; line-height: 1.2; padding: 2px 6px; white-space: nowrap; }
+  .av-pastille { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 0 0 2px rgba(34,24,79,.18); }
+  .av-info { min-height: 19px; margin: 0; font-size: 13px; line-height: 1.4; font-weight: 700; color: var(--ink-soft); }
+  .av-editeur .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .av-editeur .actions .btn { width: 100%; }
+  .etape .av-objet { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 800; }
+  .etape .av-objet .avatar-svg { flex: none; }
+  @media (max-width: 350px) { .av-onglets { gap: 4px; } .av-onglets button { font-size: 11.5px; } .xp-rang { gap: 10px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
   /* ---------- Amis ---------- */
   .mode-badge.amis { background: #ffb3d1; box-shadow: 0 2px 0 #c96a92; }
@@ -730,7 +838,9 @@
     <h1 class="logo" aria-label="Quotidien"><span>Q</span><span>U</span><span>O</span><span>T</span><span>I</span><span>D</span><span>I</span><span>E</span><span>N</span></h1>
     <div class="row-entete" style="display:flex;gap:8px;align-items:center">
       <button class="icon-btn icon-rond hidden" id="btn-quitter" aria-label="Quitter la partie et revenir à l'accueil" title="Retour à l'accueil">←</button>
+      <button class="icon-btn icon-rond" id="btn-son" aria-haspopup="dialog" aria-label="Son" title="Son">🔊</button>
       <button class="icon-btn icon-rond" id="btn-regles" aria-haspopup="dialog" aria-label="Règles" title="Règles">?</button>
+      <button class="av-profil hidden" id="btn-profil" type="button" aria-label="Ton personnage et ta progression" title="Ton personnage et ta progression"></button>
     </div>
   </header>
 
@@ -741,6 +851,7 @@
   <section id="ecran-accueil" class="ecran hidden" aria-label="Accueil">
     <div class="carte-xp" id="carte-xp"></div>
     <div class="carte-jour" id="carte-jour"></div>
+    <div class="continuer hidden" id="accueil-continuer"></div>
     <div class="mini-jeux hidden" id="mini-jeux">
       <h2 class="mini-titre">Jeux <span>en plus de la grille</span><button class="lien-titre" data-ecran="jeux">Tous les jeux →</button></h2>
       <div class="mini-rang">
@@ -798,6 +909,7 @@
          vert de l'écran), puis la solution, l'XP gagnée, le partage et l'avis. -->
     <div class="panel" id="resume"></div>
     <div class="panel" id="suite"></div>
+    <div class="continuer hidden" id="continuer"></div>
     <div class="panel" id="solution"></div>
     <div id="fin-actions"></div>
     <div class="fin-plus" id="fin-plus"></div>
@@ -830,7 +942,6 @@
       </form>
       <p class="merci hidden" id="merci">Merci, c'est noté !</p>
     </div>
-    <div class="panel hidden" id="continuer-entr"></div>
     <div class="actions" style="margin-top:16px" id="retour-accueil-fin"><button class="btn btn-large" data-ecran="accueil">Retour à l'accueil</button></div>
     <div class="actions hidden" id="actions-demo" style="margin-top:10px"><button class="btn" id="btn-recommencer">Recommencer cette grille (démo, sans XP)</button></div>
   </section>
@@ -891,6 +1002,33 @@
   </div>
 </div></dialog>
 
+<dialog id="dlg-avatar" aria-labelledby="av-titre"><div class="dlg av-editeur">
+  <h2 id="av-titre">Ton personnage</h2>
+  <div class="av-tete">
+    <div class="av-rond" id="av-apercu"></div>
+    <div class="av-cote">
+      <div><label for="av-pseudo">Ton pseudo (facultatif)</label>
+        <input class="champ" id="av-pseudo" maxlength="16" autocomplete="nickname" placeholder="Ex. Mat"></div>
+      <button class="btn" id="av-hasard" type="button" autofocus>🎲 Au hasard</button>
+    </div>
+  </div>
+  <div class="av-onglets" id="av-onglets" role="tablist" aria-label="Parties du personnage"></div>
+  <div class="av-options" id="av-options" role="tabpanel"></div>
+  <p class="av-info" id="av-info" role="status" aria-live="polite"></p>
+  <div class="actions">
+    <button class="btn" type="button" data-close>Annuler</button>
+    <button class="btn btn-av" id="av-enregistrer" type="button">Enregistrer</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlg-son" aria-labelledby="son-titre"><div class="dlg">
+  <h2 id="son-titre">Son</h2>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="musique"><span class="ico" aria-hidden="true">🎵</span><span class="txt"><b>Musique d'ambiance</b><small>Calme dans les menus, plus rapide pendant le Défi express.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé et chevaux.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
+  <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
+</div></dialog>
+
 <dialog id="dlg-vie-privee"><div class="dlg">
   <h2>Données enregistrées</h2>
   <p>Ce jeu est un prototype en test. Pour savoir si les grilles sont réussies, nous enregistrons, avec un identifiant aléatoire :</p>
@@ -904,6 +1042,7 @@
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Pendant la notation, les réponses sont montrées sans nom ; ton pseudo apparaît à côté des tiennes aux résultats. Les notes que tu donnes ne sont jamais montrées une par une. N'écris rien de personnel dans tes réponses.</p>
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
+  <p><strong>Ton personnage :</strong> son apparence reste dans ton navigateur, elle n'est pas envoyée. Le pseudo que tu lui donnes n'est montré qu'aux joueurs des groupes et des salons que tu rejoins.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -926,6 +1065,8 @@
 <script src="bac.js"></script>
 <script src="chevaux.js"></script>
 <script src="progression.js"></script>
+<script src="avatar.js"></script>
+<script src="son.js"></script>
 <script>
 (function () {
   "use strict";
@@ -937,6 +1078,8 @@
   const LIB_DIFF = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   const MAX_ERREURS = 4;
   const PROG = window.QuotidienProgression;
+  // Son (son.js) : musique d'ambiance et bruitages. Si le fichier manque, le jeu tourne sans son.
+  const SON = window.QuotidienSon || { reglages: () => ({ musique: false, bruitages: false }), regler() {}, ambiance() {}, preparer() {}, urgence() {}, jouer() {} };
   const LIB_NIV = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
@@ -1007,7 +1150,7 @@
   // (ouverture, debut, fin, solution, passe). Jamais compté dans les indicateurs du test.
   function journalEntr(action, donnees) {
     if (DEMO || !participant) return;
-    envoyer("entrainement", mode === "entr" && grille ? grille.id : null, Object.assign({ action }, donnees || {}));
+    envoyer("entrainement", mode === "entr" && grille ? grille.id : null, Object.assign({ action }, mode === "entr" && grille && grille.bonus ? { bonus: grille.bonus.n, bonus_jour: grille.bonus.jour } : {}, donnees || {}));
   }
   function envoyer(type, idGrille, donnees) {
     // « u » : identifiant unique de l'événement. Si la réponse du serveur se perd, l'événement est renvoyé et peut être
@@ -1203,6 +1346,17 @@
   // Compte à rebours jusqu'à la prochaine grille. Affichage uniquement : ce n'est pas un rappel envoyé au joueur,
   // et il ne modifie en rien le classement des visites (spontané / après rappel).
   let minuterieCompte = null;
+  function compteCourt(el, iso) {
+    clearInterval(minuterieCompte);
+    const cible = minuitParis(iso);
+    const tic = () => {
+      const reste = cible - Date.now();
+      if (reste <= 0) { el.classList.remove("cj-prochaine"); el.classList.add("compte"); return compteARebours(el, iso); } // bouton « La grille du jour est disponible ! »
+      const h = Math.floor(reste / 3600000), mn = Math.floor(reste / 60000) % 60, sec = Math.floor(reste / 1000) % 60;
+      el.innerHTML = `Prochaine grille dans <b>${h} h ${String(mn).padStart(2, "0")} min ${String(sec).padStart(2, "0")} s</b>`;
+    };
+    tic(); minuterieCompte = setInterval(tic, 1000);
+  }
   function compteARebours(el, iso) {
     clearInterval(minuterieCompte);
     const cible = minuitParis(iso);
@@ -1246,6 +1400,11 @@
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || visiteurDefi);
     $("btn-quitter").classList.toggle("hidden", !partieEnCours);
+    document.querySelector("header").classList.toggle("serre", partieEnCours);
+    // Musique : plus rapide pendant une partie de Défi, calme partout ailleurs. Elle est préparée dès l'écran du Défi.
+    SON.ambiance(nom === "defi-jeu" && partieDefi && !partieDefi.fin ? "express" : "calme");
+    if (nom === "defi") SON.preparer("express");
+    rendreProfil();
     // 2. En démo, le sélecteur de grille n'apparaît que sur l'accueil
     if (DEMO) $("banniere-demo").classList.toggle("hidden", nom !== "accueil");
     document.querySelector("main").classList.toggle("avec-nav", !partieEnCours && nom !== "defi-jeu" && !visiteurDefi);
@@ -1288,7 +1447,7 @@
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux", chevaux: "jeux", amis: "jeux" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", entrainement: "jeux", defi: "jeux", intrus: "jeux", expression: "jeux", bac: "jeux", chevaux: "jeux", amis: "jeux" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1528,6 +1687,7 @@
   }
 
   // Compte à rebours commun (heure du serveur) ; départ automatique pour les membres présents sur l'écran du groupe.
+  let secCompteSon = null; // dernier chiffre du décompte annoncé par un bip
   function gererCompteManche(g) {
     const m = g.manche;
     if (!m || m.statut !== "compte_a_rebours" || !m.je_participe || m.mon_resultat) {
@@ -1545,6 +1705,8 @@
     const tic = () => {
       const reste = depart - (Date.now() + decalageServeur), el = $("compte-manche");
       if (el) el.textContent = Math.max(0, Math.ceil(reste / 1000));
+      const sec = Math.ceil(reste / 1000);
+      if (el && sec !== secCompteSon) { secCompteSon = sec; SON.jouer(sec > 0 ? "compte" : "depart"); }
       if (reste <= 0) { clearInterval(minuterieCompteManche); minuterieCompteManche = null; if (ecranCourant === "defi" && groupeOuvert && groupeOuvert.code === g.code) jouerManche(g.code); }
     };
     tic(); minuterieCompteManche = setInterval(tic, 200);
@@ -1596,6 +1758,10 @@
     b.querySelector("i").style.width = Math.max(0, Math.min(100, 100 * r / DF.DUREE_MS)) + "%";
     b.querySelector("b").textContent = Math.max(0, Math.ceil(r / 1000)) + " s";
     b.classList.toggle("urgent", r < 8000);
+    // Dernières secondes : tic-tac à chaque seconde (de plus en plus pressant) et musique légèrement accélérée.
+    SON.urgence(r < 8000);
+    const sec = Math.ceil(r / 1000);
+    if (r > 0 && r < 8000 && sec !== P.secSon) { P.secSon = sec; SON.jouer("tic", sec); }
     if (r <= 0) finDefi("temps");
   }
   function rendreDefiJeu() {
@@ -1626,12 +1792,13 @@
       const gi = DF.groupeDe(P.palier, P.selection);
       if (gi >= 0) {
         P.trouves.push(gi); P.selection = []; vibrer(25);
+        if (P.trouves.length < P.palier.groupes.length) SON.jouer("bon");
         ajusterDefi(DF.BONUS_MS); flottant("+2 s", "plus");
         P.verrou = false;
         if (P.trouves.length === P.palier.groupes.length) return palierReussi();
         rendreDefiJeu();
       } else {
-        ajusterDefi(-DF.PENALITE_MS); P.erreurs++; P.erreursPalier++; vibrer([40, 30, 40]);
+        ajusterDefi(-DF.PENALITE_MS); P.erreurs++; P.erreursPalier++; vibrer([40, 30, 40]); SON.jouer("faux");
         flottant("−2 s", "moins");
         const fautes = P.selection.slice(); P.selection = [];
         $("defi-plateau").querySelectorAll(".tile.sel").forEach(t => { t.classList.remove("sel"); t.classList.add("faux"); });
@@ -1643,6 +1810,7 @@
   function palierReussi() {
     const P = partieDefi; clearInterval(minuterieDefi);
     figerDefi(); P.pause = true; // le chrono s'arrête pendant l'animation « Palier réussi »
+    SON.jouer("palier");
     const duree = P.ecoule - P.debutPalier;
     P.temps = P.ecoule; P.meilleur = P.meilleur == null ? duree : Math.min(P.meilleur, duree);
     P.serie = P.erreursPalier ? 0 : P.serie + 1; P.serieMax = Math.max(P.serieMax, P.serie);
@@ -1683,6 +1851,7 @@
   async function finDefi(raison) {
     const P = partieDefi; if (!P || P.fin) return;
     figerDefi(); P.fin = raison; clearInterval(minuterieDefi);
+    SON.jouer(raison === "temps" ? "fin" : raison === "complet" ? "victoire" : null); SON.ambiance("calme");
     const annonce = $("annonce-format"); if (annonce) annonce.remove();
     // Pendant l'animation « Palier réussi », le palier en cours est déjà gagné.
     const paliers = raison === "complet" ? DF.MAX_PALIERS : (P.pause ? P.n : P.n - 1);
@@ -1766,7 +1935,7 @@
   // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
   const BAC = window.QuotidienBac;
   let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
-  let decalageBac = 0, bacOuvertTrace = false, reglagesBacOuverts = false, detailBacOuvert = false, dernierForcageBac = 0;
+  let decalageBac = 0, bacOuvertTrace = false, reglagesBacOuverts = null, detailBacOuvert = false, dernierForcageBac = 0, rouletteBac = null;
   const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
   const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
   const lienSalon = (code) => location.origin + location.pathname + "?bac=" + code;
@@ -1777,9 +1946,9 @@
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   // Les thèmes rangés par famille (« Écrans », « À table »…), pour ne pas afficher 40 pastilles en vrac.
   const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
-  function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; }
+  function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
   // Pendant une manche (compte à rebours, saisie, vote), la barre du bas s'efface : elle gêne le clavier et les faux gestes.
-  function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); }
+  function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); rendreProfil(); }
 
   function ouvrirBac() {
     quitterJeuPrincipal(); arreterBac(); salonOuvert = null; soloBac = null;
@@ -1793,17 +1962,17 @@
     el.innerHTML = `${mentionVisiteurBac()}
       <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, ${BAC.NB_CATEGORIES} catégories, à vos téléphones</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
-        <li>Une <strong>lettre</strong> est tirée au sort avec <strong>${BAC.NB_CATEGORIES} catégories</strong> : trouve pour chacune un mot qui commence par cette lettre.</li>
+        <li>Une <strong>lettre</strong> est tirée au sort avec <strong>${BAC.NB_CATEGORIES} catégories</strong> : trouve pour chacune un mot qui commence par cette lettre. Jamais deux fois la même lettre tant qu'il en reste.</li>
         <li>Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
         <li>Ensuite, vous <strong>notez les réponses des autres</strong> : <strong>1 point</strong> pour un mot courant, <strong>2</strong> pour un bon mot, <strong>3</strong> pour un mot vraiment recherché. Ta réponse gagne la moyenne des notes reçues.</li>
-        <li>Une réponse fausse est <strong>annulée</strong> si la majorité des autres joueurs la refuse. Même réponse qu'un autre joueur : <strong>un demi-point</strong> seulement.</li></ul>
+        <li>Vous décidez ensemble : une réponse fausse est <strong>annulée</strong> si la majorité des autres joueurs la refuse (on touche le mot), et un mot mal écrit ou une faute de frappe peut quand même être <strong>accordé</strong>. Même réponse qu'un autre joueur : <strong>un demi-point</strong> seulement.</li></ul>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
         <div class="rang"><button class="btn" id="bac-rejoindre">Rejoindre un salon</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
         <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p></div>
       <div id="bac-form"></div>
       ${eb.salons.length ? `<div class="panel"><h2>Mes salons</h2>${eb.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
       <h2 class="titre-ecran">${B.categories.length} catégories, ${B.themes.length} thèmes</h2>
-      <p class="sous-ecran">L'hôte choisit les thèmes de la partie, ou mélange tout.${eb.solo.parties ? ` Ton meilleur entraînement : ${eb.solo.meilleur}/${BAC.NB_CATEGORIES} (${pluriel(eb.solo.parties, "partie")}).` : ""}</p>
+      <p class="sous-ecran">À plusieurs, vous choisissez ensemble les thèmes de la partie, ou vous mélangez tout. En solo, tout est mélangé.${eb.solo.parties ? ` Ton meilleur entraînement : ${eb.solo.meilleur}/${BAC.NB_CATEGORIES} (${pluriel(eb.solo.parties, "partie")}).` : ""}</p>
       <details class="bac-liste"><summary>Voir les ${B.themes.length} thèmes</summary>
         ${famillesBac().map(f => `<p class="bac-famille clair">${esc(f.nom)}</p><div class="bac-themes lecture">${f.themes.map(t => `<span>${t.icone} ${esc(t.nom)}</span>`).join("")}</div>`).join("")}</details>
       ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="jeux">Retour aux jeux</button></div>`}`;
@@ -1850,7 +2019,7 @@
   async function ouvrirSalon(code, vientDeCreer) {
     quitterJeuPrincipal(); arreterBac(); soloBac = null;
     afficherEcran("bac");
-    salonOuvert = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer }; etatSalon = null; vueSalon = null; saisieBac = null; detailBacOuvert = false;
+    salonOuvert = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer }; etatSalon = null; vueSalon = null; saisieBac = null; detailBacOuvert = false; reglagesBacOuverts = null;
     $("ecran-bac").innerHTML = `<span class="mode-badge bac">Salon</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement du salon…</div>`;
     await rafraichirSalon();
     planifierSondeBac();
@@ -1870,7 +2039,7 @@
     const m = g.manche;
     if (g.membre && m && m.je_participe && (m.phase === "jeu" || m.phase === "collecte")) return "copie#" + m.numero;
     if (g.membre && m && m.phase === "compte_a_rebours") return "compte#" + m.numero + (m.je_participe ? "" : "#spectateur");
-    return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues, m.votants, m.ma_copie, m.a_noter], g.general, g.membre, g.hote, g.ouvert]);
+    return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues, m.votants, m.ma_copie, m.a_noter], g.general, g.membre, g.hote, g.ouvert, g.reglages]);
   }
 
   async function rafraichirSalon() {
@@ -1921,20 +2090,71 @@
     if (document.activeElement && f.contains(document.activeElement)) document.activeElement.blur();
   }
 
+  // ---------- Tirage de la lettre ----------
+  // Purement visuel : la lettre est déjà tirée (par le serveur à plusieurs, par bac.js en solo). La lumière court sur les
+  // cases des lettres encore possibles, ralentit et s'arrête sur la lettre tirée. Tout est calé sur l'heure d'arrêt :
+  // les téléphones d'un même salon s'arrêtent donc au même moment, même si l'un d'eux a affiché l'écran plus tard.
+  function htmlRouletteBac(grises, ou) {
+    return `<div class="roul" id="bac-roulette"><span class="compte-lib" id="bac-roulette-titre">Tirage de la lettre</span>
+      <div class="roul-lettre" id="bac-roulette-lettre" aria-hidden="true">?</div>
+      <div class="roul-cases" aria-hidden="true">${BAC.BANQUE.lettres.split("").map(l => `<i data-l="${l}"${grises.includes(l) ? ' class="grise"' : ""}>${l}</i>`).join("")}</div>
+      <p class="roul-msg" id="bac-roulette-msg" role="status">${grises ? `Lettres barrées : déjà tombées ${ou}.` : ""}</p></div>`;
+  }
+  function arreterRouletteBac() { if (rouletteBac) clearTimeout(rouletteBac.minuterie); rouletteBac = null; }
+  // o = { lettre : fonction qui rend la lettre tirée, arret : heure locale (ms) où la lumière doit s'arrêter }
+  function lancerRouletteBac(o) {
+    arreterRouletteBac();
+    const grande = $("bac-roulette-lettre"), cases = Array.from(document.querySelectorAll("#bac-roulette .roul-cases i:not(.grise)"));
+    if (!grande || !cases.length) return;
+    const r = rouletteBac = { minuterie: null }, N = cases.length, indice = () => Math.max(0, cases.findIndex(c => c.dataset.l === o.lettre()));
+    const allumer = (i) => { cases.forEach((c, k) => c.classList.toggle("on", k === i)); grande.textContent = cases[i].dataset.l; };
+    const poser = () => {
+      if (rouletteBac !== r || !document.body.contains(grande)) return;
+      const l = o.lettre(); cases.forEach(c => c.classList.remove("on")); cases[indice()].classList.add("tiree");
+      grande.textContent = l; grande.classList.add("pose");
+      $("bac-roulette-titre").textContent = "Lettre tirée"; $("bac-roulette-msg").textContent = `C'est la lettre ${l} !`;
+    };
+    const debut = Date.now(), reste = o.arret - debut;
+    if (reste < 400) return poser();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { r.minuterie = setTimeout(poser, reste); return; } // pas de défilement : la lettre apparaît à l'heure dite
+    const depart = Math.floor(Math.random() * N), distance = (indice() - depart + N) % N;
+    let n = distance + N * Math.max(0, Math.round((reste / 150 - distance) / N));   // nombre de sauts : environ un toutes les 150 ms, en finissant sur la bonne case
+    if (n < 6 && reste / (n + N) >= 45) n += N;
+    if (!n) { allumer(depart); r.minuterie = setTimeout(poser, reste); return; }
+    const poids = Array.from({ length: n }, (_, i) => 1 + 7 * Math.pow(n > 1 ? i / (n - 1) : 1, 2)), somme = poids.reduce((a, b) => a + b, 0);   // sauts de plus en plus lents
+    let cumul = 0, fait = 0; const instants = poids.map(w => debut + reste * (cumul += w) / somme);
+    allumer(depart);
+    const pas = () => {
+      if (rouletteBac !== r || !document.body.contains(grande)) return;
+      const now = Date.now(); while (fait < n && instants[fait] <= now) fait++;
+      if (fait >= n) return poser();
+      allumer((depart + fait) % N);
+      r.minuterie = setTimeout(pas, Math.max(15, instants[fait] - now));
+    };
+    r.minuterie = setTimeout(pas, Math.max(15, instants[0] - debut));
+  }
+
   // Chrono commun, calé sur l'heure du serveur. Sert aussi à l'entraînement solo (heure locale).
+  let sonBac = { cle: null };
   function lancerTicBac() {
     clearInterval(ticBac); ticBac = null;
-    const actif = () => soloBac ? !soloBac.final : !!(etatSalon && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
+    const actif = () => soloBac ? !soloBac.final && !!soloBac.fin : !!(etatSalon && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
     if (!actif()) return;
     const tic = () => {
       if (!actif() || ecranCourant !== "bac") { clearInterval(ticBac); ticBac = null; return; }
       const forcer = () => { if (Date.now() - dernierForcageBac > 500) { dernierForcageBac = Date.now(); rafraichirSalon(); } };
       const m = soloBac ? null : etatSalon.manche, now = Date.now() + (soloBac ? 0 : decalageBac);
-      if (m && m.phase === "compte_a_rebours") { const reste = Date.parse(m.demarre_le) - now, c = $("bac-compte"); if (c) c.textContent = Math.max(0, Math.ceil(reste / 1000)); if (reste <= 0) forcer(); return; }
+      // Sons de la manche, une seule fois chacun : bips du décompte, tic-tac des 10 dernières secondes, STOP, fin du temps.
+      const cle = soloBac ? soloBac : (salonOuvert ? salonOuvert.code : "") + "#" + m.numero; if (sonBac.cle !== cle) sonBac = { cle, sec: null, stop: false, fin: false };
+      if (m && m.phase === "compte_a_rebours") { const reste = Date.parse(m.demarre_le) - now, c = $("bac-compte"), s = Math.max(0, Math.ceil(reste / 1000)); if (c) c.textContent = s;
+        if (c && s !== sonBac.sec) { sonBac.sec = s; SON.jouer(s > 0 ? "compte" : "depart"); } if (reste <= 0) forcer(); return; }
       const fin = soloBac ? soloBac.fin : Date.parse(m.fin_le), duree = soloBac ? soloBac.duree : m.duree_s, reste = fin - now, sec = Math.max(0, Math.ceil(reste / 1000));
       const r = $("bac-reste"); if (!r) return;
       r.textContent = sec; $("bac-jauge").style.width = Math.max(0, Math.min(100, reste / (duree * 10))) + "%"; $("bac-tete").classList.toggle("urgent", reste < 10000);
       const msg = $("bac-stop-msg");
+      if (m && m.stop_par && reste > 0 && !sonBac.stop) { sonBac.stop = true; SON.jouer("stop"); }
+      if (reste > 0 && reste < 10000 && sec !== sonBac.sec) { sonBac.sec = sec; SON.jouer("tic", sec); }
+      if (reste <= 0 && !sonBac.fin) { sonBac.fin = true; SON.jouer("fin"); }
       if (msg && m && (m.stop_par || reste <= 0)) { msg.classList.remove("hidden"); msg.textContent = reste > 0 ? `STOP ! ${m.stop_par} a tout rempli : plus que ${sec} s.` : (m.stop_par ? `STOP ! ${m.stop_par} a tout rempli. ` : "Temps écoulé. ") + "On ramasse les copies…"; }
       if (reste > 0) return;
       if (soloBac) return finirBacSolo();
@@ -1975,6 +2195,10 @@
     maj();
   }
 
+  // Lettres à barrer sur la roulette : celles du tour de lettres en cours. Si la lettre tirée en fait déjà partie, c'est
+  // que toutes les lettres possibles sont passées : un nouveau tour commence, plus rien n'est barré.
+  function lettresBarreesBac(jouees, lettre) { const tour = BAC.tourDeLettres(jouees); return tour.includes(lettre) ? "" : tour; }
+
   function rendreSalon(g) {
     const el = $("ecran-bac"), m = g.manche, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     const retour = () => { arreterBac(); salonOuvert = null; ouvrirBac(); };
@@ -2000,11 +2224,14 @@
       return;
     }
     const phase = m ? m.phase : null;
+    arreterRouletteBac();
     barreBac(["compte_a_rebours", "jeu", "collecte", "vote"].includes(phase));
     if (phase === "compte_a_rebours" || ((phase === "jeu" || phase === "collecte") && !m.je_participe)) {
       el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)}</span><div class="panel"><h2>Manche ${m.numero}</h2>
         ${!m.je_participe ? `<p>La manche ${m.numero} est en cours. Tu es arrivé après son lancement : tu joueras la suivante.</p>`
-          : `<div class="compte"><span class="compte-lib">Départ dans</span><span class="compte-chiffres" id="bac-compte">5</span></div><p class="small" style="text-align:center">Une lettre et ${m.nb_categories} catégories vont s'afficher. Prépare tes pouces.</p>`}</div>`;
+          : !m.lettre ? `<div class="compte"><span class="compte-lib">Départ dans</span><span class="compte-chiffres" id="bac-compte">5</span></div><p class="small" style="text-align:center">Une lettre et ${m.nb_categories} catégories vont s'afficher. Prépare tes pouces.</p>`
+          : `${htmlRouletteBac(lettresBarreesBac(String(g.lettres_jouees || "").slice(0, -1), m.lettre), "dans ce salon")}<p class="small" style="text-align:center">Départ dans <strong id="bac-compte">6</strong> s. La lettre, puis ${m.nb_categories} catégories : prépare tes pouces.</p>`}</div>`;
+      if (m.je_participe && m.lettre) lancerRouletteBac({ lettre: () => (etatSalon && etatSalon.manche && etatSalon.manche.lettre) || m.lettre, arret: Date.parse(m.demarre_le) - decalageBac - 1500 });
       return;
     }
     if (phase === "jeu" || phase === "collecte") {
@@ -2027,24 +2254,37 @@
   const NOTES_BAC = ["", "moyen", "bien", "très bien"];
   // Points affichés à la française : « 0,5 pt », « 1 pt », « 7,5 pts » (une réponse en double vaut un demi-point).
   const ptsBac = n => `${String(Number(n) || 0).replace(".", ",")} pt${Number(n) >= 2 ? "s" : ""}`;
+  // Nombre d'autres joueurs de la manche, et mention d'une réponse : hors lettre, elle ne compte que si plus de la moitié
+  // des autres joueurs l'accordent (faute de frappe, mot mal écrit) ; sinon elle compte, sauf si plus de la moitié la refusent.
+  const autresBac = (m) => Math.max(0, (m.votants || m.copies || []).length - 1);
+  function etatReponseBac(r, m, mention) {
+    const accords = Math.max(0, autresBac(m) - r.refus), suite = r.doublon ? "même réponse qu'un autre joueur" : mention || "";
+    if (r.auto === "vide") return "pas de réponse";
+    if (r.auto === "lettre") return r.refuse ? `ne commence pas par ${m.lettre}` + (accords ? ` · ${pluriel(accords, "accord")} sur ${autresBac(m)}` : "")
+      : `accordée par les joueurs (ne commence pas par ${m.lettre})` + (suite ? " · " + suite : "");
+    return r.refuse ? `refusée (${r.refus} refus)` : suite + (r.refus ? `${suite ? " · " : ""}${r.refus} refus` : "");
+  }
   function ligneReponseBac(cp, i, m, peutVoter) {
-    const r = cp.reponses[i], nul = r.auto !== "ok" || r.refuse, clos = m.phase === "terminee";
+    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, clos = m.phase === "terminee";
     const montrePoints = clos || cp.moi || !peutVoter;
-    const etat = r.auto === "vide" ? "pas de réponse" : r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)`
-      : (r.doublon ? "même réponse qu'un autre joueur" : montrePoints ? NOTES_BAC[r.points] || "" : "") + (r.refus ? `${r.doublon || montrePoints ? " · " : ""}${r.refus} refus` : "");
+    const etat = etatReponseBac(r, m, montrePoints ? NOTES_BAC[r.points] || "" : "");
     return `<li class="${nul ? "nul" : ""}${cp.moi ? " moi" : ""}"><div class="txt"><span class="qui">${esc(cp.pseudo)}${cp.moi ? " (toi)" : ""}</span><span class="rep">${r.auto === "vide" ? "—" : esc(r.texte)}</span><span class="etat">${etat}</span></div>
       <span class="pts${nul ? " zero" : ""}">${montrePoints || r.auto !== "ok" ? ptsBac(r.points) : ""}</span></li>`;
   }
 
   // Une réponse d'un autre joueur pendant la notation : anonyme (le serveur n'envoie pas son auteur, seulement un jeton).
   // Les noms ne s'affichent qu'aux résultats, pour qu'on note le mot et pas la personne.
+  // Le mot est un bouton : le toucher le compte faux (note 0), le retoucher annule (note 1). Les boutons 1, 2, 3 donnent une note,
+  // y compris à une réponse hors lettre, que l'on accorde ainsi malgré la faute.
   function ligneAnonymeBac(r, m, peutNoter) {
-    const nul = r.auto !== "ok" || r.refuse, aNoter = peutNoter && r.auto === "ok";
-    const etat = r.auto === "lettre" ? `ne commence pas par ${m.lettre}` : r.refuse ? `refusée (${r.refus} refus)` : (r.doublon ? "même réponse qu'un autre joueur" : "") + (r.refus ? `${r.doublon ? " · " : ""}${r.refus} refus` : "");
-    const boutons = aNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} »">${[[0, "✗", "Faux"], [1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, mot]) =>
-      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-jeton="${esc(r.jeton)}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${mot}</button>`).join("")}</div>` : "";
-    return `<li class="${nul ? "nul" : ""}${aNoter ? " a-noter" : ""}"><div class="txt"><span class="rep">${esc(r.texte)}</span>${etat ? `<span class="etat">${etat}</span>` : ""}</div>
-      ${aNoter ? boutons : `<span class="pts zero">${r.auto !== "ok" ? ptsBac(0) : ""}</span>`}</li>`;
+    const fauxMoi = peutNoter && r.ma_note === 0, etat = etatReponseBac(r, m, "");
+    const conseil = !fauxMoi ? "" : r.auto === "lettre" ? "Faute de frappe ? Donne-lui une note pour l'accorder." : "Tu la comptes fausse : touche le mot pour annuler.";
+    const mot = peutNoter ? `<button type="button" class="rep mot" data-jeton="${esc(r.jeton)}" data-note="${fauxMoi ? 1 : 0}" aria-pressed="${fauxMoi ? "true" : "false"}" aria-label="« ${esc(r.texte)} » : ${fauxMoi ? "ne plus compter faux" : "compter faux"}">${esc(r.texte)}</button>`
+      : `<span class="rep">${esc(r.texte)}</span>`;
+    const boutons = peutNoter ? `<div class="bac-notes" role="group" aria-label="Ta note pour « ${esc(r.texte)} »">${[[1, "1", "Moyen"], [2, "2", "Bien"], [3, "3", "Très bien"]].map(([n, chiffre, nom]) =>
+      `<button type="button" class="${r.ma_note === n ? "on" : ""}" data-jeton="${esc(r.jeton)}" data-note="${n}" aria-pressed="${r.ma_note === n ? "true" : "false"}"><b>${chiffre}</b>${nom}</button>`).join("")}</div>` : "";
+    return `<li class="${r.refuse ? "nul" : ""}${peutNoter ? " a-noter" : ""}${fauxMoi ? " faux-moi" : ""}"><div class="txt">${mot}${etat ? `<span class="etat">${etat}</span>` : ""}${conseil ? `<span class="etat conseil">${conseil}</span>` : ""}</div>
+      ${peutNoter ? boutons : `<span class="pts zero">${r.refuse ? ptsBac(0) : ""}</span>`}</li>`;
   }
 
   function rendreVoteBac(g, on) {
@@ -2054,18 +2294,20 @@
     el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · manche ${m.numero}</span>
       <div class="bac-tete"><div class="bac-lettre">${m.lettre}</div><div class="bac-chrono"><span class="t" style="font-size:19px">On note les réponses</span></div></div>
       ${moi ? `<div class="panel" style="margin-top:8px"><h2>Note les réponses des autres</h2>
-        <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : ça n'existe pas ou ça ne va pas dans la catégorie.</span></div>
+        <div class="bac-legende"><b>1</b><span>Moyen : un mot courant, le premier qui vient.</span><b>2</b><span>Bien : un bon mot, moins évident.</span><b>3</b><span>Très bien : un mot vraiment recherché.</span><b>✗</b><span>Faux : <strong>touche le mot</strong>, il se barre. Touche-le encore pour annuler.</span></div>
         <p class="small" style="margin:8px 0 0">Sans note de ta part, c'est 1. Chaque réponse gagne la moyenne des notes reçues ; deux joueurs avec la même réponse n'ont qu'un demi-point chacun. Il faut ${seuil} « Faux » (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}) pour annuler une réponse.</p>
+        <p class="small" style="margin:8px 0 0"><strong>Faute de frappe, mot mal écrit ?</strong> C'est vous qui décidez. Une réponse qui ne commence pas par ${m.lettre} est barrée d'office, mais vous pouvez l'accorder en lui donnant une note : elle compte s'il y a ${pluriel(seuil, "note")} (sur ${pluriel(autres, "autre joueur").replace("autre joueurs", "autres joueurs")}).</p>
         <p class="small" style="margin:8px 0 0"><strong>Notation anonyme :</strong> tu ne sais pas qui a écrit quoi, et l'ordre change à chaque catégorie. Les noms s'affichent à la fin.</p></div>` : `<p class="sous-ecran">Tu regardes cette manche : tu joueras la suivante.</p>`}
       ${m.categories.map((c, i) => `<div class="panel bac-vote"><h2>${esc(c.nom)}</h2><ul>${maCopie ? ligneReponseBac(maCopie, i, m, true) : ""}${(aNoter[i] || []).map(r => ligneAnonymeBac(r, m, !!moi)).join("") || (maCopie ? `<li class="nul"><div class="txt"><span class="etat">Aucune réponse des autres joueurs.</span></div></li>` : `<li class="nul"><div class="txt"><span class="etat">Aucune réponse.</span></div></li>`)}</ul></div>`).join("")}
       <div class="panel"><div class="actions-fin" style="margin-top:0">
         ${moi ? (moi.pret ? `<p style="margin:0">Tes notes sont envoyées.${attendus.length ? ` En attente de : <strong>${attendus.map(esc).join(", ")}</strong>.` : ""}</p>` : `<button class="btn primary btn-large" id="bac-pret">J'ai fini de noter</button>`) : ""}
         ${g.hote ? `<button class="btn btn-large" id="bac-clore">Terminer la notation maintenant</button>` : ""}
         <p class="small" style="margin:0">Tu peux changer une note tant que la notation n'est pas terminée. Sans nouvelles de tout le monde, elle se termine seule au bout de 5 minutes.</p></div></div>`;
-    el.querySelectorAll(".bac-notes button").forEach(b => b.addEventListener("click", async () => {
+    el.querySelectorAll(".bac-vote [data-jeton]").forEach(b => b.addEventListener("click", async () => {
       if (b.classList.contains("on")) return;
-      const groupe = b.parentNode.querySelectorAll("button");
-      groupe.forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); x.disabled = true; });
+      const li = b.closest("li"), note = Number(b.dataset.note);
+      li.classList.toggle("faux-moi", note === 0);   // retour immédiat, avant la réponse du serveur
+      li.querySelectorAll("button").forEach(x => { x.disabled = true; if (x.parentNode.classList.contains("bac-notes")) { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); } });
       try { await API.rpc("b_voter", { p_code: g.code, p_joueur: joueurDefi(), p_numero: m.numero, p_jeton: b.dataset.jeton, p_note: Number(b.dataset.note) }); } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon();
     }));
@@ -2078,10 +2320,12 @@
 
   // Salle d'attente : résultats de la dernière manche, lancement de la suivante (hôte), joueurs, classement général.
   function rendreAttenteBac(g, on, retour) {
-    const el = $("ecran-bac"), m = g.manche, prochain = (m ? m.numero : 0) + 1, nb = g.membres.length, eb = BAC.lire(profilDefi()), B = BAC.BANQUE;
+    const el = $("ecran-bac"), m = g.manche, prochain = (m ? m.numero : 0) + 1, nb = g.membres.length, B = BAC.BANQUE;
     const hoteNom = (g.membres.find(x => x.hote) || {}).pseudo || "l'hôte", medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
     const nomTheme = (id) => (B.themes.find(t => t.id === id) || {}).nom || id;
-    const choisis = eb.themes.filter(id => B.themes.some(t => t.id === id));
+    const regl = g.reglages || { themes: [], duree: BAC.DUREE_DEFAUT }, choisis = (regl.themes || []).filter(id => B.themes.some(t => t.id === id));
+    const resume = `Thèmes : ${!choisis.length ? `tout mélangé (${B.themes.length} thèmes)` : choisis.length <= 3 ? choisis.map(nomTheme).map(esc).join(", ") : pluriel(choisis.length, "thème") + " choisis"} · ${regl.duree} secondes`;
+    const themesOuverts = reglagesBacOuverts == null ? !m : reglagesBacOuverts;   // ouvert d'office avant la première manche, ensuite au choix du joueur
     let resultats = "";
     if (m && m.copies) {
       const classes = m.copies.slice().sort((a, b) => b.total - a.total);
@@ -2090,46 +2334,61 @@
         <details class="bac-detail" id="bac-detail" ${detailBacOuvert ? "open" : ""}><summary>Voir toutes les réponses</summary>${m.categories.map((c, i) => `<div class="bac-vote"><h3>${esc(c.nom)}</h3><ul>${m.copies.map(cp => ligneReponseBac(cp, i, m, false)).join("")}</ul></div>`).join("")}</details>`
           : `<p class="small">Personne n'a joué cette manche.</p>`}</div>`;
     }
-    const lancement = g.hote ? `<button class="btn primary btn-large" id="bac-lancer" ${nb < 2 ? "disabled" : ""}>Lancer la manche ${prochain}</button>
-        ${nb < 2 ? `<p class="small" style="margin:6px 0 0">Il faut au moins 2 joueurs. Envoie le lien ou le code à tes amis.</p>` : `<p class="small" style="margin:6px 0 0">Tout le monde démarre ensemble après un compte à rebours de 5 secondes.</p>`}
-        <details id="bac-reglages" style="margin-top:10px" ${reglagesBacOuverts ? "open" : ""}><summary class="small" style="cursor:pointer;font-weight:800">Thèmes : ${!choisis.length ? `tout mélangé (${B.themes.length} thèmes)` : choisis.length <= 3 ? choisis.map(nomTheme).map(esc).join(", ") : pluriel(choisis.length, "thème") + " choisis"} · ${eb.duree} secondes</summary>
+    const lancement = (g.hote ? `<button class="btn primary btn-large" id="bac-lancer" ${nb < 2 ? "disabled" : ""}>Lancer la manche ${prochain}</button>
+        ${nb < 2 ? `<p class="small" style="margin:6px 0 0">Il faut au moins 2 joueurs. Envoie le lien ou le code à tes amis.</p>` : `<p class="small" style="margin:6px 0 0">La lettre est tirée au sort devant tout le monde, puis vous démarrez ensemble.</p>`}`
+      : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la manche ${prochain}.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : la manche démarrera toute seule.</p>`)
+      + `<p class="small" id="bac-resume" style="margin:8px 0 0;font-weight:800">${resume}</p>`;
+    const themes = `<div class="panel" id="bac-themes"><details id="bac-reglages" ${themesOuverts ? "open" : ""}><summary style="cursor:pointer"><h2 style="display:inline">Thèmes de la partie</h2></summary>
+          <p class="small" style="margin:8px 0 0">La liste est commune : chacun peut cocher ou décocher un thème, et tout le monde la voit changer. Sans choix, on mélange tout.</p>
           <div id="bac-choix-themes"><div class="bac-themes"><button type="button" data-theme="" class="${choisis.length ? "" : "on"}" aria-pressed="${choisis.length ? "false" : "true"}">🎲 Tout mélanger</button></div>
             ${famillesBac().map(f => `<p class="bac-famille">${esc(f.nom)}</p><div class="bac-themes">${f.themes.map(t => `<button type="button" data-theme="${t.id}" class="${choisis.includes(t.id) ? "on" : ""}" aria-pressed="${choisis.includes(t.id) ? "true" : "false"}">${t.icone} ${esc(t.nom)}</button>`).join("")}</div>`).join("")}</div>
           <p class="bac-famille">Durée d'une manche</p>
-          <div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${eb.duree === d ? "on" : ""}" aria-pressed="${eb.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div></details>`
-      : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la manche ${prochain}.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : la manche démarrera toute seule.</p>`;
-    el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
-      <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
-      <p class="sous-ecran">Code <strong id="bac-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
-      ${htmlAPrevenir(g.code)}${resultats}
-      <div class="panel" id="bac-manche"><h2>Manche ${prochain}</h2>${lancement}</div>
-      <div class="panel"><h2>Joueurs</h2>
+          ${g.hote ? `<div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${regl.duree === d ? "on" : ""}" aria-pressed="${regl.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div>`
+            : `<p class="small" style="margin:4px 0 0">${regl.duree} secondes, réglées par ${esc(hoteNom)}.</p>`}</details></div>`;
+    const joueurs = `<div class="panel"><h2>Joueurs</h2>
         <div class="defi-trouves">${g.membres.map((x, i) => `<span class="puce c${i % 4}" style="${x.en_ligne ? "" : "opacity:.55"}">${x.en_ligne ? "●" : "○"} <b>${esc(x.pseudo)}</b>${x.hote ? " · hôte" : ""}${x.moi ? " (toi)" : ""}</span>`).join("")}</div>
         <p class="small" style="margin:8px 0 0">● en ligne dans le salon · ○ absent</p>
         ${g.membres.length < g.max_membres ? `<details ${salonOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalon(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bac-partager">Partager l'invitation</button></div>
-          <p class="small lien-partage hidden" id="bac-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
+          <p class="small lien-partage hidden" id="bac-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>`;
+    el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
+      <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      <p class="sous-ecran">Code <strong id="bac-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
+      ${htmlAPrevenir(g.code)}${resultats}
+      <div class="panel" id="bac-manche"><h2>Manche ${prochain}</h2>${lancement}</div>
+      ${nb < 2 ? joueurs + themes : themes + joueurs}
       ${zoneAmisSalon("bac-amis", "bac", g)}
       ${g.general.some(x => x.manches) ? `<div class="panel"><h2>Classement général</h2><table class="classement">${g.general.map(x => { const i = g.general.findIndex(y => y.points === x.points && y.victoires === x.victoires); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table>
-        <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). Un demi-point si un autre joueur a la même, 0 si elle est vide, hors lettre ou refusée.</p></div>` : ""}
+        <p class="small" style="margin:8px 0 0">Chaque réponse gagne de 1 à 3 points : la moyenne des notes données par les autres joueurs (1 moyen, 2 bien, 3 très bien). Un demi-point si un autre joueur a la même, 0 si elle est vide ou refusée. Hors lettre : 0, sauf si les joueurs l'accordent.</p></div>` : ""}
       <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
     on("bac-retour", retour);
     on("bac-partager", () => partagerSalon(g)); brancherAPrevenir(() => partagerSalon(g)); monterZoneAmis("bac-amis");
     const redessiner = () => { vueSalon = null; if (etatSalon) { vueSalon = signatureSalon(etatSalon); rendreSalon(etatSalon); } };
-    const dr = $("bac-reglages"); if (dr) dr.addEventListener("toggle", () => { reglagesBacOuverts = dr.open; });
+    const dr = $("bac-reglages"); if (dr) dr.querySelector("summary").addEventListener("click", () => { reglagesBacOuverts = !dr.open; });
     const dd = $("bac-detail"); if (dd) dd.addEventListener("toggle", () => { detailBacOuvert = dd.open; });
+    // Un réglage part au serveur, qui rend la liste commune à jour ; les autres joueurs la reçoivent à leur prochaine mise à jour.
+    const regler = async (params, cible) => {
+      let r = null;
+      try { r = await API.rpc("b_reglages", Object.assign({ p_code: g.code, p_joueur: joueurDefi(), p_theme: null, p_actif: null, p_duree: null }, params)); } catch (e) {}
+      if (!salonOuvert || salonOuvert.code !== g.code || !etatSalon) return;
+      if (r && r.ok) etatSalon.reglages = r.reglages; else toastNav(r && r.raison === "pas_hote" ? "Seul l'hôte règle la durée." : "Réglage non enregistré : vérifie ta connexion.");
+      if (etatSalon.manche && etatSalon.manche.phase !== "terminee") return;   // une manche a démarré entre-temps : rien à redessiner ici
+      redessiner(); const f = el.querySelector(cible); if (f) f.focus({ preventScroll: true });
+    };
     el.querySelectorAll("#bac-choix-themes button").forEach(b => b.addEventListener("click", () => {
-      const id = b.dataset.theme, cur = BAC.lire(profilDefi()).themes;
-      BAC.reglages(profilDefi(), { themes: !id ? [] : cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id) }); reglagesBacOuverts = true; redessiner(); }));
-    el.querySelectorAll("#bac-choix-duree button").forEach(b => b.addEventListener("click", () => { BAC.reglages(profilDefi(), { duree: Number(b.dataset.duree) }); reglagesBacOuverts = true; redessiner(); }));
+      const id = b.dataset.theme, actif = id ? !b.classList.contains("on") : true;
+      if (!id && b.classList.contains("on")) return;
+      b.classList.toggle("on", actif); b.setAttribute("aria-pressed", String(actif));
+      regler({ p_theme: id, p_actif: actif }, `#bac-choix-themes [data-theme="${id}"]`); }));
+    el.querySelectorAll("#bac-choix-duree button").forEach(b => b.addEventListener("click", () => regler({ p_duree: Number(b.dataset.duree) }, `#bac-choix-duree [data-duree="${b.dataset.duree}"]`)));
     on("bac-lancer", async () => {
       const b = $("bac-lancer"); b.disabled = true;
-      const r0 = BAC.lire(profilDefi()), tirage = BAC.tirerManche({ themes: r0.themes, deja: g.categories_jouees });
-      const nbThemes = r0.themes.filter(id => B.themes.some(t => t.id === id)).length;
+      const r0 = (etatSalon && etatSalon.reglages) || regl, tirage = BAC.tirerManche({ themes: r0.themes, deja: g.categories_jouees });
+      const nbThemes = (r0.themes || []).filter(id => B.themes.some(t => t.id === id)).length;
       try { const r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: tirage.categories, p_lettres: tirage.lettres, p_duree: r0.duree });
         if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance les manches." }[r && r.raison] || "Lancement impossible.");
-        else { journalBac("manche_lancee", { numero: r.numero, themes: nbThemes || "tous" }); detailBacOuvert = false; }
+        else { journalBac("manche_lancee", { numero: r.numero, themes: nbThemes || "tous" }); detailBacOuvert = false; reglagesBacOuverts = null; }
       } catch (e) { toastNav("Connexion impossible."); }
       vueSalon = null; rafraichirSalon();
     });
@@ -2148,14 +2407,23 @@
   function lancerBacSolo() {
     arreterBac(); salonOuvert = null;
     const eb = BAC.lire(profilDefi()), tirage = BAC.tirerManche({ deja: eb.solo.deja }), lettre = BAC.tirerLettre(tirage.lettres, eb.solo.lettres);
-    soloBac = { lettre, categories: tirage.categories, reponses: [], final: false, duree: 60, fin: Date.now() + 60000 };
+    const s = soloBac = { lettre, categories: tirage.categories, reponses: [], final: false, duree: 60, fin: 0, depart: null };
+    BAC.noterLettreSolo(profilDefi(), lettre);   // notée dès le tirage : même une partie abandonnée ne fera pas retomber cette lettre
     journalBac("solo_debut", {});
     barreBac(true);
-    const o = { lettre, categories: tirage.categories, reponses: [], bouton: "J'ai fini", stop: false };
-    $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>${htmlCopieBac(o)}`;
-    brancherCopieBac(o, soloBac, finirBacSolo);
+    $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span><div class="panel"><h2>Entraînement</h2>
+      ${htmlRouletteBac(lettresBarreesBac(eb.solo.lettres, lettre), "à l'entraînement")}<p class="small" style="text-align:center">La lettre, puis ${tirage.categories.length} catégories et ${s.duree} secondes : prépare tes pouces.</p></div>`;
     window.scrollTo(0, 0);
-    lancerTicBac();
+    lancerRouletteBac({ lettre: () => lettre, arret: Date.now() + 2600 });
+    s.depart = setTimeout(() => { // la lettre reste une seconde à l'écran, puis le chrono part
+      s.depart = null; if (soloBac !== s || ecranCourant !== "bac") return;
+      arreterRouletteBac(); s.fin = Date.now() + s.duree * 1000;
+      const o = { lettre, categories: s.categories, reponses: [], bouton: "J'ai fini", stop: false };
+      $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>${htmlCopieBac(o)}`;
+      brancherCopieBac(o, s, finirBacSolo);
+      window.scrollTo(0, 0);
+      lancerTicBac();
+    }, 3600);
   }
   function finirBacSolo() {
     const s = soloBac; if (!s || s.final) return;
@@ -2490,24 +2758,23 @@
     prise: [[392, 0, .08, "sawtooth", .09], [262, .08, .1, "sawtooth", .09], [165, .18, .24, "sawtooth", .09]], maison: [[523, 0, .1], [659, .1, .1], [784, .2, .22]],
     victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]] };
   let ctxSonCh = null;
-  const sonChActif = () => store.get("quotidien_son") !== 0;
+  // Les sons des petits chevaux suivent le réglage « Bruitages » du bouton Son de l'en-tête (son.js), commun à tout le jeu.
+  const sonChActif = () => !!SON.reglages().bruitages;
   // À appeler pendant un geste du joueur : les navigateurs ne laissent sortir du son qu'après un toucher.
   function debloquerSonCh() {
     if (!sonChActif()) return;
     try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctxSonCh = ctxSonCh || new AC(); if (ctxSonCh.state === "suspended") ctxSonCh.resume(); } catch (e) {}
   }
   function effetCh(nom, vibration) {
-    if (!sonChActif()) return;
-    if (vibration) vibrer(vibration);
+    if (vibration) vibrer(vibration);   // comme partout dans le jeu, la vibration ne dépend pas du réglage du son
     try {
-      if (!ctxSonCh || ctxSonCh.state !== "running") return; // pas encore débloqué : on se tait plutôt que d'empiler des notes
+      if (!sonChActif() || !ctxSonCh || ctxSonCh.state !== "running") return; // pas encore débloqué : on se tait plutôt que d'empiler des notes
       const t0 = ctxSonCh.currentTime + 0.01;
       SONS_CH[nom].forEach(([f, d, l, forme, vol]) => { const o = ctxSonCh.createOscillator(), g = ctxSonCh.createGain(); o.type = forme || "triangle"; o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(vol || 0.13, t0 + d + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + l);
         o.connect(g); g.connect(ctxSonCh.destination); o.start(t0 + d); o.stop(t0 + d + l + 0.03); });
     } catch (e) {}
   }
-  const libSonCh = () => sonChActif() ? "🔊 Son" : "🔇 Son";
   // Réactions rapides entre joueurs d'un salon : le serveur ne connaît que le numéro (1 à 6).
   const REACTIONS_CH = ["", "😂", "👏", "😎", "😱", "😭", "🔥"];
   const partieSalonEnCours = () => !!(partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null && partieCh.moi != null);
@@ -2820,7 +3087,7 @@
     P.quarts = CHX.quartsPour(P.moi != null ? P.etat.places[P.moi] : P.etat.places[0]);
     barreBac(true);
     el.innerHTML = `<div class="ch-entete"><span class="mode-badge chevaux">${esc(titre)}${P.mode === "salon" ? ` · partie ${P.numero}` : ""}</span>
-        <span class="ch-entete-actions"><button class="lien-discret" id="ch-son" aria-pressed="${sonChActif()}" aria-label="Sons et vibrations">${libSonCh()}</button><button class="lien-discret" id="ch-quitter">Quitter</button></span></div>
+        <span class="ch-entete-actions"><button class="lien-discret" id="ch-quitter">Quitter</button></span></div>
       <div class="ch-joueurs" id="ch-joueurs"></div>
       <div class="ch-plateau" id="ch-plateau">${svgPlateauCh(P.quarts)}<div id="ch-pions">${P.etat.pions.map((liste, j) => liste.map((_, i) =>
         `<button type="button" class="ch-pion p${P.etat.places[j]}" id="ch-p-${j}-${i}" data-j="${j}" data-i="${i}" disabled aria-label="Cheval ${i + 1} de ${esc(P.sieges[j].pseudo)}"><span aria-hidden="true">♞\uFE0E</span></button>`).join("")).join("")}</div><p class="ch-dit hidden" id="ch-dit"></p></div>
@@ -2830,7 +3097,6 @@
       ${P.mode === "salon" && P.moi != null ? `<div class="ch-reactions" id="ch-reactions" role="group" aria-label="Envoyer une réaction aux autres joueurs">${REACTIONS_CH.slice(1).map((e, i) => `<button type="button" data-reaction="${i + 1}" aria-label="Réaction ${e}">${e}</button>`).join("")}</div>` : ""}
       <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) : ""}`;
     $("ch-quitter").addEventListener("click", quitterPartieCh); brancherTchatCh();
-    $("ch-son").addEventListener("click", () => { store.set("quotidien_son", sonChActif() ? 0 : 1); const b = $("ch-son"); b.textContent = libSonCh(); b.setAttribute("aria-pressed", String(sonChActif())); debloquerSonCh(); effetCh("tour", 20); });
     el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
     debloquerSonCh();
     $("ch-de").addEventListener("click", lancerDeCh);
@@ -3095,12 +3361,109 @@
       ${o.extra || ""}
       <button class="btn btn-large btn-jeu" id="jeu-${o.id}-btn">${o.bouton}</button></article>`;
   }
+  // ---------- Grilles bonus (21/12/2026) ----------
+  // 3 grilles de plus par jour, débloquées par la grille du jour (proposées seulement une fois celle-ci faite), pour les
+  // participants. Elles viennent des versions de rechange de la démo (variantes.json : 30 faciles, 30 intermédiaires,
+  // 30 difficiles, contrôlées comme le calendrier : une seule solution, aucun mot du calendrier ni de l'entraînement).
+  // Chaque jour : une facile, une intermédiaire, une difficile, les mêmes pour tout le monde ; le cycle dure 30 jours.
+  // Elles se jouent avec la mécanique de l'entraînement (sauvegarde, XP à la première réussite, événements
+  // « entrainement » avec le champ bonus), jamais comme une grille du jour. variantes.js n'est chargé qu'au premier clic.
+  const BONUS_PAR_JOUR = 3, BONUS_DEPART = "2026-12-21";
+  const bonusActif = () => !DEMO && !!participant && (CFG.bonus || "tous") === "tous";
+  const cleBonus = () => "quotidien_bonus_" + participant.id;
+  // État du jour : { jour, faites: [numéros terminés] } ; un autre jour = rien de fait.
+  function etatBonus() { const b = store.get(cleBonus()); return b && b.jour === jourParis() && Array.isArray(b.faites) ? b : { jour: jourParis(), faites: [] }; }
+  function marquerBonusFait(n) { const b = etatBonus(); if (!b.faites.includes(n)) b.faites.push(n); store.set(cleBonus(), b); }
+  const prochainBonus = () => { const f = etatBonus().faites; for (let n = 1; n <= BONUS_PAR_JOUR; n++) if (!f.includes(n)) return n; return 0; };
+  let chargementVariantes = null;
+  function chargerVariantes() {
+    if (window.QUOTIDIEN_VARIANTES) return Promise.resolve(window.QUOTIDIEN_VARIANTES);
+    if (!chargementVariantes) chargementVariantes = new Promise((ok, ko) => {
+      const sc = document.createElement("script"); sc.src = "variantes.js";
+      sc.onload = () => window.QUOTIDIEN_VARIANTES ? ok(window.QUOTIDIEN_VARIANTES) : ko(new Error("variantes vides"));
+      sc.onerror = () => { chargementVariantes = null; sc.remove(); ko(new Error("variantes.js injoignable")); };
+      document.head.appendChild(sc);
+    });
+    return chargementVariantes;
+  }
+  function grillesBonus(V, iso) {
+    const par = { facile: [], intermediaire: [], difficile: [] };
+    // Toutes les « b » puis toutes les « c » : deux versions d'une même grille ne tombent jamais deux jours de suite.
+    const cleTri = (g) => [g.id.slice(-1), parseInt(g.id.slice(1), 10)];
+    Object.values(V).flat().filter(g => g && par[g.niveau]).sort((a, b) => { const x = cleTri(a), y = cleTri(b); return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]; })
+      .forEach(g => par[g.niveau].push(g));
+    const nb = Math.min(...Object.values(par).map(l => l.length)); if (!nb) return [];
+    const [a, m, j] = iso.split("-").map(Number), [a0, m0, j0] = BONUS_DEPART.split("-").map(Number);
+    const k = ((Math.round((Date.UTC(a, m - 1, j) - Date.UTC(a0, m0 - 1, j0)) / 86400000) % nb) + nb) % nb;
+    return ["facile", "intermediaire", "difficile"].map((niv, i) => Object.assign({}, par[niv][k], { bonus: { n: i + 1, total: BONUS_PAR_JOUR, jour: iso } }));
+  }
+  function ouvrirBonus(n) {
+    chargerVariantes().then(V => {
+      const g = grillesBonus(V, jourParis())[n - 1];
+      if (!g) return toastNav("Pas de grille bonus disponible pour le moment.");
+      ouvrirGrilleEntr(g);
+    }, () => toastNav("Impossible de charger la grille bonus. Vérifie ta connexion et réessaie."));
+  }
+
+  // ---------- « Continue à jouer » ----------
+  // Ce qu'on propose quand la grille du jour est finie (écran de fin, accueil) : jouer tout de suite, sans chercher.
+  // Le premier jeu est mis en avant : une autre grille de l'entraînement s'il en reste (même jeu que la grille du jour),
+  // sinon un jeu jamais essayé, sinon les jeux rapides. Les autres suivent en tuiles. Aucune donnée inventée.
+  function jeuxSuivants() {
+    const l = [];
+    const nb = bonusActif() ? prochainBonus() : 0, faitesB = bonusActif() ? etatBonus().faites.length : 0;
+    if (nb) l.push({ id: "bonus", couleur: "violet", ico: "🎁", nom: `Grille bonus ${nb}/${BONUS_PAR_JOUR}`, neuf: true,
+      accroche: `Débloquée par ta grille du jour : 16 mots, 4 groupes. ${BONUS_PAR_JOUR} nouvelles grilles bonus chaque jour.`,
+      court: `${faitesB}/${BONUS_PAR_JOUR} faites`, bouton: faitesB ? "Grille bonus suivante" : "Jouer la grille bonus", action: () => ouvrirBonus(nb) });
+    if (entrainementActif() && ENTR.grilles.length) {
+      const st = statutsEntr(), i = prochainEntr(st);
+      if (i >= 0) l.push({ id: "entr", couleur: "bleu", ico: "🧩", nom: nb ? "Entraînement" : "Une autre grille", neuf: true,
+        accroche: `16 mots, 4 groupes, comme la grille du jour : exercice ${i + 1} sur ${ENTR.grilles.length} du parcours d'entraînement.`,
+        court: `${st[i] === "en_cours" ? "En cours · " : ""}Exercice ${i + 1}/${ENTR.grilles.length}`, bouton: st[i] === "en_cours" ? "Reprendre ma grille" : "Jouer une autre grille",
+        action: () => ouvrirExercice(ENTR.grilles[i].id) });
+    }
+    const ex = exprActif() ? EX.lire(profilDefi()) : null;
+    if (ex) l.push({ id: "expression", couleur: "orange", ico: "💬", nom: "Expression mystère", neuf: !ex.parties,
+      accroche: `Retrouve le mot qui manque dans ${EX.TAILLE} expressions françaises. Environ 3 minutes.`,
+      court: ex.meilleur != null ? `Meilleur : ${ex.meilleur}/${EX.TAILLE}` : "3 min", bouton: ex.parties ? "Rejouer" : "Essayer Expression mystère", action: ouvrirExpression });
+    const ei = intrusActif() ? IN.lire(profilDefi()) : null;
+    if (ei) l.push({ id: "intrus", couleur: "jaune", ico: "🔎", nom: "Le mot intrus", neuf: !ei.series,
+      accroche: `Quatre mots, trois vont ensemble : trouve l'intrus. ${IN.TAILLE_SERIE} questions, 2 minutes.`,
+      court: ei.meilleur != null ? `Meilleur : ${ei.meilleur}/${IN.TAILLE_SERIE}` : "2 min", bouton: ei.series ? "Rejouer" : "Essayer le mot intrus", action: ouvrirIntrus });
+    const ed = defiActif() ? DF.lire(profilDefi()) : null;
+    if (ed) l.push({ id: "defi", couleur: "rose", ico: "⚡", nom: "Défi express", neuf: !ed.parties,
+      accroche: "Regroupe les mots par catégorie avant la fin du chrono. Seul ou contre tes amis.",
+      court: ed.record ? `Record : ${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}` : "30 s au chrono", bouton: ed.parties ? "Battre mon record" : "Essayer le Défi express", action: ouvrirDefi });
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null;
+    if (eb) l.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac", neuf: false, ami: true,
+      accroche: "Une lettre, 5 catégories, chacun sur son téléphone. Envoie le lien à tes amis.",
+      court: "À plusieurs", bouton: "Jouer avec des amis", action: ouvrirBac });
+    // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
+    const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
+    const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
+    if (k > 0) l.unshift(l.splice(k, 1)[0]);
+    return l;
+  }
+  function blocContinuer(el, titre, sous) {
+    const l = jeuxSuivants();
+    el.classList.toggle("hidden", !l.length); if (!l.length) { el.innerHTML = ""; return; }
+    const [a, ...r] = l;
+    el.innerHTML = `<h2 class="mini-titre">${titre}${sous ? ` <span>${sous}</span>` : ""}<button class="lien-titre" data-ecran="jeux">Tous les jeux →</button></h2>
+      <article class="carte-jeu ${a.couleur} continuer-vedette"><div class="cj-tete"><span class="ico" aria-hidden="true">${a.ico}</span>
+        <div><h3>${a.nom}</h3><p class="cj-phrase">${a.accroche}</p></div></div>
+        <button class="btn btn-large btn-jeu" data-continuer="${a.id}">${a.bouton}</button></article>
+      ${r.length ? `<div class="mini-rang continuer-autres">${r.map(o => `<div class="mini-jeu ${o.couleur}"><button class="mini-zone" data-continuer="${o.id}" aria-label="${o.nom} : ${o.court}"><span class="ico" aria-hidden="true">${o.ico}</span><h3>${o.nom}</h3><span class="chiffre">${o.court}</span></button></div>`).join("")}</div>` : ""}`;
+    el.querySelectorAll("[data-continuer]").forEach(b => { const o = l.find(x => x.id === b.dataset.continuer); b.addEventListener("click", o.action); });
+    brancherNav(el);
+  }
+
   function rendreJeux() {
     const el = $("ecran-jeux"), p = progression();
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
     const avecEntr = entrainementActif() && ENTR.grilles.length > 0;
     const stE = avecEntr ? statutsEntr() : [], iE = avecEntr ? prochainEntr(stE) : -1, reussisE = stE.filter(x => x === "reussi").length;
-    const journalE = PROG.lireJournal(profil()).filter(e => e.mode === "entrainement");
+    const idsE = new Set(ENTR.grilles.map(g => g.id)); // les grilles bonus, jouées comme l'entraînement, n'y comptent pas
+    const journalE = PROG.lireJournal(profil()).filter(e => e.mode === "entrainement" && idsE.has(e.grille));
     const sansErreur = journalE.filter(e => e.gagne && !e.erreurs && !e.indices && (e.tentative || 1) <= 1).length;
     // Rappel de la grille du jour si elle n'est pas encore jouée : elle reste l'activité centrale.
     const jourFait = !grille || (DEMO ? reussiesDemo().has(grille.id) : !!(store.get("quotidien_etat_" + (participant ? participant.id : "") + "_" + grille.id) || {}).fin);
@@ -3249,7 +3612,7 @@
     const P = partieExpr; if (!P || !P.choix || P.reponses[P.i]) return; // un seul enregistrement, même en cas de clics répétés
     const x = P.q[P.i], juste = P.choix === x.mot;
     P.reponses[P.i] = { id: x.id, choix: P.choix, juste };
-    vibrer(juste ? 25 : [40, 30, 40]);
+    vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("expr-valider").disabled = true; $("expr-valider").classList.add("hidden");
     $("ecran-expression").querySelectorAll("[data-prop]").forEach(b => {
       b.disabled = true; const m = b.dataset.prop;
@@ -3358,7 +3721,7 @@
     const P = partieIntrus; if (!P || P.reponses[P.i]) return;
     const q = P.serie[P.i], juste = mot === q.intrus;
     P.reponses[P.i] = { id: q.id, choix: mot, juste };
-    vibrer(juste ? 25 : [40, 30, 40]);
+    vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("ecran-intrus").querySelectorAll("[data-mot]").forEach(b => {
       b.disabled = true; const m = b.dataset.mot;
       if (m === q.intrus) { b.classList.add("juste"); b.querySelector("span").textContent = "✓ " + m; }
@@ -3435,6 +3798,10 @@
   }
   function ouvrirExercice(id) {
     const g = ENTR.grilles.find(x => x.id === id); if (!g) return;
+    ouvrirGrilleEntr(g);
+  }
+  function ouvrirGrilleEntr(g) {
+    const id = g.id;
     if (mode !== "entr") { chronoPause(); if (etat) sauver(); sauvegardeJour = { grille, etat }; mode = "entr"; etat = null; selection = []; }
     else if (!grille || grille.id !== id) { chronoPause(); if (etat) sauver(); etat = null; selection = []; }
     grille = g; fini = false;
@@ -3555,14 +3922,14 @@
   function rendreAccueil() {
     const p = progression();
     const b = barreXp(p);
-    $("carte-xp").innerHTML = `
-      <div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
-      <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:0"></i></div>
+    const lignesXp = `<div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
+      <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:0"></i></div>`;
+    $("carte-xp").innerHTML = lignesXp + `
       <div class="ligne"><div class="sous">${b.txt}</div><button class="pill-niveau" data-ecran="progression" style="padding:4px 10px 5px;font-size:12px">🏆 Ma progression</button></div>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { const i = $("carte-xp").querySelector(".barre i"); if (i) i.style.width = b.pct + "%"; }));
 
     // Carte du jour
-    const cj = $("carte-jour");
+    const cj = $("carte-jour"); cj.classList.remove("compacte");
     const etatLocal = (!DEMO && grille) ? store.get(cle()) : null;
     const dejaComptee = grille ? PROG.lireJournal(profil()).some(e => e.grille === grille.id) : false;
     const terminee = !!(etatLocal && etatLocal.fin) || (DEMO && dejaComptee) || (grille && etat && etat.fin && etat.grilleId === grille.id);
@@ -3573,6 +3940,17 @@
       cj.innerHTML = `<span class="etiquette">La grille du jour</span><h2>Pas de grille aujourd'hui</h2>
         ${prochaine ? `<p>La prochaine grille arrive le <strong>${formatDate(prochaine)}</strong>.</p><div class="compte" id="compte-a-rebours"></div>` : `<p>Le test est terminé. Merci d'avoir joué !</p>`}`;
       if (prochaine) compteARebours($("compte-a-rebours"), prochaine);
+    } else if (terminee && !DEMO) {
+      // Grille du jour faite (21/12/2026) : la carte devient une ligne (résultat, compte à rebours) et laisse la place aux
+      // autres jeux, juste en dessous. « Mon résultat » garde l'identifiant btn-jouer et le même comportement.
+      const gainJ = dejaComptee ? PROG.calculer(PROG.lireJournal(profil()), jourParis()).detailParties.find(d => d.grille === grille.id) : null;
+      const n = progression().stats.serie.actuelle;
+      cj.innerHTML = `<div class="cj-ligne"><span class="cj-ok" aria-hidden="true">✓</span>
+          <div class="cj-txt"><b>Grille du jour terminée</b><span>${[gainJ ? `+${gainJ.xp} XP` : "", n ? `🔥 Série : ${n} jour${n > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ") || formatDate(jourParis())}</span></div>
+          <button class="btn btn-petit" id="btn-jouer">Mon résultat</button></div>
+        ${prochaine ? `<p class="cj-prochaine" id="compte-accueil"></p>` : ""}`;
+      $("btn-jouer").addEventListener("click", () => { if (!verifierJour()) allerJouer(); });
+      if (prochaine) compteCourt($("compte-accueil"), prochaine);
     } else {
       const xpMax = PROG.BAREME.resolue[grille.niveau] + PROG.BAREME.sansFaute;
       const gainJournal = dejaComptee ? PROG.calculer(PROG.lireJournal(profil()), jourParis()).detailParties.find(d => d.grille === grille.id) : null;
@@ -3602,7 +3980,11 @@
       + tuile("expression", "💬", "Expression mystère", exA && exA.meilleur != null ? `Meilleur : ${exA.meilleur}/${EX.TAILLE}` : `${EX.TAILLE} expressions`, ouvrirExpression, !!exA)
       + tuile("intrus", "🔎", "Le mot intrus", ei && ei.meilleur != null ? `Meilleur : ${ei.meilleur}/${IN.TAILLE_SERIE}` : `${IN.TAILLE_SERIE} questions`, ouvrirIntrus, !!ei)
       + tuile("entr", "🎯", "Entraînement", `${stE.filter(x => x === "reussi").length}/${ENTR.grilles.length} réussis`, ouvrirEntrainement, stE.length > 0);
-    $("mini-jeux").classList.toggle("hidden", !nbMini);
+    // Grille du jour faite : le bloc « Continue à jouer » (un jeu mis en avant + tuiles) remplace les tuiles habituelles.
+    const faite = !DEMO && !!grille && terminee;
+    cj.classList.toggle("compacte", faite);
+    if (faite) blocContinuer($("accueil-continuer"), "Continue à jouer"); else $("accueil-continuer").classList.add("hidden");
+    $("mini-jeux").classList.toggle("hidden", !nbMini || faite);
 
     // Derniers résultats (seulement s'il y en a) : tirés des données réellement enregistrées sur cet appareil.
     const recents = derniersResultats().slice(0, 3), zr = $("accueil-recents");
@@ -3637,11 +4019,20 @@
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
     const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0);
     const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0);
+    const pseudoAv = store.get("quotidien_pseudo"), objetSuivant = avatarActif() ? AV.prochainObjet(p.niveau.n) : null;
     const el = $("ecran-progression");
     el.innerHTML = `<h2 class="titre-ecran">Progression</h2>
       <p class="sous-ecran">L'XP vient de la grille ${DEMO ? "de démo" : "du jour"}, de l'entraînement et d'Expression mystère. Le Défi express et le mot intrus donnent des records et des trophées, sans XP.</p>
-      <div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
-        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div></div>
+      ${avatarActif() ? `<div class="carte-xp" style="margin-top:0" id="prog-personnage"><div class="xp-rang"><div class="av-rond">${AV.svg(monAvatar(), { taille: 92, niveau: p.niveau.n, titre: "Ton personnage" })}</div>
+          <div class="xp-corps">${pseudoAv ? `<div class="av-pseudo">${esc(pseudoAv)}</div>` : ""}<div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt" style="margin-top:2px">${p.xp} XP</div></div></div>
+        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div>
+        <div class="av-pied"><div class="sous">${objetSuivant ? `🎁 Prochain objet : ${objetSuivant.nom}, au niveau ${objetSuivant.niveau}` : "🎁 Tous les objets du personnage sont débloqués"}</div>
+          ${AV.estChoisi(profil()) ? `<button class="pill-niveau" id="btn-avatar-prog" type="button" style="padding:6px 12px 7px;font-size:12.5px">Modifier mon personnage</button>` : ""}</div>
+        ${AV.estChoisi(profil()) ? "" : `<div class="av-nouveau" id="av-nouveau"><p><span class="etiquette">Nouveau</span>Voici ton personnage. Garde-le, change-le, ou tires-en un autre.</p>
+          <div class="av-actions"><button class="av-btn2" id="av-autre" type="button" aria-label="Un autre personnage, au hasard" title="Un autre, au hasard">🎲</button><button class="av-btn2" id="av-modifier" type="button">Modifier</button>
+            <button class="av-btn2 jaune" id="av-garder" type="button">Je le garde</button></div></div>`}</div>`
+      : `<div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
+        <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div></div>`}
       <nav class="sommaire" aria-label="Sections de la progression">
         <a href="#prog-objectifs" data-saut="prog-objectifs"><b>${faits}/${p.objectifs.length}</b>Objectifs</a>
         <a href="#prog-badges" data-saut="prog-badges"><b>${obtenus}/${p.badges.length}</b>Badges</a>
@@ -3659,7 +4050,7 @@
       <div class="parcours">${p.niveaux.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
         <div class="corps"><h3>${n.nom} <span class="tag ${n.etat === "termine" ? "ok" : ""}">${lib[n.etat]}</span></h3><p>${n.description}</p>
         <div class="cond">${n.xp === 0 ? "Niveau de départ." : `Se débloque à ${n.xp} XP${n.etat === "accessible" || n.etat === "verrouille" ? ` · il te manque ${n.xp - p.xp} XP` : ""}.`}</div>
-        <p>${n.cible}</p></div></div>`).join("")}</div>
+        <p>${n.cible}</p>${htmlObjetsNiveau(n, p.niveau.n)}</div></div>`).join("")}</div>
       <div class="panel"><h2>Comment gagner de l'XP</h2>
         <p>Grille résolue : <strong>${PROG.BAREME.resolue.facile}</strong> (facile), <strong>${PROG.BAREME.resolue.intermediaire}</strong> (intermédiaire) ou <strong>${PROG.BAREME.resolue.difficile}</strong> XP (difficile).</p>
         <p>Résolue sans erreur : <strong>+${PROG.BAREME.sansFaute}</strong> XP. Partie terminée sans résoudre : <strong>${PROG.BAREME.terminee}</strong> XP.</p>
@@ -3669,9 +4060,117 @@
         <p class="small"><strong>Expression mystère :</strong> +${PROG.BAREME.expression} XP par expression trouvée pour la première fois (une expression ne rapporte qu'une fois, rejouer ne rapporte rien de plus), et 4 objectifs dédiés. Ces parties ne comptent ni comme des grilles, ni dans le taux de réussite, ni dans la série.</p>
         <p class="small"><strong>Défi express et mot intrus :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
     el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    if ($("btn-avatar-prog")) $("btn-avatar-prog").addEventListener("click", ouvrirEditeurAvatar);
+    if ($("av-nouveau")) {
+      $("av-autre").addEventListener("click", () => { AV.enregistrer(profil(), AV.auHasard(niveauJoueur())); rendreProgression(); rendreProfil(); $("av-autre").focus({ preventScroll: true }); });
+      $("av-modifier").addEventListener("click", ouvrirEditeurAvatar);
+      $("av-garder").addEventListener("click", () => { AV.enregistrer(profil(), Object.assign(monAvatar(), { choisi: true })); rendreProgression(); rendreProfil(); toastNav("Personnage enregistré. Tu peux le modifier quand tu veux."); });
+    }
     const ancre = { objectifs: "prog-objectifs", badges: "prog-badges", niveaux: "prog-niveaux", trophees: "prog-trophees" }[cible];
     if (ancre) setTimeout(() => { const c = $(ancre); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   }
+
+  // ---------- Personnage (avatar) ----------
+  // Un petit personnage à tête de tuile, dessiné par avatar.js. Dès la première visite il est en haut à droite (profil) :
+  // un toucher ouvre l'onglet Progression, où on le garde, le change ou le modifie. L'accueil reste aux jeux. Chaque niveau
+  // (2 à 5) lui donne un objet. Tout reste sur l'appareil : aucun appel au serveur, aucun événement, aucune XP.
+  const AV = window.QuotidienAvatar;
+  const avatarActif = () => !!AV && !visiteurDefi && ((CFG.avatar || "tous") === "tous" || (CFG.avatar === "demo" && DEMO));
+  const niveauJoueur = () => progression().niveau.n;
+  const monAvatar = () => AV.lire(profil(), niveauJoueur());
+  const htmlAvatar = (taille, a) => AV.svg(a || monAvatar(), { taille, niveau: niveauJoueur() });
+  // Objets du personnage gagnés par une montée de niveau (un niveau peut en sauter un autre).
+  function objetsGagnes(g) {
+    if (!g || !g.montee || !avatarActif()) return [];
+    const r = []; for (let n = g.niveauAvant.n + 1; n <= g.niveauApres.n; n++) r.push(...AV.objetsDuNiveau(n));
+    return r;
+  }
+  // Liste des niveaux : l'objet que chaque niveau donne au personnage, montré sur le personnage du joueur.
+  function htmlObjetsNiveau(n, niveauActuel) {
+    if (!avatarActif()) return "";
+    return AV.objetsDuNiveau(n.n).map(o => `<div class="av-objet">${AV.svg(Object.assign({}, monAvatar(), { [o.partie]: o.id }), { taille: 40 })}<span>🎁 ${niveauActuel >= n.n ? "Objet gagné" : "Objet à gagner"} : ${o.nom}</span></div>`).join("");
+  }
+
+  // Profil : le personnage en haut à droite, sur tous les écrans qui ont la barre de navigation (pas pendant une partie).
+  // Un toucher ouvre la Progression, où l'on voit et modifie son personnage. Un point jaune le signale tant qu'il n'a pas été gardé.
+  function rendreProfil() {
+    const b = $("btn-profil");
+    const montrer = avatarActif() && (DEMO || !!participant) && !$("nav-bas").classList.contains("hidden");
+    b.classList.toggle("hidden", !montrer);
+    document.querySelector("header").classList.toggle("avec-profil", montrer);
+    if (!montrer) { b.innerHTML = ""; return; }
+    const nouveau = !AV.estChoisi(profil());
+    b.innerHTML = htmlAvatar(44) + (nouveau ? `<span class="av-point" aria-hidden="true"></span>` : "");
+    b.setAttribute("aria-label", nouveau ? "Ton personnage (nouveau) et ta progression" : "Ton personnage et ta progression");
+    if (ecranCourant === "progression") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("btn-profil").addEventListener("click", () => naviguer("progression"));
+
+  // Éditeur : un brouillon, cinq onglets. Rien n'est enregistré avant « Enregistrer ».
+  const ONGLETS_AV = [
+    { id: "corps", nom: "Corps", parties: ["espece", "tuile", "fond"] },
+    { id: "cheveux", nom: "Cheveux", parties: ["coiffure", "cheveux"] },
+    { id: "visage", nom: "Visage", parties: ["yeux", "bouche"] },
+    { id: "tenue", nom: "Tenue", deguisements: true, parties: ["costume", "tenue"] },
+    { id: "objets", nom: "Objets", parties: ["lunettes", "chapeau"] },
+  ];
+  let brouillonAv = null, ongletAv = "corps";
+  const nettoyerPseudo = (t) => String(t || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
+  function ouvrirEditeurAvatar() {
+    if (!avatarActif()) return;
+    brouillonAv = monAvatar(); ongletAv = "corps";
+    $("av-pseudo").value = store.get("quotidien_pseudo") || "";
+    $("av-info").textContent = "";
+    rendreEditeurAvatar();
+    $("dlg-avatar").showModal();
+    $("av-options").scrollTop = 0;
+  }
+  function rendreEditeurAvatar() {
+    const niveau = niveauJoueur();
+    $("av-apercu").innerHTML = AV.svg(brouillonAv, { taille: 104, niveau, titre: "Aperçu de ton personnage" });
+    $("av-onglets").innerHTML = ONGLETS_AV.map(o => `<button type="button" role="tab" data-onglet="${o.id}" aria-selected="${o.id === ongletAv}">${o.nom}</button>`).join("");
+    const onglet = ONGLETS_AV.find(o => o.id === ongletAv);
+    // Déguisements complets : un toucher pose la tenue, le chapeau et l'objet du visage ; chaque pièce reste modifiable ensuite.
+    const deguisements = onglet.deguisements ? `<h3>Déguisements complets</h3><div class="av-choix">${AV.DEGUISEMENTS.map(d => {
+      const porte = Object.keys(d.parties).every(k => brouillonAv[k] === d.parties[k]);
+      return `<button type="button" class="av-opt" data-deguisement="${d.id}" aria-pressed="${porte}" aria-label="Déguisement : ${esc(d.nom)}" title="${esc(d.nom)}">${AV.svg(Object.assign({}, brouillonAv, d.parties), { taille: 56 })}</button>`;
+    }).join("")}</div>` : "";
+    $("av-options").innerHTML = deguisements + onglet.parties.map(partie => {
+      const cat = AV.CATALOGUE[partie], couleurs = !!cat.options[0].c;
+      return `<h3>${cat.nom}</h3><div class="av-choix ${couleurs ? "couleurs" : ""}">${cat.options.map(o => {
+        const libre = AV.debloquee(o, niveau), choisie = brouillonAv[partie] === o.id;
+        const dessin = couleurs ? `<span class="av-pastille" style="background:${o.c}"></span>` : AV.svg(Object.assign({}, brouillonAv, { [partie]: o.id }), { taille: 56 });
+        return `<button type="button" class="av-opt${libre ? "" : " verrou"}" data-partie="${partie}" data-id="${o.id}" aria-pressed="${choisie}" ${libre ? "" : `aria-disabled="true"`} aria-label="${esc(o.nom)}${libre ? "" : `, se débloque au niveau ${o.niveau}`}" title="${esc(o.nom)}">${dessin}${libre ? "" : `<span class="av-cadenas">🔒 Niv. ${o.niveau}</span>`}</button>`;
+      }).join("")}</div>`;
+    }).join("");
+  }
+  $("av-onglets").addEventListener("click", (ev) => { const b = ev.target.closest("[data-onglet]"); if (!b) return; ongletAv = b.dataset.onglet; $("av-info").textContent = ""; rendreEditeurAvatar(); $("av-options").scrollTop = 0; });
+  $("av-options").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".av-opt"); if (!b || !brouillonAv) return;
+    if (b.dataset.deguisement) {
+      const d = AV.DEGUISEMENTS.find(x => x.id === b.dataset.deguisement); if (!d) return;
+      Object.assign(brouillonAv, d.parties); $("av-info").textContent = `Déguisement : ${d.nom}`;
+      const haut = $("av-options").scrollTop; rendreEditeurAvatar(); $("av-options").scrollTop = haut;
+      const meme = $("av-options").querySelector(`.av-opt[data-deguisement="${d.id}"]`); if (meme) meme.focus({ preventScroll: true });
+      return;
+    }
+    const o = AV.option(b.dataset.partie, b.dataset.id); if (!o) return;
+    if (!AV.debloquee(o, niveauJoueur())) { const nv = PROG.NIVEAUX.find(x => x.n === o.niveau); $("av-info").textContent = `🔒 « ${o.nom} » se débloque au niveau ${o.niveau}${nv ? ` (${nv.nom})` : ""}.`; return; }
+    brouillonAv[b.dataset.partie] = o.id; $("av-info").textContent = o.nom;
+    const haut = $("av-options").scrollTop; rendreEditeurAvatar(); $("av-options").scrollTop = haut;
+    const meme = $("av-options").querySelector(`.av-opt[data-partie="${b.dataset.partie}"][data-id="${o.id}"]`); if (meme) meme.focus({ preventScroll: true });
+  });
+  $("av-hasard").addEventListener("click", () => { brouillonAv = AV.auHasard(niveauJoueur()); $("av-info").textContent = ""; rendreEditeurAvatar(); });
+  $("av-enregistrer").addEventListener("click", () => {
+    if (!brouillonAv) return;
+    AV.enregistrer(profil(), Object.assign({}, brouillonAv, { choisi: true }));
+    const pseudo = nettoyerPseudo($("av-pseudo").value);
+    if (pseudo) store.set("quotidien_pseudo", pseudo); else store.del("quotidien_pseudo");
+    brouillonAv = null; $("dlg-avatar").close();
+    if (ecranCourant === "progression") rendreProgression();
+    rendreProfil();
+    toastNav("Personnage enregistré.");
+  });
 
   function rendreStats() {
     const p = progression(), s = p.stats;
@@ -3794,9 +4293,10 @@
   function htmlRecompenses(g) {
     if (!g) return "";
     const lignes = [];
-    lignes.push(`<li><span class="ico">${etat.gagne ? "✅" : "🧩"}</span>${etat.gagne ? (mode === "entr" ? "Exercice réussi" : "Grille résolue") : "Partie terminée"}${g.sansFaute ? " · sans faute" : ""}${(etat.indices || []).length ? ` · ${(etat.indices || []).length} indice${(etat.indices || []).length > 1 ? "s" : ""} (−${15 * (etat.indices || []).length})` : ""}<span class="plus">+${g.xpPartie} XP</span></li>`);
+    lignes.push(`<li><span class="ico">${etat.gagne ? "✅" : "🧩"}</span>${etat.gagne ? (mode === "entr" ? (grille.bonus ? "Grille bonus réussie" : "Exercice réussi") : "Grille résolue") : "Partie terminée"}${g.sansFaute ? " · sans faute" : ""}${(etat.indices || []).length ? ` · ${(etat.indices || []).length} indice${(etat.indices || []).length > 1 ? "s" : ""} (−${15 * (etat.indices || []).length})` : ""}<span class="plus">+${g.xpPartie} XP</span></li>`);
     g.objectifs.forEach(o => lignes.push(`<li><span class="ico">🎯</span>Objectif : ${o.titre}<span class="plus">+${o.xp} XP</span></li>`));
     g.badges.forEach(b => lignes.push(`<li><span class="ico">${b.icone}</span>Badge : ${b.nom}<span class="plus">+${PROG.BAREME.badge} XP</span></li>`));
+    objetsGagnes(g).forEach(o => lignes.push(`<li><span class="ico">🎁</span>Pour ton personnage : ${o.nom}</li>`));
     const p = progression(); const b = barreXp(p);
     return `<div class="recompenses" id="bloc-recompenses"><div class="gain-xp">+${g.xp} <small>XP au total</small></div>
       ${g.montee ? `<div class="montee">Niveau supérieur ! <b>${g.niveauApres.n} — ${g.niveauApres.nom}</b></div>` : ""}
@@ -3820,10 +4320,16 @@
     const num = indexGrille(grille) + 1;
     const tous = grille.distante ? grille.mots.slice() : grille.groupes.flatMap(g => g.mots);
     const etatAvant = etat;
+    if (mode === "entr" && grille.bonus) {
+      $("date-grille").innerHTML = `<span class="mode-badge bonus">Grille bonus</span><br>Grille <b>${grille.bonus.n} / ${grille.bonus.total}</b> du jour`;
+      $("tagline").textContent = "En plus de la grille du jour : retrouve les 4 groupes de 4 mots.";
+    }
     if (mode === "entr") {
+      if (!grille.bonus) {
       const k = ENTR.grilles.indexOf(grille), ch = chapitreDe(grille);
       $("date-grille").innerHTML = `<span class="mode-badge">Entraînement</span><br>Exercice <b>${k + 1} / ${ENTR.grilles.length}</b>`;
       $("tagline").textContent = `Chapitre ${ch.n} · ${ch.titre}`;
+      }
       // Reprise : la partie en mémoire, sinon la sauvegarde locale, si elle n'est pas terminée. Sinon : nouvelle tentative.
       const sauve = store.get(cleEtatEntr(grille.id));
       etat = (etatAvant && etatAvant.grilleId === grille.id && !etatAvant.fin) ? etatAvant : (sauve && !sauve.fin && sauve.grilleId === grille.id ? sauve : null);
@@ -4073,7 +4579,7 @@
       etat.trouves.push(gi);
       const envol = selection.slice();
       selection = []; if (mode === "entr") etat.selection = [];
-      toast(["Bien vu !", "Bravo !", "Excellent !", "Parfait !"][etat.trouves.length - 1] || "Bien vu !", "bon"); vibrer(30);
+      toast(["Bien vu !", "Bravo !", "Excellent !", "Parfait !"][etat.trouves.length - 1] || "Bien vu !", "bon"); vibrer(30); SON.jouer("bon");
       sauver();
       const complet = etat.trouves.length === 4;
       if (complet) fini = true;
@@ -4082,7 +4588,7 @@
       return;
     } else {
       etat.erreurs++;
-      toast(unDeMoins ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", unDeMoins ? "presque" : "faux"); vibrer([40, 40, 40]);
+      toast(unDeMoins ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", unDeMoins ? "presque" : "faux"); vibrer([40, 40, 40]); SON.jouer("faux");
       coeurPerdu = true;
       tuilesFausses = selection.slice();
       if (etat.erreurs >= MAX_ERREURS) { sauver(); return terminer(false); }
@@ -4212,7 +4718,7 @@
   }
 
   function terminer(gagne) {
-    chronoPause();
+    chronoPause(); SON.jouer(gagne ? "victoire" : "defaite");
     etat.fin = Date.now(); etat.gagne = gagne;
     // Règle (depuis le 20/12/2026) : la grille du jour d'un participant montre sa solution à la fin, réussie ou non,
     // parce qu'elle ne se rejoue pas. La démo et l'entraînement, qui se retentent, ne la révèlent pas après un échec.
@@ -4221,6 +4727,7 @@
     sauver();
     if (DEMO && mode !== "entr" && gagne) marquerReussieDemo(grille.id);
     if (DEMO && mode !== "entr") avancerVersion(grille.id);
+    if (mode === "entr" && grille.bonus && grille.bonus.jour === etatBonus().jour) marquerBonusFait(grille.bonus.n);
     if (mode === "entr") journalEntr("fin", { gagne, erreurs: etat.erreurs, groupes_trouves: trouvesParJoueur.length, duree_s: dureeActiveS(), indices: (etat.indices || []).length, tentative: etat.tentative });
     journal("fin", { gagne, erreurs: etat.erreurs, groupes_trouves: trouvesParJoueur.map(i => grille.groupes[i].categorie),
       nb_groupes_trouves: trouvesParJoueur.length, duree_s: dureeActiveS(), duree_brute_s: Math.round((etat.fin - etat.debut) / 1000), nb_essais: etat.essais.length, indices: (etat.indices || []).length });
@@ -4288,7 +4795,7 @@
     if (dernierGain) { const p = progression(), b = barreXp(p); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.querySelector("#bloc-recompenses .barre i"); if (i) i.style.width = b.pct + "%"; })); vibrer(20); }
     dernierGain = null;
     rendreEntete();
-    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav");
+    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav"); rendreProfil();
     const tp = etat.trouvesParJoueur || etat.trouves;
     const duree = etat.debut ? dureeActiveS() : null;
     const dureeTxt = duree == null ? "" : duree >= 60 ? `${Math.floor(duree / 60)} min ${duree % 60} s` : `${duree} s`;
@@ -4334,14 +4841,9 @@
     if (!DEMO && prochaine) compteARebours($("compte-a-rebours"), prochaine);
 
     if (etat.questionnaire) { $("questionnaire").classList.add("hidden"); $("merci").classList.remove("hidden"); }
-    // Proposition de continuer en entraînement, placée APRÈS le questionnaire pour ne pas le concurrencer.
-    const ce = $("continuer-entr");
-    if (entrainementActif() && ENTR.grilles.length) {
-      ce.classList.remove("hidden");
-      ce.innerHTML = `<h2>Envie de continuer maintenant ?</h2><p class="small">Le mode entraînement propose ${ENTR.grilles.length} exercices à enchaîner, en dehors de la grille du jour.</p>
-        <div class="actions"><button class="btn btn-large" id="btn-fin-entr">S'entraîner</button></div>`;
-      $("btn-fin-entr").addEventListener("click", ouvrirEntrainement);
-    } else ce.classList.add("hidden");
+    // Continuer à jouer tout de suite (21/12/2026) : juste sous le rendez-vous de demain, avant la solution et l'avis.
+    // Avant, une seule proposition (l'entraînement) était tout en bas de l'écran, après le questionnaire : personne ne la voyait.
+    blocContinuer($("continuer"), "Continue à jouer");
     simplifierFin();
   }
 
@@ -4358,8 +4860,6 @@
     const details = [$("recompenses").innerHTML.trim() ? "recompenses" : null, etat.essais.length ? "fin-partage" : null].filter(Boolean);
     if (details.length) ligne("plus-details", "Plus de détails", details);
     if (!DEMO && !etat.questionnaire && !$("questionnaire-panel").classList.contains("hidden")) ligne("plus-avis", "💬 Donner mon avis (20 secondes)", ["questionnaire-panel"]);
-    // L'entraînement reste accessible par l'onglet Jeux : il n'est plus proposé sur l'écran de fin.
-    $("continuer-entr").classList.add("hidden"); $("continuer-entr").innerHTML = "";
     const sol = document.querySelector("#solution .found.solution");
     if (sol && sol.querySelector(".expl")) {
       sol.classList.add("sans-expl");
@@ -4452,13 +4952,13 @@
     const G = ENTR.grilles, k = G.indexOf(grille), suivant = G[k + 1] || null;
     const meta = metaEntr()[grille.id] || {}, gagne = !!etat.gagne;
     deplierFin();
-    ["questionnaire-panel", "retour-accueil-fin", "actions-demo", "continuer-entr"].forEach(id => $(id).classList.add("hidden"));
-    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav");
+    ["questionnaire-panel", "retour-accueil-fin", "actions-demo", "continuer"].forEach(id => $(id).classList.add("hidden"));
+    $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav"); rendreProfil();
     // Récompenses (affichées une seule fois, juste après la réussite)
     let rec = "";
     const dernierGainEntr = dernierGain;
     if (gagne && dernierGain) rec = htmlRecompenses(dernierGain);
-    else if (gagne && infoGain) rec = `<div class="recompenses"><p class="small" style="margin:0;text-align:center;color:var(--muted)">${infoGain === "solution" ? "Tu avais consulté la solution : cette réussite ne rapporte pas d'XP." : "Exercice déjà réussi : rejouer ne rapporte pas d'XP."}</p></div>`;
+    else if (gagne && infoGain) rec = `<div class="recompenses"><p class="small" style="margin:0;text-align:center;color:var(--muted)">${infoGain === "solution" ? "Tu avais consulté la solution : cette réussite ne rapporte pas d'XP." : (grille.bonus ? "Grille bonus déjà réussie" : "Exercice déjà réussi") + " : rejouer ne rapporte pas d'XP."}</p></div>`;
     $("recompenses").innerHTML = rec;
     if (gagne && dernierGain) { const p = progression(), b = barreXp(p); requestAnimationFrame(() => requestAnimationFrame(() => { const i = document.querySelector("#bloc-recompenses .barre i"); if (i) i.style.width = b.pct + "%"; })); vibrer(20); }
     dernierGain = null; infoGain = null;
@@ -4468,12 +4968,13 @@
     $("resume").innerHTML = `
       <div class="heros">
         <h2 class="titre-victoire ${gagne ? "gagne" : ""}">${gagne ? "Bravo !" : "Pas cette fois"}</h2>
-        <p>${gagne ? `Exercice réussi${etat.tentative > 1 ? ` (tentative ${etat.tentative})` : ""} avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}.` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. La solution reste cachée : réessaie, ou passe à la suite.`}</p></div>
+        <p>${gagne ? `${grille.bonus ? "Grille bonus réussie" : "Exercice réussi"}${etat.tentative > 1 ? ` (tentative ${etat.tentative})` : ""} avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}.` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. La solution reste cachée : réessaie, ou passe à la suite.`}</p></div>
       <div class="stats">
         <div class="stat"><div class="v">${tp.length}/4</div><div class="l">Groupes</div></div>
         <div class="stat"><div class="v">${etat.erreurs}</div><div class="l">Erreur${etat.erreurs > 1 ? "s" : ""}</div></div>
         <div class="stat"><div class="v">${tempsCourt}</div><div class="l">Temps</div></div>
       </div>${gagne ? htmlGainHeros(dernierGainEntr) : ""}`;
+    document.querySelectorAll("#suite-entr").forEach(e => e.remove());
     $("fin-actions").innerHTML = `<div class="panel" id="suite-entr"></div>`;
     $("fin-partage").classList.add("hidden");
     rendreSolution(gagne, tp, chapitreDe(grille).astuce);
@@ -4499,7 +5000,30 @@
     on("entr-reessayer", nouvelleTentative);
     on("entr-passer", () => { if (!(metaEntr()[grille.id] || {}).reussi) majMetaEntr(grille.id, { passe: true }); journalEntr("passe", { tentative: etat.tentative });
       if (suivant) ouvrirExercice(suivant.id); else ouvrirEntrainement(); });
+    // Grille bonus : la suite (grille suivante, autres jeux) juste sous le résultat, avant les explications.
+    if (grille.bonus) { $("suite").after(suite); finBonus(suite, gagne, meta); }
     brancherNav(suite);
+  }
+  // Fin d'une grille bonus : la suivante, ou « Continue à jouer » quand les 3 sont faites.
+  function finBonus(suite, gagne, meta) {
+    const apres = prochainBonus(), total = grille.bonus.total;
+    const lien = `<button class="lien-discret" data-ecran="accueil">Accueil</button>`;
+    if (gagne && apres) suite.innerHTML = `<div class="actions-fin">
+        <button class="btn primary btn-large" id="bonus-suivant">Grille bonus suivante (${apres}/${total})</button>
+        <div class="rang"><button class="btn" id="entr-revoir">Revoir les solutions</button></div>${lien}</div>`;
+    else if (gagne) suite.innerHTML = `<p class="bonus-fini">Les ${total} grilles bonus du jour sont faites. 3 nouvelles demain, après ta grille du jour.</p><div class="continuer" id="continuer-bonus"></div>
+        <div class="actions-fin"><button class="btn" id="entr-revoir">Revoir les solutions</button>${lien}</div>`;
+    else suite.innerHTML = `<div class="actions-fin">
+        <button class="btn primary btn-large" id="entr-reessayer">Réessayer${meta.solutionVue ? " (sans XP)" : ""}</button>
+        ${apres ? `<button class="btn btn-large" id="bonus-suivant">Passer à la grille bonus ${apres}/${total}</button>` : ""}
+        <p class="small" style="text-align:center;margin:0">La solution et les explications s'affichent une fois la grille réussie.</p>${lien}</div>`;
+    const b = $("bonus-suivant"); if (b) b.addEventListener("click", () => { b.disabled = true; ouvrirBonus(apres); });
+    const rv = $("entr-revoir"); if (rv) rv.addEventListener("click", () => $("solution").scrollIntoView({ behavior: "smooth", block: "start" }));
+    const re = $("entr-reessayer"); if (re) re.addEventListener("click", () => { re.disabled = true; nouvelleTentative(); });
+    if (gagne && apres) ctaCollant(b, `Grille bonus ${apres}/${total} débloquée`, "Encore une grille aujourd'hui", "Suivante →", () => ouvrirBonus(apres));
+    else if (!gagne) ctaCollant(re, "Grille bonus pas encore réussie", "Réessaie, ou passe à la suivante", "Réessayer", nouvelleTentative);
+    else cacherCta();
+    if (gagne && !apres) blocContinuer($("continuer-bonus"), "Continue à jouer");
   }
 
   async function partager() {
@@ -4549,10 +5073,20 @@
   $("tuto-suiv").addEventListener("click", () => { if (etapeTuto === 3) $("dlg-regles").close(); else montrerEtape(etapeTuto + 1); });
   $("dlg-regles").addEventListener("close", () => montrerEtape(1));
   montrerEtape(1);
-  $("btn-quitter").addEventListener("click", () => { if (essaiEnCours) return; chronoPause(); sauver(); if (mode === "entr") ouvrirEntrainement(); else ouvrirAccueil(); });
+  $("btn-quitter").addEventListener("click", () => { if (essaiEnCours) return; chronoPause(); sauver(); if (mode === "entr" && !grille.bonus) ouvrirEntrainement(); else ouvrirAccueil(); });
   $("btn-indice").addEventListener("click", donnerIndice);
   $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());
+  // Son : le bouton de l'en-tête ouvre les deux réglages (musique, bruitages), modifiables à tout moment.
+  function rendreSon() {
+    const r = SON.reglages(), actif = r.musique || r.bruitages, b = $("btn-son");
+    b.textContent = actif ? "🔊" : "🔇"; b.classList.toggle("coupe", !actif);
+    b.setAttribute("aria-label", actif ? "Son (activé)" : "Son (coupé)");
+    document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.setAttribute("aria-checked", r[i.dataset.son] ? "true" : "false"));
+  }
+  $("btn-son").addEventListener("click", () => { rendreSon(); $("dlg-son").showModal(); });
+  document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.addEventListener("click", () => { SON.regler(i.dataset.son, !SON.reglages()[i.dataset.son]); rendreSon(); }));
+  rendreSon();
   document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
 

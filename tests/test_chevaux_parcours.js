@@ -8,7 +8,7 @@
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const path = require("path");
-const PORT = 8781, BASE = `http://localhost:${PORT}`;
+const PORT = 8784, BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
 const CAPT = process.env.CAPTURES || path.join(__dirname, "..", "captures_tests");
 let echecs = 0;
@@ -268,15 +268,17 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await capture(pb, "chevaux_10_reaction.png");
     await pb.waitForSelector(".ch-bulle", { state: "detached", timeout: 9000 });
     ok((await rpc("c_reagir", { p_code: CODE, p_joueur: "appareil-inconnu", p_reaction: 3 })).ok === false && (await rpc("c_reagir", { p_code: CODE, p_joueur: "x", p_reaction: 9 })).ok === false, "la bulle s'efface ; une réaction venue d'ailleurs que du salon, ou inconnue, est refusée");
-    await pa.click("#ch-son");
-    ok(/🔇/.test(await pa.locator("#ch-son").innerText()) && await pa.evaluate(() => localStorage.getItem("quotidien_son")) === "0", "bouton « Son » : sons et vibrations coupés, choix gardé sur l'appareil");
+    // Le réglage « Bruitages » du bouton Son de l'en-tête (commun à tout le jeu) coupe aussi les sons des petits chevaux.
+    await pa.click("#btn-son"); await pa.click('#dlg-son [data-son="bruitages"]'); await pa.click("#dlg-son [data-close]");
+    ok((await pa.locator("#ch-son").count()) === 0 && (await pa.evaluate(() => window.QuotidienSon.reglages().bruitages)) === false && (await pa.evaluate(() => JSON.parse(localStorage.getItem("quotidien_son")).bruitages)) === false,
+      "bouton Son de l'en-tête : bruitages coupés, choix gardé sur l'appareil (un seul réglage pour tout le jeu)");
     const notesCoupees = await pa.evaluate(() => window.__notes);
     await lancer(pa);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     await lancer(pb);
     await pb.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     ok((await pa.evaluate(() => window.__notes)) === notesCoupees && (await pb.evaluate(() => window.__notes)) > 0, "son coupé chez Alice : plus une note ; Bob, lui, entend les dés");
-    await pa.click("#ch-son");
+    await pa.click("#btn-son"); await pa.click('#dlg-son [data-son="bruitages"]'); await pa.click("#dlg-son [data-close]");
     let d = await db(), sl = d.chevaux_salons.find(x => x.code === CODE);
     ok(sl.etat.pions[1][0] === 0 && sl.etat.tour === 1 && sl.etat.six === 1, "Bob fait 6 : son cheval sort (coup unique joué d'office), il rejoue");
     await lancer(pb);

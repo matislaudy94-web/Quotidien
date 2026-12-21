@@ -7,6 +7,8 @@ window.QUOTIDIEN_CONFIG = {
   // Mode entraînement : "tous" (participants et démo), "demo" (démo seulement, le test reste limité à la grille du jour),
   // ou "aucun". Changer cette valeur change le produit testé : le noter dans le journal du README.
   entrainement: "tous",
+  // Grilles bonus (3 par jour, après la grille du jour, participants seulement) : "tous" ou "aucun". Même remarque.
+  bonus: "tous",
   // Défi express (jeu chronométré, groupes entre amis) : "tous", "demo" ou "aucun". Même remarque.
   defi: "tous",
   // Mini-jeu « Le mot intrus » : "tous", "demo" ou "aucun". Hors mesures du test (événements « minijeu » séparés).
@@ -31,6 +33,10 @@ window.QUOTIDIEN_CONFIG = {
   // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par
   // des étoiles) : "tous" = partout où les petits chevaux sont visibles, "aucun" = pas de discussion.
   tchat: "tous",
+  // Personnage du joueur (avatar en haut à droite dès la première visite, modifiable dans la progression, un objet
+  // gagné à chaque niveau) : "tous", "demo" ou "aucun". Rien n'est envoyé au serveur, aucune XP. Changer cette valeur
+  // change le produit testé : le noter dans le journal du README.
+  avatar: "tous",
   // Grille servie par le serveur : false = la grille du jour vient de grilles.js, comme depuis le début (solutions lisibles
   // dans le navigateur). true = le jeu demande la grille du jour au serveur (fonction q_grille) ; si elle est dans la table
   // grilles_serveur, seuls ses 16 mots sont envoyés et chaque essai est jugé par le serveur (q_essai, q_indice) : la

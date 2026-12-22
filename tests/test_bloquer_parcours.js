@@ -74,6 +74,8 @@ const lisible = (page, re) => page.waitForFunction(([s, f]) => new RegExp(s, f).
     await bouton(pa, "Max").click(); await bouton(pa, "Signaler").click();
     ok(await pa.locator("#joueur-aussi").isChecked() && (await pa.locator("#dlg-joueur .btn").allInnerTexts()).join("|") === "Insultes ou harcèlement|Pseudo choquant|Autre comportement gênant|Annuler", "3 motifs, et « Bloquer aussi » coché d'avance");
     await pa.screenshot({ path: path.join(CAPT, "bloquer_2_signaler.png") });
+    // Chloé a déjà la fenêtre ouverte sur Max quand Alice le fait sortir du salon.
+    await pc.click("#ch-signaler"); await bouton(pc, "Max").click(); await bouton(pc, "Signaler").click(); await pc.uncheck("#joueur-aussi");
     await bouton(pa, "Insultes").click(); await attendre(pa, /Ton signalement est envoyé[^]*Max est maintenant bloqué/, "joueur-corps");
     await bouton(pa, "Fermer").click();
     let z = await db();
@@ -84,9 +86,9 @@ const lisible = (page, re) => page.waitForFunction(([s, f]) => new RegExp(s, f).
     ok(true, "Max est ramené à l'entrée du salon et ne peut plus y revenir, même avec un autre pseudo");
     await attendre(pa, /pilote auto/); ok(await pa.locator("#ch-plateau").isVisible(), "la partie continue : le serveur joue à la place de Max");
     // L'auteur d'un message parti du salon reste signalable.
-    await pc.click("#ch-signaler"); await bouton(pc, "Max").click(); await bouton(pc, "Signaler").click(); await pc.uncheck("#joueur-aussi"); await bouton(pc, "Pseudo").click(); await attendre(pc, /envoyé/, "joueur-corps"); await bouton(pc, "Fermer").click();
+    await bouton(pc, "Pseudo").click(); await attendre(pc, /envoyé/, "joueur-corps"); await bouton(pc, "Fermer").click();
     z = await db();
-    ok(z.signalements.length === 2 && z.signalements[1].motif === "pseudo" && z.signalements[1].messages.length === 2 && !z.amis_blocages.some(b => b.qui === z.signalements[1].de), "Chloé signale Max après son départ (par ses messages), sans le bloquer");
+    ok(z.signalements.length === 2 && z.signalements[1].motif === "pseudo" && z.signalements[1].messages.length === 2 && !z.amis_blocages.some(b => b.qui === z.signalements[1].de), "Max sort du salon pendant que Chloé a la fenêtre ouverte : son signalement part quand même (par ses messages), sans le bloquer");
     await pc.click("#ch-signaler"); await bouton(pc, "Max").click(); await bouton(pc, "Signaler").click(); await pc.uncheck("#joueur-aussi"); await bouton(pc, "Autre").click(); await attendre(pc, /déjà signalé/, "joueur-corps"); await bouton(pc, "Fermer").click();
     ok((await db()).signalements.length === 2, "un second signalement du même joueur le même jour n'est pas compté deux fois");
 

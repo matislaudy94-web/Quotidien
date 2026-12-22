@@ -25,7 +25,7 @@
 -- Compatibilité : les fonctions existantes gardent leurs paramètres. Un navigateur resté sur l'ancienne version du
 -- jeu ignore la clé « avatar » ; la nouvelle version, devant une base sans ce fichier, n'appelle pas perso_avatar
 -- (elle attend de voir la clé « avatar » dans b_etat / g_etat) et montre l'initiale du pseudo à la place.
--- À appliquer après sql/2026-12-21_petit_bac.sql. S'il est rejoué, rejouer ensuite sql/2026-12-22_petit_bac_prets.sql, qui
+-- À appliquer après sql/2026-12-21_petit_bac.sql et sql/2026-12-21_amis_petits_chevaux.sql (perso_avatar écrit dans leurs tables). S'il est rejoué, rejouer ensuite sql/2026-12-22_petit_bac_prets.sql, qui
 -- ajoute « pret » à b_etat (sans lui, plus aucune partie de petit bac ne démarre).
 -- Retour arrière : réappliquer b_etat et b_repondre de sql/2026-12-21_petit_bac.sql, retirer « 'avatar', x.avatar » de g_etat,
 -- supprimer perso_avatar et _avatar_propre, puis les deux colonnes « avatar ».
@@ -51,7 +51,7 @@ $$;
 
 create or replace function public.perso_avatar(p_joueur text, p_avatar jsonb) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare v_j text := left(coalesce(p_joueur, ''), 24); v_a jsonb := public._avatar_propre(p_avatar); v_salons int; v_groupes int;
+declare v_j text := left(coalesce(p_joueur, ''), 24); v_a jsonb := public._avatar_propre(p_avatar); v_salons int; v_groupes int; v_chevaux int; v_amis int;
 begin
   if length(v_j) < 6 then return jsonb_build_object('ok', false, 'raison', 'joueur'); end if;
   if v_a is null then return jsonb_build_object('ok', false, 'raison', 'avatar'); end if;
@@ -59,7 +59,12 @@ begin
   get diagnostics v_salons = row_count;
   update public.defi_membres set avatar = v_a where joueur = v_j and avatar is distinct from v_a;
   get diagnostics v_groupes = row_count;
-  return jsonb_build_object('ok', true, 'salons', v_salons, 'groupes', v_groupes);
+  -- Depuis le 22/12/2026 : salons de petits chevaux et liste d'amis (colonnes ajoutées par sql/2026-12-21_amis_petits_chevaux.sql).
+  update public.chevaux_membres set avatar = v_a where joueur = v_j and avatar is distinct from v_a;
+  get diagnostics v_chevaux = row_count;
+  update public.amis_profils set avatar = v_a where joueur = v_j and avatar is distinct from v_a;
+  get diagnostics v_amis = row_count;
+  return jsonb_build_object('ok', true, 'salons', v_salons, 'groupes', v_groupes, 'chevaux', v_chevaux, 'amis', v_amis);
 end $$;
 
 -- ---------- Petit bac : le temps de chaque joueur, pour départager les égalités au podium ----------

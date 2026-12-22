@@ -197,6 +197,22 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   await un("select public.a_signalement_traite('bon', $1, true) as r", [lus[0].id]);
   ok((await un("select public.a_signalements('bon') as r", [])).map(x => x.traite).join() === "false,true", "un signalement traité passe après les autres");
   ok((await un("select public.am_debloquer($1, $2) as r", [jB, pA.bloques[0].id])).ok === false && (await un("select public.am_debloquer($1, $2) as r", [jA, pA.bloques[0].id])).ok && (await un("select public.c_rejoindre($1, $2, 'Max') as r", [sal, jM])).ok, "on ne débloque que ses propres blocages ; débloqué, Max peut revenir");
+  // Personnage des joueurs : la vraie fonction perso_avatar (sql/2026-12-21_personnage_joueurs.sql), avec les tables du
+  // petit bac et des groupes du Défi réduites aux colonnes qu'elle touche.
+  await db.exec("reset role");
+  const perso = fs.readFileSync(path.join(RACINE, "sql", "2026-12-21_personnage_joueurs.sql"), "utf8"), morceau = (nom) => perso.match(new RegExp("create or replace function public\\." + nom + "\\([\\s\\S]*?\\n(?:end )?\\$\\$;"))[0];
+  await db.exec("create table public.bac_membres (joueur text, avatar jsonb); create table public.defi_membres (joueur text, avatar jsonb);" + morceau("_avatar_propre") + morceau("perso_avatar") + "grant execute on function public.perso_avatar(text, jsonb) to anon; set role anon;");
+  const poser = (j, a) => un("select public.perso_avatar($1, $2::jsonb) as r", [j, JSON.stringify(a)]), renard = { espece: "renard", chapeau: "couronne" };
+  const avant = await etat(jA), rB = await poser(jB, { ...renard, texte: "libre", fond: "PAS BON" }), rB2 = await poser(jB, renard), avecPerso = await etat(jA);
+  ok(avant.membres.every(x => x.avatar === null) && rB.ok && rB.chevaux === 1 && rB.amis === 1 && rB2.chevaux === 0 && rB2.amis === 0 && canon(avecPerso.membres.find(x => x.pseudo === "Bob").avatar) === canon(renard)
+    && avecPerso.membres.filter(x => x.avatar).length === 1, "perso_avatar : le personnage de Bob arrive dans son salon et dans sa fiche d'ami, à lui seul, choix connus seulement ; un second envoi ne réécrit rien");
+  const sansAvatar = (v) => ({ ...v, maintenant: 0, membres: v.membres.map(({ avatar, ...m }) => m) });
+  ok(canon(sansAvatar(avant)) === canon(sansAvatar(avecPerso)), "le reste de l'état du salon ne change pas");
+  const cB = (await un("select public.am_profil($1, 'Bob') as r", [jB])).code; await un("select public.am_ajouter($1, $2) as r", [jA, cB]); await poser(jA, { espece: "chat" });
+  const p1 = await un("select public.am_pouls($1, 'amis', true) as r", [jA]), p2 = await un("select public.am_pouls($1, 'amis', true) as r", [jB]);
+  ok(p1.avatar.espece === "chat" && p1.amis[0].attente && p1.amis[0].avatar === null && p2.demandes[0].avatar.espece === "chat", "demande en attente : celui qui demande ne voit pas le personnage de l'autre ; celui qui la reçoit voit qui demande");
+  await un("select public.am_repondre($1, $2, true) as r", [jB, p2.demandes[0].lien]);
+  ok((await un("select public.am_pouls($1, 'amis', true) as r", [jA])).amis[0].avatar.espece === "renard" && (await un("select public.am_pouls($1, 'amis', true) as r", [jB])).amis[0].avatar.espece === "chat", "demande acceptée : chacun voit le personnage de l'autre");
   await db.exec("reset role");
   const fermes = (await db.query("select has_table_privilege('anon', 'public.amis_blocages', 'select') or has_table_privilege('anon', 'public.signalements', 'select') as t, bool_or(has_function_privilege('anon', p.oid, 'execute')) as f from pg_proc p where p.proname in ('_amis_bloque', '_amis_bloquer', '_amis_cible')")).rows[0];
   ok(!fermes.t && !fermes.f, "tables et fonctions internes fermées à la clé publique");

@@ -119,6 +119,7 @@
 
   // ---------- Mémoire locale : parties entre amis ouvertes sur cet appareil, partie seul en cours, bilans par niveau ----------
   const cle = (profil) => "quotidien_puissance_" + profil;
+  const DELAI_ABANDON = 24 * 3600 * 1000;   // une partie contre le robot laissée plus de 24 heures est abandonnée
   const estNiveau = (v) => NIVEAUX.some(x => x.id === v);
   function memoire(profil) {
     let e = null; try { e = JSON.parse(localStorage.getItem(cle(profil))); } catch (x) {}
@@ -127,12 +128,12 @@
     NIVEAUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0, nuls: b.nuls | 0 }; });
     return { salons: Array.isArray(e.salons) ? e.salons.filter(x => x && typeof x.code === "string") : [], bilans,
       // moi : mon camp, 0 si j'ai commencé.
-      solo: etat && etat.gagnant === null && estNiveau(s.niveau) && (s.moi === 0 || s.moi === 1) ? { coups: s.coups, niveau: s.niveau, moi: s.moi } : null };
+      solo: etat && etat.gagnant === null && estNiveau(s.niveau) && (s.moi === 0 || s.moi === 1) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON) ? { coups: s.coups, niveau: s.niveau, moi: s.moi, maj: s.maj || Date.now() } : null };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cle(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
   const oublierSalon = (profil, code) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== code); });
-  const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo || null; });
+  const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo ? Object.assign({}, solo, { maj: Date.now() }) : null; });
   // resultat : "gagne", "perdu" ou "nul".
   const enregistrerPartie = (profil, niveau, resultat) => ecrire(profil, e => { const b = e.bilans[niveau]; b.parties++; if (resultat === "gagne") b.victoires++; if (resultat === "nul") b.nuls++; e.solo = null; });
 

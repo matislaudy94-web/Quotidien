@@ -404,6 +404,8 @@ function chAgir(s, pion, auto) {
     db.chevaux_membres.filter(m => m.salon === s.code && s.sieges.some(x => x.joueur === m.joueur)).forEach(m => { m.parties++; if (m.joueur === g) m.victoires++; m.auto = false; m.retards = 0; }); }
   return true;
 }
+function chAnnuler(s) { db.chevaux_membres.filter(m => m.salon === s.code).forEach(m => { m.auto = false; m.retards = 0; });
+  s.etat = null; s.sieges = []; s.journal = []; s.finie_le = null; s.annulees = (s.annulees || 0) + 1; }
 function chVue(s, j) {
   const now = maintenant().getTime(), ms = db.chevaux_membres.filter(m => m.salon === s.code).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || (a.pseudo < b.pseudo ? -1 : 1));
   const membre = (x) => ms.find(m => m.joueur === x);
@@ -532,6 +534,8 @@ Object.assign(F, {
     const m = db.chevaux_membres.find(x => x.salon === s.code && x.joueur === j);
     if (chEnCours(s) && s.sieges.some(x => x.joueur === j)) { if (m) m.auto = true; return { ok: true, auto: true }; }
     if (s.hote !== j && m) db.chevaux_membres.splice(db.chevaux_membres.indexOf(m), 1); return { ok: true }; },
+  c_supprimer({ p_code, p_joueur }) { const s = chSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
+    if (s.hote !== amJ(p_joueur)) return { ok: false, raison: "pas_hote" }; if (!chEnCours(s)) return { ok: false, raison: "pas_de_partie" }; chAnnuler(s); return { ok: true }; },
   c_reprendre({ p_code, p_joueur }) { const s = chSalon(p_code), m = s && db.chevaux_membres.find(x => x.salon === s.code && x.joueur === amJ(p_joueur)); if (!m) return { ok: false };
     m.auto = false; m.retards = 0; m.vu_le = maintenant().toISOString(); return { ok: true }; },
   c_reagir({ p_code, p_joueur, p_reaction }) { const s = chSalon(p_code), m = s && db.chevaux_membres.find(x => x.salon === s.code && x.joueur === amJ(p_joueur)), now = maintenant();
@@ -553,6 +557,7 @@ Object.assign(F, {
     return { ok: true, messages: db.chevaux_messages.filter(x => x.salon === s.code && x.id > (p_apres || 0) && !amBloque(j, x.joueur)).slice(-40).map(x => ({ id: x.id, pseudo: x.pseudo, moi: x.joueur === j, texte: x.texte, t: t(x.cree_le) })) }; },
   c_etat({ p_code, p_joueur }) { const s = chSalon(p_code), j = amJ(p_joueur); if (!s) return { existe: false };
     const now = maintenant().getTime(), moi = db.chevaux_membres.find(x => x.salon === s.code && x.joueur === j), vuAvant = (m) => m === moi ? now : t(m.vu_le);
+    if (chEnCours(s) && t(s.tour_le) < now - 24 * 3600000) chAnnuler(s);   // aucun coup depuis 24 heures : partie abandonnée
     if (chEnCours(s) && now >= t(s.agir_le)) { const siege = s.sieges[s.etat.tour]; let du = false, retard = false, m = null;
       if (siege.bot) du = true;
       else { m = db.chevaux_membres.find(x => x.salon === s.code && x.joueur === siege.joueur);

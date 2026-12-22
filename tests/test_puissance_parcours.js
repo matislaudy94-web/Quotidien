@@ -16,6 +16,7 @@ const attendre = async (f, ms = 12000) => { const fin = Date.now() + ms; for (;;
 const sansDebord = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#ecran-puissance *")].filter(e => e.offsetWidth && !e.closest("svg") && !e.closest(".p4-grille")).every(e => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; }));
 const bouton = (page, nom) => page.locator("#joueur-corps").getByRole("button", { name: nom });
 const msg = (page) => page.locator("#p4-msg").innerText(), fin = (page) => page.locator("#p4-titre-fin").innerText({ timeout: 300 }), jetons = (page) => page.locator(".p4-jeton").count();
+const quitter = async (page) => { await page.click("#p4-quitter"); await page.click("#quitter-oui"); };
 const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi"); await page.locator(`[data-col="${c}"]`).click(); };
 
 (async () => {
@@ -48,18 +49,21 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     ok(/Tu commences/.test(await msg(pa)) && await jetons(pa) === 0 && !await pa.locator("#nav-bas").isVisible() && await sansDebord(pa), "un geste de plus : la partie est lancée, je commence", await msg(pa));
     await jouer(pa, 3); ok(/réfléchit/.test(await msg(pa)) && await pa.locator('[data-col="0"]').isDisabled(), "mon jeton tombe, le robot réfléchit, je ne peux pas jouer à sa place");
     ok(await attendre(async () => await jetons(pa) === 2) && /Le robot a joué en colonne \d\. À toi/.test(await msg(pa)), "le robot répond, et le jeu dit où", await msg(pa)); await photo(pa, "p4_2_solo");
-    await pa.click("#p4-quitter"); await pa.click("#p4-reprendre"); ok(await jetons(pa) === 2 && await pa.locator("#p4-plateau.a-toi").count() === 1, "quitter puis reprendre : la partie est gardée");
+    await pa.goBack(); ok(/Êtes-vous sûr de quitter/.test(await pa.locator("#quitter-titre").innerText()) && /24 heures/.test(await pa.locator("#quitter-texte").innerText()), "retour du téléphone : la même question que dans les autres jeux"); await pa.click("#quitter-non"); ok(await jetons(pa) === 2, "« Non » : la partie continue");
+    await quitter(pa); await pa.waitForSelector("#parties-en-cours"); ok(/Puissance 4[\s\S]*niveau facile/.test(await pa.locator('[data-partie="puissance"]').innerText()), "« Oui » : onglet Jeux, « Parties en cours »");
+    await pa.click('[data-partie="puissance"] [data-reprendre]'); ok(await jetons(pa) === 2 && await pa.locator("#p4-plateau.a-toi").count() === 1, "« Reprendre » : la partie est gardée");
     // Une partie presque gagnée, puis la victoire.
     const cle = await pa.evaluate(() => Object.keys(localStorage).find(k => k.startsWith("quotidien_puissance_")));
-    const reprendre = async (solo) => { await pa.click("#p4-quitter"); await pa.evaluate(([k, s]) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = s; localStorage.setItem(k, JSON.stringify(e)); }, [cle, solo]); await pa.reload(); await pa.click("#btn-puissance"); await pa.click("#p4-reprendre"); };
+    const reprendre = async (solo) => { await quitter(pa); await pa.evaluate(([k, s]) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = s; localStorage.setItem(k, JSON.stringify(e)); }, [cle, solo]); await pa.reload(); await pa.click("#btn-puissance"); await pa.click("#p4-reprendre"); };
     await reprendre({ coups: "303130", niveau: "facile", moi: 0 }); await jouer(pa, 3); await attendre(() => fin(pa)); await pa.waitForTimeout(900); await photo(pa, "p4_3_victoire");
     ok(/Tu gagnes/.test(await fin(pa)) && await pa.locator(".p4-jeton.gagne").count() === 4 && /1 victoire sur 1/.test(await pa.locator("#p4-fin").innerText()), "victoire : les quatre jetons en avant, bilan du niveau à jour", await pa.locator("#p4-fin").innerText());
     await pa.getByRole("button", { name: "Passer au niveau intermédiaire" }).click(); ok(await attendre(async () => await jetons(pa) === 0) && /intermédiaire/i.test(await pa.locator(".ch-entete").innerText()), "« Passer au niveau intermédiaire » enchaîne");
     await reprendre({ coups: "030304", niveau: "intermediaire", moi: 1 }); // au robot : colonne 0 gagne tout de suite
     ok(await attendre(async () => /Le robot gagne/.test(await fin(pa))), "le niveau intermédiaire ne rate pas une victoire");
     await pa.click("#p4-accueil"); const t0 = Date.now(); await pa.click('[data-niveau="expert"]'); await jouer(pa, 3); await attendre(async () => await jetons(pa) === 2); await attendre(async () => /À toi/.test(await msg(pa)));
-    ok(await jetons(pa) === 2 && Date.now() - t0 < 6000, "l'expert répond en moins de 6 secondes, sans figer la page"); await pa.click("#p4-quitter");
-    await pa.click('#ecran-puissance [data-ecran="jeux"]'); ok(/Une partie est en cours \(expert\)/.test(await pa.locator("#jeu-puissance").innerText()), "l'onglet Jeux propose de reprendre");
+    ok(await jetons(pa) === 2 && Date.now() - t0 < 6000, "l'expert répond en moins de 6 secondes, sans figer la page"); await quitter(pa); await pa.waitForSelector("#jeu-puissance"); ok(/Une partie est en cours \(expert\)/.test(await pa.locator("#jeu-puissance").innerText()), "l'onglet Jeux propose de reprendre");
+    await pa.click('[data-partie="puissance"] [data-supprimer]'); await pa.click("#quitter-oui"); ok(await pa.locator('[data-partie="puissance"]').count() === 0, "« Supprimer » l'efface");
+    await pa.evaluate((k) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = { coups: "33", niveau: "facile", moi: 0, maj: Date.now() - 25 * 3600000 }; localStorage.setItem(k, JSON.stringify(e)); }, cle); await pa.reload(); await pa.click("#btn-puissance"); ok(await pa.locator("#p4-reprendre").count() === 0 && await pa.locator("[data-niveau]").count() === 3, "25 heures plus tard, la partie est abandonnée");
     ok((await db()).p4_salons.length === 0, "contre le robot, rien n'est envoyé au serveur");
 
     console.log("2. Un duel depuis la conversation");
@@ -79,7 +83,7 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     ok(await X.locator(".p4-jeton").getAttribute("class").then(c => c.match(/c[01]/)[0]) === await Y.locator(".p4-jeton").getAttribute("class").then(c => c.match(/c[01]/)[0]), "même couleur sur les deux téléphones");
     await jouer(Y, 0); await jouer(X, 3); await attendre(async () => await jetons(Y) === 3); await photo(pb, "p4_7_duel_petit"); await photo(pa, "p4_7_duel");
     // X part : il revient par la conversation, qui lui dit que c'est à lui.
-    await X.click("#p4-quitter"); await X.waitForSelector("#conv-fil"); ok(true, "« Quitter » ramène à la conversation");
+    await X.click("#p4-quitter"); ok(/La partie t'attend/.test(await X.locator("#quitter-texte").innerText()), "sans chrono, la question le rassure"); await X.click("#quitter-oui"); await X.waitForSelector("#conv-fil"); ok(true, "« Quitter » ramène à la conversation");
     await outil(`p4_absents?code=${C}`); await jouer(Y, 0); await X.waitForFunction(() => /à toi de jouer/.test(document.querySelector(".conv-carte").textContent)); await photo(X, "p4_8_a_toi");
     ok(await X.locator(".conv-carte .btn.primary").innerText() === "Jouer" && !await X.locator("#invitation").isVisible(), "la carte dit « à toi de jouer »");
     await X.click("#conv-retour"); await X.click('#nav-bas [data-ecran="accueil"]'); await X.waitForSelector("#invitation:not(.hidden)"); ok(new RegExp(`${nY} t'attend`).test(await X.locator("#invitation").innerText()), "ailleurs dans Quotidien, le bandeau le prévient");
@@ -89,7 +93,7 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     ok(/Toi 1 · /.test(await X.locator("#p4-fin").innerText()), "le score du duel", await X.locator("#p4-fin").innerText());
     await Promise.all([X.click("#p4-revanche"), Y.click("#p4-revanche").catch(() => {})]);
     ok(await attendre(async () => /Tu commences/.test(await msg(Y)) && /partie 2/i.test(await X.locator(".ch-entete").innerText())) && (await duel(C)).partie === 2, "revanche demandée par les deux : une seule partie, l'autre commence");
-    await jouer(Y, 2); await Y.click("#p4-abandon"); ok(new RegExp(`Confirmer : ${nX} gagne`).test(await Y.locator("#p4-abandon").innerText()), "abandonner demande confirmation"); await Y.click("#p4-abandon");
+    await jouer(Y, 2); await Y.click("#p4-abandon"); ok(new RegExp(`${nX} la gagne`).test(await Y.locator("#quitter-texte").innerText()), "abandonner demande confirmation"); await Y.click("#quitter-oui");
     ok(await attendre(async () => /Tu gagnes par abandon/.test(await fin(X)) && /gagne par abandon/.test(await fin(Y))), "abandon : l'autre gagne");
     await Y.click("#p4-accueil"); await Y.waitForSelector(".conv-palmares:not(.hidden)"); const pal = await Y.locator("#conv-palmares").innerText(); await photo(Y, "p4_10_bilan");
     ok(/2 parties/.test(pal) && new RegExp(`${nX} 2`).test(pal), "retour à la conversation : le total des parties y est", pal);
@@ -103,9 +107,9 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     await jouer(U, 3); await jouer(V, 3); await U.waitForSelector("#p4-plateau.a-toi"); await U.waitForTimeout(2300); const h = await heures(U);
     ok(/^4:5[5-8]$/.test(h[0]) && h[1] === "5:00", "le temps de celui qui réfléchit descend, pas l'autre", h); await photo(U, "p4_11_chrono"); ok(await sansDebord(pb), "avec les chronos, rien ne déborde à 320 px");
     await jouer(U, 2); await attendre(async () => /^4:5/.test((await heures(U))[0]) && /^4:59/.test((await heures(U))[1])); ok(/^4:5/.test((await heures(V))[1]), "son coup joué, c'est le chrono de l'autre qui tourne");
-    await V.click("#p4-quitter"); ok(/chrono continue/.test(await V.locator("#p4-quitter").innerText()), "quitter une partie au chrono demande confirmation"); await outil(`p4_temps?code=${T}&ms=290000`);
+    await V.click("#p4-quitter"); ok(/chrono continue/.test(await V.locator("#quitter-texte").innerText()), "quitter une partie au chrono : la question prévient que le temps continue"); await outil(`p4_temps?code=${T}&ms=290000`);
     await attendre(async () => await V.locator(".p4-horloge.urgent").count() === 1); await photo(V, "p4_12_urgent");
-    ok(await attendre(async () => /Tu gagnes au temps/.test(await fin(U)) && /gagne au temps/.test(await fin(V)), 15000), "à zéro : perdu au temps, des deux côtés");
+    ok(await attendre(async () => /Tu gagnes au temps/.test(await fin(U)) && /gagne au temps/.test(await fin(V)), 15000), "à zéro : perdu au temps, des deux côtés"); ok(!await V.locator("#dlg-quitter").evaluate(d => d.open), "la question se ferme quand la partie finit");
     const sT = (await db()).p4_membres.filter(m => m.salon === T); ok(sT.every(m => m.parties === 1) && sT.reduce((n, m) => n + m.victoires, 0) === 1, "la partie n'est comptée qu'une fois");
 
     console.log("4. Réseau, liens, codes");

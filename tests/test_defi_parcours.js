@@ -118,14 +118,15 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     console.log("3. Aléatoire : deux parties solo ne se ressemblent pas");
     await pa.click("#fin-rejouer"); await pa.waitForSelector("#defi-plateau [data-mot]");
     const p1a = (await pa.$$eval("#defi-plateau [data-mot]", t => t.map(x => x.dataset.mot))).sort().join();
-    await pa.click("#defi-abandon"); await pa.click("#defi-abandon"); await pa.waitForSelector("#fin-rejouer");
-    await pa.click("#fin-rejouer"); await pa.waitForSelector("#defi-plateau [data-mot]");
+    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-jeux:not(.hidden)");
+    ok(await pa.locator("#nav-bas").isVisible(), "« Quitter » puis « Oui » : retour direct à l'onglet Jeux");
+    await pa.click("#jeu-defi-btn"); await pa.click("#defi-solo"); await pa.waitForSelector("#defi-plateau [data-mot]");
     const p1b = (await pa.$$eval("#defi-plateau [data-mot]", t => t.map(x => x.dataset.mot))).sort().join();
     ok(p1a !== p1b, "nouveau tirage à chaque partie solo (" + p1a + " ≠ " + p1b + ")");
-    await pa.click("#defi-abandon"); await pa.click("#defi-abandon"); await pa.waitForSelector("#fin-defier");
+    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-jeux:not(.hidden)");
 
     console.log("4. Créer un groupe (hôte A, participant)");
-    await pa.click("#fin-defi"); await pa.waitForSelector("#defi-creer");
+    await pa.click("#jeu-defi-btn"); await pa.waitForSelector("#defi-creer");
     await pa.click("#defi-creer"); await pa.fill("#champ-nom", "Les cousins"); await pa.fill("#champ-pseudo", "Matis"); await pa.click("#form-groupe button");
     await pa.waitForSelector("#g-manche");
     const lien = await pa.locator(".linkbox input").inputValue();
@@ -160,7 +161,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const motsC = (await pc.$$eval("#defi-plateau [data-mot]", t => t.map(x => x.dataset.mot))).sort().join();
     ok(motsA === motsC, "même tirage pour les deux joueurs : " + motsA);
     await Promise.all([jouerPaliers(pa, 2), jouerPaliers(pc, 3)]);
-    for (const p of [pa, pc]) { await p.click("#defi-abandon"); await p.click("#defi-abandon"); await p.waitForSelector("#fin-classement"); await p.click("#fin-classement"); }
+    for (const p of [pa, pc]) { await p.click("#defi-abandon"); await p.click("#quitter-oui"); await p.waitForSelector("#g-manche"); }
     await pa.waitForFunction(() => /Résultats de la manche 1/.test(document.getElementById("ecran-defi").innerText), null, { timeout: 8000 });
     const res1 = await pa.locator("#g-manche").innerText();
     ok(/Léa b[\s\S]*3 pal\.[\s\S]*\+2 pts[\s\S]*Matis[\s\S]*2 pal\.[\s\S]*\+1 pt/.test(res1), "résultats de la manche 1 : Léa 3 paliers +2 pts, Matis 2 paliers +1 pt");
@@ -200,7 +201,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const m2 = d.manches.find(m => m.groupe === code && m.numero === 2);
     const rB = d.resultats.find(r => r.manche === m2.id && d.membres.find(x => x.joueur === r.joueur && x.pseudo === "Bob"));
     ok(rB && rB.paliers === 2 && rB.termine_le, "B recharge en pleine manche : score enregistré à 2 paliers, pas de seconde chance");
-    await jouerPaliers(pa, 1); await pa.click("#defi-abandon"); await pa.click("#defi-abandon"); await pa.waitForSelector("#fin-classement"); await pa.click("#fin-classement");
+    await jouerPaliers(pa, 1); await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); 
     await pa.waitForSelector("#g-clore", { timeout: 8000 });
     ok(/Manche 2 en cours/.test(await pa.locator("#g-manche").innerText()), "Léa est absente : la manche 2 reste en cours, l'hôte peut la clore");
     await pa.click("#g-clore"); await pa.click("#g-clore");
@@ -228,8 +229,8 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const avant = (await db()).evenements.length;
     await pd.click("#btn-defi"); await pd.click("#defi-solo"); await pd.waitForSelector("#defi-plateau [data-mot]");
     await jouerPaliers(pd, 1);
-    await pd.click("#defi-abandon"); await pd.click("#defi-abandon"); await pd.waitForSelector("#fin-rejouer");
-    ok(/1 palier/.test(await pd.locator("#ecran-defi").innerText()) && (await db()).evenements.length === avant, "démo : partie jouée, aucun événement envoyé");
+    await pd.click("#defi-abandon"); await pd.click("#quitter-oui"); await pd.waitForSelector("#ecran-jeux:not(.hidden)");
+    ok(/1 palier/.test(await pd.locator("#jeu-defi").innerText()) && (await db()).evenements.length === avant, "démo : partie jouée, aucun événement envoyé");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#carte-defi");
     ok(/Record : 1 palier/.test(await pd.locator("#carte-defi").innerText()), "démo : record affiché sur la carte de l'accueil");
     await pd.click('#nav-bas [data-ecran="progression"]'); await pd.waitForSelector("#ecran-progression:not(.hidden)");

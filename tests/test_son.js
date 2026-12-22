@@ -60,8 +60,8 @@ const groupesDefi = (page) => page.evaluate(() => {
     // En parallèle (le chrono dure 60 s) : entraînement seul du petit bac sur un autre téléphone.
     const { page: pb } = await nouveau();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#carte-defi");
-    await pb.click('#nav-bas [data-ecran="jeux"]'); await pb.waitForSelector("#jeu-bac-btn");
-    await pb.click("#jeu-bac-btn"); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-reste");
+    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-bac-regles");
+    await pb.click("#amis-bac-regles"); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-reste");
     const departBac = Date.now();
 
     console.log("3. Défi express : musique rapide et bruitages");

@@ -27,7 +27,7 @@ window.QUOTIDIEN_CONFIG = {
   // fois l'adresse du jeu avec ?essai=1, ou reçu un lien de salon ou un lien d'ami.
   chevaux: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
-  // plus aucun signe de vie n'est envoyé et l'écran « Mes amis » disparaît ; les jeux continuent de marcher par lien et
+  // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».
   amis: "tous",
   // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par

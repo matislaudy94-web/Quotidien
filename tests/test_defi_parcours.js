@@ -165,6 +165,10 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const res1 = await pa.locator("#g-manche").innerText();
     ok(/Léa b[\s\S]*3 pal\.[\s\S]*\+2 pts[\s\S]*Matis[\s\S]*2 pal\.[\s\S]*\+1 pt/.test(res1), "résultats de la manche 1 : Léa 3 paliers +2 pts, Matis 2 paliers +1 pt");
     ok(/Classement général/.test(await pa.locator("#ecran-defi").innerText()) && /Lancer la manche 2/.test(res1), "classement général affiché, l'hôte peut lancer la manche 2");
+    // Personnages des joueurs (21/12/2026) : chaque ligne d'un classement montre le personnage du joueur, ou l'initiale de son pseudo s'il n'en a pas (visiteur).
+    const lignesAv = await pa.$$eval("#ecran-defi .classement tr", trs => trs.map(t => ({ dessin: t.querySelectorAll(".nom-av .avatar-svg").length, initiale: t.querySelectorAll(".nom-av .av-initiale").length })));
+    ok(lignesAv.length >= 4 && lignesAv.every(l => l.dessin + l.initiale === 1) && lignesAv.some(l => l.dessin === 1), "classements de la manche et général : un personnage (ou une initiale) devant chaque pseudo, " + lignesAv.length + " lignes");
+    ok(await pa.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && await pa.locator("#ecran-defi .joueurs .joueur").count() >= 2, "liste des membres avec personnages, classements sans débordement");
     await pc.waitForFunction(() => /Classement général/.test(document.getElementById("ecran-defi").innerText), null, { timeout: 8000 });
     const etatC = await pc.evaluate(() => JSON.parse(localStorage.getItem("quotidien_defi_invite")));
     ok(etatC.badges.duelliste && etatC.badges.champion, "badges de l'ami : Joueur d'équipe et Champion de manche");
@@ -230,7 +234,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     ok(/Record : 1 palier/.test(await pd.locator("#carte-defi").innerText()), "démo : record affiché sur la carte de l'accueil");
     await pd.click('#nav-bas [data-ecran="progression"]'); await pd.waitForSelector("#ecran-progression:not(.hidden)");
     ok(/Trophées des jeux/.test(await pd.locator("#ecran-progression").innerText()) && /pas d'XP/i.test(await pd.locator("#ecran-progression").innerText()), "écran Progression : trophées du Défi, sans XP");
-    await pd.click('#nav-bas [data-ecran="stats"]'); await pd.waitForSelector("#ecran-stats:not(.hidden)");
+    await pd.click('#nav-bas [data-ecran="progression"]'); await pd.click('#volets-profil [data-ecran="stats"]'); await pd.waitForSelector("#ecran-stats:not(.hidden)");
     ok(/Défi express/i.test(await pd.locator("#ecran-stats").innerText()) && /Record de paliers/i.test(await pd.locator("#ecran-stats").innerText()), "écran Stats : rubrique Défi (record, parties)");
 
     console.log("10. Lien de défi invalide");

@@ -33,6 +33,9 @@
 -- la lettre (pas les colonnes) pour que chaque téléphone anime le tirage et s'arrête au même moment.
 -- Retour arrière : supprimer les fonctions b_* et _bac_*, puis les tables bac_* (aucune autre table n'en dépend).
 -- Reproduit à l'identique par tests/serveur_test.js.
+-- Depuis sql/2026-12-21_personnage_joueurs.sql : bac_membres a une colonne « avatar » et b_etat la renvoie pour chaque membre.
+-- Le même fichier remplace aussi b_repondre et le classement de b_etat (temps de chaque joueur, pour départager les égalités).
+-- La version en vigueur de b_etat est dans ce second fichier : le réappliquer après celui-ci.
 
 begin;
 
@@ -320,6 +323,7 @@ end $$;
 -- ---------- Enregistrer sa copie (pendant le jeu, et une dernière fois pendant la collecte) ----------
 -- p_stop : le joueur dit STOP. Accepté seulement si toutes ses réponses commencent par la lettre ; il reste alors
 -- 3 secondes à tout le monde (fin_le avancée).
+-- Remplacée par sql/2026-12-21_personnage_joueurs.sql (« maj_le » ne change plus quand la copie renvoyée est la même).
 create or replace function public.b_repondre(p_code text, p_joueur text, p_numero int, p_reponses jsonb, p_stop boolean) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24); v_phase text; v_nb int; v_rep jsonb; v_stop boolean := false;
@@ -439,6 +443,7 @@ begin
 end $$;
 
 -- ---------- État du salon (appelé toutes les 1 à 2,5 secondes par chaque téléphone) ----------
+-- Remplacée par sql/2026-12-21_personnage_joueurs.sql (même fonction, plus « avatar » dans chaque membre et « temps » dans le classement).
 create or replace function public.b_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.bac_salons; m public.bac_manches; v_moi public.bac_membres; v_j text := left(coalesce(p_joueur, ''), 24);

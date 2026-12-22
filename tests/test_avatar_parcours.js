@@ -181,7 +181,7 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     ok((await p.locator("#prog-personnage svg").innerHTML()).includes("M58 29H98") && (await p.locator("#btn-profil .avatar-svg").innerHTML()).includes("M58 29H98") && (await stocke(p)).v.chapeau === "casquette", "la casquette est portée dans la progression et sur le profil");
     await p.screenshot({ path: path.join(CAPT, "avatar_5_niveau2.png") });
     // Progression de démo remise à zéro : le personnage reste, l'objet de niveau n'est plus porté (il reviendra avec le niveau).
-    await p.click('#nav-bas [data-ecran="stats"]'); await p.click("#btn-reinit");
+    await p.click('#nav-bas [data-ecran="progression"]'); await p.click('#volets-profil [data-ecran="stats"]'); await p.click("#btn-reinit");
     await p.click('#nav-bas [data-ecran="accueil"]'); await p.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(!(await p.locator("#btn-profil .avatar-svg").innerHTML()).includes("M58 29H98") && (await stocke(p)).v.chapeau === "casquette" && await p.locator("#btn-profil .av-point").count() === 0, "démo remise à zéro : personnage gardé, casquette retirée tant que le niveau 2 n'est pas regagné");
 

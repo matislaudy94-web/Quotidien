@@ -292,6 +292,7 @@
     { nom: "Défi express", ouvert: e => e.type === "defi" && e.donnees.action === "ouverture", joue: e => e.type === "defi" && e.donnees.action === "fin" },
     { nom: "Petit bac", ouvert: mini("bac", "ouverture"), joue: mini("bac", "manche_jouee", "solo_fin") },
     { nom: "Petits chevaux", ouvert: mini("chevaux", "ouverture"), joue: mini("chevaux", "partie_finie", "solo_fin") },
+    { nom: "Puissance 4", ouvert: mini("puissance", "ouverture"), joue: mini("puissance", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -426,6 +427,11 @@
       ["Petits chevaux : a rejoint le salon d'un ami", x => x.ev.some(mini("chevaux", "salon_rejoint"))],
       ["Petits chevaux : a fini une partie de salon", x => x.ev.some(mini("chevaux", "partie_finie"))],
       ["Petits chevaux : a fini une partie rapide (robots)", x => x.ev.some(mini("chevaux", "solo_fin"))],
+      ["Puissance 4 : a ouvert le jeu", x => x.ev.some(mini("puissance", "ouverture"))],
+      ["Puissance 4 : a fini une partie contre le robot", x => x.ev.some(mini("puissance", "solo_fin"))],
+      ["Puissance 4 : a créé un duel", x => x.ev.some(mini("puissance", "salon_cree"))],
+      ["Puissance 4 : a rejoint le duel d'un ami", x => x.ev.some(mini("puissance", "salon_rejoint"))],
+      ["Puissance 4 : a fini une partie contre un ami", x => x.ev.some(mini("puissance", "partie_finie"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

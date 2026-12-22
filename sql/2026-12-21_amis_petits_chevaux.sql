@@ -21,7 +21,8 @@
 -- Retour arrière : supprimer les fonctions c_*, _ch_*, _tchat_masquer, am_*, _amis_*, puis les tables chevaux_* et amis_*.
 -- Reproduit par tests/serveur_test.js (qui réutilise chevaux.js pour les règles).
 
--- am_pouls, _amis_cible et am_signaler lisent aussi les conversations : jouer ensuite sql/2026-12-22_conversations.sql.
+-- am_pouls, _amis_cible et am_signaler lisent aussi les conversations : jouer ensuite sql/2026-12-22_conversations.sql,
+-- puis sql/2026-12-22_puissance4.sql (qui remplace am_inviter et _amis_bloquer).
 
 begin;
 

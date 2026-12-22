@@ -26,6 +26,11 @@ window.QUOTIDIEN_CONFIG = {
   // Ouvert à tout le monde le 22/12/2026. "essai" (valeur d'avant l'ouverture) : la carte n'apparaît que sur les appareils qui ont ouvert une
   // fois l'adresse du jeu avec ?essai=1, ou reçu un lien de salon ou un lien d'ami.
   chevaux: "tous",
+  // Mini-jeu « Puissance 4 » (seul contre un robot à trois niveaux, ou duel contre un ami, avec ou sans chrono) : "tous",
+  // "essai", "demo" ou "aucun". Les duels vivent dans les fonctions p4_* : sql/2026-12-22_puissance4.sql doit être appliqué
+  // AVANT de publier. Contre le robot, rien ne passe par le serveur. Le lien d'un duel (?puissance=CODE) reste jouable par
+  // un visiteur qui ne participe pas au test.
+  puissance: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

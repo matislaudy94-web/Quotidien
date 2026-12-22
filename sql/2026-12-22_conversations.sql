@@ -12,7 +12,7 @@
 -- CONSERVATION : 2 000 messages écrits par conversation, sans limite de durée ; les cartes de parties restent toutes.
 --
 -- À jouer après sql/2026-12-21_amis_petits_chevaux.sql, dont am_pouls, _amis_cible et am_signaler lisent ces tables.
--- Peut être rejoué. Tables illisibles avec la clé publique : tout passe par les fonctions m_*.
+-- Peut être rejoué, puis rejouer sql/2026-12-22_puissance4.sql (qui remplace _conv_salon et _conv_bilan). Tables illisibles avec la clé publique : tout passe par les fonctions m_*.
 -- Retour arrière : remettre am_pouls, _amis_cible et am_signaler d'avant, supprimer m_* et _conv_*, puis les tables conv_*.
 -- Reproduit par tests/serveur_test.js ; vérifié par tests/test_conversations_sql.js.
 

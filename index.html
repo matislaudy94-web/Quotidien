@@ -697,9 +697,9 @@
   .btn-rouge:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
   /* « Quitter » se fait petit (retour du fondateur, 22/12/2026 : « le but, ce n'est pas que les gens quittent »). Il reste
      rouge, sans relief ; sa zone de toucher garde 44 px de haut (::after). « Oui » de la question et « Supprimer » ne changent pas. */
-  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
-  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
-  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
+  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
+  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
+  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
   #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
   .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
   .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
@@ -989,6 +989,36 @@
     line-height: 1.3; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); pointer-events: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ch-dit b { font-weight: 800; } .ch-dit.neuf { animation: ch-bulle .3s cubic-bezier(.2, 1.4, .4, 1); }
   @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit, .ch-podium .marche .bloc { animation: none !important; transition: none; } }
+  /* ---------- Puissance 4 ---------- */
+  .mode-badge.puissance { background: #b9a6f5; box-shadow: 0 2px 0 #7d68c9; }
+  .mini-jeu.violet { background: #b9a6f5; box-shadow: 0 5px 0 #7d68c9; animation-delay: .16s; }
+  .p4-niveaux { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .p4-niveaux button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border: 0; border-radius: var(--r-m); background: #fff; box-shadow: 0 4px 0 #d6cdf5, inset 0 0 0 2px #d6cdf5; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .p4-niveaux button:active { transform: translateY(3px); box-shadow: 0 1px 0 #d6cdf5, inset 0 0 0 2px #d6cdf5; }
+  .p4-niveaux .barres { flex: none; display: flex; align-items: flex-end; gap: 3px; } .p4-niveaux .barres i { width: 6px; height: 10px; border-radius: 3px; background: #ddd5f5; } .p4-niveaux .barres i:nth-child(2) { height: 17px; } .p4-niveaux .barres i:nth-child(3) { height: 24px; } .p4-niveaux .barres i.on { background: #7d68c9; }
+  .p4-niveaux .txt { flex: 1; min-width: 0; } .p4-niveaux b { display: block; font-family: var(--title); font-size: 16.5px; line-height: 1.2; } .p4-niveaux small { display: block; font-size: 12.5px; font-weight: 700; line-height: 1.3; color: var(--ink-soft); } .p4-niveaux .bilan { flex: none; max-width: 84px; text-align: right; }
+  .p4-plateau { background: #3f6fd8; border-radius: var(--r-l); padding: 8px; box-shadow: 0 6px 0 #27499a; margin-top: 4px; }
+  .p4-grille { position: relative; aspect-ratio: 7 / 6; border-radius: var(--r-m); overflow: hidden; background: #16224f; }
+  .p4-jeton { position: absolute; width: calc(100% / 7); height: calc(100% / 6); }
+  /* Deux signes en plus de la couleur : un rond plein pour le jaune, un anneau pour le rouge. */
+  .p4-jeton::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; background: radial-gradient(circle, #e0a800 0 26%, var(--c0) 28%); }
+  .p4-jeton.c1::before { background: radial-gradient(circle, #ff6b6b 0 26%, #b52f3d 28% 38%, #ff6b6b 40%); }
+  .p4-jeton.tombe { animation: p4-chute .4s cubic-bezier(.5, 0, .9, .6) both; }
+  @keyframes p4-chute { from { transform: translateY(calc(var(--chute) * -100%)); } }
+  .p4-jeton.dernier::after { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 3px solid #fff; }
+  .finie .p4-jeton:not(.gagne) { opacity: .45; }
+  .p4-jeton.gagne::after { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 4px solid #fff; animation: p4-gagne .7s ease-in-out .5s 4 alternate; }
+  @keyframes p4-gagne { to { border-width: 8px; } }
+  .p4-facade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle closest-side, transparent 0 82%, #2d57b5 84% 90%, #3f6fd8 92%) 0 0 / calc(100% / 7) calc(100% / 6); }
+  .p4-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+  .p4-cols button { border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; } .p4-cols button:disabled { cursor: default; }
+  .p4-cols button:active:not(:disabled) { background: rgba(255,255,255,.18); } .p4-cols button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 10px; }
+  @media (hover: hover) { .p4-cols button:hover:not(:disabled) { background: rgba(255,255,255,.14); } }
+  .p4-msg { margin: 14px 0 0; min-height: 42px; text-align: center; color: #fff; font-weight: 800; font-size: 15.5px; line-height: 1.35; }
+  .p4-horloge { margin-left: auto; flex: none; font-family: var(--title); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; } .p4-horloge.urgent { color: #ffb3ab; } .ch-joueur.actif .p4-horloge.urgent { color: #8f1220; }
+  .p4-resultat { margin-top: 18px; text-align: center; } .p4-resultat h2 { outline: none; margin-bottom: 2px; } .p4-resultat p { margin: 0; font-weight: 700; color: var(--ink-soft); }
+  @media (max-width: 350px) { .p4-horloge { font-size: 16px; } .p4-niveaux button { gap: 9px; padding: 8px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .p4-jeton, .p4-jeton::after { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -1021,6 +1051,7 @@
         <div class="mini-jeu bleu hidden" id="carte-entr"></div>
         <div class="mini-jeu menthe hidden" id="carte-chevaux"></div>
         <div class="mini-jeu corail hidden" id="carte-bac"></div>
+        <div class="mini-jeu violet hidden" id="carte-puissance"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
@@ -1041,6 +1072,7 @@
   <section id="ecran-defi-jeu" class="ecran hidden" aria-label="Défi express, partie en cours"></section>
   <section id="ecran-bac" class="ecran hidden" aria-label="Petit bac"></section>
   <section id="ecran-chevaux" class="ecran hidden" aria-label="Petits chevaux"></section>
+  <section id="ecran-puissance" class="ecran hidden" aria-label="Puissance 4"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -1186,7 +1218,7 @@
 <dialog id="dlg-son" aria-labelledby="son-titre"><div class="dlg">
   <h2 id="son-titre">Son</h2>
   <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="musique"><span class="ico" aria-hidden="true">🎵</span><span class="txt"><b>Musique d'ambiance</b><small>Calme dans les menus, plus rapide pendant le Défi express.</small></span><span class="bascule" aria-hidden="true"></span></button>
-  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé et chevaux.</small></span><span class="bascule" aria-hidden="true"></span></button>
+  <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé, chevaux et jetons.</small></span><span class="bascule" aria-hidden="true"></span></button>
   <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -1210,6 +1242,7 @@
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Conversations :</strong> tes messages, tes invitations à jouer et les résultats de ces parties sont visibles par les joueurs de la conversation et gardés sans limite de durée (les 2 000 derniers messages de chaque conversation). Dans un groupe, des joueurs qui ne sont pas tes amis voient ton pseudo et ton personnage, mais pas si tu es en ligne. Les insultes sont remplacées par des étoiles. Les messages ne sont pas chiffrés de bout en bout : le responsable du jeu peut techniquement y accéder. N'écris rien de personnel. « Effacer la conversation » la vide chez toi seulement ; quitter un groupe n'efface pas ce que tu y as écrit.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
+  <p><strong>Duels de puissance 4 :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -1233,6 +1266,7 @@
 <script src="bac_banque.js"></script>
 <script src="bac.js"></script>
 <script src="chevaux.js"></script>
+<script src="puissance4.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -1274,12 +1308,13 @@
   const bacParam = (params.get("bac") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const defiParam = (params.get("groupe") || params.get("defi") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const chevauxParam = (params.get("chevaux") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const puissanceParam = (params.get("puissance") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
-  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux ou un lien d'ami (les invités du testeur).
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4 ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") store.del("quotidien_essai");
-  else if (params.get("essai") != null || chevauxParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || amiParam) store.set("quotidien_essai", 1);
   const interrupteur = (v) => (v || "tous") === "tous" || (v === "demo" && DEMO) || (v === "essai" && !!store.get("quotidien_essai"));
   const visiteId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   // Identifiant d'appareil : aléatoire, propre à ce navigateur, sans lien avec la personne.
@@ -1398,6 +1433,15 @@
       if (chevauxParam) ouvrirSalonCh(chevauxParam); else ouvrirAmis(amiParam);
       return;
     }
+    // Lien d'un duel de puissance 4 : même règle, le visiteur ne voit que ce jeu et ses amis.
+    if (puissanceParam && window.QuotidienPuissance && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurP4 = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Puissance 4 et amis : ton pseudo, ta présence et tes parties sont visibles par ton adversaire et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirDuelP4(puissanceParam);
+      return;
+    }
     if (defiParam && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true;
       $("chargement").classList.add("hidden");
@@ -1421,13 +1465,13 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
     // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même),
-    // comme le lien d'un salon de petits chevaux et le lien d'ami.
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 et le lien d'ami.
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -1475,7 +1519,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -1561,13 +1605,14 @@
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
     if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
     if (nom !== "chevaux" && typeof arreterChevaux === "function") arreterChevaux();
+    if (nom !== "puissance" && typeof arreterP4 === "function") arreterP4();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -1600,13 +1645,13 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
     const grilleEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     const racine = ["accueil", "amis", "progression", "stats"].includes(nom);
-    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, [data-ecran])`);
+    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, [data-ecran])`);
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
@@ -1621,7 +1666,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -1643,10 +1688,11 @@
   }
   function parentDe(nom) {
     if (nom === "conv") return "amis";
+    if (visiteurP4) return "puissance";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1664,6 +1710,9 @@
     if (ecranCourant === "bac" && visiteurBac) { synchroHistorique("bac"); return; }
     if (ecranCourant === "chevaux" && (salonCh || partieCh)) { ouvrirChevaux(); return; } // d'un salon ou d'une partie : retour à l'accueil des petits chevaux
     if (ecranCourant === "chevaux" && visiteurChevaux) { synchroHistorique("chevaux"); return; }
+    if (ecranCourant === "puissance" && duelP4) { quitterDuelP4(); return; } // salle d'attente ou partie finie : retour à la conversation, sinon à l'accueil du jeu
+    if (ecranCourant === "puissance" && partieP4) { ouvrirPuissance(); return; }
+    if (ecranCourant === "puissance" && visiteurP4) { synchroHistorique("puissance"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -1693,6 +1742,10 @@
       if (partieCh.mode === "solo") return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirChevaux() : sortirDuJeu() };
       if (partieCh.moi != null) return { texte: "Un robot jouera à ta place. Tu peux revenir tant que la partie n'est pas finie.", quitter: quitterPartieCh };
     }
+    if (ecranCourant === "puissance" && partieP4 && partieP4.mode === "solo" && partieP4.gagnant == null)
+      return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPuissance() : sortirDuJeu() };
+    if (ecranCourant === "puissance" && duelP4EnCours() && partieP4.ouvert)
+      return { texte: partieP4.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelP4 };
     return null;
   }
   let suiteConfirmation = null;
@@ -1755,6 +1808,8 @@
     if (x) l.push({ id: "expression", ico: "💬", nom: "Expression mystère", detail: `expression ${x.rang}/${x.total}`, reprendre: () => reprendreMini("expression"), supprimer: () => oublierMini("expression") });
     if (i) l.push({ id: "intrus", ico: "🔎", nom: "Le mot intrus", detail: `question ${i.rang}/${i.total}`, reprendre: () => reprendreMini("intrus"), supprimer: () => oublierMini("intrus") });
     if (c) l.push({ id: "chevaux", ico: "🐴", nom: "Petits chevaux", detail: `contre ${pluriel(c.sieges.length - 1, "robot")}`, reprendre: () => { ouvrirChevaux(false); lancerSoloCh(true); }, supprimer: () => CHX.garderSolo(profilDefi(), null) });
+    const q = puissanceActif() ? P4.memoire(profilDefi()).solo : null;
+    if (q) l.push({ id: "puissance", ico: "🔴", nom: "Puissance 4", detail: `robot, niveau ${nomNiveauP4(q.niveau).toLowerCase()}`, reprendre: () => { ouvrirPuissance(false); lancerSoloP4(null); }, supprimer: () => P4.garderSolo(profilDefi(), null) });
     return l;
   }
   function htmlPartiesEnCours(l) {
@@ -1775,6 +1830,7 @@
   let partieDefi = null, minuterieDefi = null, defiOuvertTrace = false;
   let chevauxDepuisAmis = false;     // même règle pour les petits chevaux : un salon appartient à l'onglet « Amis », une partie rapide à l'accueil
   let bacDepuisAmis = true;          // le petit bac se joue à plusieurs (onglet « Amis »), sauf ouvert par sa tuile de l'accueil : le retour y ramène
+  let p4DepuisAmis = false;          // et pour le puissance 4 : un duel à « Amis », le robot à l'accueil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -2971,9 +3027,9 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡" };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: "🔴" };
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -2993,7 +3049,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -3034,7 +3090,7 @@
     const zl = $("amis-zone"), actif = document.activeElement, saisie = !!(zl && actif && actif.tagName === "INPUT" && zl.contains(actif));
     const sig = sigAmis();
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
-    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
+    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
   const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null, amis.nonLus === null, amis.conversations]);
@@ -3045,10 +3101,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null)
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -3056,7 +3112,7 @@
     if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
     el.dataset.id = cle;
     if (inv) {
-      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> t'invite ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${inv.jeu === "puissance" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
         <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
       el.classList.remove("hidden");
       $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
@@ -3085,8 +3141,9 @@
     return entrerPartie(inv.jeu, inv.code);
   }
   // Entrer dans le salon d'une invitation, reçue en bandeau ou posée dans une conversation.
-  async function entrerPartie(jeu, code) {
+  async function entrerPartie(jeu, code, conv) {
     const inv = { jeu, code };
+    if (jeu === "puissance") return rejoindreDuelP4(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
     const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
@@ -3122,7 +3179,7 @@
     const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
     zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
       b.disabled = true;
-      if (!code) return defierAmis([Number(b.dataset.inviter)], "chevaux");
+      if (!code) { if (jeu === "puissance") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
       const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
       b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
     }));
@@ -3137,19 +3194,22 @@
   // Partie entre amis en un geste : crée un salon du jeu choisi, y invite les amis et ouvre la salle d'attente. Un ami
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
-    !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" }].filter(Boolean);
+    !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
+    puissanceActif() && { id: "puissance", lib: "🔴 Puissance 4" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
-  async function defierAmis(liens, jeu, conv) {
+  // duree : secondes par joueur au puissance 4 (0 : sans chrono) ; demandée d'abord si elle manque.
+  async function defierAmis(liens, jeu, conv, duree) {
     if (!amis.profil) return ouvrirAmis();
+    if (jeu === "puissance" && duree === undefined) return choisirTempsP4(d => defierAmis(liens, jeu, conv, d));
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer" }[jeu], { p_joueur: joueurDefi(), p_pseudo: ps, p_nom: "" });
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "puissance" ? { p_duree: duree } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else journalDefi("groupe_cree", {});
-      if (conv) await poserPartie(conv, jeu, r.code); else await inviterAmis(liens, jeu, r.code);
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else journalDefi("groupe_cree", {});
+      if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -3209,7 +3269,8 @@
     const liste = amis.liste || [], ok = liste.filter(a => !a.attente), attente = liste.filter(a => a.attente), enLigne = ok.filter(a => a.en_ligne), jeux = jeuxAmis();
     if (amis.choix !== null && amis.choix !== "tous" && !ok.some(a => a.lien === amis.choix)) amis.choix = null;
     if (amis.choix === "tous" && enLigne.length < 2) amis.choix = null;
-    const choixJeu = (titre) => `<div class="amis-choix"><p class="small">${titre}</p><div class="rang-jeux">${jeux.map(x => `<button class="btn primary" data-jeu="${x.id}">${x.lib}</button>`).join("")}</div>
+    const aPlus = jeux.filter(x => x.id !== "puissance");   // le puissance 4 se joue à deux : pas proposé pour « tous les amis en ligne »
+    const choixJeu = (titre, l) => `<div class="amis-choix"><p class="small">${titre}</p><div class="rang-jeux">${(l || jeux).map(x => `<button class="btn primary" data-jeu="${x.id}">${x.lib}</button>`).join("")}</div>
       <button class="lien-texte" data-annuler>Annuler</button></div>`;
     // « Ajouter un ami » est ouvert tant qu'on n'a pas d'ami, replié ensuite ; un choix du joueur l'emporte.
     const ajoutOuvert = amis.ajoutOuvert === null ? !ok.length : amis.ajoutOuvert;
@@ -3223,7 +3284,7 @@
           <span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : `hors ligne · vu ${depuisQuand(a.vu_le)}`}</small></span>
           ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}${convActif() ? `<button type="button" class="btn-ecrire" data-ecrire="${a.lien}" aria-label="Écrire à ${esc(a.pseudo)}">💬</button>` : ""}${btnOptions({ lien: a.lien, ami: true }, a.pseudo)}
           ${amis.choix === a.lien ? choixJeu(a.en_ligne ? `À quoi jouer avec ${esc(a.pseudo)} ?` : `${esc(a.pseudo)} est hors ligne : choisis le jeu, puis envoie-lui l'invitation par message.`) : ""}</li>`).join("")}</ul>
-          ${enLigne.length > 1 && jeux.length ? `<div class="actions" style="margin-top:12px"><button class="btn primary btn-large" id="amis-tous">Partie avec les ${enLigne.length} amis en ligne</button></div>${amis.choix === "tous" ? choixJeu(`À quoi jouer à ${enLigne.length + 1} ?`) : ""}` : ""}
+          ${enLigne.length > 1 && aPlus.length ? `<div class="actions" style="margin-top:12px"><button class="btn primary btn-large" id="amis-tous">Partie avec les ${enLigne.length} amis en ligne</button></div>${amis.choix === "tous" ? choixJeu(`À quoi jouer à ${enLigne.length + 1} ?`, aPlus) : ""}` : ""}
           <p class="small" style="margin:10px 0 0">« Jouer » crée un salon et invite ton ami : il reçoit l'invitation où qu'il soit dans Quotidien. Hors ligne ? « Inviter » prépare le salon et le message à lui envoyer.</p>`
           : !amis.liste ? `<p class="small" style="margin:0">Chargement…</p>`
           : `<p class="small" style="margin:0">Envoie ton lien d'ami ci-dessous. Ton ami l'ouvre, tu acceptes sa demande, et vous voilà amis : vous voyez qui est en ligne et vous lancez une partie en un geste.</p>`}
@@ -3242,14 +3303,14 @@
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
-    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = true; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = jeux[0].id !== "puissance"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
       b.disabled = true; try { await API.rpc("am_retirer", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.retirer) }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-debloquer]", async (b) => { b.disabled = true; try { await API.rpc("am_debloquer", { p_joueur: joueurDefi(), p_id: Number(b.dataset.debloquer) }); toastNav("Joueur débloqué."); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     brancherOptions(el); brancherListeConv(el);
-    const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (jeux.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), jeux[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreListeAmis(); });
+    const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (aPlus.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), aPlus[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreListeAmis(); });
     $("amis-partager").addEventListener("click", async () => {
       const texte = `👋 ${amis.profil.pseudo} t'invite à devenir amis sur Quotidien : on se voit en ligne et on lance une partie en un geste.\n${lienAmi(amis.profil.code)}`;
       try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
@@ -3297,7 +3358,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux que tu as créés et ne peut plus y entrer.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux que tu as créés et ne peut plus y entrer. Vos duels de puissance 4 se ferment.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -3328,6 +3389,322 @@
   }
   const htmlSignalerCh = () => `<div class="actions" style="margin-top:10px"><button type="button" class="lien-discret" id="ch-signaler">Signaler ou bloquer un joueur</button></div>`;
 
+  // ---------- Mini-jeu « Puissance 4 » ----------
+  // Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur (puissance4.js), rien n'est envoyé.
+  // Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur tient la partie et vérifie chaque coup
+  // (fonctions p4_*, voir README) : on peut fermer Quotidien et reprendre plus tard. Temps choisi à la création : sans
+  // chrono, ou quelques minutes par joueur. Aucune XP, seulement des traces « minijeu ».
+  const P4 = window.QuotidienPuissance;
+  // duelP4 : { code, conv (conversation d'où vient le duel), vientDeCreer } ; partieP4 : la partie affichée, solo ou duel.
+  let visiteurP4 = false, p4OuvertTrace = false, duelP4 = null, etatDuelP4 = null, sondeP4 = null, vueP4 = null, partieP4 = null, ticP4 = null, robotP4 = null;
+  const puissanceActif = () => !!P4 && (interrupteur(CFG.puissance) || visiteurP4);
+  const journalP4 = (action, donnees) => journalMini("puissance", action, donnees);
+  const lienDuelP4 = (code) => location.origin + location.pathname + "?puissance=" + code;
+  const RAISONS_P4 = { refuse: "Tu ne peux pas rejoindre ce duel.", complet: "Ce duel a déjà ses deux joueurs.", ferme: "Ce duel est fermé.", pseudo_pris: "Ton adversaire a déjà ce pseudo : choisis-en un autre.",
+    inconnu: "Code de duel introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de duels créés aujourd'hui sur cet appareil." };
+  const mentionVisiteurP4 = () => visiteurP4 ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au puissance 4.</p>` : "";
+  const TEMPS_P4 = [[0, "Sans chrono"], [60, "1 min"], [180, "3 min"], [300, "5 min"], [600, "10 min"]];
+  const libTempsP4 = (d) => d ? `${d / 60} min par joueur` : "sans chrono";
+  const nomNiveauP4 = (id) => (P4.NIVEAUX.find(x => x.id === id) || {}).nom || "";
+  const duelP4EnCours = () => !!(partieP4 && partieP4.mode === "duel" && P4.lire(partieP4.coups).gagnant === null && partieP4.gagnant == null);
+  const duelP4Minute = () => duelP4EnCours() && !!partieP4.duree;   // une partie au chrono ne se met pas en pause
+  function arreterP4() { clearTimeout(sondeP4); sondeP4 = null; clearInterval(ticP4); ticP4 = null; duelP4 = null; etatDuelP4 = null; vueP4 = null; partieP4 = null; }
+
+  // depuisAmis : même règle que pour les petits chevaux (onglet allumé).
+  function ouvrirPuissance(depuisAmis) {
+    if (typeof depuisAmis === "boolean") p4DepuisAmis = depuisAmis;
+    quitterJeuPrincipal(); arreterP4();
+    if (!p4OuvertTrace) { p4OuvertTrace = true; journalP4("ouverture", {}); }
+    afficherEcran("puissance"); rendreP4Accueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
+  }
+  const bilanP4 = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}${b.nuls ? ` · ${b.nuls} nulle${b.nuls > 1 ? "s" : ""}` : ""}` : "pas encore joué";
+
+  function rendreP4Accueil() {
+    const ec = P4.memoire(profilDefi()), el = $("ecran-puissance"), desc = { facile: "Il joue vite et rate des coups.", intermediaire: "Il pare tes menaces, et attaque.", expert: "Il calcule loin. Bon courage." };
+    barreBac(false);
+    el.innerHTML = `${mentionVisiteurP4()}
+      <span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">Aligne quatre jetons</h2>
+      <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>
+      <div class="panel"><h2>Seul, contre le robot</h2>
+        ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="p4-reprendre">Reprendre ma partie · ${nomNiveauP4(ec.solo.niveau)}</button></div>` : ""}
+        <div class="p4-niveaux">${P4.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanP4(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
+      <div class="panel"><h2>Avec un ami</h2>
+        <p class="small" style="margin:0">Un contre un, chacun sur son téléphone. Sans chrono, vous jouez quand vous voulez ; sinon, choisis de 1 à 10 minutes par joueur.</p>
+        <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="p4-creer">Créer un duel</button><button class="btn" id="p4-rejoindre">J'ai un code</button></div></div></div>
+      <div id="p4-form"></div>
+      ${amisActif() ? `<div class="panel" id="p4-amis" data-jeu="puissance" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel"><h2>Mes duels</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-duel="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}`;
+    const rep = $("p4-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloP4(null));
+    el.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloP4(b.dataset.niveau)));
+    $("p4-creer").addEventListener("click", () => amis.profil ? choisirTempsP4(d => defierAmis([], "puissance", null, d)) : formulaireP4("creer"));
+    $("p4-rejoindre").addEventListener("click", () => formulaireP4("rejoindre"));
+    el.querySelectorAll("[data-duel]").forEach(b => b.addEventListener("click", () => ouvrirDuelP4(b.dataset.duel)));
+    const za = $("p4-amis"); if (za) brancherAmisEnLigne(za);
+    brancherNav(el);
+  }
+
+  // Le temps d'un duel, choisi d'un geste avant de le créer. « suite » reçoit les secondes par joueur (0 : sans chrono).
+  function choisirTempsP4(suite) {
+    vueJoueur("Combien de temps ?", `<p>Au chrono, chaque joueur a ce temps pour toute la partie : à zéro, il perd. Il ne démarre qu'après le premier coup de chacun.</p>`,
+      TEMPS_P4.map(([d, lib], i) => [d ? `⏱ ${lib} par joueur` : "Sans chrono · chacun joue quand il veut", async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await suite(d); fermerJoueur(); }, i ? "" : "primary"])
+        .concat([["Annuler", () => { fermerJoueur(); if (amis.choix !== null) { amis.choix = null; majVuesAmis(); } }]]));
+  }
+
+  const champPseudoP4 = () => `<label class="small" for="p4-champ-pseudo">Ton pseudo (visible par ton adversaire)</label>
+    <input class="champ" id="p4-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>`;
+  function formulaireP4(type) {
+    const zone = $("p4-form"), creer = type === "creer"; let duree = 0;
+    zone.innerHTML = `<div class="panel"><h2>${creer ? "Créer un duel" : "Rejoindre un duel"}</h2><form id="p4-form-duel">
+        ${creer ? `<p class="small" style="margin:0">Temps par joueur</p><div class="bac-themes" id="p4-temps">${TEMPS_P4.map(([d, lib]) => `<button type="button" data-v="${d}" class="${d ? "" : "on"}" aria-pressed="${!d}">${lib}</button>`).join("")}</div>`
+          : `<label class="small" for="p4-champ-code">Code du duel (6 caractères)</label><input class="champ" id="p4-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        ${champPseudoP4()}
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${creer ? "Créer le duel" : "Rejoindre"}</button></div><p class="small" id="p4-err" role="alert" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    zone.querySelectorAll("#p4-temps button").forEach(b => b.addEventListener("click", () => { duree = Number(b.dataset.v); zone.querySelectorAll("#p4-temps button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    $("p4-form-duel").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const pseudo = pseudoPropre($("p4-champ-pseudo").value); if (!pseudo) { $("p4-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo); const bt = ev.target.querySelector("[type=submit]"), lib = bt.textContent; bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        const code = creer ? "" : $("p4-champ-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = creer ? await API.rpc("p4_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_duree: duree }) : await API.rpc("p4_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_P4[r && r.raison] || (creer ? "Création impossible." : "Impossible de rejoindre ce duel."));
+        if (creer) journalP4("salon_cree", { temps: duree }); else if (!r.deja) journalP4("salon_rejoint", {});
+        assurerProfilAmis(pseudo); ouvrirDuelP4(creer ? r.code : code, creer);
+      } catch (e) { $("p4-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = lib; }
+    });
+  }
+
+  // ---------- Duel : salle d'attente et mises à jour ----------
+  // Invitation acceptée, en bandeau ou dans une conversation : on entre avec le pseudo du profil, sans formulaire.
+  async function rejoindreDuelP4(code, conv) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("p4_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalP4("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    return ouvrirDuelP4(code, false, conv);
+  }
+  async function ouvrirDuelP4(code, vientDeCreer, conv) {
+    p4DepuisAmis = true; quitterJeuPrincipal(); arreterP4();
+    const D = duelP4 = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, conv: conv || null };
+    afficherEcran("puissance"); barreBac(false);
+    $("ecran-puissance").innerHTML = `<span class="mode-badge puissance">Puissance 4</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement du duel…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirDuelP4(); if (duelP4 === D) planifierSondeP4();
+  }
+  // De retour d'un duel : la conversation d'où il vient, sinon l'accueil du puissance 4.
+  const quitterDuelP4 = () => { const c = duelP4 && duelP4.conv; if (c && convActif()) ouvrirConv(c); else ouvrirPuissance(); };
+  function planifierSondeP4() {
+    clearTimeout(sondeP4); if (!duelP4) return; const D = duelP4;
+    sondeP4 = setTimeout(async () => { if (ecranCourant === "puissance" && !document.hidden) await rafraichirDuelP4(); if (duelP4 === D) planifierSondeP4(); }, duelP4EnCours() ? 1100 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && duelP4 && ecranCourant === "puissance") rafraichirDuelP4(); });
+  async function rafraichirDuelP4() {
+    const D = duelP4; if (!D || D.charge) return; D.charge = true; let g;
+    try { g = await API.rpc("p4_etat", { p_code: D.code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (duelP4 !== D) return;
+      if (!etatDuelP4) { $("ecran-puissance").innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="p4-reessayer">Réessayer</button></div></div>`; $("p4-reessayer").addEventListener("click", () => ouvrirDuelP4(D.code, D.vientDeCreer, D.conv)); }
+      return;
+    } finally { D.charge = false; }
+    if (duelP4 === D && ecranCourant === "puissance") recevoirDuelP4(g);
+  }
+  // sur : réponse à un coup ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
+  function recevoirDuelP4(g, sur) {
+    const el = $("ecran-puissance");
+    if (!g || !g.existe) {
+      P4.oublierSalon(profilDefi(), duelP4.code); arreterP4(); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Duel introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="p4-retour">Retour au puissance 4</button></div></div>`;
+      $("p4-retour").addEventListener("click", () => ouvrirPuissance()); return;
+    }
+    const p = g.partie;
+    if (!p) {   // salle d'attente, ou duel dont on n'est pas joueur
+      etatDuelP4 = g; if (g.membre) { P4.memoriserSalon(profilDefi(), { code: g.code, titre: "Duel en attente" }); publierAvatarSiBesoin(g); }
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres, g.membre, g.ouvert]);
+      if (sig !== vueP4 && !saisie) { vueP4 = sig; rendreAttenteP4(g); }
+      return;
+    }
+    const P = partieP4, meme = P && P.mode === "duel" && P.numero === p.numero;
+    // Réponse partie avant mon dernier coup, ou coup encore en route : on garde ce qui est à l'écran.
+    if (!sur && P && P.mode === "duel" && (P.envoi || p.numero < P.numero || (meme && p.coups.length < P.coups.length))) return;
+    etatDuelP4 = g; vueP4 = null; publierAvatarSiBesoin(g);
+    const moi = g.membres.find(m => m.moi), autre = g.membres.find(m => !m.moi) || { pseudo: "Ton ami" };
+    const suivi = { numero: p.numero, moi: p.mon_camp, coups: p.coups, gagnant: p.gagnant, fin: p.fin, duree: g.duree, restes: p.restes, tourne: p.tourne, recu: performance.now(), ouvert: g.ouvert };
+    if (!meme) {
+      P4.memoriserSalon(profilDefi(), { code: g.code, titre: "Contre " + autre.pseudo });
+      partieP4 = Object.assign({ mode: "duel", affiche: "", envoi: false, direct: p.gagnant == null, siege: moi.hote ? 0 : 1 }, suivi);
+      monterPlateauP4(); if (P && P.mode === "duel") { effetCh("tour"); }
+      return;
+    }
+    const neuf = p.coups.length > P.affiche.length; Object.assign(P, suivi); poserJetonsP4(true);
+    if (neuf && p.gagnant == null) effetCh("jeton", P4.lire(P.coups).camp === P.moi ? 25 : 0);
+    rendreP4();
+  }
+
+  function rendreAttenteP4(g) {
+    const el = $("ecran-puissance"), hote = g.membres.find(m => m.hote) || g.membres[0], on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="p4-retour">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button></div>`;
+    if (!g.membre) {
+      const plein = g.membres.length >= 2;
+      el.innerHTML = `${mentionVisiteurP4()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
+        <p class="sous-ecran">Le premier qui aligne quatre jetons gagne · ${libTempsP4(g.duree)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
+        ${!g.ouvert || plein ? `<div class="panel"><p style="margin:0">${RAISONS_P4[g.ouvert ? "complet" : "ferme"]}</p></div>` : `<div class="panel"><h2>Relever le défi</h2><form id="p4-form-rejoindre">${champPseudoP4()}
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="p4-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
+      const f = $("p4-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("p4-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("p4_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("p4-err").textContent = RAISONS_P4[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalP4("salon_rejoint", {}); assurerProfilAmis(pseudo); vueP4 = null; if (document.activeElement) document.activeElement.blur(); rafraichirDuelP4();
+        } catch (e) { $("p4-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("p4-retour", quitterDuelP4); return;
+    }
+    el.innerHTML = `${mentionVisiteurP4()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
+      <p class="sous-ecran">Code <strong id="p4-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelP4.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
+        <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>
+        <details ${duelP4.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelP4(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="p4-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="p4-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
+      ${amisActif() && !duelP4.conv ? `<div class="panel" id="p4-amis" data-jeu="puissance" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
+    const partager = async () => {
+      const texte = `🔴🟡 PUISSANCE 4 — ${(g.membres.find(m => m.moi) || hote).pseudo} te défie (${libTempsP4(g.duree)}).\nCode : ${g.code}\n${lienDuelP4(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("p4-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("p4-partager", partager); brancherAPrevenir(partager); on("p4-retour", quitterDuelP4);
+    const za = $("p4-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+
+  // ---------- Seul, contre le robot ----------
+  // niveau null : reprendre la partie gardée sur l'appareil. On commence une partie sur deux.
+  function lancerSoloP4(niveau) {
+    arreterP4(); debloquerSonCh();
+    const ec = P4.memoire(profilDefi()), solo = niveau ? { coups: "", niveau, moi: ec.bilans[niveau].parties % 2 } : ec.solo; if (!solo) return rendreP4Accueil();
+    if (niveau) journalP4("solo_debut", { niveau });
+    partieP4 = { mode: "solo", coups: solo.coups, niveau: solo.niveau, moi: solo.moi, affiche: "", reflechit: false, siege: 0, direct: true, gagnant: null, fin: null };
+    P4.garderSolo(profilDefi(), { coups: solo.coups, niveau: solo.niveau, moi: solo.moi });
+    monterPlateauP4(); tourRobotP4();
+  }
+  // Le robot réfléchit dans une tâche de fond (Worker) pour ne pas figer l'écran ; sans Worker, il réfléchit ici.
+  function demanderRobotP4(coups, niveau) {
+    return new Promise((ok) => {
+      const ici = () => setTimeout(() => ok(P4.choisir(coups, niveau)), 30);
+      try {
+        if (!robotP4) { const w = new Worker("puissance4.js"); robotP4 = { w, n: 0, attente: {} };
+          w.onmessage = (ev) => { const f = robotP4.attente[ev.data.id]; delete robotP4.attente[ev.data.id]; if (f) f.ok(ev.data.c); };
+          w.onerror = () => { const l = Object.values(robotP4.attente); robotP4.attente = {}; robotP4.casse = true; l.forEach(f => f.ici()); }; }
+        if (robotP4.casse) return ici();
+        const id = ++robotP4.n; robotP4.attente[id] = { ok, ici }; robotP4.w.postMessage({ id, coups, niveau });
+      } catch (e) { robotP4 = { casse: true }; ici(); }
+    });
+  }
+  async function tourRobotP4() {
+    const P = partieP4, e = P4.lire(P.coups); if (P.mode !== "solo" || e.gagnant !== null || e.camp === P.moi) return;
+    P.reflechit = true; rendreP4(); const coups = P.coups, t0 = Date.now(), c = await demanderRobotP4(coups, P.niveau);
+    await pauseCh(Math.max(0, 750 - (Date.now() - t0)));   // un coup trop rapide serait difficile à suivre
+    if (partieP4 !== P || P.coups !== coups || c == null) return;
+    P.reflechit = false; jouerSoloP4(c);
+  }
+  function jouerSoloP4(c) {
+    const P = partieP4; P.coups += c; const e = P4.lire(P.coups); poserJetonsP4(true);
+    if (e.gagnant === null) { P4.garderSolo(profilDefi(), { coups: P.coups, niveau: P.niveau, moi: P.moi }); effetCh("jeton"); }
+    else { P.gagnant = e.gagnant === "nul" ? 2 : e.gagnant; const r = P.gagnant === 2 ? "nul" : P.gagnant === P.moi ? "gagne" : "perdu"; P4.enregistrerPartie(profilDefi(), P.niveau, r); journalP4("solo_fin", { niveau: P.niveau, gagne: r === "gagne", nul: r === "nul", coups: e.n }); }
+    rendreP4(); if (e.gagnant === null) tourRobotP4();
+  }
+
+  // ---------- Plateau ----------
+  // Couleur d'un camp : 0 jaune, 1 rouge. Seul, je suis toujours jaune ; en duel, celui qui a créé le duel, partie après partie.
+  const couleurP4 = (camp) => camp === partieP4.moi ? partieP4.siege : 1 - partieP4.siege;
+  const autreP4 = () => partieP4.mode === "solo" ? { pseudo: "Le robot", robot: true, en_ligne: true } : etatDuelP4.membres.find(m => !m.moi) || { pseudo: "Ton ami" };
+  function monterPlateauP4() {
+    const P = partieP4, el = $("ecran-puissance"); barreBac(true); P.affiche = ""; P.clos = false;
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge puissance">${P.mode === "solo" ? `Robot · ${nomNiveauP4(P.niveau)}` : `Duel · partie ${P.numero}`}</span><span class="ch-entete-actions"><button class="btn-rouge" id="p4-quitter">Quitter</button></span></div>
+      <div class="ch-joueurs" id="p4-joueurs"></div>
+      <div class="p4-plateau" id="p4-plateau"><div class="p4-grille"><div id="p4-jetons"></div><div class="p4-facade"></div><div class="p4-cols">${Array.from({ length: P4.COLS }, (_, c) => `<button type="button" data-col="${c}"></button>`).join("")}</div></div></div>
+      <p class="p4-msg" id="p4-msg" role="status" aria-live="polite"></p><div id="p4-fin"></div><div class="actions" id="p4-bas"></div>`;
+    $("p4-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieP4.mode === "duel" ? quitterDuelP4 : () => ouvrirPuissance()));
+    el.querySelectorAll("[data-col]").forEach(b => b.addEventListener("click", () => toucherColonneP4(Number(b.dataset.col))));
+    clearInterval(ticP4); ticP4 = P.duree ? setInterval(horlogesP4, 200) : null;
+    poserJetonsP4(false); rendreP4(); window.scrollTo(0, 0);
+  }
+  // Ajoute les jetons qui manquent à l'écran ; si la partie affichée n'est pas le début de la vraie, on repart de zéro.
+  function poserJetonsP4(anime) {
+    const P = partieP4, z = $("p4-jetons"), e = P4.lire(P.coups); if (!z || !e) return;
+    if (!P.coups.startsWith(P.affiche)) { P.affiche = ""; z.innerHTML = ""; }
+    const h = Array(P4.COLS).fill(0); for (const c of P.affiche) h[c]++;
+    for (let i = P.affiche.length; i < P.coups.length; i++) { const c = Number(P.coups[i]), l = h[c]++, j = document.createElement("i"), chute = P4.LIGNES - l;
+      j.className = "p4-jeton c" + couleurP4(i % 2) + (anime ? " tombe" : ""); j.dataset.x = c * P4.LIGNES + l;
+      j.style.cssText = `left:${c * 100 / P4.COLS}%;bottom:${l * 100 / P4.LIGNES}%;--chute:${chute};animation-duration:${180 + chute * 45}ms`; z.appendChild(j); }
+    P.affiche = P.coups; z.querySelectorAll(".dernier").forEach(j => j.classList.remove("dernier"));
+    if (e.derniere != null) z.querySelector(`[data-x="${e.derniere}"]`).classList.add("dernier");
+    z.classList.toggle("finie", e.ligne.length > 0); e.ligne.forEach(x => z.querySelector(`[data-x="${x}"]`).classList.add("gagne"));
+  }
+  const monTourP4 = () => { const P = partieP4, e = P4.lire(P.coups); return P.gagnant == null && e.gagnant === null && e.camp === P.moi && !P.envoi && (P.mode === "solo" || P.ouvert); };
+  const tempsP4 = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  // Temps restant d'un camp : celui de la dernière réponse du serveur, moins ce qui s'est écoulé depuis si son chrono tourne.
+  const resteP4 = (camp) => { const P = partieP4; return Math.max(0, P.restes[camp] - (P.tourne && P.gagnant == null && P4.lire(P.coups).camp === camp ? performance.now() - P.recu : 0)); };
+  function horlogesP4() {
+    const P = partieP4; if (!P || !P.restes) return;
+    [0, 1].forEach(c => { const z = $("p4-h" + c); if (!z) return; const r = resteP4(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
+    // À zéro, c'est le serveur qui tranche : on lui demande tout de suite.
+    if (P.gagnant == null && P.tourne && !P.envoi && !resteP4(P4.lire(P.coups).camp) && Date.now() - (P.verifie || 0) > 800) { P.verifie = Date.now(); rafraichirDuelP4(); }
+  }
+  function rendreP4() {
+    const P = partieP4, e = P4.lire(P.coups), a = autreP4(), solo = P.mode === "solo", moi = solo ? { pseudo: "Toi", moi: true } : etatDuelP4.membres.find(m => m.moi), aMoi = monTourP4(), fini = P.gagnant != null;
+    const carte = (x, camp) => `<div class="ch-joueur ${couleurP4(camp) ? "p0" : "p2"}${!fini && e.gagnant === null && e.camp === camp ? " actif" : ""}${x.en_ligne || x.moi ? "" : " absent"}"><span class="ch-perso">${x.robot ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur(x, 30, camp)}</span>
+      <span class="txt"><b>${esc(x.pseudo)}</b><small>${solo ? (x.robot ? nomNiveauP4(P.niveau) : couleurP4(camp) ? "rouge" : "jaune") : `${pluriel(x.victoires | 0, "victoire")}${x.moi || x.en_ligne ? "" : " · absent"}`}</small></span>${P.duree ? `<span class="p4-horloge" id="p4-h${camp}" aria-label="Temps restant"></span>` : ""}</div>`;
+    const html = carte(moi, P.moi) + carte(a, 1 - P.moi), zj = $("p4-joueurs"); if (zj.dataset.sig !== html) { zj.dataset.sig = html; zj.innerHTML = html; }
+    horlogesP4();
+    $("p4-plateau").classList.toggle("a-toi", aMoi);
+    document.querySelectorAll("#p4-plateau [data-col]").forEach((b, c) => { const l = P4.LIGNES - e.hauteurs[c]; b.disabled = !aMoi || !l; b.setAttribute("aria-label", `Colonne ${c + 1}, ${l ? `${l} case${l > 1 ? "s" : ""} libre${l > 1 ? "s" : ""}` : "pleine"}`); });
+    const vu = e.n && e.camp === P.moi ? `${solo ? "Le robot" : a.pseudo} a joué en colonne ${Number(P.coups[e.n - 1]) + 1}. ` : "", depart = P.duree && !P.tourne ? " Le chrono part après le premier coup de chacun." : "";
+    const msg = fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : aMoi ? `${vu}${e.n ? "À toi !" : "Tu commences : touche une colonne."}${depart}` : P.envoi ? "Coup envoyé…" : solo ? "Le robot réfléchit…"
+      : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
+    const zm = $("p4-msg"); if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg);
+    const zb = $("p4-bas"), abandon = duelP4EnCours() && P.ouvert && !P.envoi; if (!!zb.firstChild !== abandon) { zb.innerHTML = abandon ? `<button class="lien-discret" id="p4-abandon">Abandonner la partie</button>` : ""; if (abandon) $("p4-abandon").addEventListener("click", abandonnerP4); }
+    if (fini) finP4();
+  }
+  async function toucherColonneP4(c) {
+    const P = partieP4; if (!P || !monTourP4() || !P4.jouable(P.coups, c)) return; debloquerSonCh();
+    if (P.mode === "solo") return jouerSoloP4(c);
+    // Le jeton tombe tout de suite ; mon chrono s'arrête à l'écran, le serveur donne ensuite le temps exact.
+    const n = P.coups.length, avant = P.coups; if (P.restes) { P.restes = [0, 1].map(resteP4); P.recu = performance.now(); P.tourne = false; }
+    P.envoi = true; P.coups += c; poserJetonsP4(true); effetCh("jeton"); rendreP4();
+    let r = null; for (let essai = 0; essai < 3 && !r && partieP4 === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("p4_jouer", { p_code: duelP4.code, p_joueur: joueurDefi(), p_partie: P.numero, p_n: n, p_colonne: c }); } catch (e) {} }
+    if (partieP4 !== P) return; P.envoi = false;
+    // « retard » après un nouvel essai : le premier envoi était bien arrivé.
+    if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Coup refusé."); return recevoirDuelP4(r.salon, true); }
+    P.coups = avant; poserJetonsP4(false); rendreP4(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirDuelP4();
+  }
+  async function appelDuelP4(nom, b) {
+    const P = partieP4; b.disabled = true;
+    try { const r = await API.rpc(nom, { p_code: duelP4.code, p_joueur: joueurDefi(), p_partie: P.numero }); if (partieP4 !== P) return; if (r && r.salon) recevoirDuelP4(r.salon, true); if (!r || !r.ok) toastNav(RAISONS_P4[r && r.raison] || "Action impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+    b.disabled = false;
+  }
+  function abandonnerP4() { confirmerDlg("Abandonner la partie ?", `${autreP4().pseudo} la gagne.`, () => { const b = $("p4-abandon"); if (b) appelDuelP4("p4_abandonner", b); }); }
+
+  // Fin de partie : le plateau reste affiché, avec la ligne gagnante ; le résultat vient dessous.
+  function finP4() {
+    const P = partieP4, z = $("p4-fin"), solo = P.mode === "solo", a = autreP4(), gagne = P.gagnant === P.moi, nul = P.gagnant === 2, nom = solo ? "Le robot" : a.pseudo;
+    const comment = P.fin === "temps" ? " au temps" : P.fin === "abandon" ? " par abandon" : "", titre = nul ? "Match nul" : gagne ? `🏆 Tu gagnes${comment} !` : `${esc(nom)} gagne${comment}`;
+    const i = P4.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo && gagne ? P4.NIVEAUX[i + 1] : null;
+    let sous = "";
+    if (solo) sous = `Niveau ${nomNiveauP4(P.niveau).toLowerCase()} : ${bilanP4(P4.memoire(profilDefi()).bilans[P.niveau])}`;
+    else { const m = etatDuelP4.membres.find(x => x.moi), nulles = m.parties - m.victoires - (a.victoires | 0); sous = `Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}${nulles > 0 ? ` · ${nulles} nulle${nulles > 1 ? "s" : ""}` : ""}`; }
+    const html = `<div class="panel p4-resultat"><h2 id="p4-titre-fin" tabindex="-1">${titre}</h2><p>${sous}</p>
+      <div class="actions-fin">${solo ? `${suivant ? `<button class="btn primary btn-large" data-niveau="${suivant.id}">Passer au niveau ${suivant.nom.toLowerCase()}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-niveau="${P.niveau}">Rejouer</button><button class="btn btn-large" id="p4-accueil">Changer de niveau ou défier un ami</button>`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="p4-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="p4-accueil">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button>`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+    z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloP4(b.dataset.niveau)));
+    $("p4-accueil").addEventListener("click", () => solo ? ouvrirPuissance() : quitterDuelP4());
+    const rv = $("p4-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelP4("p4_rejouer", rv); });
+    if (P.clos) return; P.clos = true; fermerConfirmation(); barreBac(false); clearInterval(ticP4); ticP4 = null;
+    if (!P.direct) return;   // duel rouvert après la fin : ni bruit ni trace
+    if (!solo) journalP4("partie_finie", { gagne, nul, temps: P.duree, fin: P.fin || "plateau" });
+    effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
+    setTimeout(() => { if (partieP4 !== P) return; const t = $("p4-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 700);
+  }
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -3336,7 +3713,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -3454,9 +3831,9 @@
   }
   const htmlScores = (l) => l.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.v}`).join(" · ");
   function htmlCarteConv(m) {
-    const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max;
-    const bouton = s.membre && s.ouvert ? `<button class="btn" data-partie="${m.id}">Ouvrir</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
-    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} une partie · ${!s.ouvert ? "terminée" : plein && !s.membre ? "complet" : `${s.nb}/${s.max} joueurs`}</small>
+    const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max, p4 = m.jeu === "puissance";
+    const bouton = s.membre && s.ouvert ? `<button class="btn${s.a_moi ? " primary" : ""}" data-partie="${m.id}">${s.a_moi ? "Jouer" : "Ouvrir"}</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
+    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} une partie · ${!s.ouvert ? "terminée" : s.a_moi ? "à toi de jouer" : plein && !s.membre ? "complet" : p4 ? (plein ? "duel ouvert" : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${p4 && s.ouvert ? ` · ${libTempsP4(s.duree)}` : ""}</small>
       ${b && b.n ? `<small class="bilan">${pluriel(b.n, u)} : ${b.scores.length ? htmlScores(b.scores) : "aucun gagnant"}</small>` : ""}</div>${bouton}</div>`;
   }
   function rendreConv(enBas) {
@@ -3500,7 +3877,7 @@
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
     vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+      jeux.map(x => [x.lib, async () => { if (x.id === "puissance") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -3511,7 +3888,7 @@
     const m = convOuverte && convOuverte.messages.find(x => x.id === id); if (!m) return; b.disabled = true;
     amis.invitations.filter(i => i.jeu === m.jeu && i.code === m.code).forEach(i => { amis.ignorees.add(i.id); API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: i.id, p_accepter: true }).catch(() => {}); });
     if (!m.salon.membre) journalAmis("invitation_acceptee", { jeu: m.jeu });
-    await entrerPartie(m.jeu, m.code); b.disabled = false;
+    await entrerPartie(m.jeu, m.code, convOuverte && convOuverte.id); b.disabled = false;
   }
   // Les joueurs, les inviter, les signaler ou les bloquer ; effacer (à deux) ou quitter (groupe).
   function optionsConv() {
@@ -3548,7 +3925,7 @@
     de: [[210, 0, .04, "square", .05], [260, .07, .04, "square", .05], [190, .14, .04, "square", .05], [300, .21, .04, "square", .05], [230, .28, .05, "square", .05]],
     pas: [[700, 0, .05, "sine", .08]], sortie: [[392, 0, .09], [587, .09, .16]], tour: [[880, 0, .08, "sine", .1], [1175, .1, .14, "sine", .1]],
     prise: [[392, 0, .08, "sawtooth", .09], [262, .08, .1, "sawtooth", .09], [165, .18, .24, "sawtooth", .09]], maison: [[523, 0, .1], [659, .1, .1], [784, .2, .22]],
-    victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]] };
+    victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]], jeton: [[330, .16, .04, "square", .05], [220, .2, .08, "triangle", .14]] };
   let ctxSonCh = null;
   // Les sons des petits chevaux suivent le réglage « Bruitages » du bouton Son de l'en-tête (son.js), commun à tout le jeu.
   const sonChActif = () => !!SON.reglages().bruitages;
@@ -4268,6 +4645,10 @@
     if (eb) l.push({ id: "bac", couleur: "corail", ico: "🔤", nom: "Petit bac", neuf: false, ami: true,
       accroche: "Une lettre, 5 catégories, chacun sur son téléphone. Envoie le lien à tes amis.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: ouvrirBac });
+    const e4 = puissanceActif() ? P4.memoire(profilDefi()) : null;
+    if (e4) l.push({ id: "puissance", couleur: "violet", ico: "🔴", nom: "Puissance 4", neuf: false,
+      accroche: "Aligne quatre jetons avant le robot, ou défie un ami.",
+      court: e4.solo ? "Partie en cours" : "Robot ou ami", bouton: "Jouer au puissance 4", action: () => ouvrirPuissance(false) });
     // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
     const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
     const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
@@ -4293,28 +4674,30 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="chevaux">Retour aux petits chevaux</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null;
-    if (!eb && !ed && !ec && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null;
+    if (!eb && !ed && !ec && !e4 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
     const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
       .concat(ed ? ed.salons.slice(0, 4).map(x => ({ jeu: "defi", code: x.code, titre: x.titre || x.code })) : [])
-      .concat(ec ? ec.salons.slice(0, 4).map(x => ({ jeu: "chevaux", code: x.code, titre: x.titre || x.code })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux" };
+      .concat(ec ? ec.salons.slice(0, 4).map(x => ({ jeu: "chevaux", code: x.code, titre: x.titre || x.code })) : [])
+      .concat(e4 ? e4.salons.slice(0, 4).map(x => ({ jeu: "puissance", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴 Puissance 4" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
     if (ed) cartes.push({ id: "defi-groupe", nom: "⚡ Défi express", info: "2 à 6 joueurs", action: () => { ouvrirDefi(true); formulaireGroupe("creer"); } });
     if (ec) cartes.push({ id: "chevaux-salon", nom: "🐴 Petits chevaux", info: "2 à 4 joueurs, des robots complètent", action: () => { ouvrirChevaux(true); formulaireSalonCh("creer"); } });
+    if (e4) cartes.push({ id: "puissance-duel", nom: "🔴 Puissance 4", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirPuissance(true); $("p4-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
@@ -4333,7 +4716,7 @@
     rendreListeAmis();
     cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4 })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -4344,7 +4727,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -4359,6 +4742,11 @@
           const r = await API.rpc("c_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalCh("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirSalonCh(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_CH[r.raison] || "Impossible de rejoindre ce salon.");
+        }
+        if (e4) {
+          const r = await API.rpc("p4_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalP4("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirDuelP4(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_P4[r.raison] || "Impossible de rejoindre ce duel.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
@@ -4813,7 +5201,7 @@
       $("btn-" + id).addEventListener("click", action); return 1;
     };
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, exA = exprActif() ? EX.lire(profilDefi()) : null;
-    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null;
+    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null;
     const stE = entrainementActif() && ENTR.grilles.length ? statutsEntr() : [];
     // Entraînement : un exercice laissé en cours se reprend d'un seul geste ; sinon la tuile ouvre le parcours.
     const iE = stE.length ? prochainEntr(stE) : -1, entrEnCours = iE >= 0 && stE[iE] === "en_cours";
@@ -4823,7 +5211,8 @@
       + tuile("entr", "🎯", "Entraînement", entrEnCours ? `En cours · Exercice ${iE + 1}/${ENTR.grilles.length}` : `${stE.filter(x => x === "reussi").length}/${ENTR.grilles.length} réussis`,
           entrEnCours ? () => ouvrirExercice(ENTR.grilles[iE].id) : ouvrirEntrainement, stE.length > 0)
       + tuile("chevaux", "🐴", "Petits chevaux", ecA && ecA.solo ? "Partie en cours" : ecA && ecA.parties ? `${pluriel(ecA.victoires, "victoire")} sur ${ecA.parties}` : "Seul ou entre amis", () => ouvrirChevaux(false), !!ecA)
-      + tuile("bac", "🔤", "Petit bac", "2 à 6 joueurs", () => ouvrirBac(false), !!ebA);
+      + tuile("bac", "🔤", "Petit bac", "2 à 6 joueurs", () => ouvrirBac(false), !!ebA)
+      + tuile("puissance", "🔴", "Puissance 4", e4A && e4A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirPuissance(false), !!e4A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
     const faite = !DEMO && !!grille && terminee;
@@ -5133,6 +5522,7 @@
     if (nom === "expression") { ouvrirExpression(); return; }
     if (nom === "bac") { ouvrirBac(); return; }
     if (nom === "chevaux") { ouvrirChevaux(); return; }
+    if (nom === "puissance") { ouvrirPuissance(); return; }
     if (nom === "amis") { ouvrirAmis(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }

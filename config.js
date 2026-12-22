@@ -33,6 +33,9 @@ window.QUOTIDIEN_CONFIG = {
   // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par
   // des étoiles) : "tous" = partout où les petits chevaux sont visibles, "aucun" = pas de discussion.
   tchat: "tous",
+  // Conversations entre amis (onglet Amis : messages gardés, à deux ou en groupe, parties lancées dedans) : "tous", "essai",
+  // "demo" ou "aucun". Demande la liste d'amis et sql/2026-12-22_conversations.sql ; sans ce fichier, elles restent cachées.
+  conversations: "tous",
   // Personnage du joueur (avatar en haut à droite dès la première visite, modifiable dans la progression, un objet
   // gagné à chaque niveau) : "tous", "demo" ou "aucun". Rien n'est envoyé au serveur, aucune XP. Changer cette valeur
   // change le produit testé : le noter dans le journal du README.

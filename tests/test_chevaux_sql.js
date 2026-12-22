@@ -23,10 +23,11 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   catch (e) { console.log("Postgres en mémoire absent : npm install --no-save @electric-sql/pglite (dans tests/), puis relancer."); process.exit(2); }
   const db = new PGlite();
   await db.exec("create role anon; create role authenticated;");
-  const sql = fs.readFileSync(path.join(RACINE, "sql", "2026-12-21_amis_petits_chevaux.sql"), "utf8");
+  const sql = fs.readFileSync(path.join(RACINE, "sql", "2026-12-21_amis_petits_chevaux.sql"), "utf8")
+    + "\n" + fs.readFileSync(path.join(RACINE, "sql", "2026-12-22_conversations.sql"), "utf8");   // am_pouls et am_signaler lisent aussi les conversations
   await db.exec(sql);
   await db.exec(sql);
-  ok(true, "le fichier SQL s'installe, et se rejoue tel quel");
+  ok(true, "les fichiers SQL (amis et petits chevaux, conversations) s'installent, et se rejouent tels quels");
 
   // Rejoue une partie côté SQL : à chaque dé, l'état et l'événement du lancer ; puis, s'il y a un choix, les coups
   // possibles, le choix du robot, un coup interdit (doit être refusé), et le coup demandé.

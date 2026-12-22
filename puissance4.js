@@ -94,19 +94,22 @@
   }
 
   // Les trois niveaux.
-  // facile : regarde un coup devant et oublie souvent de parer. intermediaire : gagne et pare toujours, voit quelques coups
+  // facile : gagne quand il peut, pare le plus souvent, avec une étourderie de temps en temps. intermediaire : gagne et pare toujours, voit quelques coups
   // devant, choisit parfois un coup un peu moins bon. expert : cherche aussi loin que son temps de réflexion le permet.
   const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Intermédiaire" }, { id: "expert", nom: "Expert" }];
   function choisir(coups, niveau, o) {
     const e = lire(coups); if (!e || e.gagnant !== null) return null;
     const rnd = (o && o.rnd) || Math.random, S = chercheur(coups), un = (l) => l[Math.floor(rnd() * l.length)], u = S.utiles();
-    if (niveau === "facile") {
-      if (u.gagne !== undefined && rnd() < 0.75) return u.gagne;
-      if (u.gagne === undefined && u.l.length === 1 && rnd() < 0.5) return u.l[0];
-      return un(S.libres());
-    }
     if (u.gagne !== undefined) return u.gagne;
+    // Facile : une étourderie de temps en temps (menace oubliée, coup au hasard), sinon un coup correct sans calcul profond.
+    if (niveau === "facile") {
+      if (rnd() < (u.l.length === 1 ? 0.25 : 0.35)) return un(S.libres());
+      if (u.l.length === 1) return u.l[0];
+      const r = S.noter(2, u.l, true); return un(r.filter(x => x.v >= r[0].v - 10)).c;
+    }
     if (u.l.length === 1) return u.l[0];
+    // Intermédiaire : ne rate ni victoire ni menace directe, mais une fois sur trois il ne voit pas plus loin que le coup suivant.
+    if (niveau === "intermediaire" && rnd() < 0.35) { const r = S.noter(2, u.l, true); return un(r.filter(x => x.v >= r[0].v - 12)).c; }
     if (niveau === "intermediaire") { const r = S.noter(4, u.l, true); return un(r.filter(x => x.v >= r[0].v - 6)).c; }
     let r = u.l.map(c => ({ c })); S.chrono((o && o.temps) || 900);
     try { for (let prof = 2; prof <= S.reste(); prof++) { r = S.noter(prof, r.map(x => x.c), false); if (Math.abs(r[0].v) > GAIN / 2) break; } }

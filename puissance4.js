@@ -108,6 +108,8 @@
       const r = S.noter(2, u.l, true); return un(r.filter(x => x.v >= r[0].v - 10)).c;
     }
     if (u.l.length === 1) return u.l[0];
+    // Intermédiaire : ne rate ni victoire ni menace directe, mais une fois sur trois il ne voit pas plus loin que le coup suivant.
+    if (niveau === "intermediaire" && rnd() < 0.35) { const r = S.noter(2, u.l, true); return un(r.filter(x => x.v >= r[0].v - 12)).c; }
     if (niveau === "intermediaire") { const r = S.noter(4, u.l, true); return un(r.filter(x => x.v >= r[0].v - 6)).c; }
     let r = u.l.map(c => ({ c })); S.chrono((o && o.temps) || 900);
     try { for (let prof = 2; prof <= S.reste(); prof++) { r = S.noter(prof, r.map(x => x.c), false); if (Math.abs(r[0].v) > GAIN / 2) break; } }

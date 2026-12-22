@@ -378,6 +378,7 @@ const amBloque = (qui, cible) => db.amis_blocages.some(x => x.qui === qui && x.c
 function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
   if (typeof c.conversation === "number") return CONV.cible(j, c);
   if (typeof c.lien === "number") { const l = db.amis_liens.find(x => x.id === c.lien && (x.a === j || x.b === j)); o = l && amProfil(l.a === j ? l.b : l.a); moi = amProfil(j); }
+  else if (c.jeu === "cartes") return CARTES.cible(j, c);
   else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
     o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
       : db.chevaux_membres.find(m => m.salon === salon && m.pseudo.toLowerCase() === String(c.pseudo || "").trim().toLowerCase()); }
@@ -385,7 +386,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
 function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
   const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
   db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
-  PUISSANCE.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
+  PUISSANCE.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -447,7 +448,8 @@ Object.assign(F, {
     if (db.amis_liens.filter(x => x.a === j || x.b === j).length >= 100) return { ok: false, raison: "trop" };
     db.amis_liens.push({ id: ++amisSeq, a: j, b: o.joueur, etat: "attente", cree_le: maintenant().toISOString() }); return { ok: true, pseudo: o.pseudo, amis: false }; },
   am_demander({ p_joueur, p_salon, p_pseudo }) { const j = amJ(p_joueur), code = String(p_salon || "").toUpperCase().trim(); if (!amProfil(j)) return { ok: false, raison: "profil" };
-    const ms = db.chevaux_membres.filter(m => m.salon === code); if (!ms.some(m => m.joueur === j)) return { ok: false, raison: "pas_membre" };
+    let ms = db.chevaux_membres.filter(m => m.salon === code); if (!ms.some(m => m.joueur === j)) ms = CARTES.membres(code) || [];   // le salon est cherché aux petits chevaux, puis aux cartes
+    if (!ms.some(m => m.joueur === j)) return { ok: false, raison: "pas_membre" };
     const c = ms.find(m => m.joueur !== j && m.pseudo.toLowerCase() === String(p_pseudo || "").trim().toLowerCase()); if (!c) return { ok: false, raison: "inconnu" };
     if (!amProfil(c.joueur)) return { ok: false, raison: "sans_profil" };
     if (amBloque(j, c.joueur)) return { ok: false, raison: "bloque" }; if (amBloque(c.joueur, j)) return { ok: false, raison: "refuse" };
@@ -464,7 +466,7 @@ Object.assign(F, {
     if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
     const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
     if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
-      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
     if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
   a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
     cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
@@ -474,6 +476,7 @@ Object.assign(F, {
     const membre = p_jeu === "chevaux" ? ouvert(chSalon(code)) && db.chevaux_membres.some(m => m.salon === code && m.joueur === j)
       : p_jeu === "bac" ? ouvert(bacSalon(code)) && db.bac_membres.some(m => m.salon === code && m.joueur === j)
       : p_jeu === "defi" ? ouvert(db.groupes.find(g => g.code === code)) && db.membres.some(m => m.groupe === code && m.joueur === j)
+      : p_jeu === "cartes" ? CARTES.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
     if (db.amis_invitations.filter(i => i.de === j && now.getTime() - t(i.cree_le) < 3600000).length >= 60) return { ok: false, raison: "trop" };
@@ -568,6 +571,8 @@ Object.assign(F, {
 });
 // ---- Puissance 4 entre amis (sql/2026-12-22_puissance4.sql) ----
 const PUISSANCE = require("./puissance_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
+// ---- « Dernière carte » entre amis (sql/2026-12-22_derniere_carte.sql) ----
+const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
 const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE });
@@ -597,6 +602,10 @@ const serveur = http.createServer((req, res) => {
   // Puissance 4 : le chrono en cours avance de « ms » ; les deux joueurs passent absents.
   if (url.pathname === "/__test/p4_temps") { res.end(PUISSANCE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/p4_absents") { PUISSANCE.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  // Dernière carte : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
+  if (url.pathname === "/__test/cartes_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(CARTES.etat(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "inconnu")); return; }
+  if (url.pathname === "/__test/cartes_temps") { res.end(CARTES.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/cartes_absents") { CARTES.absents(url.searchParams.get("code")); res.end("ok"); return; }
   if (url.pathname === "/__test/interrupteurs") { interrupteurs = {}; url.searchParams.forEach((v, k) => { if (/^[a-z]+$/.test(k) && /^[a-z]+$/.test(v)) interrupteurs[k] = v; }); res.end("ok"); return; }
   if (url.pathname === "/__test/amis_absent") { const p = db.amis_profils.find(x => x.pseudo === url.searchParams.get("pseudo")); if (p) p.vu_le = new Date(maintenant().getTime() - Number(url.searchParams.get("ms") || 60000)).toISOString(); res.end(p ? "ok" : "inconnu"); return; }
   // Base d'avant les conversations ; messages vieillis de « ms » (débit, dates).

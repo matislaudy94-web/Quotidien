@@ -224,7 +224,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
 
     console.log("5. Partie entre amis en un geste");
     await pa.click("#amis-tous"); await pa.waitForSelector(".amis-choix [data-jeu]");
-    ok((await pa.locator(".amis-choix [data-jeu]").allInnerTexts()).join("|") === "🐴 Petits chevaux|🔤 Petit bac|⚡ Défi express", "« Partie avec les 2 amis en ligne » : on choisit le jeu (petits chevaux, petit bac, Défi)");
+    ok((await pa.locator(".amis-choix [data-jeu]").allInnerTexts()).join("|") === "🐴 Petits chevaux|🔤 Petit bac|⚡ Défi express|🃏 Dernière carte", "« Partie avec les 2 amis en ligne » : on choisit le jeu (petits chevaux, petit bac, Défi, Dernière carte)");
     await pa.click('.amis-choix [data-jeu="chevaux"]'); await pa.waitForSelector("#ch-lancer");
     const CODE = (await pa.locator("#ch-code").innerText()).trim();
     ok(/tu es l'hôte/i.test(await texte(pa)) && /Salon de Alice/.test(await texte(pa)) && (await pa.inputValue("#ecran-chevaux .linkbox input")) === `${BASE}/?chevaux=${CODE}`, "salon créé d'un geste : Alice est l'hôte, lien ?chevaux=CODE");
@@ -446,7 +446,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "rejoindre-form", "amis-parties", "jeu-bac", "jeu-chevaux-salon"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
     ok(ordre.every((y, i) => y > 0 && (!i || y > ordre[i - 1])), "ordre : mon personnage, mes amis, rejoindre, mes parties, créer une partie");
     ok((await pa.locator("#amis-parties [data-partie=chevaux]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=bac]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=defi]").count()) >= 1, "« Mes parties » réunit les trois jeux");
-    ok(/petit bac, des petits chevaux, du puissance 4 ou du Défi/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » cite les quatre jeux");
+    ok(/petit bac, des petits chevaux, du puissance 4, de « Dernière carte » ou du Défi/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » cite les cinq jeux");
     await pa.click("#amis-ajout summary"); await pa.waitForSelector("#amis-champ-code");
     const petits = await pa.$$eval("#ecran-amis button, #ecran-amis input, #ecran-amis summary", t => t.filter(b => b.checkVisibility() && b.getBoundingClientRect().height < 44).map(b => (b.id || b.textContent || b.tagName) + " " + b.getBoundingClientRect().height));
     if (petits.length) console.log("       trop petits : " + petits.join(" | "));

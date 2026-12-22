@@ -403,7 +403,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
 function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
   const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
   db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
-  PUISSANCE.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
+  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -494,6 +494,7 @@ Object.assign(F, {
       : p_jeu === "bac" ? ouvert(bacSalon(code)) && db.bac_membres.some(m => m.salon === code && m.joueur === j)
       : p_jeu === "defi" ? ouvert(db.groupes.find(g => g.code === code)) && db.membres.some(m => m.groupe === code && m.joueur === j)
       : p_jeu === "cartes" ? CARTES.ouvert(code, j)
+      : p_jeu === "navale" ? NAVALE.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
     if (db.amis_invitations.filter(i => i.de === j && now.getTime() - t(i.cree_le) < 3600000).length >= 60) return { ok: false, raison: "trop" };
@@ -588,11 +589,13 @@ Object.assign(F, {
 });
 // ---- Puissance 4 entre amis (sql/2026-12-22_puissance4.sql) ----
 const PUISSANCE = require("./puissance_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
+// ---- Bataille navale entre amis (sql/2026-12-22_bataille_navale.sql) ----
+const NAVALE = require("./navale_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- « Dernière carte » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
-const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE });
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, NAVALE });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -619,6 +622,9 @@ const serveur = http.createServer((req, res) => {
   // Puissance 4 : le chrono en cours avance de « ms » ; les deux joueurs passent absents.
   if (url.pathname === "/__test/p4_temps") { res.end(PUISSANCE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/p4_absents") { PUISSANCE.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  if (url.pathname === "/__test/bn_temps") { res.end(NAVALE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/bn_absents") { NAVALE.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  if (url.pathname === "/__test/bn_flottes") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(NAVALE.flottes(url.searchParams.get("code")))); return; }
   // Dernière carte : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
   if (url.pathname === "/__test/cartes_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(CARTES.etat(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "inconnu")); return; }
   if (url.pathname === "/__test/cartes_temps") { res.end(CARTES.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }

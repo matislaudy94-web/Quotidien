@@ -445,7 +445,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "rejoindre-form", "amis-parties", "amis-creer", "jeu-chevaux-salon-btn"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
     ok(ordre.every((y, i) => y > 0 && (!i || y > ordre[i - 1])), "ordre : mon personnage, mes amis, rejoindre, mes parties, créer une partie");
     ok((await pa.locator("#amis-parties [data-partie=chevaux]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=bac]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=defi]").count()) >= 1, "« Mes parties » réunit les trois jeux");
-    ok(/petit bac, des petits chevaux, du puissance 4, de « Dernière carte » ou du Défi/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » cite les cinq jeux");
+    ok(/petit bac, des petits chevaux, du puissance 4, de « Dernière carte », de la bataille navale ou du Défi/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » cite les six jeux");
     await pa.click("#amis-ajout summary"); await pa.waitForSelector("#amis-champ-code");
     const petits = await pa.$$eval("#ecran-amis button, #ecran-amis input, #ecran-amis summary", t => t.filter(b => b.checkVisibility() && b.getBoundingClientRect().height < 44).map(b => (b.id || b.textContent || b.tagName) + " " + b.getBoundingClientRect().height));
     if (petits.length) console.log("       trop petits : " + petits.join(" | "));

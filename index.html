@@ -708,9 +708,9 @@
   .btn-rouge:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
   /* « Quitter » se fait petit (retour du fondateur, 22/12/2026 : « le but, ce n'est pas que les gens quittent »). Il reste
      rouge, sans relief ; sa zone de toucher garde 44 px de haut (::after). « Oui » de la question et « Supprimer » ne changent pas. */
-  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
-  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
-  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
+  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #bn-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
+  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #bn-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
+  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #bn-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
   #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
   .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
   .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
@@ -1111,6 +1111,62 @@
   .p4-resultat { margin-top: 18px; text-align: center; } .p4-resultat h2 { outline: none; margin-bottom: 2px; } .p4-resultat p { margin: 0; font-weight: 700; color: var(--ink-soft); }
   @media (max-width: 350px) { .p4-horloge { font-size: 16px; } .p4-niveaux button { gap: 9px; padding: 8px 10px; } }
   @media (prefers-reduced-motion: reduce) { .p4-jeton, .p4-jeton::after { animation: none !important; } }
+  /* ---------- Bataille navale ---------- */
+  .mode-badge.navale { background: #7ad7ea; box-shadow: 0 2px 0 #2f97b0; }
+  .mini-jeu.lagon { background: #7ad7ea; box-shadow: 0 5px 0 #2f97b0; animation-delay: .2s; }
+  .bn-regles { margin: 0; padding-left: 18px; font-size: 14px; font-weight: 600; line-height: 1.45; } .bn-regles li + li { margin-top: 6px; }
+  .bn-parade { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px 12px; margin: 8px 0 14px; padding: 12px; border-radius: var(--r-m); background: #2f8fc0; color: #fff; font-size: 13.5px; font-weight: 800; }
+  .bn-parade .bn-coque { height: 24px; }
+  .bn-plateau { background: #1d6a96; border-radius: var(--r-m); padding: 5px 6px 7px 3px; box-shadow: 0 5px 0 #0f4263; margin: 4px auto 0; max-width: min(100%, 60vh); border: 2px solid transparent; }
+  .bn-plateau.a-toi { border-color: var(--focus); }
+  .bn-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 3px 4px 6px; color: #d9f1fb; font-size: 12px; font-weight: 800; } .bn-titre b { font-family: var(--title); font-size: 14px; color: #fff; } .bn-titre > * { white-space: nowrap; }
+  .bn-bas .bn-titre { font-size: 11px; gap: 4px; padding-left: 4px; } .bn-bas .bn-titre b { font-size: 13px; }
+  .bn-grille { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: 13px auto; gap: 1px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .bn-grille.mini { display: block; }
+  .bn-reps { display: grid; gap: 1px; font-size: 10.5px; font-weight: 800; line-height: 1; color: #bfe6f7; } .bn-reps span { display: flex; align-items: center; justify-content: center; }
+  .bn-reps.haut { grid-column: 2; grid-template-columns: repeat(10, minmax(0, 1fr)); } .bn-reps.cote { grid-row: 2; grid-template-rows: repeat(10, minmax(0, 1fr)); }
+  .bn-cases { position: relative; isolation: isolate; grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; }
+  .bn-cases button, .bn-cases i { position: relative; display: block; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; border-radius: 3px; background: #3498c8; -webkit-tap-highlight-color: transparent; }
+  .bn-cases button { cursor: pointer; } .bn-cases button:disabled { cursor: default; }
+  .bn-cases button:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+  .bn-cases button:active:not(:disabled) { background: #6cc4ec; }
+  @media (hover: hover) { .bn-cases button:hover:not(:disabled):not(.vise) { background: #52b1e0; } }
+  /* Les navires sont dessinés au-dessus des cases (calque .bn-navires), et les marques des tirs au-dessus des navires.
+     Un signe par état, en plus de la couleur. À l'eau : un point blanc. Touché : une croix blanche sur un rond rouge.
+     Coulé : le navire s'assombrit, chaque case garde sa croix. Case éteinte : elle touche un navire coulé, rien à y chercher. */
+  .bn-cases button::after, .bn-cases i::after { position: absolute; z-index: 2; }
+  .bn-cases .eau::after { content: ""; inset: 33%; border-radius: 50%; background: #fff; }
+  .bn-cases .eteinte { background: #2b7da8; } .bn-cases .eteinte::after { content: ""; inset: 43%; border-radius: 50%; background: #a8d8ee; opacity: .75; }
+  .bn-cases .touche { background: #a8323f; } .bn-cases .coule { background: #2b7da8; }
+  .bn-cases .touche::after, .bn-cases .coule::after { content: ""; inset: 21%; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(31,42,85,.55);
+    background: linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%) center / 62% 62% no-repeat, linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%) center / 62% 62% no-repeat, #e8505b; }
+  .bn-cases .axe { background: #46a8d8; }
+  .bn-cases .vise { background: #7fd0f2; outline: 3px solid var(--focus); outline-offset: -2px; }
+  .bn-cases .vise::after { content: ""; inset: 30%; border-radius: 50%; border: 2px solid var(--ink); }
+  .bn-cases .route::after { content: ""; inset: 28%; border-radius: 50%; border: 2px solid #fff; animation: bn-onde .7s ease-out infinite; }
+  @keyframes bn-onde { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+  .bn-cases .dernier { outline: 2px solid #fff; outline-offset: -2px; } .bn-cases .dernier::after { animation: bn-impact .45s ease-out; }
+  @keyframes bn-impact { from { transform: scale(2.2); opacity: .3; } }
+  .bn-grille.mini .dernier { outline-width: 1.5px; outline-offset: -1px; }
+  /* Placement : les cases hachurées touchent un autre navire, celui qu'on a choisi (en jaune) ne peut pas y aller. */
+  .bn-grille.pose .nav { cursor: grab; touch-action: none; }
+  .bn-cases .halo { background: #2b7da8 repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,.16) 4px 6px); }
+  /* Les navires : un dessin par type (dessinNavireBn), mêmes formes partout ; seules les couleurs changent avec l'état. */
+  .bn-navires { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .bn-navire, .bn-coque { --coque: #d5dcea; --bord: #8f9cb8; --pont: #f6f8fc; --detail: #8491ad; --trait: #1f2a55; --piste: #56627f; --bande: #5cb6f7; }
+  .bn-navire { position: absolute; transition: left .12s ease-out, top .12s ease-out; } .bn-navire svg, .bn-coque svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .bn-navire.choisi { --coque: var(--c0); --bord: var(--c0e); --pont: #fff6cf; --bande: #fff; filter: drop-shadow(0 0 4px rgba(255,224,102,.95)); }
+  .bn-navire.epave, .coule > .bn-coque { --coque: #4b5475; --bord: #2a3050; --pont: #5f688a; --detail: #3a4263; --piste: #3a4263; --bande: #6f7897; }
+  .bn-navire.revele { opacity: .8; }
+  .bn-coque { flex: none; display: block; height: 14px; align-self: flex-start; }
+  .bn-msg { display: flex; align-items: center; justify-content: center; min-height: 42px; margin: 6px 0; text-align: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
+  .bn-feu { margin-top: 10px; } .bn-resultat { margin: 0 0 12px; }
+  .bn-bas { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 12px; }
+  .bn-bas .bn-plateau { margin: 0; max-width: none; padding: 5px; }
+  .bn-liste { background: var(--plate); border-radius: var(--r-m); color: #fff; padding: 8px 10px 6px; } .bn-liste h3 { margin: 0 0 3px; font-family: var(--title); font-size: 14px; } .bn-liste ul { margin: 0; padding: 0; list-style: none; }
+  .bn-liste li { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; font-size: 12px; font-weight: 700; line-height: 1.2; } .bn-liste li.coule { color: var(--muted); }
+  @media (max-width: 350px) { .bn-liste li { font-size: 11px; } .bn-coque { height: 12px; } .bn-msg { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .bn-cases .route::after, .bn-cases .dernier::after { animation: none !important; } .bn-navire { transition: none; } }
 </style>
 </head>
 <body>
@@ -1145,6 +1201,7 @@
         <div class="mini-jeu corail hidden" id="carte-bac"></div>
         <div class="mini-jeu violet hidden" id="carte-puissance"></div>
         <div class="mini-jeu peche hidden" id="carte-cartes"></div>
+        <div class="mini-jeu lagon hidden" id="carte-navale"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
@@ -1167,6 +1224,7 @@
   <section id="ecran-chevaux" class="ecran hidden" aria-label="Petits chevaux"></section>
   <section id="ecran-puissance" class="ecran hidden" aria-label="Puissance 4"></section>
   <section id="ecran-cartes" class="ecran hidden" aria-label="Dernière carte"></section>
+  <section id="ecran-navale" class="ecran hidden" aria-label="Bataille navale"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -1354,6 +1412,7 @@
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
   <p><strong>Tables de « Dernière carte » :</strong> ton pseudo, ton personnage, ta présence, le déroulement des parties (jamais les cartes que tu as en main) et les messages que tu écris dans la discussion sont visibles par les joueurs de la table, pendant 30 jours (seuls les 60 derniers messages d'une table sont gardés). Les insultes y sont remplacées par des étoiles. Les adversaires marqués 🤖 sont des robots. Contre les robots en partie rapide, tout reste dans ton navigateur.</p>
   <p><strong>Duels de puissance 4 :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
+  <p><strong>Duels de bataille navale :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos tirs et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier tir. Il ne voit ta flotte qu'une fois la partie finie. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -1379,6 +1438,7 @@
 <script src="chevaux.js"></script>
 <script src="puissance4.js"></script>
 <script src="cartes.js"></script>
+<script src="navale.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -1423,12 +1483,13 @@
   const chevauxParam = (params.get("chevaux") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const puissanceParam = (params.get("puissance") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const cartesParam = (params.get("cartes") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const navaleParam = (params.get("navale") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
-  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de table de cartes ou un lien d'ami (les invités du testeur).
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4 ou de bataille navale, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
-  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || navaleParam || amiParam) store.set("quotidien_essai", 1);
   // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
   // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
   if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
@@ -1561,6 +1622,15 @@
       demarrerAmis(); ouvrirDuelP4(puissanceParam);
       return;
     }
+    // Lien d'un duel de bataille navale : même règle, le visiteur ne voit que ce jeu et ses amis.
+    if (navaleParam && window.QuotidienNavale && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurNavale = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Bataille navale et amis : ton pseudo, ta présence et tes parties sont visibles par ton adversaire et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirDuelBn(navaleParam);
+      return;
+    }
     // Lien d'une table de « Dernière carte » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
@@ -1593,15 +1663,15 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
     // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même),
-    // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 et le lien d'ami.
+    // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || navaleParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -1650,7 +1720,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -1738,13 +1808,14 @@
     if (nom !== "chevaux" && typeof arreterChevaux === "function") arreterChevaux();
     if (nom !== "puissance" && typeof arreterP4 === "function") arreterP4();
     if (nom !== "cartes" && typeof arreterCartes === "function") arreterCartes();
+    if (nom !== "navale" && typeof arreterBn === "function") arreterBn();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "navale"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -1777,13 +1848,13 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Dernière carte) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Dernière carte, bataille navale) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
     const grilleEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     const racine = ["accueil", "amis", "progression", "stats"].includes(nom);
-    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, [data-ecran])`);
+    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, #bn-quitter, [data-ecran])`);
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
@@ -1798,7 +1869,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "navale", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -1822,10 +1893,11 @@
     if (nom === "conv") return "amis";
     if (visiteurP4) return "puissance";
     if (visiteurCartes) return "cartes";
+    if (visiteurNavale) return "navale";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -1848,6 +1920,9 @@
     if (ecranCourant === "puissance" && visiteurP4) { synchroHistorique("puissance"); return; }
     if (ecranCourant === "cartes" && (salonDc || partieDc)) { ouvrirCartes(); return; } // d'une table ou d'une partie : retour à l'accueil du jeu de cartes
     if (ecranCourant === "cartes" && visiteurCartes) { synchroHistorique("cartes"); return; }
+    if (ecranCourant === "navale" && duelBn) { quitterDuelBn(); return; } // salle d'attente, placement ou partie finie : retour à la conversation, sinon à l'accueil du jeu
+    if (ecranCourant === "navale" && partieBn) { ouvrirNavale(); return; }
+    if (ecranCourant === "navale" && visiteurNavale) { synchroHistorique("navale"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -1885,6 +1960,10 @@
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPuissance() : sortirDuJeu() };
     if (ecranCourant === "puissance" && duelP4EnCours() && partieP4.ouvert)
       return { texte: partieP4.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelP4 };
+    if (ecranCourant === "navale" && partieBn && partieBn.mode === "solo" && partieBn.phase === "tirs" && partieBn.gagnant == null)
+      return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirNavale() : sortirDuJeu() };
+    if (ecranCourant === "navale" && duelBnEnCours() && partieBn.ouvert)
+      return { texte: partieBn.duree && partieBn.phase === "tirs" ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelBn };
     return null;
   }
   let suiteConfirmation = null;
@@ -1949,6 +2028,8 @@
     if (c) l.push({ id: "chevaux", ico: "🐴", nom: "Petits chevaux", detail: `contre ${pluriel(c.sieges.length - 1, "robot")}`, reprendre: () => { ouvrirChevaux(false); lancerSoloCh(true); }, supprimer: () => CHX.garderSolo(profilDefi(), null) });
     const q = puissanceActif() ? P4.memoire(profilDefi()).solo : null;
     if (q) l.push({ id: "puissance", ico: "🔴", nom: "Puissance 4", detail: `robot, niveau ${nomNiveauP4(q.niveau).toLowerCase()}`, reprendre: () => { ouvrirPuissance(false); lancerSoloP4(null); }, supprimer: () => P4.garderSolo(profilDefi(), null) });
+    const bn = navaleActif() ? BN.memoire(profilDefi()).solo : null;
+    if (bn) l.push({ id: "navale", ico: "🚢", nom: "Bataille navale", detail: `robot, niveau ${nomNiveauBn(bn.niveau).toLowerCase()}`, reprendre: () => { ouvrirNavale(false); lancerSoloBn(null); }, supprimer: () => BN.garderSolo(profilDefi(), null) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
     if (d) l.push({ id: "cartes", ico: "🃏", nom: "Dernière carte", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
     return l;
@@ -1973,6 +2054,7 @@
   let bacDepuisAmis = true;          // le petit bac se joue à plusieurs (onglet « Amis »), sauf ouvert par sa tuile de l'accueil : le retour y ramène
   let cartesDepuisAmis = false;      // et pour « Dernière carte » : une table entre amis à « Amis », la partie rapide à l'accueil
   let p4DepuisAmis = false;          // et pour le puissance 4 : un duel à « Amis », le robot à l'accueil
+  let bnDepuisAmis = false;          // et pour la bataille navale : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -3169,9 +3251,11 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à « Dernière carte »" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: "🔴", cartes: "🃏" };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à « Dernière carte »", navale: "à la bataille navale" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: "🔴", cartes: "🃏", navale: "🚢" };
+  // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
+  const JEU_DUEL = { puissance: true, navale: true };
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", navale: "joue à la bataille navale", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", navale: "navale", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -3191,7 +3275,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -3232,7 +3316,7 @@
     const zl = $("amis-zone"), actif = document.activeElement, saisie = !!(zl && actif && actif.tagName === "INPUT" && zl.contains(actif));
     const sig = sigAmis();
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
-    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "dc-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
+    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dc-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
   const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null, amis.nonLus === null, amis.conversations]);
@@ -3243,10 +3327,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "cartes" && partieSalonDcEnCours())
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "cartes" && partieSalonDcEnCours())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -3254,7 +3338,7 @@
     if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
     el.dataset.id = cle;
     if (inv) {
-      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${inv.jeu === "puissance" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
         <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
       el.classList.remove("hidden");
       $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
@@ -3286,6 +3370,7 @@
   async function entrerPartie(jeu, code, conv) {
     const inv = { jeu, code };
     if (jeu === "puissance") return rejoindreDuelP4(code, conv);
+    if (jeu === "navale") return rejoindreDuelBn(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     if (inv.jeu === "cartes") return rejoindreSalonDc(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
@@ -3322,7 +3407,7 @@
     const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
     zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
       b.disabled = true;
-      if (!code) { if (jeu === "puissance") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
+      if (!code) { if (JEU_DUEL[jeu]) b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
       const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
       b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
     }));
@@ -3338,21 +3423,22 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Dernière carte" }].filter(Boolean);
+    puissanceActif() && { id: "puissance", lib: "🔴 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Dernière carte" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
-  // duree : secondes par joueur au puissance 4 (0 : sans chrono) ; demandée d'abord si elle manque.
+  // duree : secondes par joueur au puissance 4 et à la bataille navale (0 : sans chrono) ; demandée d'abord si elle manque.
   async function defierAmis(liens, jeu, conv, duree) {
     if (!amis.profil) return ouvrirAmis();
     if (jeu === "puissance" && duree === undefined) return choisirTempsP4(d => defierAmis(liens, jeu, conv, d));
+    if (jeu === "navale" && duree === undefined) return choisirTempsBn(d => defierAmis(liens, jeu, conv, d));
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "puissance" ? { p_duree: duree } : { p_nom: "" }));
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", navale: "bn_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, JEU_DUEL[jeu] ? { p_duree: duree } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else journalDefi("groupe_cree", {});
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -3412,7 +3498,7 @@
     const liste = amis.liste || [], ok = liste.filter(a => !a.attente), attente = liste.filter(a => a.attente), enLigne = ok.filter(a => a.en_ligne), jeux = jeuxAmis();
     if (amis.choix !== null && amis.choix !== "tous" && !ok.some(a => a.lien === amis.choix)) amis.choix = null;
     if (amis.choix === "tous" && enLigne.length < 2) amis.choix = null;
-    const aPlus = jeux.filter(x => x.id !== "puissance");   // le puissance 4 se joue à deux : pas proposé pour « tous les amis en ligne »
+    const aPlus = jeux.filter(x => !JEU_DUEL[x.id]);   // puissance 4 et bataille navale se jouent à deux : pas proposés pour « tous les amis en ligne »
     const choixJeu = (titre, l) => `<div class="amis-choix"><p class="small">${titre}</p><div class="rang-jeux">${(l || jeux).map(x => `<button class="btn primary" data-jeu="${x.id}">${x.lib}</button>`).join("")}</div>
       <button class="lien-texte" data-annuler>Annuler</button></div>`;
     // « Ajouter un ami » est ouvert tant qu'on n'a pas d'ami, replié ensuite ; un choix du joueur l'emporte.
@@ -3446,7 +3532,7 @@
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
-    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = jeux[0].id !== "puissance"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id]; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
@@ -3501,7 +3587,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4 se ferment.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4 et de bataille navale se ferment.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -3850,6 +3936,505 @@
     setTimeout(() => { if (partieP4 !== P) return; const t = $("p4-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 700);
   }
 
+  // ---------- Mini-jeu « Bataille navale » ----------
+  // Règles classiques (navale.js) : chacun place cinq navires sur une grille de 10 × 10, puis on tire une case à tour de
+  // rôle ; le premier qui coule toute la flotte adverse gagne.
+  // Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur, rien n'est envoyé.
+  // Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur garde les deux flottes, vérifie chaque
+  // tir et ne montre jamais la flotte adverse avant la fin (fonctions bn_*, voir README) : on peut fermer Quotidien et
+  // reprendre plus tard. Temps choisi à la création : sans chrono, ou quelques minutes par joueur.
+  // Aucune XP, seulement des traces « minijeu ».
+  const BN = window.QuotidienNavale;
+  // duelBn : { code, conv (conversation d'où vient le duel), vientDeCreer } ; partieBn : la partie affichée, solo ou duel.
+  // partieBn.phase : « placement » (je pose ma flotte), « tirs », ou « fin » (duel fini avant que j'aie posé ma flotte).
+  let visiteurNavale = false, bnOuvertTrace = false, duelBn = null, etatDuelBn = null, sondeBn = null, vueBn = null, partieBn = null, ticBn = null;
+  const navaleActif = () => !!BN && (interrupteur(CFG.navale) || visiteurNavale);
+  const journalBn = (action, donnees) => journalMini("navale", action, donnees);
+  const lienDuelBn = (code) => location.origin + location.pathname + "?navale=" + code;
+  const RAISONS_BN = { refuse: "Tu ne peux pas rejoindre ce duel.", complet: "Ce duel a déjà ses deux joueurs.", ferme: "Ce duel est fermé.", pseudo_pris: "Ton adversaire a déjà ce pseudo : choisis-en un autre.",
+    inconnu: "Code de duel introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de duels créés aujourd'hui sur cet appareil.", flotte: "Cette flotte n'est pas valable : replace tes navires." };
+  const mentionVisiteurBn = () => visiteurNavale ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à la bataille navale.</p>` : "";
+  const TEMPS_BN = [[0, "Sans chrono"], [180, "3 min"], [300, "5 min"], [600, "10 min"]];
+  const nomNiveauBn = (id) => (BN.NIVEAUX.find(x => x.id === id) || {}).nom || "";
+  const libNavireBn = (i) => `${BN.NAVIRES[i].nom} (${BN.NAVIRES[i].t} cases)`;
+  const duelBnEnCours = () => !!(partieBn && partieBn.mode === "duel" && partieBn.gagnant == null);
+  const duelBnMinute = () => duelBnEnCours() && !!partieBn.duree && partieBn.phase === "tirs";   // une partie au chrono ne se met pas en pause
+  function arreterBn() { clearTimeout(sondeBn); sondeBn = null; clearInterval(ticBn); ticBn = null; duelBn = null; etatDuelBn = null; vueBn = null; partieBn = null; }
+
+  // depuisAmis : même règle que pour les petits chevaux (onglet allumé).
+  function ouvrirNavale(depuisAmis) {
+    if (typeof depuisAmis === "boolean") bnDepuisAmis = depuisAmis;
+    quitterJeuPrincipal(); arreterBn();
+    if (!bnOuvertTrace) { bnOuvertTrace = true; journalBn("ouverture", {}); }
+    afficherEcran("navale"); rendreBnAccueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
+  }
+  const bilanBn = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "pas encore joué";
+
+  function rendreBnAccueil() {
+    const ec = BN.memoire(profilDefi()), el = $("ecran-navale"), desc = { facile: "Il tire au hasard, et oublie parfois d'achever un navire.", intermediaire: "Il achève tout ce qu'il touche.", expert: "Il calcule où se cachent tes navires." };
+    barreBac(false);
+    el.innerHTML = `${mentionVisiteurBn()}
+      <span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">Coule la flotte adverse</h2>
+      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>
+      <div class="panel"><h2>Seul, contre le robot</h2>
+        ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bn-reprendre">Reprendre ma partie · ${nomNiveauBn(ec.solo.niveau)}</button></div>` : ""}
+        <div class="p4-niveaux">${BN.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanBn(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
+      <div class="panel"><h2>Avec un ami</h2>
+        <p class="small" style="margin:0">Un contre un, chacun sur son téléphone. Sans chrono, vous jouez quand vous voulez ; sinon, choisis de 3 à 10 minutes par joueur.</p>
+        <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="bn-creer">Créer un duel</button><button class="btn" id="bn-rejoindre">J'ai un code</button></div></div></div>
+      <div id="bn-form"></div>
+      ${amisActif() ? `<div class="panel" id="bn-amis" data-jeu="navale" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel"><h2>Mes duels</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-duel="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <div class="panel" id="bn-regles"><h2>Les règles</h2>
+        <div class="bn-parade">${BN.NAVIRES.map((n, i) => `${silhouetteBn(i)}<span>${n.nom} · ${n.t} cases</span>`).join("")}</div><ul class="bn-regles">
+        <li>Chacun place <strong>cinq navires</strong> sur sa grille de 10 cases sur 10, à l'horizontale ou à la verticale : ${BN.NAVIRES.map((n, i) => i && n.nom === BN.NAVIRES[i - 1].nom ? "" : `${BN.NAVIRES.filter(x => x.nom === n.nom).length > 1 ? "deux " + n.nom.toLowerCase() + "s" : "un " + n.nom.toLowerCase()} (${n.t} cases)`).filter(Boolean).join(", ")}.</li>
+        <li>Deux navires <strong>ne se touchent jamais</strong>, même par un coin.</li>
+        <li>Chacun son tour, on tire sur <strong>une case</strong> de la grille adverse : « à l'eau », « touché », ou « touché-coulé » quand toutes les cases du navire sont touchées.</li>
+        <li>Autour d'un navire coulé, les cases sont forcément vides : elles s'éteignent toutes seules.</li>
+        <li>Le premier qui coule <strong>toute la flotte</strong> adverse gagne.</li></ul></div>`;
+    const rep = $("bn-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloBn(null));
+    el.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloBn(b.dataset.niveau)));
+    $("bn-creer").addEventListener("click", () => amis.profil ? choisirTempsBn(d => defierAmis([], "navale", null, d)) : formulaireBn("creer"));
+    $("bn-rejoindre").addEventListener("click", () => formulaireBn("rejoindre"));
+    el.querySelectorAll("[data-duel]").forEach(b => b.addEventListener("click", () => ouvrirDuelBn(b.dataset.duel)));
+    const za = $("bn-amis"); if (za) brancherAmisEnLigne(za);
+    brancherNav(el);
+  }
+
+  // Le temps d'un duel, choisi d'un geste avant de le créer. « suite » reçoit les secondes par joueur (0 : sans chrono).
+  function choisirTempsBn(suite) {
+    vueJoueur("Combien de temps ?", `<p>Au chrono, chaque joueur a ce temps pour tous ses tirs : à zéro, il perd. Il ne tourne pas pendant le placement des navires et ne démarre qu'après le premier tir de chacun.</p>`,
+      TEMPS_BN.map(([d, lib], i) => [d ? `⏱ ${lib} par joueur` : "Sans chrono · chacun joue quand il veut", async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await suite(d); fermerJoueur(); }, i ? "" : "primary"])
+        .concat([["Annuler", () => { fermerJoueur(); if (amis.choix !== null) { amis.choix = null; majVuesAmis(); } }]]));
+  }
+
+  const champPseudoBn = () => `<label class="small" for="bn-champ-pseudo">Ton pseudo (visible par ton adversaire)</label>
+    <input class="champ" id="bn-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>`;
+  function formulaireBn(type) {
+    const zone = $("bn-form"), creer = type === "creer"; let duree = 0;
+    zone.innerHTML = `<div class="panel"><h2>${creer ? "Créer un duel" : "Rejoindre un duel"}</h2><form id="bn-form-duel">
+        ${creer ? `<p class="small" style="margin:0">Temps par joueur</p><div class="bac-themes" id="bn-temps">${TEMPS_BN.map(([d, lib]) => `<button type="button" data-v="${d}" class="${d ? "" : "on"}" aria-pressed="${!d}">${lib}</button>`).join("")}</div>`
+          : `<label class="small" for="bn-champ-code">Code du duel (6 caractères)</label><input class="champ" id="bn-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        ${champPseudoBn()}
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${creer ? "Créer le duel" : "Rejoindre"}</button></div><p class="small" id="bn-err" role="alert" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    zone.querySelectorAll("#bn-temps button").forEach(b => b.addEventListener("click", () => { duree = Number(b.dataset.v); zone.querySelectorAll("#bn-temps button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    $("bn-form-duel").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const pseudo = pseudoPropre($("bn-champ-pseudo").value); if (!pseudo) { $("bn-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo); const bt = ev.target.querySelector("[type=submit]"), lib = bt.textContent; bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        const code = creer ? "" : $("bn-champ-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = creer ? await API.rpc("bn_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_duree: duree }) : await API.rpc("bn_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_BN[r && r.raison] || (creer ? "Création impossible." : "Impossible de rejoindre ce duel."));
+        if (creer) journalBn("salon_cree", { temps: duree }); else if (!r.deja) journalBn("salon_rejoint", {});
+        assurerProfilAmis(pseudo); ouvrirDuelBn(creer ? r.code : code, creer);
+      } catch (e) { $("bn-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = lib; }
+    });
+  }
+
+  // ---------- Duel : salle d'attente et mises à jour ----------
+  // Invitation acceptée, en bandeau ou dans une conversation : on entre avec le pseudo du profil, sans formulaire.
+  async function rejoindreDuelBn(code, conv) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("bn_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalBn("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    return ouvrirDuelBn(code, false, conv);
+  }
+  async function ouvrirDuelBn(code, vientDeCreer, conv) {
+    bnDepuisAmis = true; quitterJeuPrincipal(); arreterBn();
+    const D = duelBn = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, conv: conv || null };
+    afficherEcran("navale"); barreBac(false);
+    $("ecran-navale").innerHTML = `<span class="mode-badge navale">Bataille navale</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement du duel…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirDuelBn(); if (duelBn === D) planifierSondeBn();
+  }
+  // De retour d'un duel : la conversation d'où il vient, sinon l'accueil de la bataille navale.
+  const quitterDuelBn = () => { const c = duelBn && duelBn.conv; if (c && convActif()) ouvrirConv(c); else ouvrirNavale(); };
+  function planifierSondeBn() {
+    clearTimeout(sondeBn); if (!duelBn) return; const D = duelBn;
+    sondeBn = setTimeout(async () => { if (ecranCourant === "navale" && !document.hidden) await rafraichirDuelBn(); if (duelBn === D) planifierSondeBn(); }, duelBnEnCours() ? 1100 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && duelBn && ecranCourant === "navale") rafraichirDuelBn(); });
+  async function rafraichirDuelBn() {
+    const D = duelBn; if (!D || D.charge) return; D.charge = true; let g;
+    try { g = await API.rpc("bn_etat", { p_code: D.code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (duelBn !== D) return;
+      if (!etatDuelBn) { $("ecran-navale").innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="bn-reessayer">Réessayer</button></div></div>`; $("bn-reessayer").addEventListener("click", () => ouvrirDuelBn(D.code, D.vientDeCreer, D.conv)); }
+      return;
+    } finally { D.charge = false; }
+    if (duelBn === D && ecranCourant === "navale") recevoirDuelBn(g);
+  }
+  // Une flotte tirée au hasard, navire par navire : le point de départ du placement.
+  const placementBn = () => BN.lireFlotte(BN.flotteAleatoire()).navires.map(n => n.pos);
+  // sur : réponse à un tir, à l'envoi de ma flotte ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
+  function recevoirDuelBn(g, sur) {
+    const el = $("ecran-navale");
+    if (!g || !g.existe) {
+      BN.oublierSalon(profilDefi(), duelBn.code); arreterBn(); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Duel introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bn-retour">Retour à la bataille navale</button></div></div>`;
+      $("bn-retour").addEventListener("click", () => ouvrirNavale()); return;
+    }
+    const p = g.partie;
+    if (!p) {   // salle d'attente, ou duel dont on n'est pas joueur
+      etatDuelBn = g; if (g.membre) { BN.memoriserSalon(profilDefi(), { code: g.code, titre: "Duel en attente" }); publierAvatarSiBesoin(g); }
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres, g.membre, g.ouvert]);
+      if (sig !== vueBn && !saisie) { vueBn = sig; rendreAttenteBn(g); }
+      return;
+    }
+    const P = partieBn, meme = P && P.mode === "duel" && P.numero === p.numero;
+    // Réponse partie avant mon dernier tir, ou envoi encore en route : on garde ce qui est à l'écran.
+    if (!sur && P && P.mode === "duel" && (P.envoi || p.numero < P.numero || (meme && p.tirs.length < P.tirs.length))) return;
+    etatDuelBn = g; vueBn = null; publierAvatarSiBesoin(g);
+    const autre = g.membres.find(m => !m.moi) || { pseudo: "Ton ami" }, phase = p.flotte ? "tirs" : p.gagnant != null ? "fin" : "placement";
+    const suivi = { numero: p.numero, moi: p.mon_camp, flotte: p.flotte, tirs: p.tirs, res: p.res || "", coules: p.coules || [], adversePret: !!p.adverse_pret, flotteAdverse: p.flotte_adverse || null,
+      gagnant: p.gagnant, fin: p.fin, duree: g.duree, restes: p.restes, tourne: p.tourne, recu: performance.now(), ouvert: g.ouvert };
+    if (!meme) {
+      BN.memoriserSalon(profilDefi(), { code: g.code, titre: "Contre " + autre.pseudo });
+      partieBn = Object.assign({ mode: "duel", envoi: false, direct: p.gagnant == null, phase, placement: phase === "placement" ? placementBn() : null, choisi: null }, suivi);
+      monterBn(); if (P && P.mode === "duel") effetCh("tour");
+      return;
+    }
+    Object.assign(P, suivi);
+    if (P.phase !== phase) { P.phase = phase; monterBn(); return; }   // ma flotte est arrivée, ou la partie a fini pendant mon placement
+    rendreBn();
+  }
+
+  function rendreAttenteBn(g) {
+    const el = $("ecran-navale"), hote = g.membres.find(m => m.hote) || g.membres[0], on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="bn-retour">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button></div>`;
+    if (!g.membre) {
+      const plein = g.membres.length >= 2;
+      el.innerHTML = `${mentionVisiteurBn()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
+        <p class="sous-ecran">Le premier qui coule toute la flotte adverse gagne · ${libTempsP4(g.duree)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
+        ${!g.ouvert || plein ? `<div class="panel"><p style="margin:0">${RAISONS_BN[g.ouvert ? "complet" : "ferme"]}</p></div>` : `<div class="panel"><h2>Relever le défi</h2><form id="bn-form-rejoindre">${champPseudoBn()}
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="bn-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
+      const f = $("bn-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("bn-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("bn_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("bn-err").textContent = RAISONS_BN[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalBn("salon_rejoint", {}); assurerProfilAmis(pseudo); vueBn = null; if (document.activeElement) document.activeElement.blur(); rafraichirDuelBn();
+        } catch (e) { $("bn-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("bn-retour", quitterDuelBn); return;
+    }
+    el.innerHTML = `${mentionVisiteurBn()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
+      <p class="sous-ecran">Code <strong id="bn-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelBn.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "Dès qu'un ami rejoint, chacun place sa flotte."}</p>
+        <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier tir de chacun." : "la partie t'attend."}</p>
+        <details ${duelBn.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelBn(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bn-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="bn-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
+      ${amisActif() && !duelBn.conv ? `<div class="panel" id="bn-amis" data-jeu="navale" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
+    const partager = async () => {
+      const texte = `🚢 BATAILLE NAVALE — ${(g.membres.find(m => m.moi) || hote).pseudo} te défie (${libTempsP4(g.duree)}).\nCode : ${g.code}\n${lienDuelBn(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("bn-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("bn-partager", partager); brancherAPrevenir(partager); on("bn-retour", quitterDuelBn);
+    const za = $("bn-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+
+  // ---------- Seul, contre le robot ----------
+  // niveau null : reprendre la partie gardée sur l'appareil. Sinon on place d'abord sa flotte ; on commence une partie sur deux.
+  function lancerSoloBn(niveau) {
+    arreterBn(); debloquerSonCh();
+    const ec = BN.memoire(profilDefi()), s = ec.solo;
+    if (!niveau) { if (!s) return rendreBnAccueil();
+      partieBn = { mode: "solo", phase: "tirs", flotte: s.flotte, robot: s.robot, tirs: s.tirs, niveau: s.niveau, moi: s.moi, gagnant: null, fin: null, direct: true };
+      BN.garderSolo(profilDefi(), { flotte: s.flotte, robot: s.robot, tirs: s.tirs, niveau: s.niveau, moi: s.moi }); monterBn(); return tourRobotBn(); }
+    partieBn = { mode: "solo", phase: "placement", placement: placementBn(), choisi: null, niveau, moi: ec.bilans[niveau].parties % 2, tirs: "", gagnant: null, fin: null, direct: true };
+    monterBn();
+  }
+  // Le robot ne connaît que ses propres tirs et leurs résultats (lectureBn().ses) : jamais ma flotte.
+  async function tourRobotBn() {
+    const P = partieBn; if (!P || P.mode !== "solo" || P.phase !== "tirs" || P.gagnant != null) return; const L = lectureBn(); if (L.camp === P.moi) return;
+    const tirs = P.tirs; rendreBn(); await pauseCh(1150);   // le temps de lire le résultat de mon tir
+    if (partieBn !== P || P.tirs !== tirs) return;
+    const x = BN.choisir(BN.connaissance(L.ses.cases, L.ses.res, L.ses.coules), P.niveau); if (x != null) tirSoloBn(x);
+  }
+  function tirSoloBn(x) {
+    const P = partieBn; P.tirs += BN.codeCase(x); const L = lectureBn();
+    if (L.gagnant === null) BN.garderSolo(profilDefi(), { flotte: P.flotte, robot: P.robot, tirs: P.tirs, niveau: P.niveau, moi: P.moi });
+    else { P.gagnant = L.gagnant; const gagne = P.gagnant === P.moi; BN.enregistrerPartie(profilDefi(), P.niveau, gagne ? "gagne" : "perdu"); journalBn("solo_fin", { niveau: P.niveau, gagne, tirs: L.mes.cases.length }); }
+    rendreBn(); if (L.gagnant === null) tourRobotBn();
+  }
+
+  // ---------- Placement de la flotte ----------
+  // Pose le navire i, proue en (c, l) ; ramené dans la grille s'il dépasse. Faux (et rien ne bouge) s'il touche un autre navire.
+  function poserBn(i, c, l, sens) {
+    const P = partieBn, max = BN.COTE - BN.NAVIRES[i].t;
+    c = Math.max(0, Math.min(c, sens === "h" ? max : BN.COTE - 1)); l = Math.max(0, Math.min(l, sens === "v" ? max : BN.COTE - 1));
+    const essai = P.placement.slice(); essai[i] = "" + c + l + sens; if (!BN.lirePlacement(essai)) return false;
+    P.placement = essai; return true;
+  }
+  // Tourne le navire i autour de sa case k (celle qu'on a touchée) ; s'il n'y a pas la place, autour d'une autre de ses cases.
+  function pivoterBn(i, k) {
+    const pos = partieBn.placement[i], c = Number(pos[0]), l = Number(pos[1]), h = pos[2] === "h";
+    for (const j of [k || 0].concat(Array.from({ length: BN.NAVIRES[i].t }, (_, n) => n))) if (poserBn(i, h ? c + j : c - j, h ? l - j : l + j, h ? "v" : "h")) return true;
+    return false;
+  }
+  function toucherPlacementBn(x) {
+    const P = partieBn; if (!P || P.phase !== "placement" || P.envoi) return; const F = BN.lirePlacement(P.placement), i = F.grille[x]; P.msg = "";
+    if (i >= 0 && P.choisi === i) { if (pivoterBn(i, F.navires[i].cases.indexOf(x))) effetCh("pas"); else P.msg = "Pas la place de le tourner ici : deux navires ne se touchent jamais."; }
+    else if (i >= 0) P.choisi = i;
+    else if (P.choisi == null) P.msg = "Touche d'abord un navire, puis la case où le mettre.";
+    else if (poserBn(P.choisi, x % BN.COTE, Math.floor(x / BN.COTE), P.placement[P.choisi][2])) effetCh("pas");
+    else P.msg = "Trop près d'un autre navire : il faut au moins une case d'écart.";
+    rendreBn();
+  }
+  function brancherPlacementBn() {
+    const z = $("bn-pose"); let G = null, glisse = 0;
+    const caseSous = (ev) => { const a = z.querySelector('[data-x="0"]').getBoundingClientRect(), b = z.querySelector('[data-x="99"]').getBoundingClientRect(), borne = (v) => Math.max(0, Math.min(BN.COTE - 1, Math.floor(v)));
+      return [borne((ev.clientX - a.left) / (b.right - a.left) * BN.COTE), borne((ev.clientY - a.top) / (b.bottom - a.top) * BN.COTE)]; };
+    z.addEventListener("click", (ev) => { const b = ev.target.closest("[data-x]"); if (!b || Date.now() - glisse < 400) return; debloquerSonCh(); toucherPlacementBn(Number(b.dataset.x)); });
+    // Glisser un navire : il suit le doigt de case en case, et reste où il était quand la case visée est trop près d'un autre.
+    z.addEventListener("pointerdown", (ev) => { const P = partieBn, b = ev.target.closest("[data-x]"); G = null; if (!b || !P || P.phase !== "placement" || P.envoi) return;
+      const x = Number(b.dataset.x), F = BN.lirePlacement(P.placement), i = F.grille[x]; if (i >= 0) G = { i, k: F.navires[i].cases.indexOf(x), x, id: ev.pointerId, bouge: false }; });
+    z.addEventListener("pointermove", (ev) => { const P = partieBn; if (!G || ev.pointerId !== G.id || !P || P.phase !== "placement" || P.envoi) return;
+      if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { G = null; return; }
+      const [c, l] = caseSous(ev), x = l * BN.COTE + c; if (x === G.x) return; G.x = x; G.bouge = true; P.choisi = G.i; P.msg = "";
+      const s = P.placement[G.i][2]; poserBn(G.i, s === "h" ? c - G.k : c, s === "h" ? l : l - G.k, s); rendreBn(); });
+    const lacher = (ev) => { if (G && ev.pointerId === G.id) { if (G.bouge) glisse = Date.now(); G = null; } };
+    z.addEventListener("pointerup", lacher); z.addEventListener("pointercancel", lacher);
+    document.querySelectorAll("#bn-navires [data-navire]").forEach(b => b.addEventListener("click", () => { const P = partieBn, i = Number(b.dataset.navire); if (P.envoi) return; P.choisi = P.choisi === i ? null : i; P.msg = ""; rendreBn(); }));
+    $("bn-melanger").addEventListener("click", () => { const P = partieBn; if (P.envoi) return; debloquerSonCh(); P.placement = placementBn(); P.choisi = null; P.msg = ""; effetCh("de"); rendreBn(); });
+    $("bn-pivoter").addEventListener("click", () => { const P = partieBn; if (P.envoi || P.choisi == null) return; debloquerSonCh(); P.msg = pivoterBn(P.choisi) ? "" : "Pas la place de le tourner ici : deux navires ne se touchent jamais."; rendreBn(); });
+    $("bn-pret").addEventListener("click", validerFlotteBn);
+  }
+  function peindrePlacementBn() {
+    const P = partieBn, F = BN.lirePlacement(P.placement), z = $("bn-pose"); if (!z || !F) return;
+    const halo = new Set();
+    // Navire choisi : on montre où il ne peut pas aller (les cases qui touchent les autres navires).
+    if (P.choisi != null) F.navires.forEach(n => { if (n.i !== P.choisi) n.cases.forEach(x => BN.VOISINES[x].forEach(v => { if (F.grille[v] < 0) halo.add(v); })); });
+    calqueBn("bn-pose", F.navires.map(n => ({ i: n.i, pos: n.pos, classe: n.i === P.choisi ? "choisi" : "" })));
+    z.querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x), i = F.grille[x], c = i >= 0 ? "nav" : halo.has(x) ? "halo" : ""; if (b.className !== c) b.className = c;
+      const lab = `${BN.nomCase(x)} : ${i >= 0 ? libNavireBn(i) + (i === P.choisi ? ", choisi" : "") : "eau"}`; if (b.getAttribute("aria-label") !== lab) b.setAttribute("aria-label", lab); });
+    document.querySelectorAll("#bn-navires [data-navire]").forEach(b => { const on = Number(b.dataset.navire) === P.choisi; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    $("bn-pivoter").disabled = P.choisi == null || !!P.envoi; $("bn-melanger").disabled = !!P.envoi;
+  }
+  async function validerFlotteBn() {
+    const P = partieBn; if (!P || P.phase !== "placement" || P.envoi) return; const flotte = P.placement.join(""); if (!BN.lireFlotte(flotte)) return; debloquerSonCh();
+    if (P.mode === "solo") {
+      Object.assign(P, { phase: "tirs", flotte, robot: BN.flotteAleatoire(), tirs: "" });
+      BN.garderSolo(profilDefi(), { flotte, robot: P.robot, tirs: "", niveau: P.niveau, moi: P.moi }); journalBn("solo_debut", { niveau: P.niveau });
+      effetCh("tour"); monterBn(); return tourRobotBn();
+    }
+    if (!P.ouvert) return; P.envoi = true; rendreBn(); let r = null;
+    for (let essai = 0; essai < 3 && !r && partieBn === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("bn_placer", { p_code: duelBn.code, p_joueur: joueurDefi(), p_partie: P.numero, p_flotte: flotte }); } catch (e) {} }
+    if (partieBn !== P) return; P.envoi = false;
+    if (r && r.salon) { if (!r.ok && (r.raison === "flotte" || r.raison === "ferme")) toastNav(RAISONS_BN[r.raison]); else if (r.ok) effetCh("tour"); return recevoirDuelBn(r.salon, true); }
+    rendreBn(); toastNav(r ? RAISONS_BN[r.raison] || "Action impossible." : "Connexion impossible : ta flotte n'est pas partie."); if (r) rafraichirDuelBn();
+  }
+
+  // ---------- Bruitages ----------
+  // Fabriqués par le navigateur comme ceux des autres jeux (aucun fichier son, même réglage « Bruitages » du bouton Son),
+  // mais avec du souffle (un bruit blanc filtré) en plus des notes : un « plouf » quand le tir tombe à l'eau, un choc sourd
+  // quand un navire est touché, une explosion quand il coule. volume : 1 pour mes tirs, moins pour ceux que je reçois.
+  let bruitBn = null;
+  function effetBn(nom, vibration, volume) {
+    if (vibration) vibrer(vibration);
+    try {
+      const A = ctxSonCh, k = volume || 1; if (!sonChActif() || !A || A.state !== "running") return;
+      if (!bruitBn || bruitBn.sampleRate !== A.sampleRate) { bruitBn = A.createBuffer(1, Math.floor(A.sampleRate * 1.5), A.sampleRate); const d = bruitBn.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const t0 = A.currentTime + 0.01;
+      const enveloppe = (g, d, l, v) => { g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(v * k, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + l); g.connect(A.destination); };
+      // Un souffle : du bruit passé dans un filtre dont la hauteur glisse de f0 à f1 (départ d, durée l, volume v).
+      const souffle = (type, f0, f1, d, l, v, q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = bruitBn; f.type = type; f.Q.value = q || 1;
+        f.frequency.setValueAtTime(f0, t0 + d); f.frequency.exponentialRampToValueAtTime(f1, t0 + d + l); enveloppe(g, d, l, v); s.connect(f); f.connect(g); s.start(t0 + d, Math.random() * 0.4); s.stop(t0 + d + l + 0.05); };
+      // Une note qui glisse de f0 à f1.
+      const note = (forme, f0, f1, d, l, v) => { const o = A.createOscillator(), g = A.createGain(); o.type = forme; o.frequency.setValueAtTime(f0, t0 + d); o.frequency.exponentialRampToValueAtTime(f1, t0 + d + l);
+        enveloppe(g, d, l, v); o.connect(g); o.start(t0 + d); o.stop(t0 + d + l + 0.05); };
+      if (nom === "eau") { note("sine", 560, 150, 0, .17, .14); souffle("bandpass", 2600, 500, .04, .4, .24, .8); souffle("highpass", 5200, 2600, .1, .3, .05); }   // plouf : la goutte, puis l'éclaboussure
+      else if (nom === "touche") { souffle("lowpass", 1900, 280, 0, .24, .32); note("square", 190, 58, 0, .2, .11); note("triangle", 920, 400, 0, .09, .08); }   // choc sourd, un peu métallique
+      else { souffle("lowpass", 1500, 80, 0, .95, .4); note("sine", 130, 32, 0, .8, .28); note("sawtooth", 240, 48, 0, .3, .09); souffle("bandpass", 3200, 650, .18, .6, .09, .7); }   // explosion : un grave qui roule, puis les débris
+    } catch (e) {}
+  }
+
+  // ---------- Les deux grilles ----------
+  const autreBn = () => partieBn.mode === "solo" ? { pseudo: "Le robot", robot: true, en_ligne: true } : etatDuelBn.membres.find(m => !m.moi) || { pseudo: "Ton ami" };
+  // Ce que chacun a tiré et obtenu. mes : mes tirs sur la flotte d'en face ; ses : les siens sur la mienne.
+  // Seul, tout se calcule ici. En duel, le résultat de mes tirs vient du serveur (je ne connais pas la flotte adverse).
+  function lectureBn() {
+    const P = partieBn, n = P.tirs.length / 2;
+    if (P.mode === "solo") { const e = BN.lire(P.moi ? P.robot : P.flotte, P.moi ? P.flotte : P.robot, P.tirs), de = (c) => ({ cases: e.cases[c], res: e.res[c], coules: e.coules[c] });
+      return { n, camp: n % 2, gagnant: e.gagnant, mes: de(P.moi), ses: de(1 - P.moi) }; }
+    const ses = BN.casesTirs(P.tirs, 1 - P.moi), s = BN.subir(P.flotte, ses) || { res: "", coules: [] };
+    return { n, camp: n % 2, gagnant: P.gagnant, mes: { cases: BN.casesTirs(P.tirs, P.moi), res: P.res, coules: P.coules }, ses: { cases: ses, res: s.res, coules: s.coules } };
+  }
+  // Une grille : des boutons (grille où l'on agit, avec ses repères A à J et 1 à 10) ou de simples cases (ma flotte, en petit).
+  const grilleBn = (id, grande, classe) => `<div class="bn-grille${grande ? "" : " mini"}${classe ? " " + classe : ""}" id="${id}">${grande ? `<div class="bn-reps haut" aria-hidden="true">${[...BN.LETTRES].map(l => `<span>${l}</span>`).join("")}</div>
+    <div class="bn-reps cote" aria-hidden="true">${Array.from({ length: BN.COTE }, (_, l) => `<span>${l + 1}</span>`).join("")}</div>` : ""}<div class="bn-cases">${
+    Array.from({ length: BN.CASES }, (_, x) => grande ? `<button type="button" data-x="${x}"></button>` : `<i data-x="${x}"></i>`).join("")}<div class="bn-navires" id="${id}-navires"></div></div></div>`;
+  // Le dessin d'un navire vu du dessus, proue à gauche (debout : proue en haut). Une case vaut 100 unités. Chaque type a sa
+  // silhouette : le porte-avions et sa piste, le croiseur à trois tourelles, le contre-torpilleur à deux, le petit torpilleur.
+  // Les couleurs viennent du CSS (--coque, --bord, --pont…) : le même dessin sert à flot, choisi ou coulé.
+  function dessinNavireBn(i, debout) {
+    const t = BN.NAVIRES[i].t, L = t * 100, T = `stroke="var(--trait)" stroke-width="4" stroke-linejoin="round"`;
+    const coque = (nez) => `M8,50 Q${nez},20 ${nez + 46},20 L${L - 24},20 Q${L - 8},20 ${L - 8},36 L${L - 8},64 Q${L - 8},80 ${L - 24},80 L${nez + 46},80 Q${nez},80 8,50 Z`;
+    const tourelle = (cx, sens, r) => `<path d="M${cx},45 h${sens * (r + 13)} M${cx},55 h${sens * (r + 13)}" stroke="var(--trait)" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="50" r="${r}" fill="var(--detail)" ${T}/>`;
+    const bloc = (x, l, h) => `<rect x="${x}" y="${50 - h / 2}" width="${l}" height="${h}" rx="7" fill="var(--pont)" ${T}/>`;
+    const cheminee = (cx, r) => `<circle cx="${cx}" cy="50" r="${r}" fill="var(--trait)"/><circle cx="${cx}" cy="50" r="${r - 5}" fill="var(--detail)"/>`;
+    const d = coque(t === 5 ? 12 : 30);
+    const pont = t === 5 ? `<rect x="76" y="31" width="${L - 112}" height="38" rx="8" fill="var(--piste)"/><path d="M104,50 H${L - 64}" stroke="#fff" stroke-width="5" stroke-dasharray="24 18" stroke-linecap="round"/>
+        <path d="M88,37 v26 M${L - 48},37 v26" stroke="var(--c0)" stroke-width="6" stroke-linecap="round"/><rect x="286" y="13" width="78" height="21" rx="6" fill="var(--pont)" ${T}/><circle cx="346" cy="23.5" r="5" fill="var(--trait)"/>`
+      : t === 4 ? tourelle(96, -1, 12) + tourelle(134, -1, 12) + bloc(166, 106, 36) + `<rect x="178" y="40" width="34" height="20" rx="4" fill="var(--detail)"/>` + cheminee(246, 11) + tourelle(314, 1, 12)
+      : t === 3 ? tourelle(92, -1, 11) + bloc(122, 80, 34) + `<rect x="132" y="41" width="24" height="18" rx="4" fill="var(--detail)"/>` + cheminee(180, 10) + tourelle(236, 1, 11)
+      : tourelle(80, -1, 9) + bloc(102, 56, 30) + `<rect x="110" y="42" width="16" height="16" rx="4" fill="var(--detail)"/>`;
+    const corps = `<path d="${d}" transform="translate(${debout ? "7,0" : "0,7"})" fill="var(--bord)" ${T}/><path d="${d}" fill="var(--coque)" ${T}/>${t === 5 ? "" : `<path d="M${L - 36},23 v54" stroke="var(--bande)" stroke-width="9"/>`}${pont}`;
+    return `<svg viewBox="0 0 ${debout ? `100 ${L}` : `${L} 100`}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${debout ? `<g transform="translate(100,0) rotate(90)">${corps}</g>` : corps}</svg>`;
+  }
+  const silhouetteBn = (i) => `<span class="bn-coque" aria-hidden="true" style="aspect-ratio:${BN.NAVIRES[i].t}/1">${dessinNavireBn(i, false)}</span>`;
+  // Pose les navires d'une liste ({ i, pos, classe }) sur le calque d'une grille. Chaque navire garde son élément d'un
+  // dessin à l'autre : pendant le placement, il glisse d'une case à la suivante.
+  function calqueBn(id, liste) {
+    const z = $(id + "-navires"); if (!z) return; const vus = new Set();
+    liste.forEach(n => { vus.add(String(n.i)); let e = z.querySelector(`[data-n="${n.i}"]`); if (!e) { e = document.createElement("div"); e.dataset.n = n.i; z.appendChild(e); }
+      const c = Number(n.pos[0]), l = Number(n.pos[1]), s = n.pos[2], t = BN.NAVIRES[n.i].t, classe = `bn-navire${n.classe ? " " + n.classe : ""}`;
+      const style = `left:${c * 10}%;top:${l * 10}%;width:${(s === "h" ? t : 1) * 10}%;height:${(s === "v" ? t : 1) * 10}%`;
+      if (e.dataset.s !== s) { e.dataset.s = s; e.innerHTML = dessinNavireBn(n.i, s === "v"); } if (e.className !== classe) e.className = classe; if (e.getAttribute("style") !== style) e.setAttribute("style", style); });
+    z.querySelectorAll("[data-n]").forEach(e => { if (!vus.has(e.dataset.n)) e.remove(); });
+  }
+  function monterBn() {
+    const P = partieBn, el = $("ecran-navale"); barreBac(true); P.clos = false; P.vise = null; P.enRoute = null; P.msg = "";
+    const entete = `<div class="ch-entete"><span class="mode-badge navale">${P.mode === "solo" ? `Robot · ${nomNiveauBn(P.niveau)}` : `Duel · partie ${P.numero}`}</span><span class="ch-entete-actions"><button class="btn-rouge" id="bn-quitter">Quitter</button></span></div>
+      <div class="ch-joueurs" id="bn-joueurs"></div>`;
+    el.innerHTML = P.phase === "placement" ? `${entete}<h2 class="titre-ecran" style="margin-top:6px">Place ta flotte</h2>
+      <p class="sous-ecran" style="margin-bottom:8px">Glisse un navire, ou touche-le puis touche la case où le mettre. Touche-le encore pour le tourner. Deux navires ne se touchent jamais, même par un coin.</p>
+      <div class="bn-plateau">${grilleBn("bn-pose", true, "pose")}</div><p class="bn-msg" id="bn-msg" role="status" aria-live="polite"></p>
+      <div class="panel" style="margin-top:4px"><div class="bac-themes" id="bn-navires" style="margin-top:0">${BN.NAVIRES.map((n, i) => `<button type="button" data-navire="${i}" aria-pressed="false">${n.nom} · ${n.t}</button>`).join("")}</div>
+        <div class="actions-fin" style="margin-top:10px"><div class="rang"><button class="btn" id="bn-melanger">🔀 Mélanger</button><button class="btn" id="bn-pivoter">↻ Tourner</button></div>
+        <button class="btn primary btn-large" id="bn-pret">Flotte prête : à l'attaque !</button></div></div>`
+      : P.phase === "fin" ? `${entete}<div id="bn-fin"></div>`
+      : `${entete}<p class="bn-msg" id="bn-msg" role="status" aria-live="polite"></p><div id="bn-fin"></div>
+      <div class="bn-plateau" id="bn-plateau"><div class="bn-titre"><b>Flotte adverse</b><span id="bn-compte"></span></div>${grilleBn("bn-cible", true)}</div>
+      <div class="actions bn-feu" id="bn-feu"><button class="btn primary btn-large" id="bn-tirer" disabled>Touche une case pour viser</button></div>
+      <div class="bn-bas"><div class="bn-plateau"><div class="bn-titre"><b>Ma flotte</b><span id="bn-compte-moi"></span></div>${grilleBn("bn-moi", false)}</div>
+        <div class="bn-liste"><h3>À couler</h3><ul id="bn-adv"></ul></div></div>
+      <div class="actions" id="bn-bas"></div>`;
+    $("bn-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieBn.mode === "duel" ? quitterDuelBn : () => ouvrirNavale()));
+    clearInterval(ticBn); ticBn = P.duree ? setInterval(horlogesBn, 200) : null;
+    if (P.phase === "placement") brancherPlacementBn();
+    else if (P.phase === "tirs") {
+      $("bn-cible").addEventListener("click", (ev) => { const b = ev.target.closest("[data-x]"); if (b && !b.disabled) viserBn(Number(b.dataset.x)); });
+      $("bn-tirer").addEventListener("click", tirerBn); P.vu = P.tirs.length / 2;
+    }
+    rendreBn(); window.scrollTo(0, 0);
+  }
+  const monTourBn = () => { const P = partieBn; return P.phase === "tirs" && P.gagnant == null && !P.envoi && (P.mode === "solo" || (P.adversePret && P.ouvert)) && (P.tirs.length / 2) % 2 === P.moi; };
+  // Temps restant d'un camp : celui de la dernière réponse du serveur, moins ce qui s'est écoulé depuis si son chrono tourne.
+  const resteBn = (camp) => { const P = partieBn; return Math.max(0, P.restes[camp] - (P.tourne && P.gagnant == null && (P.tirs.length / 2) % 2 === camp ? performance.now() - P.recu : 0)); };
+  function horlogesBn() {
+    const P = partieBn; if (!P || !P.restes) return;
+    [0, 1].forEach(c => { const z = $("bn-h" + c); if (!z) return; const r = resteBn(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
+    // À zéro, c'est le serveur qui tranche : on lui demande tout de suite.
+    if (P.gagnant == null && P.tourne && !P.envoi && !resteBn((P.tirs.length / 2) % 2) && Date.now() - (P.verifie || 0) > 800) { P.verifie = Date.now(); rafraichirDuelBn(); }
+  }
+  function rendreBn() {
+    const P = partieBn; if (!P || !$("bn-joueurs")) return;
+    const solo = P.mode === "solo", pose = P.phase === "placement", fini = P.gagnant != null, a = autreBn(), moi = solo ? { pseudo: "Toi", moi: true } : etatDuelBn.membres.find(m => m.moi);
+    const L = P.phase === "tirs" ? lectureBn() : null, pret = !!L && (solo || P.adversePret), enJeu = pret && !fini;
+    const sous = (x) => pret ? `${BN.NAVIRES.length - (x.moi ? L.ses : L.mes).coules.length}/${BN.NAVIRES.length} à flot${solo || x.moi || x.en_ligne ? "" : " · absent"}`
+      : fini ? (solo ? "" : pluriel(x.victoires | 0, "victoire")) : x.moi ? (pose ? "place ta flotte" : "flotte prête ✓") : x.robot ? nomNiveauBn(P.niveau) : `${P.adversePret ? "flotte prête ✓" : "place sa flotte…"}${x.en_ligne ? "" : " · absent"}`;
+    const carte = (x, camp, coul) => `<div class="ch-joueur ${coul}${enJeu && L.camp === camp ? " actif" : ""}${x.en_ligne || x.moi ? "" : " absent"}"><span class="ch-perso">${x.robot ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur(x, 30, camp)}</span>
+      <span class="txt"><b>${esc(x.pseudo)}</b><small>${sous(x)}</small></span>${P.duree ? `<span class="p4-horloge" id="bn-h${camp}" aria-label="Temps restant"></span>` : ""}</div>`;
+    const html = carte(moi, P.moi, "p2") + carte(a, 1 - P.moi, "p0"), zj = $("bn-joueurs"); if (zj.dataset.sig !== html) { zj.dataset.sig = html; zj.innerHTML = html; }
+    horlogesBn();
+    const dire = (msg) => { const zm = $("bn-msg"); if (!zm) return; if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg); };
+    if (P.phase === "fin") return finBn();
+    if (pose) {
+      peindrePlacementBn(); $("bn-pret").disabled = !!P.envoi || (!solo && !P.ouvert);
+      return dire(!solo && !P.ouvert ? "Ce duel est fermé." : P.envoi ? "Envoi de ta flotte…" : P.msg || (P.choisi != null ? `${libNavireBn(P.choisi)} : touche la case où le mettre, ou touche-le pour le tourner.` : "Touche un navire pour le choisir, ou glisse-le."));
+    }
+    // Le dernier tir de la partie : qui, où, et ce qu'il a donné.
+    const der = L.n ? (() => { const j = L.n - 1, camp = j % 2, q = camp === P.moi ? L.mes : L.ses, r = q.res[j >> 1], x = q.cases[j >> 1];
+      return r ? { camp, x, r, navire: r === "c" ? q.coules[q.res.slice(0, (j >> 1) + 1).split("c").length - 2].i : null } : null; })() : null;
+    const k = BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules), aMoi = pret && monTourBn(), F = BN.lireFlotte(P.flotte);
+    // Grille adverse : ce que mes tirs ont appris ; à la fin, les navires qui restaient à flot apparaissent.
+    const flotteAdv = fini ? (solo ? P.robot : P.flotteAdverse) : null;
+    calqueBn("bn-cible", L.mes.coules.map(n => ({ i: n.i, pos: n.pos, classe: "epave" })).concat(flotteAdv ? BN.lireFlotte(flotteAdv).navires.filter(n => !L.mes.coules.some(c => c.i === n.i)).map(n => ({ i: n.i, pos: n.pos, classe: "revele" })) : []));
+    const lv = P.vise != null ? Math.floor(P.vise / BN.COTE) : -1, cv = P.vise != null ? P.vise % BN.COTE : -1, ETATS = ["pas encore visée", "à l'eau", "touché", "coulé", "vide, à côté d'un navire coulé"];
+    $("bn-cible").querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x), e = k.etats[x];
+      let c = ["", "eau", "touche", "coule", "eteinte"][e];
+      if (aMoi && !e) c += x === P.vise ? " vise" : x % BN.COTE === cv || Math.floor(x / BN.COTE) === lv ? " axe" : "";
+      if (x === P.enRoute) c += " route"; if (der && der.camp === P.moi && der.x === x) c += " dernier";
+      c = c.trim(); if (b.className !== c) b.className = c; const non = !aMoi || e !== 0; if (b.disabled !== non) b.disabled = non;
+      const lab = `${BN.nomCase(x)} : ${ETATS[e]}${x === P.vise ? ", visée" : ""}`; if (b.getAttribute("aria-label") !== lab) b.setAttribute("aria-label", lab); });
+    // Ma flotte : mes navires, et les tirs reçus.
+    const subi = {}, auFond = new Set(L.ses.coules.map(n => n.i)); L.ses.cases.forEach((x, j) => { subi[x] = L.ses.res[j]; });
+    calqueBn("bn-moi", F.navires.map(n => ({ i: n.i, pos: n.pos, classe: auFond.has(n.i) ? "epave" : "" })));
+    $("bn-moi").querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x); let c = "";
+      if (subi[x]) c = subi[x] === "e" ? "eau" : auFond.has(F.grille[x]) ? "coule" : "touche"; if (der && der.camp !== P.moi && der.x === x) c += " dernier"; c = c.trim(); if (b.className !== c) b.className = c; });
+    $("bn-plateau").classList.toggle("a-toi", aMoi);
+    const texte = (id, t) => { const z = $(id); if (z.textContent !== t) z.textContent = t; };
+    texte("bn-compte", k.restants.length ? `${pluriel(k.restants.length, "navire")} à couler` : "flotte coulée"); texte("bn-compte-moi", `${BN.NAVIRES.length - L.ses.coules.length}/${BN.NAVIRES.length} à flot`);
+    const liste = BN.NAVIRES.map((n, i) => { const c = L.mes.coules.some(q => q.i === i); return `<li class="${c ? "coule" : ""}">${silhouetteBn(i)}<span>${n.nom}${c ? " · coulé" : ""}</span></li>`; }).join(""), zl = $("bn-adv");
+    if (zl.dataset.sig !== liste) { zl.dataset.sig = liste; zl.innerHTML = liste; }
+    // Le message : le résultat du dernier tir, comme on l'annonce à voix haute, puis à qui de jouer.
+    const nomA = solo ? "Le robot" : a.pseudo, mien = der && der.camp !== P.moi ? BN.NAVIRES[F.grille[der.x]] : null;
+    const vu = !der ? "" : der.camp === P.moi ? `${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : der.r === "t" ? "touché !" : `touché-coulé ! ${libNavireBn(der.navire)}.`} `
+      : `${nomA} tire en ${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : `ton ${mien.nom.toLowerCase()} est ${der.r === "t" ? "touché" : "coulé"}.`} `;
+    const depart = P.duree && !P.tourne && L.n < 2 ? " Le chrono part après le premier tir de chacun." : "";
+    dire(fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : !pret ? `Ta flotte est en place. ${a.pseudo} place encore la sienne…${a.en_ligne ? "" : " Tu peux quitter : la partie t'attend."}`
+      : P.envoi ? `Tir en ${BN.nomCase(P.enRoute)}…` : aMoi ? `${vu}${L.n ? "À toi !" : "Tu commences : touche une case de la grille adverse."}${depart}` : solo ? `${vu}Le robot vise…`
+      : `${vu}${a.en_ligne ? `À ${a.pseudo} de tirer…` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
+    const bt = $("bn-tirer"), lib = aMoi ? (P.vise != null ? `Tirer en ${BN.nomCase(P.vise)}` : "Touche une case pour viser") : P.envoi ? "Tir en route…" : pret ? "Patiente…" : "En attente de la flotte adverse";
+    if (bt.textContent !== lib) bt.textContent = lib; bt.disabled = !aMoi || P.vise == null; $("bn-feu").classList.toggle("hidden", fini);
+    const zb = $("bn-bas"), abandon = duelBnEnCours() && P.ouvert && !P.envoi; if (!!zb.firstChild !== abandon) { zb.innerHTML = abandon ? `<button class="lien-discret" id="bn-abandon">Abandonner la partie</button>` : ""; if (abandon) $("bn-abandon").addEventListener("click", abandonnerBn); }
+    // Un bruit par tir nouveau : plouf à l'eau, choc sur un navire, explosion quand il coule. Les tirs reçus sonnent moins fort.
+    if (L.n > P.vu) { P.vu = L.n; if (der && P.direct) effetBn({ e: "eau", t: "touche", c: "coule" }[der.r], der.r === "c" ? [40, 30, 110] : der.r === "t" ? 25 : 0, der.camp === P.moi ? 1 : 0.55); }
+    if (fini) finBn();
+  }
+  // Un toucher vise la case ; un second toucher sur la même case, ou le bouton « Tirer », envoie le tir : sur une grille
+  // de 10 × 10, les cases sont petites, et un tir parti par erreur ne se rattrape pas.
+  function viserBn(x) {
+    const P = partieBn; if (!P || !monTourBn()) return; const L = lectureBn(); debloquerSonCh();
+    if (BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules).etats[x] !== 0) return;
+    if (P.vise === x) return tirerBn(); P.vise = x; rendreBn();
+  }
+  async function tirerBn() {
+    const P = partieBn, x = P && P.vise; if (!P || x == null || !monTourBn()) return; debloquerSonCh(); P.vise = null;
+    if (P.mode === "solo") return tirSoloBn(x);
+    // Mon chrono s'arrête à l'écran ; le serveur donne ensuite le temps exact et le résultat du tir.
+    const n = P.tirs.length / 2; if (P.restes) { P.restes = [0, 1].map(resteBn); P.recu = performance.now(); P.tourne = false; }
+    P.envoi = true; P.enRoute = x; rendreBn();
+    let r = null; for (let essai = 0; essai < 3 && !r && partieBn === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("bn_tirer", { p_code: duelBn.code, p_joueur: joueurDefi(), p_partie: P.numero, p_n: n, p_case: x }); } catch (e) {} }
+    if (partieBn !== P) return; P.envoi = false; P.enRoute = null;
+    // « retard » après un nouvel essai : le premier envoi était bien arrivé.
+    if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Tir refusé."); return recevoirDuelBn(r.salon, true); }
+    rendreBn(); toastNav("Connexion impossible : ton tir n'est pas parti."); rafraichirDuelBn();
+  }
+  async function appelDuelBn(nom, b) {
+    const P = partieBn; b.disabled = true;
+    try { const r = await API.rpc(nom, { p_code: duelBn.code, p_joueur: joueurDefi(), p_partie: P.numero }); if (partieBn !== P) return; if (r && r.salon) recevoirDuelBn(r.salon, true); if (!r || !r.ok) toastNav(RAISONS_BN[r && r.raison] || "Action impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+    b.disabled = false;
+  }
+  function abandonnerBn() { confirmerDlg("Abandonner la partie ?", `${autreBn().pseudo} la gagne.`, () => { const b = $("bn-abandon"); if (b) appelDuelBn("bn_abandonner", b); }); }
+
+  // Fin de partie : le résultat vient au-dessus des grilles, qui restent affichées (la flotte adverse apparaît en entier).
+  function finBn() {
+    const P = partieBn, z = $("bn-fin"), solo = P.mode === "solo", a = autreBn(), gagne = P.gagnant === P.moi, nom = solo ? "Le robot" : a.pseudo, L = P.phase === "tirs" ? lectureBn() : null;
+    const comment = P.fin === "temps" ? " au temps" : P.fin === "abandon" ? " par abandon" : "", titre = gagne ? `🏆 Tu gagnes${comment} !` : `${esc(nom)} gagne${comment}`;
+    const i = BN.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo && gagne ? BN.NIVEAUX[i + 1] : null;
+    const detail = P.fin || !L ? "" : gagne ? `Flotte adverse coulée en ${pluriel(L.mes.cases.length, "tir")}. ` : `Ta flotte est coulée : il te restait ${pluriel(BN.NAVIRES.length - L.mes.coules.length, "navire")} à couler. `;
+    let sous = "";
+    if (solo) sous = `Niveau ${nomNiveauBn(P.niveau).toLowerCase()} : ${bilanBn(BN.memoire(profilDefi()).bilans[P.niveau])}`;
+    else { const m = etatDuelBn.membres.find(x => x.moi); sous = `Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}`; }
+    const html = `<div class="panel p4-resultat bn-resultat"><h2 id="bn-titre-fin" tabindex="-1">${titre}</h2><p>${detail}${sous}</p>
+      <div class="actions-fin">${solo ? `${suivant ? `<button class="btn primary btn-large" data-niveau="${suivant.id}">Passer au niveau ${suivant.nom.toLowerCase()}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-niveau="${P.niveau}">Rejouer</button><button class="btn btn-large" id="bn-accueil">Changer de niveau ou défier un ami</button>`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="bn-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+    z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloBn(b.dataset.niveau)));
+    $("bn-accueil").addEventListener("click", () => solo ? ouvrirNavale() : quitterDuelBn());
+    const rv = $("bn-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelBn("bn_rejouer", rv); });
+    if (P.clos) return; P.clos = true; fermerConfirmation(); barreBac(false); clearInterval(ticBn); ticBn = null;
+    if (!P.direct) return;   // duel rouvert après la fin : ni bruit ni trace
+    if (!solo) journalBn("partie_finie", { gagne, temps: P.duree, fin: P.fin || "flotte" });
+    effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
+    setTimeout(() => { if (partieBn !== P) return; const t = $("bn-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); } }, 700);
+  }
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -3858,7 +4443,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Dernière carte" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Dernière carte", navale: "Bataille navale" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", navale: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -3976,7 +4561,7 @@
   }
   const htmlScores = (l) => l.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.v}`).join(" · ");
   function htmlCarteConv(m) {
-    const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max, p4 = m.jeu === "puissance";
+    const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max, p4 = !!JEU_DUEL[m.jeu];
     const bouton = s.membre && s.ouvert ? `<button class="btn${s.a_moi ? " primary" : ""}" data-partie="${m.id}">${s.a_moi ? "Jouer" : "Ouvrir"}</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
     return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} une partie · ${!s.ouvert ? "terminée" : s.a_moi ? "à toi de jouer" : plein && !s.membre ? "complet" : p4 ? (plein ? "duel ouvert" : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${p4 && s.ouvert ? ` · ${libTempsP4(s.duree)}` : ""}</small>
       ${b && b.n ? `<small class="bilan">${pluriel(b.n, u)} : ${b.scores.length ? htmlScores(b.scores) : "aucun gagnant"}</small>` : ""}</div>${bouton}</div>`;
@@ -4022,7 +4607,7 @@
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
     vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { if (x.id === "puissance") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id]) return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -5629,6 +6214,10 @@
     if (e4) l.push({ id: "puissance", couleur: "violet", ico: "🔴", nom: "Puissance 4", neuf: false,
       accroche: "Aligne quatre jetons avant le robot, ou défie un ami.",
       court: e4.solo ? "Partie en cours" : "Robot ou ami", bouton: "Jouer au puissance 4", action: () => ouvrirPuissance(false) });
+    const e6 = navaleActif() ? BN.memoire(profilDefi()) : null;
+    if (e6) l.push({ id: "navale", couleur: "lagon", ico: "🚢", nom: "Bataille navale", neuf: false,
+      accroche: "Place ta flotte, puis coule celle du robot ou d'un ami avant qu'on coule la tienne.",
+      court: e6.solo ? "Partie en cours" : "Robot ou ami", bouton: "Jouer à la bataille navale", action: () => ouvrirNavale(false) });
     // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
     const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
     const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
@@ -5654,25 +6243,26 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || navaleActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurCartes ? "cartes" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurCartes ? "Retour à « Dernière carte »" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurCartes ? "cartes" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurCartes ? "Retour à « Dernière carte »" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null;
-    if (!eb && !ed && !ec && !e4 && !e5 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = navaleActif() ? BN.memoire(profilDefi()) : null;
+    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
     const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
       .concat(ed ? ed.salons.slice(0, 4).map(x => ({ jeu: "defi", code: x.code, titre: x.titre || x.code })) : [])
       .concat(ec ? ec.salons.slice(0, 4).map(x => ({ jeu: "chevaux", code: x.code, titre: x.titre || x.code })) : [])
       .concat(e4 ? e4.salons.slice(0, 4).map(x => ({ jeu: "puissance", code: x.code, titre: x.titre })) : [])
-      .concat(e5 ? e5.salons.slice(0, 4).map(x => ({ jeu: "cartes", code: x.code, titre: x.titre || x.code })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴 Puissance 4", cartes: "🃏 Dernière carte" };
+      .concat(e5 ? e5.salons.slice(0, 4).map(x => ({ jeu: "cartes", code: x.code, titre: x.titre || x.code })) : [])
+      .concat(e6 ? e6.salons.slice(0, 4).map(x => ({ jeu: "navale", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴 Puissance 4", cartes: "🃏 Dernière carte", navale: "🚢 Bataille navale" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "de « Dernière carte »", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "de « Dernière carte »", e6 && "de la bataille navale", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
@@ -5680,6 +6270,7 @@
     if (ec) cartes.push({ id: "chevaux-salon", nom: "🐴 Petits chevaux", info: "2 à 4 joueurs, des robots complètent", action: () => { ouvrirChevaux(true); formulaireSalonCh("creer"); } });
     if (e4) cartes.push({ id: "puissance-duel", nom: "🔴 Puissance 4", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirPuissance(true); $("p4-creer").click(); } });
     if (e5) cartes.push({ id: "cartes-table", nom: "🃏 Dernière carte", info: "2 à 6 joueurs, des robots complètent", action: () => { ouvrirCartes(true); formulaireSalonDc("creer"); } });
+    if (e6) cartes.push({ id: "navale-duel", nom: "🚢 Bataille navale", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirNavale(true); $("bn-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
@@ -5698,7 +6289,7 @@
     rendreListeAmis();
     cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, navale: ouvrirDuelBn })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -5709,7 +6300,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les duels de bataille navale.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -5734,6 +6325,11 @@
           const r = await API.rpc("dc_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalDc("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirSalonDc(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_DC[r.raison] || "Impossible de rejoindre cette table.");
+        }
+        if (e6) {
+          const r = await API.rpc("bn_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalBn("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirDuelBn(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_BN[r.raison] || "Impossible de rejoindre ce duel.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
@@ -6188,7 +6784,7 @@
       $("btn-" + id).addEventListener("click", action); return 1;
     };
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, exA = exprActif() ? EX.lire(profilDefi()) : null;
-    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null;
+    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null, e6A = navaleActif() ? BN.memoire(profilDefi()) : null;
     const stE = entrainementActif() && ENTR.grilles.length ? statutsEntr() : [];
     // Entraînement : un exercice laissé en cours se reprend d'un seul geste ; sinon la tuile ouvre le parcours.
     const iE = stE.length ? prochainEntr(stE) : -1, entrEnCours = iE >= 0 && stE[iE] === "en_cours";
@@ -6200,7 +6796,8 @@
       + tuile("chevaux", "🐴", "Petits chevaux", ecA && ecA.solo ? "Partie en cours" : ecA && ecA.parties ? `${pluriel(ecA.victoires, "victoire")} sur ${ecA.parties}` : "Seul ou entre amis", () => ouvrirChevaux(false), !!ecA)
       + tuile("bac", "🔤", "Petit bac", "2 à 6 joueurs", () => ouvrirBac(false), !!ebA)
       + tuile("puissance", "🔴", "Puissance 4", e4A && e4A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirPuissance(false), !!e4A)
-      + tuile("cartes", "🃏", "Dernière carte", e5A && e5A.solo ? "Partie en cours" : e5A && e5A.parties ? `${pluriel(e5A.victoires, "victoire")} sur ${e5A.parties}` : "Seul ou jusqu'à 6", () => ouvrirCartes(false), !!e5A);
+      + tuile("cartes", "🃏", "Dernière carte", e5A && e5A.solo ? "Partie en cours" : e5A && e5A.parties ? `${pluriel(e5A.victoires, "victoire")} sur ${e5A.parties}` : "Seul ou jusqu'à 6", () => ouvrirCartes(false), !!e5A)
+      + tuile("navale", "🚢", "Bataille navale", e6A && e6A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirNavale(false), !!e6A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
     const faite = !DEMO && !!grille && terminee;
@@ -6512,6 +7109,7 @@
     if (nom === "chevaux") { ouvrirChevaux(); return; }
     if (nom === "puissance") { ouvrirPuissance(); return; }
     if (nom === "cartes") { ouvrirCartes(); return; }
+    if (nom === "navale") { ouvrirNavale(); return; }
     if (nom === "amis") { ouvrirAmis(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }

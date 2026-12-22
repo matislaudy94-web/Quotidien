@@ -711,6 +711,15 @@
   .regles-defi li { margin: 3px 0; }
   .visiteur-defi { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; margin: 0 0 8px; }
   .panel .lien-discret, dialog .lien-discret { color: var(--ink-soft); }
+  /* « Quitter » (et « Supprimer » une partie en cours) : toujours en rouge, dans tous les jeux. */
+  .btn-rouge, .icon-btn.btn-rouge, .panel .btn-rouge, dialog .btn-rouge { background: #c62828; color: #fff; border: 0; border-radius: 999px; font: inherit; font-weight: 800; font-size: 14px; text-decoration: none;
+    padding: 8px 16px; min-height: 44px; box-shadow: 0 3px 0 #8e1b1b; cursor: pointer; }
+  .icon-btn.btn-rouge { width: auto; padding: 0 14px; font-size: 14px; }
+  .ch-entete .btn-rouge { margin-bottom: 6px; }
+  .btn-rouge:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
+  #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
+  .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
+  .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
   .lien-discret { background: none; border: 0; color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 10px; min-height: 44px; }
   .carte-jour .btn { width: 100%; }
   .objectif { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e9e1d0; }
@@ -920,7 +929,7 @@
   .ch-joueur.p2, .ch-pion.p2, .ch-trace.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
   .ch-joueur.p3, .ch-pion.p3, .ch-trace.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
   .ch-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
-  .ch-entete .mode-badge { margin-bottom: 0; } .ch-entete .lien-discret { padding: 6px 2px; text-align: right; min-height: 44px; }
+  .ch-entete .mode-badge { margin-bottom: 0; } 
   .ch-entete-actions { display: flex; align-items: center; gap: 16px; flex: none; }
   .ch-bulle { position: absolute; right: 2px; top: -16px; z-index: 3; font-size: 24px; line-height: 1; background: #fff; border-radius: 999px; padding: 4px 6px; box-shadow: 0 2px 0 rgba(0, 0, 0, .28); pointer-events: none; }
   .ch-bulle.neuf { animation: ch-bulle .35s cubic-bezier(.2, 1.6, .4, 1); }
@@ -1004,7 +1013,7 @@
   <header>
     <h1 class="logo" aria-label="Quotidien"><span>Q</span><span>U</span><span>O</span><span>T</span><span>I</span><span>D</span><span>I</span><span>E</span><span>N</span></h1>
     <div class="row-entete" style="display:flex;gap:8px;align-items:center">
-      <button class="icon-btn icon-rond hidden" id="btn-quitter" aria-label="Quitter la partie et revenir à l'accueil" title="Retour à l'accueil">←</button>
+      <button class="icon-btn icon-rond btn-rouge hidden" id="btn-quitter" aria-label="Quitter la partie" title="Quitter la partie">Quitter</button>
       <button class="icon-btn icon-rond" id="btn-son" aria-haspopup="dialog" aria-label="Son" title="Son">🔊</button>
       <button class="icon-btn icon-rond" id="btn-regles" aria-haspopup="dialog" aria-label="Règles" title="Règles">?</button>
       <button class="av-profil hidden" id="btn-profil" type="button" aria-label="Ton personnage et ta progression" title="Ton personnage et ta progression"></button>
@@ -1203,6 +1212,8 @@
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
 
+<dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
+  <div class="actions"><button type="button" class="btn btn-rouge" id="quitter-oui">Oui</button><button type="button" class="btn" id="quitter-non" data-close autofocus>Non</button></div></div></dialog>
 <dialog id="dlg-podium" aria-labelledby="podium-titre"><div class="dlg podium-dlg" id="podium-corps"></div></dialog>
 <dialog id="dlg-joueur" aria-labelledby="joueur-titre"><div class="dlg" id="joueur-corps"></div></dialog>
 
@@ -1566,6 +1577,7 @@
 
   function afficherEcran(nom) {
     ecranCourant = nom;
+    fermerConfirmation();
     if (nom !== "jeu" && typeof cacherCta === "function") cacherCta();
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
     if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
@@ -1643,17 +1655,110 @@
     const dlg = document.querySelector("dialog[open]");
     if (dlg) { dlg.close(); if (ecranCourant !== "accueil") synchroHistorique(ecranCourant); return; }
     if (ecranCourant === "accueil") return;
-    if (ecranCourant === "defi-jeu" && partieDefi && !partieDefi.fin) { synchroHistorique("defi-jeu"); toastNav("Pour quitter la partie, touche « Abandonner »."); return; }
-    if (ecranCourant === "bac" && mancheBacEnCours()) { synchroHistorique("bac"); toastNav("La manche est en cours : reste jusqu'au STOP."); return; }
+    if (ecranCourant === "jeu" && essaiEnCours) { synchroHistorique("jeu"); return; } // réponse du serveur attendue (grille distante)
+    if (partieAQuitter()) { synchroHistorique(ecranCourant); demanderQuitter(); return; }
     if (ecranCourant === "bac" && (salonOuvert || soloBac)) { ouvrirBac(); return; } // d'un salon ou du solo : retour à l'accueil du petit bac
     if (ecranCourant === "bac" && visiteurBac) { synchroHistorique("bac"); return; }
-    if (ecranCourant === "chevaux" && partieSalonEnCours()) { synchroHistorique("chevaux"); toastNav("Pour quitter la partie, touche « Quitter »."); return; }
     if (ecranCourant === "chevaux" && (salonCh || partieCh)) { ouvrirChevaux(); return; } // d'un salon ou d'une partie : retour à l'accueil des petits chevaux
     if (ecranCourant === "chevaux" && visiteurChevaux) { synchroHistorique("chevaux"); return; }
-    if (ecranCourant === "jeu" && essaiEnCours) { synchroHistorique("jeu"); return; } // réponse du serveur attendue (grille distante)
-    if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden")) { chronoPause(); sauver(); }
     naviguer(parentDe(ecranCourant));
   });
+
+  // ---------- Quitter une partie en cours ----------
+  // Une seule règle pour tous les jeux : « Êtes-vous sûr de quitter ? ». Oui : retour à l'onglet Jeux ou, si on jouait
+  // avec des amis, à la page du groupe ou du salon. Une partie qui peut se reprendre reste gardée 24 heures sur
+  // l'appareil (« Parties en cours » de l'onglet Jeux, où elle peut aussi être supprimée), puis elle est abandonnée.
+  const DELAI_ABANDON_MS = 24 * 3600 * 1000;
+  const perimee = (maj) => !!maj && Date.now() - maj > DELAI_ABANDON_MS;
+  const GARDEE_24H = "Ta partie est gardée 24 heures dans l'onglet Jeux. Passé ce délai, elle est abandonnée.";
+  // La partie en cours à l'écran : { texte, quitter } ; null s'il n'y en a pas (accueil d'un jeu, résultats…).
+  function partieAQuitter() {
+    if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden"))
+      return { texte: mode === "entr" ? GARDEE_24H : DEMO ? "Tu pourras reprendre ta grille tant que cette page reste ouverte." : "Tu pourras reprendre ta grille du jour jusqu'à minuit.", quitter: ouvrirJeux };
+    if (ecranCourant === "defi-jeu" && partieDefi && !partieDefi.fin)
+      return { texte: "Le chrono continue de tourner. Si tu quittes, ta partie s'arrête à ce palier.", quitter: () => finDefi("abandon") };
+    if (ecranCourant === "intrus" && partieIntrus && !partieIntrus.fini) return { texte: GARDEE_24H, quitter: ouvrirJeux };
+    if (ecranCourant === "expression" && partieExpr && !partieExpr.fini) return { texte: GARDEE_24H, quitter: ouvrirJeux };
+    if (ecranCourant === "bac" && soloBac && !soloBac.final) return { texte: "Cet entraînement de 60 secondes sera abandonné.", quitter: () => visiteurDefi ? ouvrirBac() : ouvrirJeux() };
+    if (ecranCourant === "bac" && mancheBacEnCours()) return { texte: "Les autres continuent sans toi. Les réponses déjà écrites sont envoyées, et tu peux revenir tant que la partie n'est pas finie.", quitter: quitterMancheBac };
+    if (ecranCourant === "chevaux" && partieCh && partieCh.cible.gagnant == null) {
+      if (partieCh.mode === "solo") return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirChevaux() : ouvrirJeux() };
+      if (partieCh.moi != null) return { texte: "Un robot jouera à ta place. Tu peux revenir tant que la partie n'est pas finie.", quitter: quitterPartieCh };
+    }
+    return null;
+  }
+  let suiteConfirmation = null;
+  function confirmerDlg(titre, texte, suite) {
+    $("quitter-titre").textContent = titre; $("quitter-texte").textContent = texte; suiteConfirmation = suite;
+    if (!$("dlg-quitter").open) $("dlg-quitter").showModal();
+  }
+  function fermerConfirmation() { suiteConfirmation = null; if ($("dlg-quitter").open) $("dlg-quitter").close(); }
+  // vers : où aller après « Oui » si le joueur a touché un onglet ; sinon la destination du jeu.
+  function demanderQuitter(vers) {
+    const P = partieAQuitter(); if (!P) { if (vers) vers(); return; }
+    if (ecranCourant === "jeu" && essaiEnCours) return;
+    confirmerDlg("Êtes-vous sûr de quitter ?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); });
+  }
+
+  // Mot intrus et Expression mystère : la partie en cours est gardée après chaque réponse.
+  const cleMini = (jeu) => "quotidien_encours_" + jeu + "_" + profilDefi();
+  const garderMini = (jeu, partie) => store.set(cleMini(jeu), { partie, maj: Date.now() });
+  const oublierMini = (jeu) => store.del(cleMini(jeu));
+  function miniEnCours(jeu) {
+    const s = store.get(cleMini(jeu)); if (!s) return null;
+    const p = s.partie, liste = p && (jeu === "intrus" ? p.serie : p.q);
+    if (perimee(s.maj) || !Array.isArray(liste) || !Array.isArray(p.reponses) || !liste[p.i]) { oublierMini(jeu); return null; }
+    return { partie: p, maj: s.maj, total: liste.length, rang: Math.min(liste.length, p.reponses.length + 1) };
+  }
+  // Remet la partie gardée en route ; la pause ne compte pas dans le temps de jeu. Question déjà répondue : on passe à la suivante.
+  function reprendreMini(jeu) {
+    const s = miniEnCours(jeu); if (!s) { naviguer(jeu); return; }
+    const p = s.partie; p.debut += Date.now() - s.maj;
+    quitterJeuPrincipal(); revenirJour();
+    if (jeu === "intrus") partieIntrus = p; else partieExpr = p;
+    afficherEcran(jeu);
+    const repondue = !!p.reponses[p.i], fin = repondue && p.i === s.total - 1;
+    if (repondue && !fin) p.i++;
+    garderMini(jeu, p);
+    if (jeu === "intrus") fin ? finIntrus() : rendreIntrusQuestion(); else fin ? finExpression() : rendreExprQuestion();
+  }
+
+  // Grilles d'entraînement et bonus gardées sur l'appareil. Au-delà de 24 heures sans y toucher, la sauvegarde est effacée.
+  function grillesEnCours() {
+    if (!DEMO && !participant) return [];
+    const prefixe = cleEtatEntr(""), l = [];
+    let cles = []; try { cles = Object.keys(localStorage); } catch (e) {}
+    cles.filter(k => k.startsWith(prefixe)).forEach(k => {
+      const e = store.get(k); if (!e || !e.debut || e.fin) return;
+      const enMemoire = mode === "entr" && grille && k === cleEtatEntr(grille.id);
+      if (!enMemoire && (perimee(e.maj || e.debut) || (e.bonus && e.bonus.jour !== jourParis()))) { store.del(k); return; }
+      l.push({ cle: k, id: k.slice(prefixe.length), bonus: e.bonus || null, trouves: (e.trouves || []).length });
+    });
+    return l;
+  }
+  function partiesEnCours() {
+    const l = [];
+    grillesEnCours().forEach(g => {
+      const n = ENTR.grilles.findIndex(x => x.id === g.id), detail = `${g.trouves}/4 groupes trouvés`, supprimer = () => store.del(g.cle);
+      if (g.bonus) { if (bonusActif()) l.push({ id: g.id, ico: "🎁", nom: `Grille bonus ${g.bonus.n}/${g.bonus.total}`, detail, reprendre: () => ouvrirBonus(g.bonus.n), supprimer }); }
+      else if (n >= 0 && entrainementActif()) l.push({ id: g.id, ico: "🧩", nom: `Exercice ${n + 1}`, detail, reprendre: () => ouvrirExercice(g.id), supprimer });
+    });
+    const x = exprActif() && miniEnCours("expression"), i = intrusActif() && miniEnCours("intrus"), c = chevauxActif() ? CHX.lire(profilDefi()).solo : null;
+    if (x) l.push({ id: "expression", ico: "💬", nom: "Expression mystère", detail: `expression ${x.rang}/${x.total}`, reprendre: () => reprendreMini("expression"), supprimer: () => oublierMini("expression") });
+    if (i) l.push({ id: "intrus", ico: "🔎", nom: "Le mot intrus", detail: `question ${i.rang}/${i.total}`, reprendre: () => reprendreMini("intrus"), supprimer: () => oublierMini("intrus") });
+    if (c) l.push({ id: "chevaux", ico: "🐴", nom: "Petits chevaux", detail: `contre ${pluriel(c.sieges.length - 1, "robot")}`, reprendre: () => { ouvrirChevaux(false); lancerSoloCh(true); }, supprimer: () => CHX.garderSolo(profilDefi(), null) });
+    return l;
+  }
+  function htmlPartiesEnCours(l) {
+    return !l.length ? "" : `<div class="panel" id="parties-en-cours"><h2>Parties en cours</h2><p class="small" style="margin:0 0 4px">Sans reprise de ta part, une partie est abandonnée au bout de 24 heures.</p>
+      ${l.map((o, k) => `<div class="en-cours-ligne" data-partie="${esc(o.id)}"><span><strong>${o.ico} ${esc(o.nom)}</strong><small class="small">${esc(o.detail)}</small></span>
+        <span class="boutons"><button type="button" class="btn" data-reprendre="${k}" aria-label="Reprendre : ${esc(o.nom)}">Reprendre</button><button type="button" class="btn-rouge" data-supprimer="${k}" aria-label="Supprimer : ${esc(o.nom)}">Supprimer</button></span></div>`).join("")}</div>`;
+  }
+  function brancherPartiesEnCours(el, l) {
+    el.querySelectorAll("[data-reprendre]").forEach(b => b.addEventListener("click", () => l[b.dataset.reprendre].reprendre()));
+    el.querySelectorAll("[data-supprimer]").forEach(b => b.addEventListener("click", () => { const o = l[b.dataset.supprimer];
+      confirmerDlg("Supprimer cette partie ?", `${o.nom} : tu ne pourras plus la reprendre.`, () => { o.supprimer(); rendreJeux(); toastNav("Partie supprimée."); }); }));
+  }
 
   // ---------- Défi express ----------
   // Jeu chronométré à part : aucune XP, aucun événement du test (seulement des traces « defi »), records et badges locaux.
@@ -1969,10 +2074,9 @@
         ? `<p class="defi-prochain">Attention : au prochain palier, ${q.groupes.length} groupes de ${q.taille} mots</p>` : ""; })()}
       <div class="defi-trouves" id="defi-trouves">${P.trouves.map((gi, k) => `<span class="puce c${k % 4}"><b>${esc(p.groupes[gi].nom)}</b> · ${p.groupes[gi].mots.map(esc).join(", ")}</span>`).join("")}</div>
       <div class="board defi ${col}" id="defi-plateau">${restants.map(m => `<button class="tile td ${m.length > 12 ? "l3" : m.length > 9 ? "l2" : ""} ${P.selection.includes(m) ? "sel" : ""}" data-mot="${esc(m)}" aria-pressed="${P.selection.includes(m)}"><span>${esc(m)}</span></button>`).join("")}</div>
-      <div class="defi-pied"><span>${P.n > 1 || P.trouves.length ? "+2 s par groupe · −2 s par erreur" : "Touche les mots d'un même groupe"}</span><button class="lien-discret" id="defi-abandon">Abandonner</button></div>`;
+      <div class="defi-pied"><span>${P.n > 1 || P.trouves.length ? "+2 s par groupe · −2 s par erreur" : "Touche les mots d'un même groupe"}</span><button class="btn-rouge" id="defi-abandon">Quitter</button></div>`;
     $("defi-plateau").querySelectorAll("[data-mot]").forEach(b => b.addEventListener("click", () => toucherDefi(b.dataset.mot, b)));
-    const ab = $("defi-abandon");
-    ab.addEventListener("click", () => { if (ab.dataset.confirme) return finDefi("abandon"); ab.dataset.confirme = "1"; ab.textContent = "Confirmer l'abandon ?"; setTimeout(() => { if (ab.isConnected) { delete ab.dataset.confirme; ab.textContent = "Abandonner"; } }, 3000); });
+    $("defi-abandon").addEventListener("click", () => demanderQuitter());
     ticDefi();
   }
   function flottant(html, classe) { const f = document.createElement("div"); f.className = "flottant " + (classe || ""); f.innerHTML = html; document.body.appendChild(f); setTimeout(() => f.remove(), 850); }
@@ -2044,6 +2148,7 @@
   }
   async function finDefi(raison) {
     const P = partieDefi; if (!P || P.fin) return;
+    fermerConfirmation();
     figerDefi(); P.fin = raison; clearInterval(minuterieDefi);
     SON.jouer(raison === "temps" ? "fin" : raison === "complet" ? "victoire" : null); SON.ambiance("calme");
     const annonce = $("annonce-format"); if (annonce) annonce.remove();
@@ -2053,6 +2158,12 @@
     journalDefi("fin", { paliers, temps_ms: P.temps, erreurs: P.erreurs, groupe: !!P.groupe, raison });
     if (P.groupe) { try { await API.rpc("g_score", { p_code: P.groupe.code, p_joueur: joueurDefi(), p_numero: P.groupe.numero, p_paliers: paliers, p_temps_ms: Math.max(P.temps, paliers * 500) }); store.del(CLE_ENCOURS); } catch (e) { /* renvoyé au prochain chargement */ } }
     if (raison === "temps") { flottant("Temps écoulé !"); await new Promise(r => setTimeout(r, 700)); }
+    // Partie quittée : pas d'écran de résultat, retour direct au groupe ou à l'onglet Jeux.
+    if (raison === "abandon") {
+      if (P.groupe) ouvrirGroupe(P.groupe.code); else if (visiteurDefi) ouvrirDefi(); else ouvrirJeux();
+      if (paliers) toastNav(`${res.nouveauRecord ? "Nouveau record" : "Partie arrêtée"} : ${pluriel(paliers, "palier")}.`);
+      return;
+    }
     if (res.nouveauRecord && paliers > 0) confettis();
     rendreDefiFin(paliers, res, raison);
   }
@@ -2063,7 +2174,7 @@
   }
   function rendreDefiFin(paliers, res, raison) {
     const P = partieDefi, ed = res.etat;
-    const motif = { temps: `Temps écoulé au palier ${P.n}.`, abandon: `Partie abandonnée au palier ${P.n}.`, complet: "Les 30 paliers réussis, chapeau !" }[raison];
+    const motif = { temps: `Temps écoulé au palier ${P.n}.`, complet: "Les 30 paliers réussis, chapeau !" }[raison];
     $("ecran-defi").innerHTML = `<span class="mode-badge defi">${P.groupe ? "Groupe · manche " + P.groupe.numero : "Défi express"}</span>
       <div class="panel" style="text-align:center"><h2 class="titre-victoire ${paliers ? "gagne" : ""}" style="margin:4px 0">${paliers} palier${paliers > 1 ? "s" : ""}</h2>
         <p>${motif}${paliers ? ` Dernier palier atteint après ${fmtDuree(P.temps)} de jeu.` : ""}</p>
@@ -2132,7 +2243,15 @@
   let decalageBac = 0, bacOuvertTrace = false, detailBacOuvert = true, dernierForcageBac = 0, rouletteBac = null, ticSuiteBac = null, lancementBac = false, obsBac = null;
   const themesBacOuverts = new Set();   // thèmes dépliés dans le choix des colonnes : gardés d'un affichage à l'autre
   const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
-  const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
+  const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && !partieBacQuittee(etatSalon) && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
+  // Partie quittée par le joueur : il reste sur la page du salon, sans être ramené dans les manches, jusqu'à « Reprendre la partie ».
+  // Une partie est repérée par le numéro de manche qui la précède (les manches d'un salon se suivent).
+  const reperePartieBac = (g) => g.manche.numero - (g.partie ? g.partie.manche : 1);
+  const partieBacQuittee = (g) => !!(salonOuvert && g.manche && salonOuvert.quittee === reperePartieBac(g));
+  function quitterMancheBac() {
+    if (saisieBac && !saisieBac.final && ["jeu", "collecte"].includes(etatSalon.manche.phase)) envoyerCopieBac(false);
+    salonOuvert.quittee = reperePartieBac(etatSalon); vueSalon = signatureSalon(etatSalon); rendreSalon(etatSalon); window.scrollTo(0, 0);
+  }
   const lienSalon = (code) => location.origin + location.pathname + "?bac=" + code;
   const journalBac = (action, donnees) => journalMini("bac", action, donnees);
   const RAISONS_B = { complet: "Ce salon est complet (6 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
@@ -2233,6 +2352,7 @@
   // le chrono et le message STOP sont mis à jour à part, pour ne jamais effacer ce que le joueur est en train d'écrire.
   function signatureSalon(g) {
     const m = g.manche;
+    if (g.membre && m && m.je_participe && m.phase !== "terminee" && partieBacQuittee(g)) return "quittee#" + m.numero + JSON.stringify(g.membres);
     if (g.membre && m && m.je_participe && (m.phase === "jeu" || m.phase === "collecte")) return "copie#" + m.numero;
     if (g.membre && m && m.phase === "compte_a_rebours") return "compte#" + m.numero + (m.je_participe ? "" : "#spectateur");
     return JSON.stringify([g.membres, m && [m.numero, m.phase, m.je_participe, m.copies, m.copies_rendues, m.contestable, m.suite_le], g.general, g.membre, g.hote, g.ouvert, g.reglages, g.partie]);
@@ -2430,6 +2550,7 @@
   // que toutes les lettres possibles sont passées : un nouveau tour commence, plus rien n'est barré.
   function lettresBarreesBac(jouees, lettre) { const tour = BAC.tourDeLettres(jouees); return tour.includes(lettre) ? "" : tour; }
 
+  const HTML_QUITTER_BAC = `<div class="actions" style="margin-top:14px"><button type="button" class="btn-rouge" id="bac-quitter">Quitter</button></div>`;
   function rendreSalon(g) {
     const el = $("ecran-bac"), m = g.manche, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     const retour = () => { arreterBac(); salonOuvert = null; ouvrirBac(); };
@@ -2458,19 +2579,33 @@
     }
     const phase = m ? m.phase : null;
     arreterRouletteBac();
+    if ($("dlg-quitter").open && !partieAQuitter()) fermerConfirmation();   // la manche s'est finie pendant la question
+    if (m && m.je_participe && phase !== "terminee" && partieBacQuittee(g)) {
+      barreBac(false);
+      el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+        <div class="panel" style="margin-top:8px"><h2>Tu as quitté la partie</h2><p>Les autres continuent. Les résultats s'afficheront ici à la fin de la manche.</p>
+          <div class="actions-fin"><button class="btn primary btn-large" id="bac-reprendre">Reprendre la partie</button></div></div>
+        <div class="panel"><h2>Joueurs</h2>${htmlJoueurs(g.membres)}</div>
+        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
+      on("bac-reprendre", () => { salonOuvert.quittee = null; vueSalon = signatureSalon(etatSalon); rendreSalon(etatSalon); lancerTicBac(); });
+      on("bac-retour", retour);
+      return;
+    }
     barreBac(["compte_a_rebours", "jeu", "collecte"].includes(phase)); clearInterval(ticSuiteBac); ticSuiteBac = null;
     const libManche = m ? `manche ${g.partie ? `${g.partie.manche} sur ${g.partie.nb}` : m.numero}` : "";
     if (phase === "compte_a_rebours" || ((phase === "jeu" || phase === "collecte") && !m.je_participe)) {
       el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)}</span><div class="panel"><h2 id="bac-titre-manche">${libManche.replace(/^m/, "M")}</h2>
         ${!m.je_participe ? `<p>Cette manche est en cours. Tu es arrivé après son lancement : tu joueras la suivante.</p>`
           : !m.lettre ? `<div class="compte"><span class="compte-lib">Départ dans</span><span class="compte-chiffres" id="bac-compte">5</span></div><p class="small" style="text-align:center">Une lettre et ${m.nb_categories} colonnes vont s'afficher. Prépare tes pouces.</p>`
-          : `${htmlRouletteBac(lettresBarreesBac(String(g.lettres_jouees || "").slice(0, -1), m.lettre), "dans ce salon")}<p class="small" style="text-align:center">Départ dans <strong id="bac-compte">6</strong> s. La lettre, puis ${m.nb_categories} colonnes : prépare tes pouces.</p>`}</div>`;
+          : `${htmlRouletteBac(lettresBarreesBac(String(g.lettres_jouees || "").slice(0, -1), m.lettre), "dans ce salon")}<p class="small" style="text-align:center">Départ dans <strong id="bac-compte">6</strong> s. La lettre, puis ${m.nb_categories} colonnes : prépare tes pouces.</p>`}</div>${m.je_participe ? HTML_QUITTER_BAC : `<div class="actions" style="margin-top:14px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`}`;
+      on("bac-quitter", () => demanderQuitter()); on("bac-retour", retour);
       if (m.je_participe && m.lettre) lancerRouletteBac({ lettre: () => (etatSalon && etatSalon.manche && etatSalon.manche.lettre) || m.lettre, arret: Date.parse(m.demarre_le) - decalageBac - 1500 });
       return;
     }
     if (phase === "jeu" || phase === "collecte") {
       const o = { lettre: m.lettre, categories: m.categories, reponses: (saisieBac && saisieBac.reponses) || m.mes_reponses || [], bouton: "STOP !", stop: true };
-      el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · ${libManche}</span>${htmlCopieBac(o)}`;
+      el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)} · ${libManche}</span>${htmlCopieBac(o)}${HTML_QUITTER_BAC}`;
+      on("bac-quitter", () => demanderQuitter());
       brancherCopieBac(o, saisieBac, async () => {
         const b = $("bac-stop"); b.disabled = true;
         const r = await envoyerCopieBac(true);
@@ -2781,14 +2916,16 @@
     journalBac("solo_debut", {});
     barreBac(true);
     $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span><div class="panel"><h2>Entraînement</h2>
-      ${htmlRouletteBac(lettresBarreesBac(eb.solo.lettres, lettre), "à l'entraînement")}<p class="small" style="text-align:center">La lettre, puis ${tirage.categories.length} catégories et ${s.duree} secondes : prépare tes pouces.</p></div>`;
+      ${htmlRouletteBac(lettresBarreesBac(eb.solo.lettres, lettre), "à l'entraînement")}<p class="small" style="text-align:center">La lettre, puis ${tirage.categories.length} catégories et ${s.duree} secondes : prépare tes pouces.</p></div>${HTML_QUITTER_BAC}`;
+    $("bac-quitter").addEventListener("click", () => demanderQuitter());
     window.scrollTo(0, 0);
     lancerRouletteBac({ lettre: () => lettre, arret: Date.now() + 2600 });
     s.depart = setTimeout(() => { // la lettre reste une seconde à l'écran, puis le chrono part
       s.depart = null; if (soloBac !== s || ecranCourant !== "bac") return;
       arreterRouletteBac(); s.fin = Date.now() + s.duree * 1000;
       const o = { lettre, categories: s.categories, reponses: [], bouton: "J'ai fini", stop: false };
-      $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>${htmlCopieBac(o)}`;
+      $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>${htmlCopieBac(o)}${HTML_QUITTER_BAC}`;
+      $("bac-quitter").addEventListener("click", () => demanderQuitter());
       brancherCopieBac(o, s, finirBacSolo);
       window.scrollTo(0, 0);
       lancerTicBac();
@@ -2796,7 +2933,7 @@
   }
   function finirBacSolo() {
     const s = soloBac; if (!s || s.final) return;
-    s.final = true; clearInterval(ticBac); ticBac = null;
+    s.final = true; clearInterval(ticBac); ticBac = null; fermerConfirmation();
     const lignes = s.categories.map((c, i) => { const v = String(s.reponses[i] || "").trim(); return { nom: c.nom, v, ok: BAC.commence(v, s.lettre) }; });
     const score = lignes.filter(l => l.ok).length, res = BAC.enregistrerSolo(profilDefi(), { score, lettre: s.lettre, ids: s.categories.map(c => c.id) });
     journalBac("solo_fin", { score });
@@ -3630,7 +3767,7 @@
         <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le podium</button></div></div>`;
     }
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
-    const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">Voir la partie</button></div>`
+    const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">${p.mon_siege != null ? "Reprendre la partie" : "Voir la partie"}</button>${g.hote ? `<button type="button" class="btn-rouge" id="ch-supprimer">Supprimer la partie</button>` : ""}</div>`
       : g.hote ? `<p class="bac-famille" style="margin-top:0">Joueurs autour du plateau</p>${choix("total", [2, 3, 4].filter(v => v >= Math.max(2, humains)), total, v => v)}
           <p class="small" style="margin:6px 0 0" id="ch-compo">${pluriel(humains, "joueur")}${robots ? ` + ${pluriel(robots, "robot")} 🤖 pour compléter` : ", sans robot"}.</p>
           <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], salonCh.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}
@@ -3647,7 +3784,7 @@
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="ch-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs</p>
       ${htmlAPrevenir(g.code)}${derniere}
-      <div class="panel"><h2>${p ? "Nouvelle partie" : "La partie"}</h2>${lancement}</div>
+      <div class="panel"><h2>${p && !enCours ? "Nouvelle partie" : "La partie"}</h2>${lancement}</div>
       <div class="panel"><h2>Joueurs</h2>
         <ul class="amis-liste">${g.membres.map((x, i) => `<li class="${x.en_ligne ? "" : "hors"}">${htmlPersoListe(x, i, x.en_ligne)}
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
@@ -3658,7 +3795,11 @@
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ch-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="ch-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>
       ${amisActif() && g.membres.length < g.max_membres ? `<div class="panel" id="ch-amis" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}`;
-    on("ch-revoir", () => { salonCh.voirAttente = 0; salonCh.revoir = p.numero; vueCh = null; recevoirSalonCh(etatSalonCh); });
+    on("ch-supprimer", () => confirmerDlg("Supprimer cette partie ?", "Elle s'arrête pour tous les joueurs du salon.", async () => {
+      let r = null; try { r = await API.rpc("c_supprimer", { p_code: g.code, p_joueur: joueurDefi() }); } catch (e) {}
+      toastNav(r && r.ok ? "Partie supprimée." : "Suppression impossible pour le moment."); if (salonCh && salonCh.code === g.code) { vueCh = null; rafraichirSalonCh(); }
+    }));
+    on("ch-revoir", () => { if (enCours && p.mon_siege != null) API.rpc("c_reprendre", { p_code: g.code, p_joueur: joueurDefi() }).catch(() => {}); salonCh.voirAttente = 0; salonCh.revoir = p.numero; vueCh = null; recevoirSalonCh(etatSalonCh); });
     const partager = async () => {
       const pseudo = (amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "Quelqu'un";
       const texte = `🐴 PETITS CHEVAUX — ${pseudo} t'invite dans le salon « ${g.nom} » : chacun sur son téléphone, jusqu'à 4 joueurs.\nCode : ${g.code}\n${lienSalonCh(g.code)}`;
@@ -3751,7 +3892,7 @@
     P.quarts = CHX.quartsPour(P.moi != null ? P.etat.places[P.moi] : P.etat.places[0]);
     barreBac(true);
     el.innerHTML = `<div class="ch-entete"><span class="mode-badge chevaux">${esc(titre)}${P.mode === "salon" ? ` · partie ${P.numero}` : ""}</span>
-        <span class="ch-entete-actions"><button class="lien-discret" id="ch-quitter">Quitter</button></span></div>
+        <span class="ch-entete-actions"><button class="btn-rouge" id="ch-quitter">Quitter</button></span></div>
       <div class="ch-joueurs${P.sieges.length > 3 ? " serre" : ""}" id="ch-joueurs"></div>
       <div class="ch-plateau" id="ch-plateau">${svgPlateauCh(P.quarts)}<div id="ch-pions">${P.etat.pions.map((liste, j) => liste.map((_, i) =>
         `<button type="button" class="ch-pion p${P.etat.places[j]}" id="ch-p-${j}-${i}" data-j="${j}" data-i="${i}" disabled aria-label="Cheval ${i + 1} de ${esc(P.sieges[j].pseudo)}"><span aria-hidden="true">♞\uFE0E</span></button>`).join("")).join("")}</div><p class="ch-dit hidden" id="ch-dit"></p></div>
@@ -3760,7 +3901,7 @@
       <div class="ch-choix" id="ch-choix"></div>
       ${P.mode === "salon" && P.moi != null ? `<div class="ch-reactions" id="ch-reactions" role="group" aria-label="Envoyer une réaction aux autres joueurs">${REACTIONS_CH.slice(1).map((e, i) => `<button type="button" data-reaction="${i + 1}" aria-label="Réaction ${e}">${e}</button>`).join("")}</div>` : ""}
       <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) + (P.moi != null ? htmlSignalerCh() : "") : ""}`;
-    $("ch-quitter").addEventListener("click", quitterPartieCh); brancherTchatCh(); if ($("ch-signaler")) $("ch-signaler").addEventListener("click", choisirJoueurCh);
+    $("ch-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : ouvrirChevaux)); brancherTchatCh(); if ($("ch-signaler")) $("ch-signaler").addEventListener("click", choisirJoueurCh);
     el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
     debloquerSonCh();
     $("ch-de").addEventListener("click", lancerDeCh);
@@ -4041,14 +4182,10 @@
     plateau(false); window.scrollTo(0, 0); $("ch-titre-fin").focus({ preventScroll: true });
     if (gagne && P.dernierJ != null) confettis();
   }
+  // Partie d'un salon : un robot prend la place, et le joueur retrouve la page du salon (« Reprendre la partie » lui rend la main).
   function quitterPartieCh() {
-    const P = partieCh; if (!P) return ouvrirChevaux();
-    const b = $("ch-quitter");
-    if (P.mode === "salon" && P.cible.gagnant == null && P.moi != null) {
-      if (!b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer : un robot jouera à ta place"; return; }
-      API.rpc("c_quitter", { p_code: salonCh.code, p_joueur: joueurDefi() }).catch(() => {});
-    }
-    ouvrirChevaux(); // une partie rapide en cours reste gardée sur l'appareil : « Reprendre ma partie »
+    API.rpc("c_quitter", { p_code: salonCh.code, p_joueur: joueurDefi() }).catch(() => {});
+    salonCh.voirAttente = partieCh.numero; vueCh = null; recevoirSalonCh(etatSalonCh); window.scrollTo(0, 0);
   }
 
   // Au démarrage : si ce navigateur a déjà un profil d'ami, les signes de vie reprennent tout de suite.
@@ -4232,18 +4369,20 @@
     // ouvre le jeu : on le cherche d'abord dans « Jeux ». Le renvoi vers l'onglet Amis, lui, était tout en bas de la page :
     // il suit maintenant les défis rapides.
     const ordre = ["rapides", "progresser", "challenger"].flatMap(k => cartes[k]);
+    const enCours = partiesEnCours(), jourCommence = !!(etat && mode === "jour" && etat.debut && !etat.fin);
     const caseBac = bacActif() && ongletAmisActif() ? `<a href="#" id="jeux-sommaire-bac" data-ecran="bac" aria-label="Petit bac, à plusieurs : ouvrir le jeu"><b aria-hidden="true">🔤</b>Petit bac</a>` : "";
     const sommaire = ordre.length > 3 ? `<nav class="sommaire jeux-sommaire" aria-label="Aller à un jeu">${ordre.map(o => `<a href="#jeu-${o.id}" data-saut="jeu-${o.id}"><b aria-hidden="true">${o.ico}</b>${o.court}</a>`).join("")}${caseBac}</nav>` : "";
     el.innerHTML = `<h2 class="titre-ecran">Jeux</h2>
       <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
       ${sommaire}
-      ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
+      ${htmlPartiesEnCours(enCours)}
+      ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : jourCommence ? "Ta grille du jour est en cours." : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">${jourCommence ? "Reprendre" : "Jouer"}</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
       ${versAmis}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
       ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}`;
     const cb = $("jeux-sommaire-bac"); if (cb) cb.addEventListener("click", ev => ev.preventDefault());
-    brancherNav(el);
+    brancherNav(el); brancherPartiesEnCours(el, enCours);
     el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     Object.values(cartes).flat().forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     const bj = $("jeux-jour"); if (bj) bj.addEventListener("click", allerJouer);
@@ -4364,17 +4503,18 @@
           <li>Touche une proposition (tu peux changer d'avis), puis <strong>Valider</strong>. Tu découvres le sens et un exemple.</li>
           <li><strong>${EX.TAILLE} expressions</strong> par partie, de plus en plus difficiles · environ 2 à 4 minutes.</li>
           <li><strong>+${PROG.BAREME.expression} XP</strong> pour chaque expression trouvée pour la première fois.</li></ul>
-        <div class="actions-fin"><button class="btn primary btn-large" id="expr-go">Jouer</button>
+        <div class="actions-fin">${miniEnCours("expression") ? `<button class="btn primary btn-large" id="expr-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="expr-go">Nouvelle partie</button>` : `<button class="btn primary btn-large" id="expr-go">Jouer</button>`}
         <button class="btn" data-ecran="jeux">Retour aux jeux</button></div></div>
       ${ex.parties ? `<div class="carte-xp"><div class="ligne"><div class="niv">${ex.meilleur}<small>/${EX.TAILLE}</small></div><div class="xp-txt">Meilleur score</div></div>
         <div class="sous">${ex.parties} partie${ex.parties > 1 ? "s" : ""} · ${Math.round(100 * ex.bonnes / Math.max(1, ex.repondues))} % de bonnes réponses · ${ex.trouvees.length}/${EX.BANQUE.expressions.length} expressions trouvées</div></div>` : ""}`;
-    $("expr-go").addEventListener("click", lancerExpression);
+    $("expr-go").addEventListener("click", lancerExpression); if ($("expr-reprendre")) $("expr-reprendre").addEventListener("click", () => reprendreMini("expression"));
     brancherNav(el);
   }
   function lancerExpression() {
     const ex = EX.lire(profilDefi());
     const q = EX.tirerPartie(ex.vues); if (!q) return rendreExprAccueil();
     partieExpr = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), q, i: 0, choix: null, reponses: [], debut: Date.now(), fini: false };
+    garderMini("expression", partieExpr);
     journalMini("expression", "debut", { expressions: q.map(x => x.id) });
     rendreExprQuestion();
   }
@@ -4397,7 +4537,7 @@
       <div class="expr-props" role="radiogroup" aria-label="Propositions">${x.propositions.map(m => `<button class="tile ep" role="radio" aria-checked="false" data-prop="${esc(m)}"><span>${esc(m)}</span></button>`).join("")}</div>
       <button class="btn primary btn-large" id="expr-valider" disabled style="margin-top:14px">Valider</button>
       <div id="expr-retour" aria-live="polite"></div>
-      <div class="actions" style="margin-top:12px"><button class="lien-discret" data-ecran="jeux">Quitter la partie</button></div>`;
+      <div class="actions" style="margin-top:12px"><button class="btn-rouge" data-ecran="jeux">Quitter</button></div>`;
     const el = $("ecran-expression");
     el.querySelectorAll("[data-prop]").forEach(b => b.addEventListener("click", () => choisirExpr(b.dataset.prop)));
     $("expr-valider").addEventListener("click", validerExpr);
@@ -4414,7 +4554,7 @@
   function validerExpr() {
     const P = partieExpr; if (!P || !P.choix || P.reponses[P.i]) return; // un seul enregistrement, même en cas de clics répétés
     const x = P.q[P.i], juste = P.choix === x.mot;
-    P.reponses[P.i] = { id: x.id, choix: P.choix, juste };
+    P.reponses[P.i] = { id: x.id, choix: P.choix, juste }; garderMini("expression", P);
     vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("expr-valider").disabled = true; $("expr-valider").classList.add("hidden");
     $("ecran-expression").querySelectorAll("[data-prop]").forEach(b => {
@@ -4437,7 +4577,7 @@
     setTimeout(() => { bs.scrollIntoView({ behavior: "smooth", block: "nearest" }); bs.focus({ preventScroll: true }); }, 120);
   }
   function finExpression() {
-    const P = partieExpr; if (!P || P.fini) return; P.fini = true;
+    const P = partieExpr; if (!P || P.fini) return; P.fini = true; oublierMini("expression");
     const score = P.reponses.filter(r => r.juste).length, total = P.q.length, duree_s = Math.round((Date.now() - P.debut) / 1000);
     const trouvees = P.reponses.filter(r => r.juste).map(r => r.id);
     const res = EX.enregistrerPartie(profilDefi(), { id: P.id, score, total, vues: P.q.map(x => x.id), trouvees, duree_s });
@@ -4490,16 +4630,17 @@
         <li>Touche l'intrus. Tu vois tout de suite si c'est juste, avec l'explication.</li>
         <li>Une série = <strong>${IN.TAILLE_SERIE} questions</strong>, de plus en plus difficiles. Pas de chrono.</li>
         <li>Pas d'XP : un score sur ${IN.TAILLE_SERIE}, ton record et des trophées.</li></ul>
-        <div class="actions-fin"><button class="btn primary btn-large" id="intrus-go">Commencer la série</button>
+        <div class="actions-fin">${miniEnCours("intrus") ? `<button class="btn primary btn-large" id="intrus-reprendre">Reprendre ma série</button><button class="btn btn-large" id="intrus-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="intrus-go">Commencer la série</button>`}
         <button class="btn" data-ecran="jeux">Retour aux jeux</button></div></div>
       <div class="carte-xp"><div class="ligne"><div class="niv">${ei.meilleur != null ? `${ei.meilleur}<small>/${IN.TAILLE_SERIE}</small>` : "– <small>pas encore de score</small>"}</div><div class="xp-txt">Meilleur score</div></div>
         <div class="sous">${ei.series} série${ei.series > 1 ? "s" : ""} jouée${ei.series > 1 ? "s" : ""}${ei.repondues ? ` · ${Math.round(100 * ei.bonnes / ei.repondues)} % de bonnes réponses` : ""} · ${IN.BANQUE.questions.length} questions dans la banque</div></div>`;
-    $("intrus-go").addEventListener("click", lancerIntrus);
+    $("intrus-go").addEventListener("click", lancerIntrus); if ($("intrus-reprendre")) $("intrus-reprendre").addEventListener("click", () => reprendreMini("intrus"));
     brancherNav($("ecran-intrus"));
   }
   function lancerIntrus() {
     const ei = IN.lire(profilDefi());
     partieIntrus = { serie: IN.tirerSerie(ei.vues), i: 0, reponses: [], debut: Date.now() };
+    garderMini("intrus", partieIntrus);
     journalMini("intrus", "debut", { questions: partieIntrus.serie.map(q => q.id) });
     rendreIntrusQuestion();
   }
@@ -4515,7 +4656,7 @@
       <p class="intrus-consigne">${esc(q.consigne)}</p>
       <div class="intrus-mots" role="group" aria-label="Les 4 mots">${q.ordre.map(m => `<button class="tile im ${m.length > 11 ? "l2" : ""}" data-mot="${esc(m)}"><span>${esc(m)}</span></button>`).join("")}</div>
       <div id="intrus-retour" aria-live="polite"></div>
-      <div class="actions" style="margin-top:14px"><button class="lien-discret" data-ecran="jeux">Quitter la série</button></div>`;
+      <div class="actions" style="margin-top:14px"><button class="btn-rouge" data-ecran="jeux">Quitter</button></div>`;
     $("ecran-intrus").querySelectorAll("[data-mot]").forEach(b => b.addEventListener("click", () => repondreIntrus(b.dataset.mot)));
     brancherNav($("ecran-intrus"));
     window.scrollTo(0, 0);
@@ -4523,7 +4664,7 @@
   function repondreIntrus(mot) {
     const P = partieIntrus; if (!P || P.reponses[P.i]) return;
     const q = P.serie[P.i], juste = mot === q.intrus;
-    P.reponses[P.i] = { id: q.id, choix: mot, juste };
+    P.reponses[P.i] = { id: q.id, choix: mot, juste }; garderMini("intrus", P);
     vibrer(juste ? 25 : [40, 30, 40]); SON.jouer(juste ? "bon" : "faux");
     $("ecran-intrus").querySelectorAll("[data-mot]").forEach(b => {
       b.disabled = true; const m = b.dataset.mot;
@@ -4541,7 +4682,7 @@
     setTimeout(() => { bs.scrollIntoView({ behavior: "smooth", block: "nearest" }); bs.focus({ preventScroll: true }); }, 120);
   }
   function finIntrus() {
-    const P = partieIntrus; if (!P || P.fini) return; P.fini = true;
+    const P = partieIntrus; if (!P || P.fini) return; P.fini = true; oublierMini("intrus");
     const score = P.reponses.filter(r => r.juste).length, total = P.serie.length;
     const res = IN.enregistrerSerie(profilDefi(), { score, total, ids: P.serie.map(q => q.id) });
     journalMini("intrus", "fin", { score, total, questions: P.reponses.map(r => ({ id: r.id, juste: r.juste })), duree_s: Math.round((Date.now() - P.debut) / 1000) });
@@ -4574,6 +4715,7 @@
   function majMetaEntr(id, maj) { const m = metaEntr(); m[id] = Object.assign({ tentatives: 0 }, m[id], maj); store.set(cleMetaEntr(), m); return m[id]; }
   function cleEtatEntr(id) { return "quotidien_entr_" + (DEMO ? "demo" : participant.id) + "_" + id; }
   function statutsEntr() {
+    grillesEnCours();   // efface d'abord les parties laissées plus de 24 heures
     const meta = metaEntr(), j = new Set(PROG.lireJournal(profil()).filter(e => e.mode === "entrainement").map(e => e.grille));
     const st = ENTR.grilles.map(g => {
       const m = meta[g.id] || {};
@@ -4604,7 +4746,7 @@
     ouvrirGrilleEntr(g);
   }
   function ouvrirGrilleEntr(g) {
-    const id = g.id;
+    const id = g.id; grillesEnCours();
     if (mode !== "entr") { chronoPause(); if (etat) sauver(); sauvegardeJour = { grille, etat }; mode = "entr"; etat = null; selection = []; }
     else if (!grille || grille.id !== id) { chronoPause(); if (etat) sauver(); etat = null; selection = []; }
     grille = g; fini = false;
@@ -4976,7 +5118,7 @@
     b.setAttribute("aria-label", nouveau ? "Ton personnage (nouveau) et ta progression" : "Ton personnage et ta progression");
     if (ecranCourant === "progression" || ecranCourant === "stats") b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
-  $("btn-profil").addEventListener("click", () => naviguer("progression"));
+  $("btn-profil").addEventListener("click", () => demanderQuitter(() => naviguer("progression")));
 
   // Éditeur : un brouillon, cinq onglets. Rien n'est enregistré avant « Enregistrer ».
   const ONGLETS_AV = [
@@ -5103,7 +5245,7 @@
 
   function brancherNav(racine) {
     racine.querySelectorAll("[data-ecran]").forEach(b => { if (b.dataset.branche) return; b.dataset.branche = "1";
-      b.addEventListener("click", () => naviguer(b.dataset.ecran, b.dataset.cible)); });
+      b.addEventListener("click", () => demanderQuitter(b.classList.contains("btn-rouge") ? null : () => naviguer(b.dataset.ecran, b.dataset.cible))); });
   }
   function naviguer(nom, cible) {
     if (nom === "jeu") { if (verifierJour()) return; allerJouer(); return; }
@@ -5239,7 +5381,7 @@
   function etatValide(e) { return e && typeof e === "object" && Array.isArray(e.ordre) && e.ordre.length === 16 && Array.isArray(e.trouves) && Array.isArray(e.essais) && typeof e.erreurs === "number" ? e : null; }
   // Deux onglets sur la même grille : une partie terminée dans l'autre onglet n'est jamais écrasée par celle-ci.
   function finieAilleurs() { if (DEMO || mode !== "jour" || !etat || etat.fin || !grille) return null; const s = etatValide(store.get(cle())); return s && s.fin ? s : null; }
-  function sauver() { if (finieAilleurs()) return; if (!DEMO || mode === "entr") store.set(cle(), etat); }
+  function sauver() { if (finieAilleurs()) return; if (mode === "entr" && etat) { etat.maj = Date.now(); if (grille.bonus) etat.bonus = grille.bonus; } if (!DEMO || mode === "entr") store.set(cle(), etat); }
   function resynchroniserOnglet() {
     const s = finieAilleurs(); if (!s) return;
     if (grille.distante) { location.replace(lienPersonnel()); return; } // grille distante : ses groupes ne sont connus que du serveur
@@ -5946,7 +6088,8 @@
   $("tuto-suiv").addEventListener("click", () => { if (etapeTuto === 3) $("dlg-regles").close(); else montrerEtape(etapeTuto + 1); });
   $("dlg-regles").addEventListener("close", () => montrerEtape(1));
   montrerEtape(1);
-  $("btn-quitter").addEventListener("click", () => { if (essaiEnCours) return; chronoPause(); sauver(); if (mode === "entr" && !grille.bonus) ouvrirEntrainement(); else ouvrirAccueil(); });
+  $("btn-quitter").addEventListener("click", () => demanderQuitter());
+  $("quitter-oui").addEventListener("click", () => { const f = suiteConfirmation; fermerConfirmation(); if (f) f(); });
   $("btn-indice").addEventListener("click", donnerIndice);
   $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());

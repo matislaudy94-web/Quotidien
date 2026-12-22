@@ -191,9 +191,11 @@
       && Number.isInteger(e.tour) && e.tour >= 0 && e.tour < e.places.length && (e.de === null || (Number.isInteger(e.de) && e.de >= 1 && e.de <= 6))
       && Number.isInteger(e.six) && (e.gagnant === null || Number.isInteger(e.gagnant)) && Number.isInteger(e.n);
   }
+  const DELAI_ABANDON = 24 * 3600 * 1000;   // une partie rapide laissée plus de 24 heures est abandonnée
   function lire(profil) {
     let e = store.get(cleStock(profil)); if (!e || typeof e !== "object" || Array.isArray(e)) e = {}; // contenu inattendu : on repart de zéro
-    const s = e.solo && typeof e.solo === "object" && etatValide(e.solo.etat) && Array.isArray(e.solo.sieges) && e.solo.sieges.length === e.solo.etat.places.length ? e.solo : null;
+    const s = e.solo && typeof e.solo === "object" && etatValide(e.solo.etat) && Array.isArray(e.solo.sieges) && e.solo.sieges.length === e.solo.etat.places.length
+      && !(e.solo.maj && Date.now() - e.solo.maj > DELAI_ABANDON) ? e.solo : null;
     return { salons: Array.isArray(e.salons) ? e.salons.filter(x => x && typeof x.code === "string") : [],
       adversaires: [1, 2, 3].includes(e.adversaires) ? e.adversaires : 3, nb: e.nb === 4 ? 4 : 2,
       parties: e.parties | 0, victoires: e.victoires | 0, solo: s };
@@ -202,7 +204,7 @@
   const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
   const oublierSalon = (profil, code) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== code); });
   const reglages = (profil, r) => ecrire(profil, e => { if ([1, 2, 3].includes(r.adversaires)) e.adversaires = r.adversaires; if (r.nb === 2 || r.nb === 4) e.nb = r.nb; });
-  const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo || null; });
+  const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo ? Object.assign({}, solo, { maj: Date.now() }) : null; });
   const enregistrerPartie = (profil, gagnee) => ecrire(profil, e => { e.parties++; if (gagnee) e.victoires++; e.solo = null; });
 
   window.QuotidienChevaux = { TOUR, MAISON, DERNIERE_PISTE, DEPARTS, SURES, PLACES_PAR_NB, PISTE, COULOIRS, COINS, BOXES,

@@ -1,5 +1,8 @@
 -- Quotidien — mini-jeu « Petit bac » à plusieurs téléphones (21/12/2026).
 --
+-- ATTENTION : sur la base en service, ne pas rejouer ce fichier seul. La migration personnage_joueurs a ajouté l'avatar et
+-- le temps des joueurs à b_etat et b_repondre ; ce fichier les retirerait. Voir aussi 2026-12-22_petit_bac_prets.sql.
+--
 -- Un salon (code de 6 caractères), 2 à 6 joueurs. Les joueurs choisissent ensemble les colonnes (3 à 8) ; l'hôte choisit
 -- le nombre de manches (3, 5, 7 ou 10) et la durée, puis lance la partie. Chaque manche : une lettre tirée au sort, les
 -- mêmes colonnes, un chrono. Le premier qui a tout rempli peut dire STOP (il reste alors 3 secondes à tout le monde).
@@ -94,7 +97,8 @@ alter table public.bac_votes add column if not exists note int not null default 
 alter table public.bac_votes drop constraint if exists bac_votes_note_valide;
 alter table public.bac_votes add constraint bac_votes_note_valide check (note between 0 and 3);
 alter table public.bac_salons add column if not exists nb_manches int not null default 5;   -- nombre de manches d'une partie, réglé par l'hôte
-alter table public.bac_salons add column if not exists partie jsonb;   -- partie en cours ou dernière partie : {debut, nb, categories, lettres, duree}
+alter table public.bac_salons add column if not exists partie jsonb;
+alter table public.bac_membres add column if not exists pret boolean not null default false;   -- « Je suis prêt » avant une partie   -- partie en cours ou dernière partie : {debut, nb, categories, lettres, duree}
 create index if not exists bac_manches_salon on public.bac_manches (salon, numero desc);
 
 alter table public.bac_salons enable row level security;
@@ -123,7 +127,7 @@ language sql immutable set search_path to '' as $$
 $$;
 create or replace function public._bac_commence(t text, p_lettre text) returns boolean
 language sql immutable set search_path to '' as $$
-  select public._bac_norme(t) <> '' and coalesce(p_lettre, '') <> ''
+  select public._bac_norme(t) <> '' and coalesce(p_lettre, '') <> '' and length(public._bac_cle(t)) >= 2
     and (left(public._bac_norme(t), 1) = lower(p_lettre) or left(public._bac_sans_article(public._bac_norme(t)), 1) = lower(p_lettre))
 $$;
 
@@ -144,7 +148,8 @@ begin
 end $$;
 
 -- ---------- Copies d'une manche : chaque réponse, son état et ses points ----------
--- auto : 'vide', 'lettre' (ne commence pas par la lettre) ou 'ok'.
+-- auto : 'vide', 'court' (une lettre seule : pas un mot), 'lettre' (ne commence pas par la lettre) ou 'ok'.
+-- 'court' se traite comme 'lettre' : 0 point au départ, les autres joueurs peuvent l'accorder.
 -- « pour » : les autres joueurs qui acceptent la réponse. Elle commence par la lettre : tous sauf ceux qui la contestent.
 -- Hors lettre : seulement ceux qui l'accordent. refuse : il faut plus de la moitié des autres joueurs pour changer la
 -- décision de départ (acceptée si le mot commence par la lettre, refusée sinon).
@@ -162,14 +167,15 @@ language sql stable set search_path to '' as $$
   a as (
     select rep.joueur, rep.cat, rep.texte, public._bac_cle(rep.texte) as cle,
       case when public._bac_norme(rep.texte) = '' then 'vide'
+           when length(public._bac_cle(rep.texte)) < 2 then 'court'
            when public._bac_commence(rep.texte, (select lettre from m)) then 'ok' else 'lettre' end as auto,
       (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note = 0) as nb_contre,
       (select count(*)::int from public.bac_votes v where v.manche = p_manche and v.cible = rep.joueur and v.categorie = rep.cat and v.note >= 1) as nb_pour
     from rep),
-  p as (select a.*, case a.auto when 'ok' then (select nb from act) - 1 - a.nb_contre when 'lettre' then a.nb_pour else 0 end as pour from a),
+  p as (select a.*, case a.auto when 'ok' then (select nb from act) - 1 - a.nb_contre when 'vide' then 0 else a.nb_pour end as pour from a),
   b as (select p.*, case when p.auto = 'vide' then 0 else greatest((select nb from act) - 1 - p.pour, 0) end as refus,
       case p.auto when 'ok' then ((select nb from act) - 1 - p.pour) * 2 > (select nb from act) - 1
-                  when 'lettre' then not (p.pour * 2 > (select nb from act) - 1) else false end as refuse
+                  when 'vide' then false else not (p.pour * 2 > (select nb from act) - 1) end as refuse
     from p),
   c as (select b.*, (b.auto <> 'vide' and not b.refuse) as valide,
           exists (select 1 from b b2 where b2.cat = b.cat and b2.joueur <> b.joueur and b2.auto <> 'vide' and not b2.refuse and b2.cle = b.cle) as meme
@@ -302,6 +308,12 @@ begin
   v_lettres := regexp_replace(upper(coalesce(p_lettres, '')), '[^A-Z]', '', 'g');
   if length(v_lettres) < 1 then return jsonb_build_object('ok', false, 'raison', 'lettres'); end if;
   v_duree := case when p_duree in (60, 90, 120) then p_duree else s.duree_s end;
+  -- Une partie ne démarre pas sans les autres : il faut au moins un autre joueur en ligne, et que tous les autres joueurs
+  -- en ligne aient touché « Je suis prêt » (l'hôte, lui, le dit en lançant).
+  if not exists (select 1 from public.bac_membres where salon = s.code and joueur <> v_j and vu_le > now() - interval '12 seconds')
+     or exists (select 1 from public.bac_membres where salon = s.code and joueur <> v_j and vu_le > now() - interval '12 seconds' and not pret) then
+    return jsonb_build_object('ok', false, 'raison', 'pas_prets'); end if;
+  update public.bac_membres set pret = false where salon = s.code;
   update public.bac_salons set partie = jsonb_build_object('debut', coalesce(m.numero, 0) + 1, 'nb', s.nb_manches, 'categories', v_cats, 'lettres', v_lettres, 'duree', v_duree)
     where code = s.code;
   v_num := public._bac_nouvelle_manche(s.code, v_cats, v_lettres, v_duree);
@@ -370,7 +382,17 @@ begin
   perform public._bac_totaux(m.id);
   return jsonb_build_object('ok', true, 'note', v_note);
 end $$;
-drop function if exists public.b_pret(text, text, int);     -- « j'ai fini de noter » : plus de phase de notation
+drop function if exists public.b_pret(text, text, int);
+-- ---------- « Je suis prêt » : chaque joueur le dit avant une partie (et peut se raviser) ----------
+create or replace function public.b_pret(p_code text, p_joueur text, p_pret boolean) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare v_j text := left(coalesce(p_joueur, ''), 24);
+begin
+  update public.bac_membres set pret = coalesce(p_pret, false), vu_le = now()
+    where salon = upper(btrim(coalesce(p_code, ''))) and joueur = v_j;
+  if not found then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
+  return jsonb_build_object('ok', true, 'pret', coalesce(p_pret, false));
+end $$;     -- « j'ai fini de noter » : plus de phase de notation
 drop function if exists public.b_cloturer(text, text);      -- « terminer la notation » (hôte) : idem
 
 -- ---------- Réglages communs du salon ----------
@@ -485,7 +507,7 @@ begin
     'partie', case when s.partie is null or m.id is null or m.numero < v_debut then null else jsonb_build_object('nb', v_nb, 'manche', m.numero - v_debut + 1,
       'finie', v_phase = 'terminee' and not v_suite) end,
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', pseudo, 'hote', joueur = s.hote, 'moi', joueur = v_j,
-        'en_ligne', vu_le > now() - interval '12 seconds') order by rejoint_le, pseudo), '[]'::jsonb) from public.bac_membres where salon = s.code),
+        'en_ligne', vu_le > now() - interval '12 seconds', 'pret', pret) order by rejoint_le, pseudo), '[]'::jsonb) from public.bac_membres where salon = s.code),
     'manche', v_manche,
     'manches_jouees', (select count(*)::int from public.bac_manches where salon = s.code and close_le is not null and numero >= v_debut),
     'lettres_jouees', coalesce((select string_agg(lettre, '' order by numero) from public.bac_manches where salon = s.code), ''),
@@ -508,9 +530,9 @@ revoke all on function public._bac_norme(text), public._bac_sans_article(text), 
   public._bac_nouvelle_manche(text, jsonb, text, int) from public, anon, authenticated;
 revoke all on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
   public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int),
-  public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int, int) from public, authenticated;
+  public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int, int), public.b_pret(text, text, boolean) from public, authenticated;
 grant execute on function public.b_creer(text, text, text), public.b_rejoindre(text, text, text), public.b_lancer(text, text, jsonb, text, int),
   public.b_repondre(text, text, int, jsonb, boolean), public.b_voter(text, text, int, text, int),
-  public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int, int) to anon;
+  public.b_etat(text, text), public.b_reglages(text, text, text, boolean, int, int), public.b_pret(text, text, boolean) to anon;
 
 commit;

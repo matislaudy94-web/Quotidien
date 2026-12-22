@@ -71,7 +71,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pb2.fill("#bac-champ-pseudo", "Alice"); await pb2.click("#bac-form-rejoindre button[type=submit]"); await pb2.waitForTimeout(500);
     ok(/déjà pris/.test(await texte(pb2)), "pseudo déjà pris dans le salon : refusé");
     await pb2.fill("#bac-champ-pseudo", "Bob"); await pb2.click("#bac-form-rejoindre button[type=submit]"); await pb2.waitForSelector("#bac-manche");
-    ok(/Alice.* lance la partie/s.test(await texte(pb2)), "invité : « En attente : Alice lance la partie »");
+    ok((await pb2.locator("#bac-pret").count()) === 1 && /Je suis prêt/.test(await pb2.locator("#bac-pret").innerText()) && /quand tout le monde est prêt, Alice compris/.test(await texte(pb2)) && (await pb2.locator("#bac-lancer").count()) === 0, "invité : bouton « Je suis prêt », la partie démarre quand tout le monde l'est");
     const nbParticipants = (await db()).participants.length;
     const { page: pc } = await nouveau();
     await pc.goto(`${BASE}/?bac=${CODE}`); await pc.waitForSelector("#bac-form-rejoindre");
@@ -131,7 +131,39 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(/Qualité ou défaut · 3 manches · 60 secondes/.test(await resume(pa)) && /3 manches, réglées par Alice/.test(await texte(pb)), "l'hôte choisit 3 manches de 60 secondes : tout le monde le voit");
     await pa.screenshot({ path: path.join(CAPT, "bac_2_salon_hote.png"), fullPage: true });
     await pb.screenshot({ path: path.join(CAPT, "bac_2_salon_invite.png"), fullPage: true });
-    await pa.click("#bac-lancer"); await pa.waitForSelector("#bac-compte");
+
+    console.log("3b. Personne ne démarre sans les autres ; bouton de lancement flottant");
+    const membres = async () => Object.fromEntries((await db()).bac_membres.filter(x => x.salon === CODE).map(x => [x.pseudo, !!x.pret]));
+    await pa.locator("#bac-choix-duree").scrollIntoViewIfNeeded();
+    await pa.waitForSelector("#bac-flottant:not(.hidden)", { timeout: 4000 });
+    const flot = await pa.evaluate(() => { const b = document.querySelector("#bac-flottant-btn").getBoundingClientRect(), v = document.querySelector("#bac-lancer").getBoundingClientRect(), n = document.querySelector("#nav-bas").getBoundingClientRect();
+      return { dansEcran: b.top >= 0 && b.bottom <= n.top + 1 && b.left >= 0 && b.right <= innerWidth, vraiHorsVue: v.bottom < 0 || v.top > innerHeight, texte: document.querySelector("#bac-flottant-btn").innerText, haut: b.height }; });
+    ok(flot.dansEcran && flot.vraiHorsVue && /Lancer la partie/i.test(flot.texte) && flot.haut >= 44, "descendu aux réglages (manches, durée) : un bouton « Lancer la partie » flotte en bas de l'écran, au-dessus de la barre");
+    await pa.screenshot({ path: path.join(CAPT, "bac_2d_bouton_flottant.png") });
+    await pa.locator("#bac-lancer").scrollIntoViewIfNeeded(); await pa.waitForSelector("#bac-flottant.hidden", { state: "attached", timeout: 4000 });
+    ok(await pa.locator("#bac-flottant").isHidden(), "le vrai bouton revenu à l'écran, le bouton flottant s'efface");
+    await pb.locator("#bac-plus").scrollIntoViewIfNeeded(); await pb.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await pb.waitForSelector("#bac-flottant:not(.hidden)", { timeout: 4000 });
+    ok(/Je suis prêt/i.test(await pb.locator("#bac-flottant-btn").innerText()), "chez l'invité, le bouton flottant dit « Je suis prêt »");
+    await pa.locator("#bac-choix-duree").scrollIntoViewIfNeeded(); await pa.waitForSelector("#bac-flottant:not(.hidden)");
+    await pa.click("#bac-flottant-btn");
+    await pa.waitForSelector("#bac-pas-pret");
+    const seule = await rpc("b_lancer", { p_code: CODE, p_joueur: jAlice, p_categories: COLS.map(id => ({ id, nom: nomDe(id) })), p_lettres: "ABC", p_duree: 60 });
+    ok(/Tu es prêt/.test(await texte(pa)) && /En attente de Bob et Chloé/.test(await texte(pa)) && (await pa.locator("#bac-flottant").count()) === 0 && (await db()).bac_manches.length === 0 && !seule.ok && seule.raison === "pas_prets",
+      "l'hôte touche « Lancer la partie » : rien ne démarre, « En attente de Bob et Chloé » (le serveur refuse aussi un lancement forcé)");
+    await pb.waitForFunction(() => /prêt ✓/.test((document.querySelector('#ecran-bac .joueur[data-pseudo="Alice"]') || {}).innerText || ""));
+    await pb.click("#bac-flottant-btn"); await pb.waitForSelector("#bac-pas-pret");
+    await pa.waitForFunction(() => /En attente de Chloé\./.test(document.querySelector("#ecran-bac").innerText));
+    ok(/Tu es prêt/.test(await texte(pb)) && /En attente de Chloé/.test(await texte(pb)) && /prêt ✓/.test(await pa.locator('#ecran-bac .joueur[data-pseudo="Bob"]').innerText()) && (await db()).bac_manches.length === 0, "Bob est prêt : on attend encore Chloé, toujours aucune manche");
+    await pa.evaluate(() => scrollTo(0, 0)); await pa.screenshot({ path: path.join(CAPT, "bac_2e_attente_prets.png"), fullPage: true });
+    await pb.click("#bac-pas-pret"); await pb.waitForSelector("#bac-pret");
+    ok((await membres()).Bob === false && (await membres()).Alice === true, "« Annuler » : Bob n'est plus prêt");
+    await pb.click("#bac-pret"); await pb.waitForSelector("#bac-pas-pret");
+    await pa.waitForTimeout(2200);
+    ok((await db()).bac_manches.length === 0, "deux joueurs prêts sur trois : la partie ne démarre pas sans Chloé");
+    await pc.click("#bac-pret");
+    await pa.waitForSelector("#bac-compte", { timeout: 8000 });
+    ok((await db()).bac_manches.length === 1 && Object.values(await membres()).every(x => x === false), "Chloé est prête à son tour : la partie démarre toute seule, chez tout le monde");
     await fetch(`${BASE}/__test/bac_lettre?code=${CODE}&lettre=B`);
     const m1 = (await db()).bac_manches[0], partie1 = (await salon()).partie;
     ok(m1.categories.map(c => c.id).join() === COLS.join() && m1.duree_s === 60 && partie1.nb === 3 && partie1.debut === 1 && partie1.lettres === "ABCFLMNPRSTV",
@@ -154,6 +186,11 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok((await pa.locator("#bac-lettre").innerText()).trim() === "B" && (await pa.locator(".bac-cat").allInnerTexts()).join("|") === "Ville|Couleur ou nuance|Moyen de transport|Vêtement ou accessoire|Qualité ou défaut" && /manche 1 sur 3/i.test(await texte(pa)), "la lettre et les 5 colonnes choisies s'affichent chez tout le monde au même moment");
 
     console.log("4. Saisie, aide à la lettre, STOP");
+    await pa.fill("#bac-r0", "B");
+    const seulB = await pa.evaluate(() => { const i = document.querySelector("#bac-r0"); return { ok: i.classList.contains("ok"), non: i.classList.contains("non"), marque: document.querySelector("#bac-e0").textContent, stop: document.querySelector("#bac-stop").disabled }; });
+    await pa.locator("#bac-r1").focus();
+    await pa.waitForFunction(() => /Une lettre seule ne compte pas/.test(document.querySelector("#bac-aide").textContent), null, { timeout: 3000 });
+    ok(!seulB.ok && !seulB.non && seulB.marque === "" && seulB.stop, "la lettre « B » toute seule n'est pas un mot : ni ✓ ni ✗, STOP impossible, rappel « Une lettre seule ne compte pas »");
     await pb.fill("#bac-r1", "Bleu"); await pb.fill("#bac-r4", "Gentil");
     ok(await pb.locator("#bac-r1").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-r4").evaluate(e => e.classList.contains("non")) && /ne commence pas par B/.test(await texte(pb)), "aide : ✓ pour un mot en B, ✗ pour « Gentil »");
     await pb.waitForTimeout(2300); // plusieurs rafraîchissements passent pendant qu'on écrit
@@ -254,10 +291,12 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(true, "arrivé pendant la manche : « tu joueras la suivante »");
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#bac-r0", { timeout: 9000 })));
     const l2 = m2.lettre;
-    await pa.fill("#bac-r0", l2 + "aaa"); await pb.fill("#bac-r0", "Kiwi"); await pa.waitForTimeout(1300);   // « Kiwi » : aucune manche ne se joue avec K
+    await pa.fill("#bac-r0", l2 + "aaa"); await pb.fill("#bac-r0", "Kiwi"); await pc.fill("#bac-r0", l2); await pa.waitForTimeout(1300);   // « Kiwi » : aucune manche ne se joue avec K
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=600`);
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#bac-resultats", { timeout: 12000 })));
     ok(await pa.locator("#bac-r0").count() === 0 && /Manche 2 sur 3/.test(await texte(pa)) && /Aaa/i.test(await texte(pa)) && /Manche 3 sur 3/.test(await pa.locator("#bac-suite-box").innerText()), "temps écoulé : les copies sont ramassées telles quelles, les résultats s'affichent, la manche 3 est annoncée");
+    const m2c = (await db()).bac_reponses.filter(r => r.manche === m2.id).map(r => r.total).sort().join();
+    ok(/une lettre seule, pas un mot/.test(await texte(pa)) && m2c === "0,0,2", `Chloé n'a écrit que « ${l2} » : « une lettre seule, pas un mot », 0 point (totaux de la manche : ${m2c})`);
     // Le retardataire ne joue pas la manche : il n'a pas de chrono local et relit le salon toutes les secondes.
     const vuParDan = await pd.waitForSelector("#bac-resultats", { timeout: 5000 }).then(() => true, () => false);
     ok(vuParDan && /aaa/i.test(await texte(pd)) && (await pd.locator("button.mot").count()) === 0 && !/Touche-la/.test(await texte(pd)), "le retardataire voit les réponses de la manche, sans pouvoir les contester (écran à jour en moins de 5 s)");
@@ -274,12 +313,14 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(fin.partie.finie && fin.partie.manche === 3 && fin.manche.suite_le === null && fin.general.map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Alice 10 1, Chloé 9 1, Bob 8 1, Dan 1 0",
       "après la 3e manche, la partie est finie : Alice 10 (7 + 2 + 1), Chloé 9, Bob 8 (6 + 0 + 2), Dan 1 (même mot qu'Alice)");
     ok(/Partie terminée/.test(await texte(pa)) && /Tu gagnes la partie avec 10 pts/.test(await texte(pa)) && /Alice gagne la partie avec 10 pts/.test(await texte(pb)) && (await pb.locator("#bac-suite").count()) === 0
-      && /Rejouer une partie/.test(await pa.locator("#bac-lancer").innerText()) && (await pa.locator("#bac-themes").count()) === 1 && /Alice.* lance la partie/s.test(await texte(pc)), "« Partie terminée », le gagnant est annoncé, plus de compte à rebours ; l'hôte peut rejouer et les colonnes redeviennent modifiables");
+      && /Rejouer une partie/.test(await pa.locator("#bac-lancer").innerText()) && (await pa.locator("#bac-themes").count()) === 1 && (await pc.locator("#bac-pret").count()) === 1, "« Partie terminée », le gagnant est annoncé, plus de compte à rebours ; l'hôte peut rejouer et les colonnes redeviennent modifiables");
     ok((await Promise.all([pa, pb, pc, pd].map(p => p.waitForSelector("#dlg-podium[open]", { timeout: 6000 }).then(() => p.locator("#podium .marche.p1").getAttribute("data-pseudo"), () => null)))).every(x => x === "Alice"), "le podium s'ouvre chez les 4 joueurs, Alice sur la première marche");
-    await pa.click("#podium-fermer");
+    for (const p of [pa, pb, pc, pd]) await p.click("#podium-fermer");
     await pa.screenshot({ path: path.join(CAPT, "bac_7_fin_partie.png"), fullPage: true });
     await fetch(`${BASE}/__test/bac_suite?code=${CODE}&dans=0`); await pa.waitForTimeout(3200);
     ok((await db()).bac_manches.length === 3, "aucune 4e manche ne part toute seule après la fin de la partie");
+    for (const p of [pb, pc, pd]) { await p.click("#bac-pret"); await p.waitForSelector("#bac-pas-pret"); }
+    ok((await db()).bac_manches.length === 3, "rejouer : les 3 invités sont prêts, mais rien ne part tant que l'hôte n'a pas lancé");
     await pa.click("#bac-lancer"); await Promise.all([pa, pb].map(p => p.waitForSelector("#bac-roulette", { timeout: 8000 })));
     const s4 = await salon(), e4 = await rpc("b_etat", { p_code: CODE, p_joueur: "espion" });
     ok(s4.partie.debut === 4 && s4.partie.nb === 3 && e4.partie.manche === 1 && e4.general.every(x => x.points === 0 && x.manches === 0) && e4.manches_jouees === 0 && /Manche 1 sur 3/.test(await texte(pb)),
@@ -333,6 +374,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     console.log("11. Départ automatique : il faut 2 joueurs en ligne");
     const s2 = await rpc("b_creer", { p_joueur: "appareil-hote", p_pseudo: "Hugo", p_nom: "Duo" }), C2 = s2.code, etat2 = (j) => rpc("b_etat", { p_code: C2, p_joueur: j }), manches2 = async () => (await db()).bac_manches.filter(x => x.salon === C2).length;
     await rpc("b_rejoindre", { p_code: C2, p_joueur: "appareil-ines", p_pseudo: "Inès" });
+    await rpc("b_pret", { p_code: C2, p_joueur: "appareil-ines", p_pret: true });
     const l1 = await rpc("b_lancer", { p_code: C2, p_joueur: "appareil-hote", p_categories: ["ville", "pays", "animal"].map(id => ({ id, nom: BANQUE.categories.find(c => c.id === id).nom })), p_lettres: "ABC", p_duree: 60 });
     await fetch(`${BASE}/__test/bac_fin?code=${C2}&dans=-4000`);
     const apres = await etat2("appareil-hote");
@@ -347,9 +389,35 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await fetch(`${BASE}/__test/bac_fin?code=${C2}&dans=-4000`); await etat2("appareil-hote");
     await fetch(`${BASE}/__test/bac_suite?code=${C2}&dans=-600000`);   // résultats affichés depuis plus de 10 minutes
     await etat2("appareil-ines"); const vieux = await etat2("appareil-hote");
+    await rpc("b_pret", { p_code: C2, p_joueur: "appareil-ines", p_pret: true });
     const neuve = await rpc("b_lancer", { p_code: C2, p_joueur: "appareil-hote", p_categories: ["ville", "pays", "animal"].map(id => ({ id, nom: BANQUE.categories.find(c => c.id === id).nom })), p_lettres: "ABC", p_duree: 60 });
     ok((await manches2()) === 3 && vieux.partie.finie && vieux.manche.suite_le === null && neuve.ok && !neuve.suite && neuve.numero === 3 && (await db()).bac_salons.find(x => x.code === C2).partie.debut === 3,
       "partie laissée plus de 10 minutes entre deux manches : elle est abandonnée (aucun départ automatique), l'hôte relance une nouvelle partie");
+
+    console.log("11b. Serveur : prêt obligatoire, et une lettre seule n'est pas un mot");
+    const s3 = await rpc("b_creer", { p_joueur: "appareil-jade", p_pseudo: "Jade", p_nom: "Duo 2" }), C3 = s3.code, cats3 = ["ville", "pays", "animal"].map(id => ({ id, nom: BANQUE.categories.find(c => c.id === id).nom }));
+    const L3 = () => rpc("b_lancer", { p_code: C3, p_joueur: "appareil-jade", p_categories: cats3, p_lettres: "D", p_duree: 60 });
+    await rpc("b_rejoindre", { p_code: C3, p_joueur: "appareil-karl", p_pseudo: "Karl" });
+    const sansKarl = await L3(), inconnu3 = await rpc("b_pret", { p_code: C3, p_joueur: "espion-789", p_pret: true });
+    const pretKarl = await rpc("b_pret", { p_code: C3, p_joueur: "appareil-karl", p_pret: true });
+    const vuPret = (await rpc("b_etat", { p_code: C3, p_joueur: "appareil-jade" })).membres.map(x => `${x.pseudo} ${x.pret}`).join(", ");
+    await fetch(`${BASE}/__test/bac_absent?code=${C3}`);
+    const absent3 = await L3();                                   // Karl est prêt, mais il n'est plus en ligne
+    await rpc("b_etat", { p_code: C3, p_joueur: "appareil-karl" });   // il revient
+    const avecKarl = await L3(), apres3 = (await db()).bac_membres.filter(x => x.salon === C3);
+    ok(sansKarl.raison === "pas_prets" && inconnu3.raison === "pas_membre" && pretKarl.ok && vuPret === "Jade false, Karl true" && absent3.raison === "pas_prets" && avecKarl.ok && avecKarl.numero === 1 && apres3.every(x => !x.pret),
+      "l'hôte ne lance pas tant que l'autre joueur n'est pas prêt, ni s'il est prêt mais absent ; une fois la partie lancée, tout le monde repasse à « pas prêt »");
+    await new Promise(r => setTimeout(r, 6300));   // le tirage de la lettre (6 secondes) passe, la saisie s'ouvre
+    const m3id = (await db()).bac_manches.find(x => x.salon === C3).id;
+    const rJade = await rpc("b_repondre", { p_code: C3, p_joueur: "appareil-jade", p_numero: 1, p_reponses: ["D", "d", "D."], p_stop: true });
+    const rKarl = await rpc("b_repondre", { p_code: C3, p_joueur: "appareil-karl", p_numero: 1, p_reponses: ["Dakar", "Danemark", "Dé"], p_stop: true });
+    ok(rJade.ok && !rJade.stop && rKarl.ok && rKarl.stop, "STOP refusé avec trois cases « D » ; accepté avec Dakar, Danemark, Dé (2 lettres suffisent)");
+    await fetch(`${BASE}/__test/bac_fin?code=${C3}&dans=-4000`);
+    const copie3 = async (ps) => (await rpc("b_etat", { p_code: C3, p_joueur: "appareil-karl" })).manche.copies.find(c => c.pseudo === ps);
+    const j0 = await copie3("Jade"), k0 = await copie3("Karl");
+    ok(j0.total === 0 && j0.reponses.every(r => r.auto === "court" && r.refuse && r.points === 0) && k0.total === 6, "résultats : « D », « d » et « D. » valent 0 (une lettre seule) ; Karl marque 6");
+    const accord3 = await rpc("b_voter", { p_code: C3, p_joueur: "appareil-karl", p_numero: 1, p_jeton: jeton(m3id, "appareil-jade", 0), p_note: 1 }), j1 = await copie3("Jade");
+    ok(accord3.ok && j1.total === 2 && j1.reponses[0].auto === "court" && !j1.reponses[0].refuse && j1.reponses[0].points === 2, "les joueurs gardent la main : si l'autre joueur l'accorde en la touchant, la réponse compte");
 
     console.log("12. Salon complet, lien invalide, démo");
     for (const nom of ["Eve", "Fay"]) await rpc("b_rejoindre", { p_code: CODE, p_joueur: "appareil-" + nom, p_pseudo: nom });

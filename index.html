@@ -416,6 +416,7 @@
   .joueur.absent .joueur-av > :first-child { opacity: .45; filter: grayscale(.7); }
   .joueur-nom { max-width: 100%; margin-top: 6px; font-family: var(--title); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .joueur-info { font-size: 11.5px; font-weight: 800; line-height: 1.3; color: #17713a; }
+  .joueur-pret { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 800; color: #1f7a45; }
   .joueur.absent .joueur-info, .joueur-info small { color: var(--ink-soft); }
   .joueur-info small { display: block; font-size: 11px; font-weight: 700; }
   .nom-av { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; vertical-align: middle; }
@@ -577,19 +578,19 @@
   .podium-dlg h2 { text-align: center; margin-bottom: 4px; }
   .podium-phrase { text-align: center; margin: 0; font-weight: 800; }
   .podium { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; align-items: end; }
-  .marche { grid-row: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; margin: 0; }
-  .marche.p1 { grid-column: 2; } .marche.p2 { grid-column: 1; } .marche.p3 { grid-column: 3; }
+  .podium .marche { grid-row: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; margin: 0; }
+  .podium .marche.p1 { grid-column: 2; } .podium .marche.p2 { grid-column: 1; } .podium .marche.p3 { grid-column: 3; }
   .marche-av { position: relative; display: block; line-height: 0; }
-  .marche.p1 .marche-av::before { content: "👑"; position: absolute; left: 50%; top: -20px; transform: translateX(-50%) rotate(-8deg); font-size: 24px; line-height: 1; }
+  .podium .marche.p1 .marche-av::before { content: "👑"; position: absolute; left: 50%; top: -20px; transform: translateX(-50%) rotate(-8deg); font-size: 24px; line-height: 1; }
   .marche-nom { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 800; margin-top: 6px; }
-  .marche.moi .marche-nom { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .podium .marche.moi .marche-nom { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .marche-pts { font-family: var(--title); font-weight: 700; font-size: 17px; line-height: 1.2; }
   .marche-temps, .podium-suite .temps { font-size: 12px; font-weight: 700; color: var(--ink-soft); line-height: 1.2; }
   .marche-bloc { width: 100%; margin-top: 6px; border-radius: 12px 12px 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; font-family: var(--title); font-weight: 700; font-size: 30px; line-height: 1; color: var(--ink); transform-origin: bottom; animation: marche-monte .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
   .marche-bloc sup { font-size: 13px; margin: 3px 0 0 1px; }
-  .marche.p1 .marche-bloc { height: 96px; background: var(--c0); box-shadow: inset 0 -6px 0 var(--c0e); animation-delay: .5s; }
-  .marche.p2 .marche-bloc { height: 68px; background: #d9d6e6; box-shadow: inset 0 -6px 0 #a9a4c2; animation-delay: .25s; }
-  .marche.p3 .marche-bloc { height: 46px; background: #e9a86c; box-shadow: inset 0 -6px 0 #b9753a; }
+  .podium .marche.p1 .marche-bloc { height: 96px; background: var(--c0); box-shadow: inset 0 -6px 0 var(--c0e); animation-delay: .5s; }
+  .podium .marche.p2 .marche-bloc { height: 68px; background: #d9d6e6; box-shadow: inset 0 -6px 0 #a9a4c2; animation-delay: .25s; }
+  .podium .marche.p3 .marche-bloc { height: 46px; background: #e9a86c; box-shadow: inset 0 -6px 0 #b9753a; }
   @keyframes marche-monte { from { transform: scaleY(.05); opacity: 0; } to { transform: none; opacity: 1; } }
   .podium-socle { height: 6px; border-radius: 0 0 6px 6px; background: var(--cream-edge); margin: 0 0 4px; }
   .podium-suite { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -606,6 +607,9 @@
   .bac-suite .txt { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; line-height: 1.25; }
   .bac-suite .txt small { display: block; font-weight: 700; font-size: 12.5px; color: var(--muted); }
   .bac-suite .btn { flex: 0 0 auto; margin: 0; min-height: 44px; padding: 8px 12px; font-size: 14px; }
+  /* Bouton « Lancer la partie » / « Je suis prêt » qui suit l'écran quand le vrai bouton est sorti de la vue (réglages plus bas). */
+  .bac-flottant { position: fixed; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 7; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+  .bac-flottant .btn { pointer-events: auto; margin: 0; min-height: 50px; padding: 10px 26px; box-shadow: 0 var(--depth) 0 var(--ok-edge), 0 10px 26px rgba(0,0,0,.5); }
   details.bac-theme { border-top: 1px solid #e8e0d0; } details.bac-theme:last-of-type { border-bottom: 1px solid #e8e0d0; }
   details.bac-theme summary { cursor: pointer; font-weight: 800; font-size: 14px; min-height: 44px; display: flex; align-items: center; gap: 6px; }
   details.bac-theme summary small { font-weight: 700; color: var(--ink-soft); }
@@ -850,10 +854,10 @@
   /* ---------- Petits chevaux ---------- */
   .mode-badge.chevaux { background: #7fe0c8; box-shadow: 0 2px 0 #36a288; }
   .carte-jeu.menthe { --accent: #7fe0c8; --accent-e: #36a288; }
-  .ch-joueur.p0, .ch-pion.p0, .ch-de.p0, .ch-puce.p0 { --coul: #ff8585; --coul-e: #c94a4a; }
-  .ch-joueur.p1, .ch-pion.p1, .ch-de.p1, .ch-puce.p1 { --coul: var(--c1); --coul-e: var(--c1e); }
-  .ch-joueur.p2, .ch-pion.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
-  .ch-joueur.p3, .ch-pion.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
+  .ch-joueur.p0, .ch-pion.p0, .ch-trace.p0, .ch-de.p0, .ch-puce.p0 { --coul: #ff8585; --coul-e: #c94a4a; }
+  .ch-joueur.p1, .ch-pion.p1, .ch-trace.p1, .ch-de.p1, .ch-puce.p1 { --coul: var(--c1); --coul-e: var(--c1e); }
+  .ch-joueur.p2, .ch-pion.p2, .ch-trace.p2, .ch-de.p2, .ch-puce.p2 { --coul: var(--c0); --coul-e: var(--c0e); }
+  .ch-joueur.p3, .ch-pion.p3, .ch-trace.p3, .ch-de.p3, .ch-puce.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
   .ch-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; }
   .ch-entete .mode-badge { margin-bottom: 0; } .ch-entete .lien-discret { padding: 6px 2px; text-align: right; min-height: 44px; }
   .ch-entete-actions { display: flex; align-items: center; gap: 16px; flex: none; }
@@ -879,12 +883,12 @@
   #ch-pions { position: absolute; inset: 6px; }
   .ch-pion { position: absolute; width: 6.2%; aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--ink); background: var(--coul); color: var(--ink);
     font-size: clamp(10px, 3.4vw, 16px); line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.4); z-index: 1;
-    transition: left .11s linear, top .11s linear, width .15s; -webkit-tap-highlight-color: transparent; }
-  .ch-pion:disabled { color: var(--ink); opacity: 1; }
+    transition: left .17s ease-in-out, top .17s ease-in-out, width .15s; -webkit-tap-highlight-color: transparent; }
+  .ch-pion:disabled { color: var(--ink); opacity: 1; pointer-events: none; } /* le toucher va au plateau, qui cherche le cheval visé */
   .ch-pion.petit { width: 4.6%; font-size: clamp(8px, 2.5vw, 12px); border-width: 1.5px; }
-  .ch-pion.bouge { z-index: 4; box-shadow: 0 5px 0 rgba(0,0,0,.35); }
+  .ch-pion.bouge { z-index: 5; width: 8%; box-shadow: 0 0 0 2px #fff, 0 6px 0 rgba(0,0,0,.4); }
+  .ch-trace { position: absolute; width: 5.4%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 28%; background: var(--coul); border: 1.5px solid var(--ink); opacity: .55; pointer-events: none; }
   .ch-pion.jouable { z-index: 3; cursor: pointer; animation: ch-appel .9s ease-in-out infinite; }
-  .ch-pion.jouable::after { content: ""; position: absolute; inset: -11px; border-radius: 50%; } /* zone tactile élargie */
   @keyframes ch-appel { 0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); } 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); } }
   .ch-zone { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--plate); border-radius: var(--r-l); padding: 10px 12px; box-shadow: 0 4px 0 var(--plate-edge); }
   .ch-info { flex: 1; min-width: 0; } #ch-msg { margin: 0; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; min-height: 39px; display: flex; align-items: center; }
@@ -901,6 +905,18 @@
   .ch-choix { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
   .ch-choix .btn { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; font-size: 15px; }
   .ch-puce { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--coul); border: 2px solid var(--ink); vertical-align: -2px; }
+  .ch-page-fin { text-align: center; padding-top: 6px; } .ch-page-fin .panel { text-align: left; } .ch-page-fin .titre-ecran { outline: none; }
+  .ch-podium { list-style: none; margin: 14px 0 16px; padding: 0; display: flex; justify-content: center; align-items: flex-end; gap: 6px; }
+  .ch-podium .marche { flex: 1 1 0; max-width: 150px; min-width: 0; display: flex; flex-direction: column; align-items: center; color: #fff; }
+  .ch-podium .marche.p0 { --coul: #ff8585; --coul-e: #c94a4a; } .ch-podium .marche.p1 { --coul: var(--c1); --coul-e: var(--c1e); } .ch-podium .marche.p2 { --coul: var(--c0); --coul-e: var(--c0e); } .ch-podium .marche.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
+  .ch-podium .marche.m1 { order: 2; } .ch-podium .marche.m2 { order: 1; } .ch-podium .marche.m3 { order: 3; }
+  .ch-podium .marche .jeton { width: 46px; height: 46px; border-radius: 50%; background: var(--coul); border: 3px solid var(--ink); box-shadow: 0 0 0 3px #fff; color: var(--ink); font-size: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+  .ch-podium .marche.m1 .jeton { width: 62px; height: 62px; font-size: 36px; }
+  .ch-podium .marche b { max-width: 100%; font-size: 14.5px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; } .ch-podium .marche small { font-size: 12px; font-weight: 700; color: #cfc8ee; margin-bottom: 6px; }
+  .ch-podium .marche .bloc { width: 100%; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--coul); border-radius: var(--r-m) var(--r-m) 0 0; box-shadow: inset 0 -8px 0 var(--coul-e); transform-origin: bottom; animation: ch-monte .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .ch-podium .marche.m1 .bloc { height: 118px; font-size: 44px; animation-delay: .3s; } .ch-podium .marche.m2 .bloc { height: 84px; animation-delay: .15s; }
+  .ch-podium .marche .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @keyframes ch-monte { from { transform: scaleY(0); } }
   .ch-tchat { margin-top: 12px; }
   .ch-tchat-liste { max-height: 132px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff; border: 2px solid #d6cdf5; border-radius: var(--r-s); padding: 8px 10px; }
   .ch-tchat-liste p { margin: 0 0 4px; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
@@ -912,7 +928,7 @@
   .ch-dit { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 6; margin: 0; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 8px 12px; font-size: 14px; font-weight: 600;
     line-height: 1.3; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); pointer-events: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ch-dit b { font-weight: 800; } .ch-dit.neuf { animation: ch-bulle .3s cubic-bezier(.2, 1.4, .4, 1); }
-  @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit { animation: none !important; transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit, .ch-podium .marche .bloc { animation: none !important; transition: none; } }
 </style>
 </head>
 <body>
@@ -2036,7 +2052,7 @@
   // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
   const BAC = window.QuotidienBac;
   let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
-  let decalageBac = 0, bacOuvertTrace = false, detailBacOuvert = true, dernierForcageBac = 0, rouletteBac = null, ticSuiteBac = null;
+  let decalageBac = 0, bacOuvertTrace = false, detailBacOuvert = true, dernierForcageBac = 0, rouletteBac = null, ticSuiteBac = null, lancementBac = false, obsBac = null;
   const themesBacOuverts = new Set();   // thèmes dépliés dans le choix des colonnes : gardés d'un affichage à l'autre
   const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
   const mancheBacEnCours = () => !!(salonOuvert && etatSalon && etatSalon.membre && etatSalon.manche && etatSalon.manche.je_participe && ["compte_a_rebours", "jeu", "collecte"].includes(etatSalon.manche.phase));
@@ -2048,7 +2064,7 @@
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
   // Les thèmes rangés par famille (« Écrans », « À table »…), pour ne pas afficher 40 pastilles en vrac.
   const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
-  function arreterBac() { clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; clearInterval(ticSuiteBac); ticSuiteBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
+  function arreterBac() { if (obsBac) { obsBac.disconnect(); obsBac = null; } clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; clearInterval(ticSuiteBac); ticSuiteBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
   // Pendant une manche (compte à rebours, saisie), la barre du bas s'efface : elle gêne le clavier et les faux gestes.
   function barreBac(masquer) { if (visiteurDefi) return; /* visiteur venu par un lien : jamais de barre */ $("nav-bas").classList.toggle("hidden", !!masquer); document.querySelector("main").classList.toggle("avec-nav", !masquer); rendreProfil(); }
 
@@ -2064,8 +2080,8 @@
     el.innerHTML = `${mentionVisiteurBac()}
       <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
-        <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>.</li>
-        <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre. Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
+        <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>. La partie démarre quand <strong>tout le monde est prêt</strong>.</li>
+        <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre (une lettre seule ne compte pas). Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
         <li>Les points se comptent tout seuls : <strong>2 points</strong> si tu es le seul à avoir ce mot, <strong>1 point</strong> si un autre a le même, 0 sinon. Puis la manche suivante part toute seule.</li>
         <li>Une réponse fausse ? Aux résultats, <strong>touchez-la</strong> : elle est annulée si la majorité des autres joueurs la touchent aussi.</li></ul>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
@@ -2130,7 +2146,8 @@
   function planifierSondeBac() {
     clearTimeout(sondeBac); if (!salonOuvert) return;
     const ph = etatSalon && etatSalon.manche ? etatSalon.manche.phase : null, partie = etatSalon && etatSalon.partie;
-    const delai = ["compte_a_rebours", "jeu", "collecte"].includes(ph) ? 1000 : partie && !partie.finie ? 1500 : 2500;
+    const onAttend = !!etatSalon && (etatSalon.membres || []).some(x => x.pret);   // quelqu'un est prêt : le départ doit suivre vite
+    const delai = ["compte_a_rebours", "jeu", "collecte"].includes(ph) || onAttend ? 1000 : partie && !partie.finie ? 1500 : 2500;
     sondeBac = setTimeout(async () => { if (salonOuvert && ecranCourant === "bac" && !document.hidden) await rafraichirSalon(); planifierSondeBac(); }, delai);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && salonOuvert && ecranCourant === "bac") rafraichirSalon(); });
@@ -2163,6 +2180,13 @@
     if (g.membre) BAC.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
     publierAvatarSiBesoin(g);
     etatSalon = g;
+    // Tout le monde est prêt : c'est le téléphone de l'hôte qui lance la partie (lui seul connaît le nom des colonnes à envoyer).
+    if (tousPretsBac(g) && !lancementBac) {
+      const r = await lancerBac(g);
+      if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
+      if (r && r.ok) { vueSalon = null; return rafraichirSalon(); }
+      if (!r || r.raison !== "pas_prets") { try { await API.rpc("b_pret", { p_code: code, p_joueur: joueurDefi(), p_pret: false }); } catch (e) {} }   // lancement impossible : on ne réessaie pas en boucle
+    }
     // Trace « manche jouée » : une fois, quand les résultats d'une manche que je viens de jouer arrivent.
     if (g.manche && g.manche.phase === "terminee" && saisieBac && saisieBac.code === g.code && saisieBac.numero === g.manche.numero && !saisieBac.tracee) {
       saisieBac.tracee = true; journalBac("manche_jouee", { numero: g.manche.numero, joueurs: (g.manche.copies || []).length }); }
@@ -2172,6 +2196,27 @@
     const sig = signatureSalon(g);
     if (sig !== vueSalon && !saisiePseudo) { vueSalon = sig; rendreSalon(g); }
     lancerTicBac();
+  }
+
+  // ---------- Lancement : personne ne démarre une partie sans les autres ----------
+  // Avant une partie, chaque joueur en ligne dit qu'il est prêt (l'hôte en touchant « Lancer la partie », les autres
+  // « Je suis prêt »). La partie démarre quand tous le sont, et qu'il y a au moins un autre joueur en ligne.
+  function tousPretsBac(g) {
+    if (!g || !g.hote || !g.membre || (g.partie && !g.partie.finie) || (g.manche && g.manche.phase !== "terminee")) return false;
+    const moi = g.membres.find(x => x.moi), autres = g.membres.filter(x => !x.moi && x.en_ligne);
+    return !!moi && !!moi.pret && autres.length > 0 && autres.every(x => x.pret);
+  }
+  // Hôte : une nouvelle partie (colonnes, lettres possibles et durée du moment) ou, pendant une partie, la manche suivante
+  // sans attendre la fin du compte à rebours (le serveur reprend alors les colonnes de la partie).
+  async function lancerBac(g) {
+    if (lancementBac) return null; lancementBac = true;
+    const r0 = Object.assign({ themes: [], duree: BAC.DUREE_DEFAUT, manches: BAC.MANCHES_DEFAUT }, (etatSalon && etatSalon.reglages) || g.reglages || {}), choisies = BAC.colonnes(r0.themes);
+    let r = null;
+    try { r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: choisies.map(c => ({ id: c.id, nom: c.nom })), p_lettres: BAC.lettresPour(choisies), p_duree: r0.duree });
+      if (!r || !r.ok) { if (!r || r.raison !== "pas_prets") toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance la partie.", categories: `Il faut de ${BAC.MIN_COLONNES} à ${BAC.MAX_COLONNES} colonnes.`, ferme: "Ce salon est fermé." }[r && r.raison] || "Lancement impossible."); }
+      else { if (!r.suite) journalBac("partie_lancee", { colonnes: choisies.length, manches: r.manches || r0.manches }); journalBac("manche_lancee", { numero: r.numero }); detailBacOuvert = true; }
+    } catch (e) { toastNav("Connexion impossible."); }
+    lancementBac = false; return r;
   }
 
   // ---------- Copie du joueur : sauvegarde au fil de l'eau, envoi final quand la saisie se ferme ----------
@@ -2285,15 +2330,18 @@
   function brancherCopieBac(o, cible, auBouton) {
     const n = o.categories.length;
     const maj = () => {
-      let bons = 0, faux = 0;
-      for (let i = 0; i < n; i++) { const inp = $("bac-r" + i), v = inp.value.trim(), ok = BAC.commence(v, o.lettre);
-        inp.classList.toggle("ok", ok); inp.classList.toggle("non", !!v && !ok); $("bac-e" + i).textContent = ok ? "✓" : v ? "✗" : ""; if (ok) bons++; else if (v) faux++; }
+      // Une lettre seule (ou un signe) n'est pas un mot : ni ✓ ni ✗ pendant qu'on écrit, un rappel une fois la case quittée.
+      let bons = 0, faux = 0, courts = 0;
+      for (let i = 0; i < n; i++) { const inp = $("bac-r" + i), v = inp.value.trim(), ok = BAC.commence(v, o.lettre), court = !!v && BAC.cle(v).length < 2;
+        inp.classList.toggle("ok", ok); inp.classList.toggle("non", !!v && !ok && !court); $("bac-e" + i).textContent = ok ? "✓" : v && !court ? "✗" : "";
+        if (ok) bons++; else if (court) { if (document.activeElement !== inp) courts++; } else if (v) faux++; }
       if (o.stop) $("bac-stop").disabled = bons < n || !!cible.final;
-      $("bac-aide").textContent = faux ? `✗ : ce mot ne commence pas par ${o.lettre}.` : !o.stop ? "" : bons < n ? `Remplis les ${n} cases pour pouvoir dire STOP.` : "Tout est rempli : dis STOP pour arrêter tout le monde !";
+      $("bac-aide").textContent = faux ? `✗ : ce mot ne commence pas par ${o.lettre}.` : courts ? "Une lettre seule ne compte pas : écris un mot entier." : !o.stop ? "" : bons < n ? `Remplis les ${n} cases pour pouvoir dire STOP.` : "Tout est rempli : dis STOP pour arrêter tout le monde !";
     };
     for (let i = 0; i < n; i++) {
       const inp = $("bac-r" + i);
       inp.addEventListener("input", () => { cible.reponses[i] = inp.value; maj(); });
+      inp.addEventListener("blur", () => setTimeout(() => { if ($("bac-r" + i) === inp && $("bac-aide")) maj(); }, 0));   // l'écran a pu changer entre-temps
       inp.addEventListener("keydown", (ev) => { if (ev.key !== "Enter") return; ev.preventDefault(); const suivant = $("bac-r" + (i + 1)); if (suivant) suivant.focus(); else inp.blur(); });
     }
     $("bac-copie").addEventListener("submit", (ev) => ev.preventDefault());
@@ -2360,14 +2408,14 @@
 
   // ---------- Résultats d'une manche ----------
   // Les points sont comptés par le serveur, sans aucune notation : 2 si le joueur est seul à avoir ce mot, 1 si un autre
-  // joueur a le même, 0 si la case est vide, hors lettre ou refusée. L'application ne sait pas si une réponse est juste
+  // joueur a le même, 0 si la case est vide, réduite à une lettre, hors lettre ou refusée. L'application ne sait pas si une réponse est juste
   // (il n'existe aucune liste de bonnes réponses) : ce sont les joueurs qui contestent, en touchant la réponse.
   const ptsBac = n => `${String(Number(n) || 0).replace(".", ",")} pt${Number(n) >= 2 ? "s" : ""}`;
   const autresBac = (m) => Math.max(0, (m.copies || []).length - 1);
   function etatReponseBac(r, m) {
     const autres = autresBac(m), accords = Math.max(0, autres - r.refus), meme = r.doublon ? "même réponse qu'un autre joueur" : "";
     if (r.auto === "vide") return "pas de réponse";
-    if (r.auto === "lettre") return r.refuse ? `ne commence pas par ${m.lettre}` + (accords ? ` · ${pluriel(accords, "accord")} sur ${autres}` : "")
+    if (r.auto === "lettre" || r.auto === "court") return r.refuse ? (r.auto === "court" ? "une lettre seule, pas un mot" : `ne commence pas par ${m.lettre}`) + (accords ? ` · ${pluriel(accords, "accord")} sur ${autres}` : "")
       : "accordée par les joueurs" + (meme ? " · " + meme : "");
     if (r.refuse) return "refusée par les joueurs";
     return [meme, r.refus ? `contestée par ${pluriel(r.refus, "joueur")} sur ${autres}` : ""].filter(Boolean).join(" · ");
@@ -2375,7 +2423,7 @@
   // La réponse d'un autre joueur est un bouton tant que la manche peut être contestée : la toucher la conteste (ou, si elle
   // est barrée parce qu'elle ne commence pas par la lettre, l'accorde) ; la retoucher annule.
   function ligneReponseBac(cp, i, m, peutToucher) {
-    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, horsLettre = r.auto === "lettre";
+    const r = cp.reponses[i], nul = r.auto === "vide" || r.refuse, horsLettre = r.auto === "lettre" || r.auto === "court";
     const bouton = peutToucher && !cp.moi && r.auto !== "vide", touche = bouton && !!r.touche;
     const geste = touche ? "annuler" : horsLettre ? "accorder" : "contester";
     const mot = bouton ? `<button type="button" class="rep mot" data-jeton="${esc(r.jeton)}" data-note="${horsLettre !== touche ? 1 : 0}" data-hl="${horsLettre ? 1 : 0}" aria-pressed="${touche ? "true" : "false"}" aria-label="« ${esc(r.texte)} », de ${esc(cp.pseudo)} : ${geste}">${esc(r.texte)}</button>`
@@ -2433,7 +2481,7 @@
     $("podium-fermer").addEventListener("click", () => d.close());
     if (d.open) return;
     podiumOuvert = cle; d.addEventListener("close", () => { podiumOuvert = null; }, { once: true });
-    d.showModal();
+    d.showModal(); d.scrollTop = 0; // le navigateur descend jusqu'au bouton (6 joueurs sur un petit écran) : on montre d'abord le titre et le podium
   }
 
   // Salle d'attente : avant une partie (colonnes, nombre de manches, lancement), entre deux manches (résultats, compte à
@@ -2453,7 +2501,7 @@
       const combien = autres <= 1 ? "" : ` s'il y a ${seuil} joueurs (sur ${autres} autres) à la toucher`;
       resultats = `<div class="panel" id="bac-resultats"><h2>${titreManche} · lettre ${m.lettre}</h2>
         ${classes.length ? `<table class="classement">${classes.map(c => `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${medaille(classes.findIndex(x => x.total === c.total))}</td><td>${htmlNomJoueur(g, c)}</td><td class="num">+${ptsBac(c.total)}</td></tr>`).join("")}</table>
-        <div class="bac-legende" id="bac-legende"><b>2 pts</b><span>tu es le seul à avoir ce mot.</span><b>1 pt</b><span>un autre joueur a le même mot.</span><b>0</b><span>rien, ou un mot qui ne commence pas par ${m.lettre}.</span></div>
+        <div class="bac-legende" id="bac-legende"><b>2 pts</b><span>tu es le seul à avoir ce mot.</span><b>1 pt</b><span>un autre joueur a le même mot.</span><b>0</b><span>rien, une lettre seule, ou un mot qui ne commence pas par ${m.lettre}.</span></div>
         ${peutToucher ? `<p class="small" id="bac-aide-conteste" style="margin:8px 0 0"><strong>Une réponse fausse ou hors sujet ? Touche-la.</strong> Elle tombe à 0${combien}. Une faute de frappe barrée à tort ? Touche-la aussi, pour l'accorder.</p>` : ""}
         <details class="bac-detail" id="bac-detail" ${detailBacOuvert ? "open" : ""}><summary>Toutes les réponses</summary>${m.categories.map((c, i) => `<div class="bac-vote"><h3>${esc(c.nom)}</h3><ul>${m.copies.map(cp => ligneReponseBac(cp, i, m, peutToucher)).join("")}</ul></div>`).join("")}</details>`
           : `<p class="small">Personne n'a joué cette manche.</p>`}</div>`;
@@ -2479,11 +2527,25 @@
     // Lancement d'une partie (hôte) et réglages communs : seulement quand aucune partie n'est en cours.
     const resume = `Colonnes : ${cols.map(c => esc(c.nom)).join(", ")} · ${regl.manches} manches · ${regl.duree} secondes`;
     const manque = nb < 2 ? "Il faut au moins 2 joueurs. Donne le code ou envoie le lien à tes amis." : cols.length < BAC.MIN_COLONNES ? `Il faut au moins ${BAC.MIN_COLONNES} colonnes.` : "";
+    // Personne ne démarre sans les autres : chacun dit qu'il est prêt, la partie part quand tous les joueurs en ligne le sont.
+    const moi = g.membres.find(x => x.moi) || {}, jePret = !!moi.pret;
+    const attendus = g.membres.filter(x => !x.moi && !x.pret && (x.en_ligne || x.hote)), enLigne = g.membres.filter(x => !x.moi && x.en_ligne).length;
+    const liste = (xs) => xs.map(x => `<strong>${esc(x.pseudo)}</strong>${x.en_ligne ? "" : " (absent)"}`).join(xs.length === 2 ? " et " : ", ");
+    const attente = attendus.length ? `En attente de ${liste(attendus)}.` : !enLigne ? "Aucun autre joueur n'est en ligne dans le salon." : "Tout le monde est prêt : la partie démarre…";
+    const libLancer = g.hote ? (partie ? "Rejouer une partie" : "Lancer la partie") : "Je suis prêt";
+    const action = manque ? (g.hote ? `<button class="btn primary btn-large" id="bac-lancer" disabled>${libLancer}</button><p class="small" style="margin:6px 0 0">${manque}</p>`
+          : `<p style="margin:0">${manque}</p>`)
+      : jePret ? `<p style="margin:0" id="bac-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attente}</p>
+          <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que tout le monde est prêt.</p>
+          <div class="actions" style="margin-top:10px"><button class="btn" id="bac-pas-pret">Annuler</button></div>`
+      : `<button class="btn primary btn-large" id="${g.hote ? "bac-lancer" : "bac-pret"}">${libLancer}</button>
+          <p class="small" id="bac-attente" style="margin:6px 0 0">${g.hote ? "La partie démarre quand les autres joueurs sont prêts aussi : personne ne joue sans les autres. La lettre est tirée au sort devant tout le monde, puis les manches s'enchaînent toutes seules."
+            : `La partie démarre quand tout le monde est prêt, <strong>${esc(hoteNom)}</strong> compris.`}</p>`;
     const lancement = enCours ? "" : `<div class="panel" id="bac-manche"><h2>${partie ? "Nouvelle partie" : "La partie"}</h2>
-      ${g.hote ? `<button class="btn primary btn-large" id="bac-lancer" ${manque ? "disabled" : ""}>${partie ? "Rejouer une partie" : "Lancer la partie"}</button>
-        <p class="small" style="margin:6px 0 0">${manque || "La lettre est tirée au sort devant tout le monde. Ensuite, les manches s'enchaînent toutes seules."}</p>`
-        : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> lance la partie.</p><p class="small" style="margin:6px 0 0">Reste sur cet écran : elle démarrera toute seule.</p>`}
+      ${action}
       <p class="small" id="bac-resume" style="margin:8px 0 0;font-weight:800">${resume}</p></div>`;
+    // Le même bouton, flottant en bas de l'écran quand le vrai est sorti de la vue (on règle les colonnes, les manches, la durée plus bas).
+    const flottant = enCours || manque || jePret ? "" : `<div class="bac-flottant hidden" id="bac-flottant"><button class="btn primary" id="bac-flottant-btn">${libLancer}</button></div>`;
     const puce = (c) => `<button type="button" data-col="${c.id}" class="${ids.includes(c.id) ? "on" : ""}" aria-pressed="${ids.includes(c.id) ? "true" : "false"}">${esc(c.nom)}</button>`;
     const vedettes = (B.vedettes || []).map(id => B.categories.find(c => c.id === id)).filter(Boolean);
     const reglages = enCours ? "" : `<div class="panel" id="bac-themes"><h2>Colonnes de la partie</h2>
@@ -2503,7 +2565,7 @@
         ${g.hote ? `<div class="bac-themes" id="bac-choix-duree">${BAC.DUREES.map(d => `<button type="button" data-duree="${d}" class="${regl.duree === d ? "on" : ""}" aria-pressed="${regl.duree === d ? "true" : "false"}">${d} secondes</button>`).join("")}</div>`
           : `<p class="small" style="margin:4px 0 0">${regl.duree} secondes, réglées par ${esc(hoteNom)}.</p>`}</div>`;
     const joueurs = `<div class="panel"><h2>Joueurs</h2>
-        ${htmlJoueurs(g.membres)}
+        ${htmlJoueurs(g.membres, !enCours)}
         <p class="small" style="margin:10px 0 0">« Connecté » : dans le salon en ce moment.</p>
         ${g.membres.length < g.max_membres ? `<details ${salonOuvert.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800">Inviter des amis (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalon(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
@@ -2529,7 +2591,7 @@
       ${lancement}
       ${reglages}
       ${nb < 2 ? "" : amisDuSalon}
-      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>`;
+      <div class="actions" style="margin-top:16px"><button class="lien-discret" id="bac-retour">Retour au petit bac</button></div>${flottant}`;
     // Fin de partie : le podium s'ouvre tout seul, une fois par partie et par téléphone ; « Voir le podium » le rouvre.
     // S'il est ouvert, il suit le classement (une réponse contestée peut encore le changer pendant 10 minutes).
     const clePodium = partie && partie.finie && m && g.general.some(x => x.manches) ? g.code + "|" + m.numero : null;
@@ -2598,17 +2660,27 @@
     on("bac-classiques", () => regler({ p_theme: "" }, "#bac-classiques"));
     el.querySelectorAll("#bac-choix-manches button").forEach(b => b.addEventListener("click", () => regler({ p_manches: Number(b.dataset.manches) }, `#bac-choix-manches [data-manches="${b.dataset.manches}"]`)));
     el.querySelectorAll("#bac-choix-duree button").forEach(b => b.addEventListener("click", () => regler({ p_duree: Number(b.dataset.duree) }, `#bac-choix-duree [data-duree="${b.dataset.duree}"]`)));
-    // Lancer : une nouvelle partie (colonnes, lettres possibles et durée du moment) ou, pendant une partie, la manche
-    // suivante sans attendre la fin du compte à rebours (le serveur reprend alors les colonnes de la partie).
-    on("bac-lancer", async () => {
-      const b = $("bac-lancer"); b.disabled = true;
-      const r0 = Object.assign({}, regl, (etatSalon && etatSalon.reglages) || {}), choisies = BAC.colonnes(r0.themes);
-      try { const r = await API.rpc("b_lancer", { p_code: g.code, p_joueur: joueurDefi(), p_categories: choisies.map(c => ({ id: c.id, nom: c.nom })), p_lettres: BAC.lettresPour(choisies), p_duree: r0.duree });
-        if (!r || !r.ok) toastNav({ seul: "Il faut au moins 2 joueurs.", en_cours: "La manche précédente n'est pas finie.", pas_hote: "Seul l'hôte lance la partie.", categories: `Il faut de ${BAC.MIN_COLONNES} à ${BAC.MAX_COLONNES} colonnes.`, ferme: "Ce salon est fermé." }[r && r.raison] || "Lancement impossible.");
-        else { if (!r.suite) journalBac("partie_lancee", { colonnes: choisies.length, manches: r.manches || r0.manches }); journalBac("manche_lancee", { numero: r.numero }); detailBacOuvert = true; }
-      } catch (e) { toastNav("Connexion impossible."); }
-      vueSalon = null; rafraichirSalon();
-    });
+    // Dire qu'on est prêt (ou se raviser). Pour l'hôte, c'est « Lancer la partie » : elle part dès que les autres sont prêts aussi.
+    const direPret = async (oui) => {
+      el.querySelectorAll("#bac-lancer, #bac-pret, #bac-pas-pret, #bac-flottant-btn").forEach(b => { b.disabled = true; });
+      let r = null;
+      try { r = await API.rpc("b_pret", { p_code: g.code, p_joueur: joueurDefi(), p_pret: oui }); } catch (e) {}
+      if (!r || !r.ok) toastNav("Connexion impossible : réessaie.");
+      else if (oui && attendus.length) toastNav(`Tu es prêt. En attente de ${attendus.map(x => x.pseudo).join(", ")}.`);
+      vueSalon = null; await rafraichirSalon();
+    };
+    if (enCours) on("bac-lancer", async () => { $("bac-lancer").disabled = true; await lancerBac(g); vueSalon = null; rafraichirSalon(); });   // manche suivante sans attendre
+    else on("bac-lancer", () => direPret(true));
+    on("bac-pret", () => direPret(true));
+    on("bac-pas-pret", () => direPret(false));
+    on("bac-flottant-btn", () => direPret(true));
+    // Le bouton flottant n'apparaît que lorsque le vrai bouton n'est plus à l'écran.
+    if (obsBac) { obsBac.disconnect(); obsBac = null; }
+    const vrai = $("bac-lancer") || $("bac-pret"), flot = $("bac-flottant");
+    if (flot && vrai && "IntersectionObserver" in window) {
+      obsBac = new IntersectionObserver((es) => { const f = $("bac-flottant"); if (f) f.classList.toggle("hidden", es[es.length - 1].isIntersecting); });
+      obsBac.observe(vrai);
+    }
     brancherCopie(el);
   }
 
@@ -2651,7 +2723,7 @@
     barreBac(false);
     $("ecran-bac").innerHTML = `<span class="mode-badge bac">Petit bac · entraînement</span>
       <div class="panel" style="margin-top:8px"><h2>${score}/${s.categories.length} avec la lettre ${s.lettre}</h2>
-        <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée.</p>
+        <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée (une lettre seule ne compte pas).</p>
         <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
         <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button><button class="btn btn-large" id="bac-vers-salon">Jouer à plusieurs</button></div></div>
       ${visiteurBac ? "" : `<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="amis">Retour à « Entre amis »</button></div>`}`;
@@ -2969,6 +3041,7 @@
   const RAISONS_CH = { complet: "Ce salon est complet (4 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
     inconnu: "Code de salon introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de salons créés aujourd'hui sur cet appareil." };
   const mentionVisiteurCh = () => visiteurChevaux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux petits chevaux.</p>` : "";
+  const RYTHME_CH = CHX ? CHX.RYTHME : {};   // vitesse de la partie : tout se règle dans chevaux.js (et _ch_duree côté serveur)
   const pauseCh = (ms) => new Promise(r => setTimeout(r, ms));
   // Sons et vibrations : de petites notes fabriquées par le navigateur (aucun fichier son), coupées d'un geste (« Son »
   // en haut du plateau, choix gardé sur l'appareil). Les vibrations n'existent pas sur iPhone (Safari ne les propose pas).
@@ -3015,10 +3088,11 @@
     barreBac(false);
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     el.innerHTML = `${mentionVisiteurCh()}
-      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Fais un 6, sors de l'écurie, rentre à la maison</h2>
+      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
-        <li>Il faut un <strong>6</strong> pour sortir un cheval de l'écurie. Un 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
-        <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 6. Et tu rejoues.</li>
+        <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
+        <li>Tu <strong>touches le cheval</strong> que tu veux avancer. S'il n'y en a qu'un qui peut bouger, il avance tout seul.</li>
+        <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 1 ou un 6. Et tu rejoues.</li>
         <li>Les cases de départ et les cases <strong>étoilées</strong> protègent : pas de prise dessus.</li>
         <li>Après un tour de plateau, le cheval monte son couloir et entre à la maison avec le <strong>nombre exact</strong>.</li>
         <li>Le premier qui rentre <strong>tous ses chevaux</strong> gagne.</li></ul>
@@ -3193,7 +3267,7 @@
       const rangs = CHX.classement(p.etat);
       derniere = `<div class="panel"><h2>Partie ${p.numero} : ${esc(p.sieges[p.etat.gagnant].pseudo)} gagne</h2><table class="classement">${rangs.map((r, i) => { const s = p.sieges[r.j];
         return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${p.etat.nb} à la maison</td></tr>`; }).join("")}</table>
-        <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le plateau</button></div></div>`;
+        <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le podium</button></div></div>`;
     }
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">Voir la partie</button></div>`
@@ -3274,14 +3348,14 @@
     monterPlateauCh("Partie rapide");
     viderFileCh();
   }
-  // Une action en solo, comme _ch_agir côté serveur : lancer le dé si besoin, puis déplacer un cheval (choisi, forcé,
-  // ou décidé par le robot).
+  // Une action en solo, comme _ch_agir côté serveur : le joueur lance le dé, puis choisit son cheval (un seul peut bouger : il avance d'office) ;
+  // un robot (auto) fait les deux d'un coup.
   function actionSoloCh(pion, auto) {
     const P = partieCh; if (!P || P.mode !== "solo" || P.anim || P.cible.gagnant != null) return;
     let e = P.cible, p = pion; const evts = [];
     if (e.de == null) {
       const r = CHX.lancer(e, CHX.tirerDe()); e = r.etat; evts.push(r.evt); P.lancers++;
-      if (r.evt.suite === "choix") { const d = CHX.coupsDistincts(e, e.de); p = auto ? CHX.choisir(e) : d.length === 1 ? d[0] : null; } else p = null;
+      p = auto && r.evt.suite === "choix" ? CHX.choisir(e) : r.evt.coups.length === 1 ? r.evt.coups[0] : null;
     } else if (auto) p = CHX.choisir(e);
     else if (p == null) return;
     if (p != null) { const r = CHX.jouer(e, p); if (!r) return; e = r.etat; evts.push(r.evt); }
@@ -3325,16 +3399,40 @@
     el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
     debloquerSonCh();
     $("ch-de").addEventListener("click", lancerDeCh);
-    el.querySelectorAll(".ch-pion").forEach(b => b.addEventListener("click", () => { if (Number(b.dataset.j) === P.moi) choisirPionCh(Number(b.dataset.i)); }));
+    $("ch-plateau").addEventListener("click", toucherPlateauCh);
     placerPionsCh(); rendreJoueursCh(); majDeCh(P.cible.tour, P.cible.de); rendreControlesCh();
     clearInterval(ticCh); ticCh = P.mode === "salon" ? setInterval(majTempsCh, 250) : null;
     window.scrollTo(0, 0);
+  }
+  // Toucher le plateau : on prend le plus proche de mes chevaux, pour que des pions serrés sur un petit écran restent
+  // faciles à viser. S'il ne peut pas bouger, on dit pourquoi au lieu d'en avancer un autre.
+  function toucherPlateauCh(ev) {
+    const P = partieCh; if (!P || P.anim || P.attente || P.moi == null || P.moi !== P.cible.tour || P.cible.de == null || P.cible.gagnant != null) return;
+    const cible = ev.target.closest(".ch-pion");
+    if (ev.detail === 0) { if (cible && Number(cible.dataset.j) === P.moi) choisirPionCh(Number(cible.dataset.i)); return; }   // clavier, lecteur d'écran
+    const zone = $("ch-pions").getBoundingClientRect(); let pion = null, mini = Math.max(28, zone.width / 15 * 1.3);
+    P.cible.pions[P.moi].forEach((p, i) => { if (p >= CHX.MAISON) return;
+      const r = $(`ch-p-${P.moi}-${i}`).getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
+      if (d < mini) { mini = d; pion = i; } });
+    if (pion == null) return;
+    if (CHX.coups(P.cible, P.cible.de).includes(pion)) return choisirPionCh(pion);
+    msgCh(P.cible.pions[P.moi][pion] === -1 ? `Tu as fait ${P.cible.de} : il faut un 1 ou un 6 pour sortir ce cheval.` : `Ce cheval ne peut pas avancer de ${P.cible.de} : choisis-en un autre.`);
+  }
+  // Un pas du cheval en mouvement : il saute sur la case, s'y arrête, et laisse sa trace sur celle qu'il quitte.
+  function pasCh(j, i, pos) {
+    const P = partieCh, el = $(`ch-p-${j}-${i}`), avant = P.etat.pions[j][i];
+    if (avant >= 0) { const [x, y] = CHX.tourner(...CHX.centre(P.etat.places[j], avant, i), P.quarts), t = document.createElement("i");
+      t.className = `ch-trace p${P.etat.places[j]}`; t.style.left = (x / 15 * 100) + "%"; t.style.top = (y / 15 * 100) + "%"; $("ch-pions").prepend(t); }
+    P.etat.pions[j][i] = pos; placerPionsCh();
+    if (el && el.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const T = "translate(-50%, -50%)"; el.animate([{ transform: T }, { transform: `translate(-50%, -85%) scale(1.15)`, offset: .45 }, { transform: T }], { duration: 190, easing: "ease-in-out" }); }
   }
   function placerPionsCh() {
     const P = partieCh; if (!P) return;
     const pos = [], tas = {};
     P.etat.pions.forEach((liste, j) => liste.forEach((p, i) => { const [x, y] = CHX.tourner(...CHX.centre(P.etat.places[j], p, i), P.quarts), cle = Math.round(x * 4) + ":" + Math.round(y * 4);
-      const hors = p === -1 || p >= CHX.MAISON; if (!hors) (tas[cle] = tas[cle] || []).push(pos.length); pos.push({ j, i, x, y, hors, cle }); }));
+      const hors = p === -1 || p >= CHX.MAISON || P.enMain === `${j}-${i}`;   // le cheval en mouvement passe au centre des cases
+       if (!hors) (tas[cle] = tas[cle] || []).push(pos.length); pos.push({ j, i, x, y, hors, cle }); }));
     const DEC = [[-0.2, -0.2], [0.2, 0.2], [0.2, -0.2], [-0.2, 0.2]];
     pos.forEach((o, n) => { const el = $(`ch-p-${o.j}-${o.i}`); if (!el) return;
       const groupe = !o.hors && tas[o.cle].length > 1 ? tas[o.cle] : null, k = groupe ? groupe.indexOf(n) : 0, d = groupe ? DEC[k % 4] : [0, 0];
@@ -3437,7 +3535,7 @@
   async function animerDeCh(j, v) {
     const de = $("ch-de"); if (!de) return;
     de.className = `ch-de p${partieCh.etat.places[j]} roule`;
-    for (let k = 0; k < 5; k++) { de.innerHTML = htmlDeCh(1 + Math.floor(Math.random() * 6)); await pauseCh(75); if (!$("ch-de")) return; }
+    for (let k = 0; k < 6; k++) { de.innerHTML = htmlDeCh(1 + Math.floor(Math.random() * 6)); await pauseCh(RYTHME_CH.de / 6); if (!$("ch-de")) return; }
     de.classList.remove("roule"); de.innerHTML = htmlDeCh(v);
   }
   const msgCh = (t) => { const m = $("ch-msg"); if (m) m.textContent = t; };
@@ -3454,21 +3552,23 @@
       if (evt.t === "de") {
         msgCh(moi ? "Tu lances le dé…" : `${qui} lance le dé…`); effetCh("de", moi ? 20 : 0);
         await animerDeCh(evt.j, evt.de); if (!vivant()) return;
-        if (evt.suite === "passe") { msgCh(moi ? `${evt.de} : aucun cheval ne peut bouger.` : `${evt.de} : ${qui} ne peut pas bouger.`); await pauseCh(650); }
-        else if (evt.suite === "trois_six") { msgCh(moi ? "Trois 6 de suite : ton tour passe." : `Trois 6 de suite : le tour de ${qui} passe.`); await pauseCh(800); }
-        else { msgCh(moi ? `Tu as fait ${evt.de}.` : `${qui} a fait ${evt.de}.`); await pauseCh(180); }
+        if (evt.suite === "passe") { msgCh(moi ? `${evt.de} : aucun cheval ne peut bouger.` : `${evt.de} : ${qui} ne peut pas bouger.`); await pauseCh(RYTHME_CH.passe); }
+        else if (evt.suite === "trois_six") { msgCh(moi ? "Trois 6 de suite : ton tour passe." : `Trois 6 de suite : le tour de ${qui} passe.`); await pauseCh(RYTHME_CH.trois_six); }
+        else { msgCh(moi ? `Tu as fait ${evt.de}.` : `${qui} a fait ${evt.de}.`); await pauseCh(RYTHME_CH.resultat); }
       } else {
         const etapes = evt.depuis === -1 ? [0] : Array.from({ length: evt.vers - evt.depuis }, (_, k) => evt.depuis + k + 1);
-        const pion = $(`ch-p-${evt.j}-${evt.pion}`); if (pion) pion.classList.add("bouge");
-        for (const pos of etapes) { P.etat.pions[evt.j][evt.pion] = pos; placerPionsCh(); effetCh(evt.depuis === -1 ? "sortie" : "pas"); await pauseCh(evt.depuis === -1 ? 260 : 120); if (!vivant()) return; }
-        if (pion) pion.classList.remove("bouge");
+        const pion = $(`ch-p-${evt.j}-${evt.pion}`), sort = evt.depuis === -1; if (pion) pion.classList.add("bouge");
+        P.enMain = `${evt.j}-${evt.pion}`;
+        msgCh(sort ? (moi ? "Ton cheval sort de l'écurie." : `${qui} sort un cheval.`) : moi ? `Tu avances de ${evt.de}.` : `${qui} avance de ${evt.de}.`);
+        for (const pos of etapes) { pasCh(evt.j, evt.pion, pos); effetCh(sort ? "sortie" : "pas"); await pauseCh(sort ? RYTHME_CH.sortie : RYTHME_CH.pas); if (!vivant()) return; }
+        P.enMain = null; if (pion) pion.classList.remove("bouge"); placerPionsCh();
+        document.querySelectorAll(".ch-trace").forEach(t => t.remove());
         if (evt.prises.length) {
           evt.prises.forEach(([k, q]) => { P.etat.pions[k][q] = -1; }); placerPionsCh();
           const victimes = [...new Set(evt.prises.map(([k]) => P.sieges[k].moi ? "toi" : P.sieges[k].pseudo))].join(", ");
           effetCh("prise", evt.prises.some(([k]) => P.sieges[k].moi) ? [70, 50, 140] : moi ? 40 : 0);
-          msgCh(moi ? `Tu renvoies ${victimes === "toi" ? "ton propre cheval" : victimes} à l'écurie ! Tu rejoues.` : `${qui} renvoie ${victimes} à l'écurie !`); await pauseCh(700);
-        } else if (evt.vers === CHX.MAISON && !evt.gagne) { effetCh("maison", moi ? 30 : 0); msgCh(moi ? "Un cheval à la maison ! Tu rejoues." : `${qui} rentre un cheval à la maison.`); await pauseCh(600); }
-        else if (evt.depuis === -1) { msgCh(moi ? "Ton cheval sort de l'écurie." : `${qui} sort un cheval.`); await pauseCh(200); }
+          msgCh(moi ? `Tu renvoies ${victimes === "toi" ? "ton propre cheval" : victimes} à l'écurie ! Tu rejoues.` : `${qui} renvoie ${victimes} à l'écurie !`); await pauseCh(RYTHME_CH.prise);
+        } else if (evt.vers === CHX.MAISON && !evt.gagne) { effetCh("maison", moi ? 30 : 0); msgCh(moi ? "Un cheval à la maison ! Tu rejoues." : `${qui} rentre un cheval à la maison.`); await pauseCh(RYTHME_CH.maison); }
         rendreJoueursCh(evt.j);
       }
       P.dernierJ = evt.j;
@@ -3478,14 +3578,14 @@
     if (!vivant()) return;
     P.etat = clone(P.cible); placerPionsCh(); rendreJoueursCh(); rendreControlesCh();
     if (P.cible.gagnant != null) return finPartieCh();
-    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieCh === P) actionSoloCh(null, true); }, 520); }
+    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieCh === P) actionSoloCh(null, true); }, RYTHME_CH.souffle); }
   }
 
   // Ce que le joueur peut faire maintenant : lancer le dé, choisir un cheval, ou regarder les autres jouer.
   function rendreControlesCh() {
     const P = partieCh; if (!P || P.anim) return;
     const e = P.cible, de = $("ch-de"), zone = $("ch-choix");
-    zone.innerHTML = ""; document.querySelectorAll(".ch-pion").forEach(b => { b.classList.remove("jouable"); b.disabled = true; });
+    zone.innerHTML = ""; document.querySelectorAll(".ch-pion").forEach(b => { b.classList.remove("jouable"); b.disabled = true; b.setAttribute("aria-label", `Cheval ${Number(b.dataset.i) + 1} de ${P.sieges[b.dataset.j].pseudo}`); });
     if (e.gagnant != null) { de.disabled = true; return; }
     const j = e.tour, aMoi = P.moi === j, siege = P.sieges[j];
     majDeCh(j, e.de);
@@ -3501,14 +3601,10 @@
       if (P.sonTour !== e.n) { P.sonTour = e.n; if (P.dernierJ !== j) effetCh("tour", 30); }
       de.disabled = !!P.attente; de.classList.add("a-toi"); msgCh(e.six ? "Encore à toi : relance le dé !" : "À toi : touche le dé pour le lancer."); return; }
     de.disabled = true;
-    const possibles = CHX.coups(e, e.de), distincts = CHX.coupsDistincts(e, e.de);
-    possibles.forEach(i => { const b = $(`ch-p-${j}-${i}`); if (b) { b.classList.add("jouable"); b.disabled = !!P.attente; } });
-    msgCh(`Tu as fait ${e.de} : touche le cheval à déplacer.`);
-    // Les mêmes choix en boutons, sous le plateau : plus faciles à toucher que les pions sur un petit écran.
-    zone.innerHTML = distincts.map(i => { const depuis = e.pions[j][i], vers = CHX.destination(depuis, e.de), r = CHX.jouer(e, i);
-      const lib = depuis === -1 ? "Sortir un cheval" : vers === CHX.MAISON ? "Rentrer à la maison" : r.evt.prises.length ? `Avancer de ${e.de} et prendre` : vers > CHX.DERNIERE_PISTE ? `Monter le couloir (${e.de})` : `Avancer de ${e.de}${CHX.estSure(CHX.caseAbs(e.places[j], vers)) ? " (case sûre)" : ""}`;
-      return `<button class="btn" data-pion="${i}" ${P.attente ? "disabled" : ""}><span class="ch-puce p${e.places[j]}"></span> Cheval ${i + 1} : ${lib}</button>`; }).join("");
-    zone.querySelectorAll("[data-pion]").forEach(b => b.addEventListener("click", () => choisirPionCh(Number(b.dataset.pion))));
+    // Plusieurs chevaux peuvent bouger : ils sont entourés, le joueur touche celui qu'il veut, sans proposition du jeu.
+    CHX.coups(e, e.de).forEach(i => { const b = $(`ch-p-${j}-${i}`); if (!b) return;
+      b.classList.add("jouable"); b.disabled = !!P.attente; b.setAttribute("aria-label", `Cheval ${i + 1} : ${e.pions[j][i] === -1 ? "sortir de l'écurie" : `avancer de ${e.de}`}`); });
+    msgCh(`Tu as fait ${e.de} : touche le cheval que tu veux ${e.pions[j].every(p => p === -1 || p >= CHX.MAISON) ? "sortir" : "jouer"}.`);
   }
   function majTempsCh() {
     const P = partieCh, z = $("ch-temps"); if (!P || !z || P.mode !== "salon") return;
@@ -3544,23 +3640,41 @@
 
   function finPartieCh() {
     const P = partieCh; if (!P || P.fini) return; P.fini = true;
-    const e = P.cible, rangs = CHX.classement(e), gagnant = P.sieges[e.gagnant], gagne = P.moi === e.gagnant, medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
+    const e = P.cible, rangs = CHX.classement(e), gagnant = P.sieges[e.gagnant], gagne = P.moi === e.gagnant;
     msgCh(gagne ? "Tous tes chevaux sont rentrés : tu gagnes !" : `${gagnant.pseudo} a rentré tous ses chevaux.`);
     effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0);
     barreBac(false);
     if (P.mode === "solo") { CHX.enregistrerPartie(profilDefi(), gagne); journalCh("solo_fin", { gagne, lancers: P.lancers, joueurs: P.sieges.length, chevaux: e.nb }); }
     else if (P.moi != null) journalCh("partie_finie", { gagne, numero: P.numero });
-    $("ch-fin").innerHTML = `<div class="panel"><h2>${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
-      <table class="classement">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
-      <div class="actions-fin">${P.mode === "solo" ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
-        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div></div>
-      ${visiteurChevaux || P.mode === "salon" ? "" : retourOngletCh()}`;
+    // Le dernier cheval vient d'arriver : on laisse voir le plateau un instant, puis la page du podium prend sa place.
+    if (P.dernierJ == null) return montrerPodiumCh(rangs, gagne);
+    setTimeout(() => { if (partieCh === P && ecranCourant === "chevaux") montrerPodiumCh(rangs, gagne); }, 1300);
+  }
+  // Page de fin : podium, classement général de la partie, puis (salon) le cumul des victoires depuis l'ouverture du salon.
+  function montrerPodiumCh(rangs, gagne) {
+    const P = partieCh, e = P.cible, solo = P.mode === "solo", gagnant = P.sieges[e.gagnant];
+    const nom = (s) => `${esc(s.pseudo)}${s.bot ? " 🤖" : ""}`;
+    const marche = (i) => { if (!rangs[i]) return ""; const s = P.sieges[rangs[i].j];
+      return `<li class="marche m${i + 1} p${s.place}" id="ch-marche-${i + 1}"><span class="jeton" aria-hidden="true">♞\uFE0E</span><b>${nom(s)}</b><small>${s.moi && s.pseudo !== "Toi" ? "toi · " : ""}${rangs[i].rentres}/${e.nb} 🏠</small><span class="bloc"><span aria-hidden="true">${["🥇", "🥈", "🥉"][i]}</span><span class="cache">${i + 1}${i ? "e" : "er"}</span></span></li>`; };
+    const membres = !solo && etatSalonCh && etatSalonCh.membres.filter(m => m.parties) || [], cumul = membres.slice().sort((x, y) => y.victoires - x.victoires || x.parties - y.parties);
+    const bilan = solo ? CHX.lire(profilDefi()) : null;
+    $("ch-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="ch-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
+      <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
+      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
+        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div>
+      <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td><span class="ch-puce p${s.place}"></span> ${nom(s)}${s.moi && s.pseudo !== "Toi" ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
+        ${solo ? `<p class="small" style="margin:10px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>
+      ${cumul.length > 1 ? `<div class="panel"><h2>Victoires dans ce salon</h2><table class="classement" id="ch-cumul">${cumul.map(m => `<tr class="${m.moi ? "moi" : ""}"><td class="rang">${1 + cumul.filter(x => x.victoires > m.victoires).length}</td><td>${esc(m.pseudo)}${m.moi ? " (toi)" : ""}</td><td class="num">${m.victoires} sur ${pluriel(m.parties, "partie")}</td></tr>`).join("")}</table></div>` : ""}
+      <div class="actions"><button class="lien-discret" id="ch-voir-plateau">Voir le plateau</button></div>${solo && !visiteurChevaux ? retourOngletCh() : ""}</div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const plateau = (visible) => ["ch-entete", "ch-joueurs", "ch-plateau", "ch-zone", "ch-choix", "ch-reactions"].forEach(c => { const z = document.querySelector(`#ecran-chevaux > .${c}`); if (z) z.classList.toggle("hidden", !visible); });
     on("ch-rejouer", () => lancerSoloCh(false));
     on("ch-vers-salon", ouvrirChevaux);
     on("ch-vers-attente", () => { salonCh.voirAttente = P.numero; vueCh = null; recevoirSalonCh(etatSalonCh); window.scrollTo(0, 0); });
+    on("ch-voir-plateau", () => { const b = $("ch-voir-plateau"), montre = b.dataset.visible !== "1"; b.dataset.visible = montre ? "1" : ""; plateau(montre); b.textContent = montre ? "Cacher le plateau" : "Voir le plateau"; window.scrollTo(0, 0); });
     brancherNav($("ch-fin"));
-    $("ch-fin").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    plateau(false); window.scrollTo(0, 0); $("ch-titre-fin").focus({ preventScroll: true });
+    if (gagne && P.dernierJ != null) confettis();
   }
   function quitterPartieCh() {
     const P = partieCh; if (!P) return ouvrirChevaux();
@@ -3712,7 +3826,7 @@
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
     const ec = chevauxActif() ? CHX.lire(profilDefi()) : null;
     if (ec) cartes.rapides.push({ id: "chevaux", couleur: "menthe", ico: "🐴", nom: "Petits chevaux",
-      phrase: "Fais un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
+      phrase: "Fais un 1 ou un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
       infos: ["⏱ 5 à 15 min", "👥 Seul contre des robots · de 2 à 4 entre amis : onglet Amis", "🎲 Hasard · un peu de tactique"],
       etat: ec.solo ? "Une partie rapide est en cours : <b>reprends-la</b>." : ec.parties ? `<b>${pluriel(ec.victoires, "victoire")}</b> sur ${pluriel(ec.parties, "partie")} rapide${ec.parties > 1 ? "s" : ""}` : "Une partie rapide tout de suite, contre des robots.",
       bouton: ec.solo ? "Reprendre" : ec.parties ? "Rejouer" : "Jouer maintenant", action: () => ouvrirChevaux(false) });
@@ -3794,7 +3908,7 @@
       etat: ed.record ? `Ton record en solo : <b>${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}</b>` : "Crée un groupe, envoie le lien ou le code à tes amis.",
       bouton: "Créer un groupe", action: () => { ouvrirDefi(true); formulaireGroupe("creer"); } });
     if (ec) cartes.push({ id: "chevaux-salon", couleur: "menthe", ico: "🐴", nom: "Petits chevaux",
-      phrase: "Fais un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
+      phrase: "Fais un 1 ou un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
       infos: ["⏱ 5 à 15 min", "👥 De 2 à 4 joueurs, chacun sur son téléphone", "🤖 Des robots complètent la table"],
       etat: "Crée un salon, envoie le lien ou le code à tes amis.",
       bouton: "Créer un salon", action: () => { ouvrirChevaux(true); formulaireSalonCh("creer"); } });
@@ -4423,11 +4537,12 @@
     return `<span class="av-initiale c${i % 4}" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * .46)}px" aria-hidden="true" data-i="${esc(Array.from(String(x.pseudo || "?").trim())[0] || "?")}"></span>`;
   }
   // Liste des joueurs d'un salon ou d'un groupe : personnage, pseudo, et « Connecté » (la personne a cet écran ouvert en ce moment) ou « Absent ».
-  function htmlJoueurs(membres) {
+  // avecPret : salle d'attente du petit bac, où l'on voit qui est prêt.
+  function htmlJoueurs(membres, avecPret) {
     return `<ul class="joueurs">${membres.map((x, i) => `<li class="joueur${x.en_ligne ? "" : " absent"}${x.moi ? " moi" : ""}" data-pseudo="${esc(x.pseudo)}">
       <span class="joueur-av">${htmlAvatarJoueur(x, 56, i)}<span class="joueur-etat" aria-hidden="true"></span></span>
       <b class="joueur-nom">${esc(x.pseudo)}</b>
-      <span class="joueur-info">${x.en_ligne ? "Connecté" : "Absent"}${x.hote || x.moi ? `<small>${[x.hote ? "hôte" : "", x.moi ? "toi" : ""].filter(Boolean).join(" · ")}</small>` : ""}</span></li>`).join("")}</ul>`;
+      <span class="joueur-info">${x.en_ligne ? "Connecté" : "Absent"}${x.hote || x.moi ? `<small>${[x.hote ? "hôte" : "", x.moi ? "toi" : ""].filter(Boolean).join(" · ")}</small>` : ""}${avecPret && x.pret ? `<b class="joueur-pret">prêt ✓</b>` : ""}</span></li>`).join("")}</ul>`;
   }
   // Dans un classement : petit personnage devant le pseudo (retrouvé parmi les membres : les pseudos d'un salon sont tous différents).
   function htmlNomJoueur(g, x) {
@@ -4849,7 +4964,7 @@
     clearTimeout(minuterieToast);
     minuterieToast = setTimeout(() => { b.classList.add("sort"); setTimeout(() => { if (b.parentNode) b.remove(); }, 220); }, 1700);
   }
-  function vibrer(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+  function vibrer(ms) { try { const act = navigator.userActivation; if (act && !act.hasBeenActive) return; /* refusé (et signalé en erreur) avant le premier toucher */ if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
   // ---------- Indices ----------
   // Un indice met en évidence deux mots d'un même groupe non trouvé (le plus facile restant), sans donner la catégorie.

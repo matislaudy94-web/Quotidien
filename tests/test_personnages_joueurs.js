@@ -193,8 +193,11 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const { page: ps } = await nouveau(devices["iPhone SE"]);
     await ps.goto(`${BASE}/?p=${C}&bac=${s6.code}`); await ps.waitForSelector(".joueurs .joueur");
     ok(await ps.locator("#ecran-bac .joueurs .joueur").count() === 6 && await sansDebord(ps), "6 joueurs affichés, pas de débordement horizontal (320 px)");
+    // Les cases arrivent en s'agrandissant (jusqu'à 104 %) : on mesure une fois l'animation finie.
+    await ps.waitForFunction(() => [...document.querySelectorAll(".joueurs .joueur")].every(x => x.getAnimations().every(n => n.playState === "finished")));
     const g6 = await ps.evaluate(() => { const li = [...document.querySelectorAll(".joueurs .joueur")], ul = document.querySelector(".joueurs").getBoundingClientRect();
-      return { lignes: new Set(li.map(x => Math.round(x.getBoundingClientRect().top))).size, dedans: li.every(x => { const r = x.getBoundingClientRect(), n = x.querySelector(".joueur-nom").getBoundingClientRect(); return r.left >= ul.left - 1 && r.right <= ul.right + 1 && n.left >= r.left - 1 && n.right <= r.right + 1; }) }; });
+      return { hauts: li.map(x => x.getBoundingClientRect().top), lignes: new Set(li.map(x => Math.round(x.getBoundingClientRect().top))).size, dedans: li.every(x => { const r = x.getBoundingClientRect(), n = x.querySelector(".joueur-nom").getBoundingClientRect(); return r.left >= ul.left - 1 && r.right <= ul.right + 1 && n.left >= r.left - 1 && n.right <= r.right + 1; }) }; });
+    if (g6.lignes !== 2 || !g6.dedans) console.log("       mesuré : " + JSON.stringify(g6));
     ok(g6.lignes === 2 && g6.dedans, "deux rangées de trois, chaque pseudo reste dans sa case (coupé par « … » s'il est trop long)");
     ok(await ps.locator("#ecran-bac .joueurs .avatar-svg").count() === 3 && await ps.locator("#ecran-bac .joueurs .av-initiale").count() === 3, "3 personnages et 3 initiales (joueurs sans personnage)");
     await ps.waitForTimeout(700); await ps.screenshot({ path: path.join(CAPT, "personnages_salon_complet_se.png") });

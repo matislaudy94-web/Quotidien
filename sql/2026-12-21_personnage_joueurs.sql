@@ -25,7 +25,8 @@
 -- Compatibilité : les fonctions existantes gardent leurs paramètres. Un navigateur resté sur l'ancienne version du
 -- jeu ignore la clé « avatar » ; la nouvelle version, devant une base sans ce fichier, n'appelle pas perso_avatar
 -- (elle attend de voir la clé « avatar » dans b_etat / g_etat) et montre l'initiale du pseudo à la place.
--- À appliquer après sql/2026-12-21_petit_bac.sql.
+-- À appliquer après sql/2026-12-21_petit_bac.sql. S'il est rejoué, rejouer ensuite sql/2026-12-22_petit_bac_prets.sql, qui
+-- ajoute « pret » à b_etat (sans lui, plus aucune partie de petit bac ne démarre).
 -- Retour arrière : réappliquer b_etat et b_repondre de sql/2026-12-21_petit_bac.sql, retirer « 'avatar', x.avatar » de g_etat,
 -- supprimer perso_avatar et _avatar_propre, puis les deux colonnes « avatar ».
 -- Reproduit à l'identique par tests/serveur_test.js.

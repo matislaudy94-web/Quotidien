@@ -71,6 +71,11 @@ const podium = (page) => page.evaluate(() => {
     console.log("2. Trois manches : Alice et Bob 6 points par manche, Chloé 4, Dan et Eve 2, Fred rien");
     const NB = { Bob: 3, "Chloé": 2, Dan: 1, Eve: 1 };
     const etat = () => rpc("b_etat", { p_code: CODE, p_joueur: AUTRES.Bob });
+    // Une partie ne démarre que lorsque tous les joueurs en ligne sont prêts (« Je suis prêt », b_pret).
+    const tousPrets = async () => { for (const m of (await db()).bac_membres.filter(x => x.salon === CODE && x.pseudo !== "Alice")) await rpc("b_pret", { p_code: CODE, p_joueur: m.joueur, p_pret: true }); };
+    await tousPrets();
+    await pa.waitForFunction(() => /prêt ✓/.test(document.querySelector('.joueur[data-pseudo="Fred"]').innerText), null, { timeout: 8000 });
+    ok(!/prêt/.test(await pa.locator('.joueur[data-pseudo="Alice"]').innerText()), "« prêt ✓ » sous le personnage des joueurs prêts, pas sous celui d'Alice");
     await pa.click("#bac-lancer");
     for (let n = 1; n <= 3; n++) {
       const e = await attendre(async () => { const x = await etat(); return x.manche && x.manche.numero === n && x.manche.phase === "jeu" ? x : null; }, 25000);
@@ -113,6 +118,7 @@ const podium = (page) => page.evaluate(() => {
       "en dessous : 4 Eve, 5 Dan (même score, départagés au temps), 6 Fred, chacun avec son rang et ses points → " + p.suite.map(x => `${x.rang} ${x.pseudo} ${x.pts}`).join(" | "));
     ok(p.suite[0].svg && !p.suite[1].svg && p.suite[1].initiale === "D" && p.suite.every(x => x.haut >= 44), "personnage d'Eve, initiale de Dan ; lignes d'au moins 44 px");
     ok(p.large && p.dedans && p.marches.every(x => x.nomDedans), "pas de débordement horizontal");
+    ok(await pa.evaluate(() => { const d = document.getElementById("dlg-podium"), t = d.querySelector("h2").getBoundingClientRect(), r = d.getBoundingClientRect(); return t.top >= r.top + 8; }), "6 joueurs : la fenêtre s'ouvre en haut, titre entier visible");
     await pa.waitForTimeout(900); await pa.screenshot({ path: path.join(CAPT, "bac_8_podium_iphone13.png") });
 
     console.log("4. Chez Fred (iPhone SE, 6e, invité sans personnage)");
@@ -171,7 +177,7 @@ const podium = (page) => page.evaluate(() => {
 
     console.log("8. Nouvelle partie : le podium de la précédente ne revient pas");
     await pa.waitForFunction(() => { const b = document.querySelector("#bac-lancer"); return b && !b.disabled; }, null, { timeout: 8000 });
-    await pa.click("#bac-lancer");
+    await tousPrets(); await pa.click("#bac-lancer");
     await pf.waitForSelector("#bac-roulette", { timeout: 12000 });
     ok(!(await podium(pf)), "chez Fred, resté sur le podium : la fenêtre se ferme quand l'hôte relance une partie");
 

@@ -4,9 +4,9 @@
 // node tests/test_chevaux_sql.js (les deux moteurs rejouent les mêmes parties et doivent donner les mêmes états).
 //
 // Règles (course à 52 cases, comme le jeu de société) :
-// - chaque joueur a 2 ou 4 chevaux, tous à l'écurie au départ ; il faut un 6 pour en sortir un ;
-// - un 6 fait rejouer ; trois 6 de suite : le tour passe sans bouger ;
-// - arriver sur un cheval adverse le renvoie à son écurie (il lui faudra de nouveau un 6) et fait rejouer ;
+// - chaque joueur a 2 ou 4 chevaux, tous à l'écurie au départ ; il faut un 1 ou un 6 pour en sortir un ;
+// - un 6 fait rejouer (pas un 1) ; trois 6 de suite : le tour passe sans bouger ;
+// - arriver sur un cheval adverse le renvoie à son écurie (il lui faudra de nouveau un 1 ou un 6) et fait rejouer ;
 // - les cases de départ et les cases étoilées protègent : pas de prise, plusieurs chevaux peuvent s'y tenir ;
 // - après un tour complet, le cheval monte son couloir (5 cases) puis entre à la maison, avec le nombre exact ;
 // - entrer à la maison fait rejouer ; le premier qui y a rentré tous ses chevaux gagne.
@@ -34,13 +34,8 @@
   // Chevaux que le joueur du tour peut déplacer avec ce dé (indices, dans l'ordre).
   function coups(e, de) {
     const r = [];
-    e.pions[e.tour].forEach((p, i) => { if (p === -1 ? de === 6 : p < MAISON && p + de <= MAISON) r.push(i); });
+    e.pions[e.tour].forEach((p, i) => { if (p === -1 ? de === 1 || de === 6 : p < MAISON && p + de <= MAISON) r.push(i); });
     return r;
-  }
-  // Deux chevaux au même endroit donnent le même coup : un seul est gardé (sert à jouer seul un coup forcé).
-  function coupsDistincts(e, de) {
-    const vus = new Set();
-    return coups(e, de).filter(i => { const p = e.pions[e.tour][i]; if (vus.has(p)) return false; vus.add(p); return true; });
   }
   const destination = (pos, de) => pos === -1 ? 0 : pos + de;
 
@@ -116,6 +111,12 @@
     return e.places.map((_, j) => ({ j, rentres: e.pions[j].filter(p => p === MAISON).length, chemin: e.pions[j].reduce((t, p) => t + p + 1, 0) }))
       .sort((a, b) => (b.j === e.gagnant) - (a.j === e.gagnant) || b.rentres - a.rentres || b.chemin - a.chemin || a.j - b.j);
   }
+  // Rythme de la partie à l'écran, en millisecondes. Le serveur laisse la même durée aux téléphones avant de faire jouer
+  // un robot ou de lancer le chrono du joueur suivant (fonction SQL _ch_duree : mêmes nombres, égalité vérifiée par test).
+  const RYTHME = { de: 600, resultat: 450, passe: 1000, trois_six: 1200, pas: 320, sortie: 600, prise: 1100, maison: 900, souffle: 700 };
+  const dureeEvt = (v) => v.t === "de" ? RYTHME.de + (v.suite === "choix" ? RYTHME.resultat : RYTHME[v.suite])
+    : (v.depuis === -1 ? RYTHME.sortie : RYTHME.pas * (v.vers - v.depuis)) + (v.prises.length ? RYTHME.prise : v.vers === MAISON && !v.gagne ? RYTHME.maison : 0);
+  const duree = (evts) => evts.reduce((t, v) => t + dureeEvt(v), 0);
   const tirerDe = (rnd) => 1 + Math.floor((rnd || Math.random)() * 6);
 
   // ---------- Plateau : grille de 15 × 15 cases (colonne, ligne), coin 0 en haut à gauche, sens des aiguilles ----------
@@ -205,6 +206,6 @@
   const enregistrerPartie = (profil, gagnee) => ecrire(profil, e => { e.parties++; if (gagnee) e.victoires++; e.solo = null; });
 
   window.QuotidienChevaux = { TOUR, MAISON, DERNIERE_PISTE, DEPARTS, SURES, PLACES_PAR_NB, PISTE, COULOIRS, COINS, BOXES,
-    creer, coups, coupsDistincts, destination, lancer, jouer, menace, noter, choisir, classement, tirerDe, caseAbs, estSure, centre, tourner, quartsPour,
+    RYTHME, duree, creer, coups, destination, lancer, jouer, menace, noter, choisir, classement, tirerDe, caseAbs, estSure, centre, tourner, quartsPour,
     nomRobot, etatValide, lire, memoriserSalon, oublierSalon, reglages, garderSolo, enregistrerPartie };
 })();

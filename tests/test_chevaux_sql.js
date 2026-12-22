@@ -29,7 +29,7 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   ok(true, "le fichier SQL s'installe, et se rejoue tel quel");
 
   // Rejoue une partie côté SQL : à chaque dé, l'état et l'événement du lancer ; puis, s'il y a un choix, les coups
-  // sans doublon, le choix du robot, un coup interdit (doit être refusé), et le coup demandé.
+  // possibles, le choix du robot, un coup interdit (doit être refusé), et le coup demandé.
   await db.exec(`create or replace function public._test_rejouer(e jsonb, des int[], choix int[]) returns jsonb language plpgsql as $$
     declare r jsonb; sortie jsonb := '[]'::jsonb; i int; interdit int; ligne jsonb;
     begin
@@ -38,12 +38,13 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
         ligne := jsonb_build_object('lancer', r);
         if r -> 'evt' ->> 'suite' = 'choix' then
           select min(g) into interdit from generate_series(0, (e ->> 'nb')::int - 1) g where not (g = any(public._ch_coups(e, (e ->> 'de')::int)));
-          ligne := ligne || jsonb_build_object('distincts', to_jsonb(public._ch_distincts(e, (e ->> 'de')::int)), 'robot', public._ch_choisir(e),
+          ligne := ligne || jsonb_build_object('possibles', to_jsonb(public._ch_coups(e, (e ->> 'de')::int)), 'robot', public._ch_choisir(e),
             'refus', interdit is null or public._ch_jouer(e, interdit) is null,
             'notes', (select jsonb_agg(public._ch_noter(e, g) order by g) from generate_series(0, (e ->> 'nb')::int - 1) g));
           r := public._ch_jouer(e, choix[i]); e := r -> 'etat';
           ligne := ligne || jsonb_build_object('coup', r);
         end if;
+        ligne := ligne || jsonb_build_object('duree', public._ch_duree(jsonb_build_array(ligne -> 'lancer' -> 'evt') || case when ligne ? 'coup' then jsonb_build_array(ligne -> 'coup' -> 'evt') else '[]'::jsonb end));
         sortie := sortie || jsonb_build_array(ligne);
       end loop;
       return sortie;
@@ -62,10 +63,11 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
       if (r.evt.suite === "choix") {
         const possibles = C.coups(e, e.de), pion = hasard ? possibles[Math.floor(rnd() * possibles.length)] : C.choisir(e);
         const interdit = Array.from({ length: nb }, (_, i) => i).find(i => !possibles.includes(i));
-        ligne.distincts = C.coupsDistincts(e, e.de); ligne.robot = C.choisir(e); ligne.refus = interdit === undefined || C.jouer(e, interdit) === null;
+        ligne.possibles = possibles; ligne.robot = C.choisir(e); ligne.refus = interdit === undefined || C.jouer(e, interdit) === null;
         ligne.notes = Array.from({ length: nb }, (_, i) => C.noter(e, i));
         const c = C.jouer(e, pion); ligne.coup = c; e = c.etat; choix.push(pion); coupsJoues++; prises += c.evt.prises.length;
       } else choix.push(-1);
+      ligne.duree = C.duree([ligne.lancer.evt].concat(ligne.coup ? [ligne.coup.evt] : []));
       attendu.push(ligne);
     }
     const res = await db.query("select public._test_rejouer($1::jsonb, $2::int[], $3::int[]) as r", [JSON.stringify(depart), des, choix]);
@@ -74,8 +76,37 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
     if (obtenu.length !== attendu.length) ecarts++;
     if (e.gagnant == null) ecarts++;
   }
-  ok(ecarts === 0, `${PARTIES} parties complètes rejouées (2 à 4 joueurs, 2 ou 4 chevaux) : états, événements, coups possibles, notes et choix du robot identiques en JS et en SQL` + (premier ? "\n" + premier : ""));
+  ok(ecarts === 0, `${PARTIES} parties complètes rejouées (2 à 4 joueurs, 2 ou 4 chevaux) : états, événements, coups possibles, notes et choix du robot, durée à l'écran identiques en JS et en SQL` + (premier ? "\n" + premier : ""));
   ok(coupsJoues > 5000 && prises > 100 && troisSix > 5 && passes > 500, `les cas des règles sont bien rencontrés : ${coupsJoues} coups, ${prises} prises, ${passes} tours passés, ${troisSix} fois trois 6 de suite`);
+
+  // ---------- Partie en salon : le joueur choisit son cheval dès que plusieurs peuvent bouger, le chrono attend la fin de l'animation ----------
+  const fait = async (q, params) => (await db.query(q, params)).rows[0].r;
+  const cj = (await fait("select public.c_creer('appareil-alice-1', 'Alice', '') as r")).code;
+  await fait("select public.c_rejoindre($1, 'appareil-bob-22', 'Bob') as r", [cj]);
+  await fait("select public.c_lancer($1, 'appareil-alice-1', 2, 2, '[]'::jsonb) as r", [cj]);
+  const vus = {}; let choisi = true, delais = true;
+  for (let k = 0; k < 80; k++) {
+    await db.query(`update public.chevaux_salons set etat = etat || '{"tour":0,"de":null,"six":0,"pions":[[-1,-1],[-1,-1]]}'::jsonb where code = $1`, [cj]);
+    const { salon } = await fait("select public.c_de($1, 'appareil-alice-1') as r", [cj]), x = salon.partie, evt = x.journal[x.journal.length - 1];
+    vus[evt.de] = true;
+    if (evt.t !== "de" || (evt.suite === "choix") !== [1, 6].includes(evt.de) || x.etat.pions[0].join() !== "-1,-1" || (evt.suite === "choix" && (x.etat.de !== evt.de || x.etat.tour !== 0))) choisi = false;
+    const ecart = Date.parse(x.limite_le) - Date.parse(salon.maintenant) - 30000; if (Math.abs(ecart - C.duree([evt])) > 2) delais = false;
+  }
+  ok(Object.keys(vus).length === 6 && choisi, "en salon, 80 lancers avec tous les chevaux à l'écurie : un 1 ou un 6 laisse le joueur choisir (rien n'est joué à sa place), le reste passe le tour");
+  ok(delais, "les 30 secondes du joueur suivant ne démarrent qu'une fois le dé et le cheval montrés à l'écran");
+  await db.query(`update public.chevaux_salons set etat = etat || '{"tour":0,"de":1,"six":0,"pions":[[-1,-1],[-1,-1]]}'::jsonb where code = $1`, [cj]);
+  const coup = await fait("select public.c_coup($1, 'appareil-alice-1', 1) as r", [cj]);
+  ok(coup.ok && coup.salon.partie.etat.pions[0].join() === "-1,0" && coup.salon.partie.etat.tour === 1, "avec un 1, Alice sort son 2e cheval ; la main passe à Bob");
+  let seul = 0, ouvert = 0, faux = 0;   // un cheval en piste, un à l'écurie : seul le 1 et le 6 laissent un choix
+  for (let k = 0; k < 60; k++) {
+    await db.query(`update public.chevaux_salons set etat = etat || '{"tour":0,"de":null,"six":0,"pions":[[-1,10],[-1,-1]]}'::jsonb where code = $1`, [cj]);
+    const { salon } = await fait("select public.c_de($1, 'appareil-alice-1') as r", [cj]), x = salon.partie, [a, b] = x.journal.slice(-2), chrono = Date.parse(x.limite_le) - Date.parse(salon.maintenant) - 30000;
+    if (b.t === "de" && [1, 6].includes(b.de) && x.etat.pions[0].join() === "-1,10" && x.etat.de === b.de) ouvert++;
+    else if (b.t === "coup" && ![1, 6].includes(b.de) && b.pion === 1 && x.etat.pions[0].join() === "-1," + (10 + b.de) && x.etat.tour === 1 && Math.abs(chrono - C.duree([a, b])) <= 2) seul++;
+    else faux++;
+  }
+  ok(faux === 0 && seul > 0 && ouvert > 0, `un seul cheval peut bouger : il avance d'office (${seul} fois) ; deux possibles : le joueur choisit (${ouvert} fois)`);
+  await db.query("delete from public.chevaux_salons where code = $1", [cj]);
 
   // ---------- Discussion du salon : même filtre des insultes en JS (serveur de test) et en SQL, puis c_dire / c_messages ----------
   const F = require("./tchat_filtre.js");

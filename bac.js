@@ -21,9 +21,10 @@
   function sansArticle(n) { const s = n.replace(ARTICLE, ""); return s || n; }
   // Clé de comparaison : deux réponses de même clé sont « la même réponse » (1 point chacune au lieu de 2).
   function cle(t) { return sansArticle(norme(t)).replace(/ /g, ""); }
+  // Une lettre seule n'est pas un mot : il faut au moins 2 caractères (article non compté) pour qu'une réponse compte.
   function commence(t, lettre) {
     const n = norme(t), l = String(lettre || "").toLowerCase();
-    return !!n && !!l && (n[0] === l || sansArticle(n)[0] === l);
+    return !!n && !!l && cle(t).length >= 2 && (n[0] === l || sansArticle(n)[0] === l);
   }
 
   function melanger(liste, rnd) { const t = liste.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }

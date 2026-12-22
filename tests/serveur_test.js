@@ -30,7 +30,7 @@ const BAC_AVEC = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ", BAC_S
 function bacNorme(x) { let r = ""; for (const c of String(x == null ? "" : x).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")) { const i = BAC_AVEC.indexOf(c); r += i < 0 ? c : BAC_SANS[i]; } return r.replace(/[^a-z0-9]+/g, " ").trim(); }
 const bacSansArticle = (n) => n.replace(/^(?:le|la|les|l|un|une|des|du|de|d|the) /, "") || n;
 const bacCle = (x) => bacSansArticle(bacNorme(x)).replace(/ /g, "");
-const bacCommence = (x, l) => { const n = bacNorme(x), k = String(l || "").toLowerCase(); return !!n && !!k && (n[0] === k || bacSansArticle(n)[0] === k); };
+const bacCommence = (x, l) => { const n = bacNorme(x), k = String(l || "").toLowerCase(); return !!n && !!k && bacCle(x).length >= 2 && (n[0] === k || bacSansArticle(n)[0] === k); };
 const bacSalon = (code) => db.bac_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const bacDerniere = (code) => db.bac_manches.filter(m => m.salon === code).sort((a, b) => b.numero - a.numero)[0];
 function bacPhase(m) { const now = maintenant().getTime();
@@ -39,13 +39,13 @@ function bacPhase(m) { const now = maintenant().getTime();
 // Copies d'une manche : état et points de chaque réponse (fonction SQL _bac_copies). Points : 2 seul, 1 en double, 0 sinon.
 function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id), nb = m.categories.length, lignes = [];
   for (const r of rs) for (let i = 0; i < nb; i++) { const texte = String(r.reponses[i] == null ? "" : r.reponses[i]).trim();
-    const auto = bacNorme(texte) === "" ? "vide" : bacCommence(texte, m.lettre) ? "ok" : "lettre";
+    const auto = bacNorme(texte) === "" ? "vide" : bacCle(texte).length < 2 ? "court" : bacCommence(texte, m.lettre) ? "ok" : "lettre";
     const vs = db.bac_votes.filter(v => v.manche === m.id && v.cible === r.joueur && v.categorie === i), autres = rs.length - 1;
     const nbContre = vs.filter(v => v.note === 0).length, nbPour = vs.filter(v => v.note >= 1).length;
     // « pour » : les autres joueurs qui acceptent la réponse. Elle commence par la lettre : tous sauf ceux qui la contestent. Hors lettre : ceux qui l'accordent.
-    const pour = auto === "ok" ? autres - nbContre : auto === "lettre" ? nbPour : 0;
+    const pour = auto === "ok" ? autres - nbContre : auto === "vide" ? 0 : nbPour;
     lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, pour, refus: auto === "vide" ? 0 : Math.max(autres - pour, 0),
-      refuse: auto === "ok" ? (autres - pour) * 2 > autres : auto === "lettre" ? !(pour * 2 > autres) : false }); }
+      refuse: auto === "ok" ? (autres - pour) * 2 > autres : auto === "vide" ? false : !(pour * 2 > autres) }); }
   for (const c of lignes) { const valide = c.auto !== "vide" && !c.refuse;
     const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto !== "vide" && !d.refuse && d.cle === c.cle);
     c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 1 : 2; }
@@ -220,7 +220,7 @@ const F = {
     if (db.bac_salons.filter(x => x.hote === j && maintenant().getTime() - t(x.cree_le) < 86400000).length >= 20) return { ok: false, raison: "trop_de_salons" };
     const code = nid(), now = maintenant();
     db.bac_salons.push({ code, nom: (pseudoOk(p_nom) || "Salon de " + ps).slice(0, 24), hote: j, max_membres: 6, themes: [], duree_s: 90, nb_manches: 5, partie: null, cree_le: now.toISOString(), expire_le: new Date(now.getTime() + 30 * 86400000).toISOString() });
-    db.bac_membres.push({ salon: code, joueur: j, pseudo: ps, rejoint_le: now.toISOString(), vu_le: now.toISOString() }); return { ok: true, code }; },
+    db.bac_membres.push({ salon: code, joueur: j, pseudo: ps, rejoint_le: now.toISOString(), vu_le: now.toISOString(), pret: false }); return { ok: true, code }; },
   b_rejoindre({ p_code, p_joueur, p_pseudo }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
     const j = String(p_joueur || "").slice(0, 24), ps = pseudoOk(p_pseudo); if (j.length < 6 || !ps) return { ok: false, raison: "pseudo" };
@@ -228,7 +228,9 @@ const F = {
     if (deja) { if (!ms.some(x => x.joueur !== j && x.pseudo.toLowerCase() === ps.toLowerCase())) { deja.pseudo = ps; deja.vu_le = maintenant().toISOString(); } return { ok: true, deja: true }; }
     if (ms.length >= s.max_membres) return { ok: false, raison: "complet" };
     if (ms.some(x => x.pseudo.toLowerCase() === ps.toLowerCase())) return { ok: false, raison: "pseudo_pris" };
-    db.bac_membres.push({ salon: s.code, joueur: j, pseudo: ps, rejoint_le: maintenant().toISOString(), vu_le: maintenant().toISOString() }); return { ok: true }; },
+    db.bac_membres.push({ salon: s.code, joueur: j, pseudo: ps, rejoint_le: maintenant().toISOString(), vu_le: maintenant().toISOString(), pret: false }); return { ok: true }; },
+  b_pret({ p_code, p_joueur, p_pret }) { const s = bacSalon(p_code), j = String(p_joueur || "").slice(0, 24), mb = s && db.bac_membres.find(x => x.salon === s.code && x.joueur === j);
+    if (!mb) return { ok: false, raison: "pas_membre" }; mb.pret = !!p_pret; mb.vu_le = maintenant().toISOString(); return { ok: true, pret: !!p_pret }; },
   b_lancer({ p_code, p_joueur, p_categories, p_lettres, p_duree }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
     const j = String(p_joueur || "").slice(0, 24); if (s.hote !== j) return { ok: false, raison: "pas_hote" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
@@ -242,6 +244,10 @@ const F = {
     if (cats.some(c => c.nom.length < 3)) return { ok: false, raison: "categories" };
     const lettres = String(p_lettres || "").toUpperCase().replace(/[^A-Z]/g, ""); if (!lettres) return { ok: false, raison: "lettres" };
     const duree = [60, 90, 120].includes(p_duree) ? p_duree : s.duree_s;
+    // Tout le monde doit être prêt : au moins un autre joueur en ligne, et tous les autres joueurs en ligne ont dit « Je suis prêt ».
+    const enLigne = db.bac_membres.filter(x => x.salon === s.code && x.joueur !== j && maintenant().getTime() - t(x.vu_le) < 12000);
+    if (!enLigne.length || enLigne.some(x => !x.pret)) return { ok: false, raison: "pas_prets" };
+    db.bac_membres.filter(x => x.salon === s.code).forEach(x => { x.pret = false; });
     s.partie = { debut: (m ? m.numero : 0) + 1, nb: s.nb_manches, categories: cats, lettres, duree };
     return { ok: true, numero: bacNouvelleManche(s.code, cats, lettres, duree), manches: s.nb_manches }; },
   b_repondre({ p_code, p_joueur, p_numero, p_reponses, p_stop }) { const s = bacSalon(p_code), m = s && db.bac_manches.find(x => x.salon === s.code && x.numero === p_numero); if (!m) return { ok: false, raison: "inconnu" };
@@ -311,7 +317,7 @@ const F = {
     return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j,
       reglages: { themes: s.themes.slice(), duree: s.duree_s, manches: s.nb_manches },
       partie: !s.partie || !m || m.numero < debut ? null : { nb, manche: m.numero - debut + 1, finie: ph === "terminee" && !suiteFinale },
-      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000 })), manche,
+      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000, pret: !!x.pret })), manche,
       manches_jouees: closes.length, lettres_jouees: db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero).map(x => x.lettre).join(""), general }; },
   a_sessions({ code }) { admin(code); return db.sessions.slice().reverse(); },
   a_creer_session({ code, p_nom, p_calendrier }) { admin(code); db.sessions.forEach(s => s.active = false); const s = { id: "S" + nid(), nom: p_nom, calendrier: p_calendrier, active: true, created_at: new Date().toISOString() }; db.sessions.push(s); return { id: s.id }; },

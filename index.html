@@ -1000,7 +1000,8 @@
     line-height: 1.3; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); pointer-events: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .ch-dit b { font-weight: 800; } .ch-dit.neuf { animation: ch-bulle .3s cubic-bezier(.2, 1.4, .4, 1); }
   @media (prefers-reduced-motion: reduce) { .ch-pion, .ch-de, .ch-bulle, .ch-dit, .ch-podium .marche .bloc { animation: none !important; transition: none; } }
-  /* ---------- Dernière carte (jeu de cartes) ---------- */
+  /* ---------- Ultimo (jeu de cartes, écran « cartes », fonctions dc_*) ---------- */
+  .ico-jeu { display: inline-block; height: 1.15em; width: auto; vertical-align: -.22em; flex: none; }
   .mode-badge.cartes { background: #ffb37a; box-shadow: 0 2px 0 #c9703a; }
   .mini-jeu.peche { background: #ffb37a; box-shadow: 0 5px 0 #c9703a; animation-delay: .18s; }
   .carte-jeu.peche { --accent: #ffb37a; --accent-e: #c9703a; }
@@ -1060,10 +1061,14 @@
   .dc-main .dc-carte.jouable:active { transform: translateY(-17px) scale(1.04); }
   .dc-main .dc-carte.neuve { animation: dc-neuve .5s ease-out; } @keyframes dc-neuve { from { transform: translateY(-26px) scale(1.1); } }
   .dc-main p { margin: auto; color: var(--muted); font-weight: 700; font-size: 13.5px; }
-  .dc-choix { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-height: 58px; }   /* la place du bouton est gardée : la page ne saute pas d'un tour à l'autre */
+  .dc-choix { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; min-height: 58px; position: sticky; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 6; }   /* la place du bouton est gardée : la page ne saute pas d'un tour à l'autre ; écran trop court : le bouton reste en vue, par-dessus le bas de la main */
   .dc-scene:has(.dc-main.finie) + .dc-choix:empty { margin-top: 0; min-height: 0; }
+  .dc-choix.feuille { background: var(--plate); border-radius: var(--r-m); margin-left: -6px; margin-right: -6px; padding: 10px 8px 8px; box-shadow: 0 4px 0 var(--plate-edge), 0 -10px 22px rgba(8, 5, 32, .6); }
   .dc-choix .rangee { display: flex; gap: 6px; } .dc-choix .rangee .btn { flex: 1; min-width: 0; }
   .dc-choix .btn { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; --lc: 22px; }
+  .btn.dc-contre { background: #ffd23f; color: var(--ink); box-shadow: 0 4px 0 #b98a00; font-family: var(--title); font-size: 17px; animation: dc-contre .5s ease-in-out infinite alternate; }
+  @keyframes dc-contre { to { transform: scale(1.03); } } @media (prefers-reduced-motion: reduce) { .btn.dc-contre { animation: none; } }
+  .dc-flag.oubli { background: #ffd23f; color: var(--ink); }
   .btn.dc-annonce { background: #ff5d5d; color: #fff; box-shadow: 0 4px 0 #b83232; font-family: var(--title); font-size: 17px; } .btn.dc-annonce[aria-pressed="true"] { background: var(--ok); box-shadow: 0 4px 0 var(--ok-edge); color: var(--ink); }
   .dc-familles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .dc-familles button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; border: 0; border-radius: var(--r-s); background: var(--fam); color: #fff; font-weight: 800; font-size: 15px; text-align: left; box-shadow: 0 4px 0 var(--fam-e); text-shadow: 0 1px 0 rgba(0, 0, 0, .3); cursor: pointer; }
@@ -1079,7 +1084,16 @@
   .dc-variantes b { display: block; font-size: 14.5px; line-height: 1.25; } .dc-variantes small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); line-height: 1.3; }
   .dc-resume { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 0; padding: 0; list-style: none; } .dc-resume li { background: #efeafd; color: var(--ink); border-radius: var(--pill); padding: 4px 10px; font-size: 12.5px; font-weight: 800; }
   .dc-legende { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 8px 0 0; --lc: 34px; } .dc-legende p { margin: 0; font-size: 13.5px; line-height: 1.3; } .dc-legende .paire { display: flex; gap: 3px; }
-  @media (max-height: 640px) { .dc-table { height: clamp(290px, 80vw, 340px); } .dc-main { margin-top: 8px; } }
+  /* Petit écran (iPhone SE, 548 à 640 px de haut) : tout tient sans défiler, de « Quitter » au bouton « Piocher ». La table
+     prend la hauteur qui reste (287 px : en-tête, score, message, main et bouton, resserrés). */
+  @media (max-height: 640px) {
+    .dc-table { height: clamp(236px, min(calc(100vh - 287px), 86vw), 340px); height: clamp(236px, min(calc(100dvh - 287px), 86vw), 340px); }
+    #ecran-cartes .ch-entete { min-height: 36px; } #ecran-cartes .ch-entete .btn-rouge { margin-bottom: 0; }
+    .dc-score { margin-bottom: 4px; } .dc-centre { --lc: clamp(56px, 17vw, 68px); }
+    .dc-zone { margin-top: 6px; padding: 5px 12px; } #dc-msg { font-size: 13.5px; min-height: 34px; } .dc-zone .ch-temps { height: 5px; margin-top: 3px; }
+    .dc-main { margin-top: 2px; --lc: clamp(50px, 14.5vw, 56px); min-height: calc(var(--lc) * 1.4 + 12px); }
+    .dc-choix { margin-top: 6px; min-height: 50px; } .dc-choix .btn { min-height: 44px; height: 44px; }
+  }
   @media (prefers-reduced-motion: reduce) { .dc-sens ellipse, .dc-pioche.a-toi, .dc-siege.actif .dc-av, .dc-effet, .dc-plus, .dc-demande.neuf, .dc-main .dc-carte.neuve { animation: none !important; } .dc-main .dc-carte { transition: none; } }
   /* ---------- Puissance 4 ---------- */
   .mode-badge.puissance { background: #b9a6f5; box-shadow: 0 2px 0 #7d68c9; }
@@ -1223,7 +1237,7 @@
   <section id="ecran-bac" class="ecran hidden" aria-label="Petit bac"></section>
   <section id="ecran-chevaux" class="ecran hidden" aria-label="Petits chevaux"></section>
   <section id="ecran-puissance" class="ecran hidden" aria-label="Puissance 4"></section>
-  <section id="ecran-cartes" class="ecran hidden" aria-label="Dernière carte"></section>
+  <section id="ecran-cartes" class="ecran hidden" aria-label="Ultimo"></section>
   <section id="ecran-navale" class="ecran hidden" aria-label="Bataille navale"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
@@ -1410,7 +1424,7 @@
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Conversations :</strong> tes messages, tes invitations à jouer et les résultats de ces parties sont visibles par les joueurs de la conversation et gardés sans limite de durée (les 2 000 derniers messages de chaque conversation). Dans un groupe, des joueurs qui ne sont pas tes amis voient ton pseudo et ton personnage, mais pas si tu es en ligne. Les insultes sont remplacées par des étoiles. Les messages ne sont pas chiffrés de bout en bout : le responsable du jeu peut techniquement y accéder. N'écris rien de personnel. « Effacer la conversation » la vide chez toi seulement ; quitter un groupe n'efface pas ce que tu y as écrit.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
-  <p><strong>Tables de « Dernière carte » :</strong> ton pseudo, ton personnage, ta présence, le déroulement des parties (jamais les cartes que tu as en main) et les messages que tu écris dans la discussion sont visibles par les joueurs de la table, pendant 30 jours (seuls les 60 derniers messages d'une table sont gardés). Les insultes y sont remplacées par des étoiles. Les adversaires marqués 🤖 sont des robots. Contre les robots en partie rapide, tout reste dans ton navigateur.</p>
+  <p><strong>Tables d'Ultimo :</strong> ton pseudo, ton personnage, ta présence, le déroulement des parties (jamais les cartes que tu as en main) et les messages que tu écris dans la discussion sont visibles par les joueurs de la table, pendant 30 jours (seuls les 60 derniers messages d'une table sont gardés). Les insultes y sont remplacées par des étoiles. Les adversaires marqués 🤖 sont des robots. Contre les robots en partie rapide, tout reste dans ton navigateur.</p>
   <p><strong>Duels de puissance 4 :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Duels de bataille navale :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos tirs et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier tir. Il ne voit ta flotte qu'une fois la partie finie. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
@@ -1631,11 +1645,11 @@
       demarrerAmis(); ouvrirDuelBn(navaleParam);
       return;
     }
-    // Lien d'une table de « Dernière carte » : même règle, le visiteur ne voit que ce jeu et ses amis.
+    // Lien d'une table de « Ultimo » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
       $("chargement").classList.add("hidden");
-      document.querySelector("footer").innerHTML = `Dernière carte et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ta table et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      document.querySelector("footer").innerHTML = `Ultimo et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ta table et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
       $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
       demarrerAmis(); ouvrirSalonDc(cartesParam);
       return;
@@ -1848,7 +1862,7 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Dernière carte, bataille navale) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
@@ -1982,6 +1996,13 @@
   // Mot intrus et Expression mystère : la partie en cours est gardée après chaque réponse.
   const cleMini = (jeu) => "quotidien_encours_" + jeu + "_" + profilDefi();
   const garderMini = (jeu, partie) => store.set(cleMini(jeu), { partie, maj: Date.now() });
+  // Images de deux jeux, dessinées (pas d'émoji) : trois cartes en éventail pour Ultimo ; les deux jetons, rouge et
+  // jaune, pour le puissance 4. Leur taille suit celle du texte qui les entoure (classe « ico-jeu »).
+  const ICO_ULTIMO = `<svg class="ico-jeu" viewBox="0 0 44 34" aria-hidden="true"><g stroke="#fff8ea" stroke-width="1.7" stroke-linejoin="round">
+    <rect x="14" y="5" width="16" height="23" rx="3.2" fill="#f28c1e" transform="rotate(-22 22 33)"/><rect x="14" y="5" width="16" height="23" rx="3.2" fill="#2fa866" transform="rotate(22 22 33)"/>
+    <rect x="14" y="4" width="16" height="23" rx="3.2" fill="#2b87d9"/></g><path d="M22 9.5l1.7 4.3l4.3 1.7l-4.3 1.7l-1.7 4.3l-1.7-4.3l-4.3-1.7l4.3-1.7z" fill="#fff8ea"/></svg>`;
+  const ICO_P4 = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><circle cx="15" cy="15" r="12.4" fill="#ff6b6b" stroke="#b52f3d" stroke-width="2"/><circle cx="15" cy="15" r="6.4" fill="none" stroke="#b52f3d" stroke-width="2"/>
+    <circle cx="29" cy="15" r="12.4" fill="#ffd23f" stroke="#c99400" stroke-width="2"/><circle cx="29" cy="15" r="6.4" fill="none" stroke="#c99400" stroke-width="2"/></svg>`;
   const oublierMini = (jeu) => store.del(cleMini(jeu));
   function miniEnCours(jeu) {
     const s = store.get(cleMini(jeu)); if (!s) return null;
@@ -2027,11 +2048,11 @@
     if (i) l.push({ id: "intrus", ico: "🔎", nom: "Le mot intrus", detail: `question ${i.rang}/${i.total}`, reprendre: () => reprendreMini("intrus"), supprimer: () => oublierMini("intrus") });
     if (c) l.push({ id: "chevaux", ico: "🐴", nom: "Petits chevaux", detail: `contre ${pluriel(c.sieges.length - 1, "robot")}`, reprendre: () => { ouvrirChevaux(false); lancerSoloCh(true); }, supprimer: () => CHX.garderSolo(profilDefi(), null) });
     const q = puissanceActif() ? P4.memoire(profilDefi()).solo : null;
-    if (q) l.push({ id: "puissance", ico: "🔴", nom: "Puissance 4", detail: `robot, niveau ${nomNiveauP4(q.niveau).toLowerCase()}`, reprendre: () => { ouvrirPuissance(false); lancerSoloP4(null); }, supprimer: () => P4.garderSolo(profilDefi(), null) });
+    if (q) l.push({ id: "puissance", ico: ICO_P4, nom: "Puissance 4", detail: `robot, niveau ${nomNiveauP4(q.niveau).toLowerCase()}`, reprendre: () => { ouvrirPuissance(false); lancerSoloP4(null); }, supprimer: () => P4.garderSolo(profilDefi(), null) });
     const bn = navaleActif() ? BN.memoire(profilDefi()).solo : null;
     if (bn) l.push({ id: "navale", ico: "🚢", nom: "Bataille navale", detail: `robot, niveau ${nomNiveauBn(bn.niveau).toLowerCase()}`, reprendre: () => { ouvrirNavale(false); lancerSoloBn(null); }, supprimer: () => BN.garderSolo(profilDefi(), null) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
-    if (d) l.push({ id: "cartes", ico: "🃏", nom: "Dernière carte", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
+    if (d) l.push({ id: "cartes", ico: ICO_ULTIMO, nom: "Ultimo", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
     return l;
   }
   function htmlPartiesEnCours(l) {
@@ -2052,7 +2073,7 @@
   let partieDefi = null, minuterieDefi = null, defiOuvertTrace = false;
   let chevauxDepuisAmis = false;     // même règle pour les petits chevaux : un salon appartient à l'onglet « Amis », une partie rapide à l'accueil
   let bacDepuisAmis = true;          // le petit bac se joue à plusieurs (onglet « Amis »), sauf ouvert par sa tuile de l'accueil : le retour y ramène
-  let cartesDepuisAmis = false;      // et pour « Dernière carte » : une table entre amis à « Amis », la partie rapide à l'accueil
+  let cartesDepuisAmis = false;      // et pour « Ultimo » : une table entre amis à « Amis », la partie rapide à l'accueil
   let p4DepuisAmis = false;          // et pour le puissance 4 : un duel à « Amis », le robot à l'accueil
   let bnDepuisAmis = false;          // et pour la bataille navale : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
@@ -3251,7 +3272,7 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à « Dernière carte »", navale: "à la bataille navale" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: "🔴", cartes: "🃏", navale: "🚢" };
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", navale: "à la bataille navale" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, navale: "🚢" };
   // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
   const JEU_DUEL = { puissance: true, navale: true };
   const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", navale: "joue à la bataille navale", grille: "sur la grille du jour" };
@@ -3423,7 +3444,7 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Dernière carte" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }].filter(Boolean);
+    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
   // duree : secondes par joueur au puissance 4 et à la bataille navale (0 : sans chrono) ; demandée d'abord si elle manque.
   async function defierAmis(liens, jeu, conv, duree) {
@@ -3553,7 +3574,7 @@
 
   // ---------- Signaler ou bloquer un joueur ----------
   // Une cible = ce que ce navigateur sait du joueur : { lien } (ami ou demande) ou { salon, pseudo } / { salon, message }
-  // (petits chevaux ; avec jeu: "cartes" pour une table de « Dernière carte »). Le serveur retrouve de qui il s'agit ; son identifiant n'arrive jamais ici.
+  // (petits chevaux ; avec jeu: "cartes" pour une table de « Ultimo »). Le serveur retrouve de qui il s'agit ; son identifiant n'arrive jamais ici.
   const btnOptions = (cible, pseudo) => `<button type="button" class="btn-options" data-options="${esc(JSON.stringify(cible))}" data-pseudo="${esc(pseudo)}" aria-label="${cible.ami ? "Retirer, bloquer ou signaler" : "Signaler ou bloquer"} ${esc(pseudo)}">⋯</button>`;
   const brancherOptions = (el) => el.querySelectorAll("[data-options]").forEach(b => b.addEventListener("click", () => ouvrirJoueur(JSON.parse(b.dataset.options), b.dataset.pseudo)));
   const MOTIFS_SIGNALEMENT = [["insultes", "Insultes ou harcèlement"], ["pseudo", "Pseudo choquant"], ["autre", "Autre comportement gênant"]];
@@ -4443,7 +4464,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Dernière carte", navale: "Bataille navale" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", navale: "partie" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", navale: "Bataille navale" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", navale: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -5295,7 +5316,7 @@
     salonCh.voirAttente = partieCh.numero; vueCh = null; recevoirSalonCh(etatSalonCh); window.scrollTo(0, 0);
   }
 
-  // ---------- Mini-jeu « Dernière carte » ----------
+  // ---------- Mini-jeu « Ultimo » ----------
   // Un jeu de défausse : on pose une carte de la même famille ou de la même valeur, le premier sans carte gagne la manche.
   // Partie rapide : contre 1 à 5 robots, tout se passe dans ce navigateur (cartes.js), rien n'est envoyé au serveur.
   // Table entre amis : 1 à 6 joueurs chacun sur son téléphone, des robots pour compléter ; le serveur distribue, garde les
@@ -5308,7 +5329,7 @@
   const lienSalonDc = (code) => location.origin + location.pathname + "?cartes=" + code;
   const RAISONS_DC = { refuse: "Tu ne peux pas rejoindre cette table.", complet: "Cette table est complète (6 joueurs).", ferme: "Cette table est fermée.", pseudo_pris: "Ce pseudo est déjà pris à cette table : choisis-en un autre.",
     inconnu: "Code de table introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de tables créées aujourd'hui sur cet appareil." };
-  const mentionVisiteurDc = () => visiteurCartes ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à « Dernière carte ».</p>` : "";
+  const mentionVisiteurDc = () => visiteurCartes ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Ultimo.</p>` : "";
   const RYTHME_DC = DCX ? DCX.RYTHME : {};   // vitesse de la partie : tout se règle dans cartes.js (et _dc_duree côté serveur)
   const COUL_SIEGE_DC = [["#ff8585", "#c94a4a"], ["#6fd96b", "#2f9a35"], ["#ffd23f", "#c99a00"], ["#5cb6f7", "#2273b8"], ["#d08af5", "#8d45b8"], ["#ffab5c", "#d27321"]];
   const partieSalonDcEnCours = () => !!(partieDc && partieDc.mode === "salon" && partieDc.cible.champion == null && partieDc.moi != null);
@@ -5391,7 +5412,7 @@
   const VARIANTES_DC = [["cumul", "Cumul des +2 et des +4", "Un +2 se pose sur un +2, un +4 sur un +4 : le premier qui ne peut pas renchérir pioche le tout."],
     ["pioche", "Piocher jusqu'à pouvoir jouer", "Sans carte à poser, on pioche jusqu'à en tirer une qui se pose. Les manches sont plus longues."],
     ["sept", "Le 7 échange, le 0 fait tourner", "Un 7 : tu échanges ta main avec le joueur de ton choix. Un 0 : chaque main passe au joueur suivant."],
-    ["annonce", "Annonce « Dernière carte ! »", "À dire en posant ton avant-dernière carte. Un oubli coûte 2 cartes."]];
+    ["annonce", "« Ultimo ! » et « Contre ! »", "Dis « Ultimo ! » quand il ne te reste qu'une carte. Si tu oublies, le premier qui dit « Contre ! » te fait piocher 2 cartes."]];
   const choixDc = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
   const htmlReglesDc = (r) => `<p class="bac-famille">Manches à gagner pour remporter la partie</p>${choixDc("but", [1, 3, 5, 10], r.but, v => v)}
     <p class="bac-famille">Cartes par joueur</p>${choixDc("main", [5, 7, 9], r.main, v => v)}
@@ -5417,12 +5438,12 @@
     const ec = DCX.lire(profilDefi()), el = $("ecran-cartes"), r = ec.regles;
     barreBac(false);
     el.innerHTML = `${mentionVisiteurDc()}
-      <span class="mode-badge cartes">Dernière carte</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et annonce ta dernière carte</h2>
+      <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>
       <div class="dc-apercu" aria-hidden="true">${[[7, -2], [45, -1], [104, 0], [71, 1], [84, 2]].map(([c, i]) => `<span class="dc-carte" style="--i:${i}">${svgCarteDc(c)}</span>`).join("")}</div>
       <div class="panel"><ul class="regles-defi">
         <li>À ton tour, pose une carte de la <strong>même famille</strong> (Soleil, Vague, Trèfle, Lune) ou de la <strong>même valeur</strong> que celle du dessus. Un joker se pose toujours.</li>
         <li>Rien à poser ? <strong>Pioche</strong> une carte : si elle se pose, tu peux la jouer tout de suite.</li>
-        <li>En posant ton avant-dernière carte, annonce <strong>« Dernière carte ! »</strong> : un oubli coûte 2 cartes.</li>
+        <li>Quand il ne te reste qu'une carte, annonce-la : <strong>« Ultimo ! »</strong>. Oublié ? Dis-le vite : tant que personne n'a rejoué, n'importe qui peut dire <strong>« Contre ! »</strong> et te faire piocher 2 cartes.</li>
         <li>Le premier qui n'a <strong>plus de carte</strong> gagne la manche. Le premier à <strong>${r.but === 1 ? "1 manche" : r.but + " manches"}</strong> gagne la partie.</li></ul>
         <details><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les cartes spéciales</summary>
           <div class="dc-legende"><span class="paire">${htmlCarteDc(19)}</span><p><strong>Blocage</strong> : le joueur suivant passe son tour.</p>
@@ -5527,7 +5548,7 @@
     const el = $("ecran-cartes"), code = salonDc.code;
     if (!g || !g.existe) {
       arreterCartes(); DCX.oublierSalon(profilDefi(), code); barreBac(false);
-      el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="dc-retour">Retour à « Dernière carte »</button></div></div>`;
+      el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="dc-retour">Retour à Ultimo</button></div></div>`;
       $("dc-retour").addEventListener("click", ouvrirCartes); return;
     }
     decalageDc = Date.parse(g.maintenant) - Date.now();
@@ -5578,13 +5599,13 @@
     barreBac(false);
     if (!g.membre) {
       el.innerHTML = `${mentionVisiteurDc()}<span class="mode-badge cartes">Table</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
-        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue à « Dernière carte », chacun sur son téléphone.</p>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue à Ultimo, chacun sur son téléphone.</p>
         <div class="panel"><h2>${g.membres.length > 1 ? "Joueurs" : "Joueur"}</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Cette table est fermée.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Cette table est complète (${g.max_membres} joueurs).</p></div>`
           : `<div class="panel"><h2>Rejoindre la table</h2><form id="dc-form-rejoindre"><label class="small" for="dc-champ-pseudo">Ton pseudo (visible par les joueurs de la table)</label>
             <input class="champ" id="dc-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
             <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Rejoindre</button></div><p class="small" id="dc-err" style="color:#c0392b"></p></form></div>`}
-        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="dc-retour">Retour à « Dernière carte »</button></div>`;
+        <div class="actions" style="margin-top:16px"><button class="lien-discret" id="dc-retour">Retour à Ultimo</button></div>`;
       const f = $("dc-form-rejoindre");
       if (f) f.addEventListener("submit", async (ev) => {
         ev.preventDefault(); const pseudo = pseudoPropre($("dc-champ-pseudo").value); if (!pseudo) return;
@@ -5616,7 +5637,7 @@
     // La discussion est posée une fois, hors de la zone redessinée : un joueur qui arrive ne ferme pas le clavier de celui qui écrit.
     let zone = $("dc-attente");
     if (!zone) {
-      el.innerHTML = `<div id="dc-attente"></div>${htmlTchatDc(false)}${htmlSignalerDc()}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="dc-retour">Retour à « Dernière carte »</button></div>`;
+      el.innerHTML = `<div id="dc-attente"></div>${htmlTchatDc(false)}${htmlSignalerDc()}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="dc-retour">Retour à Ultimo</button></div>`;
       zone = $("dc-attente"); on("dc-retour", retour); on("dc-signaler", choisirJoueurDc); brancherTchatDc();
     }
     zone.innerHTML = `${mentionVisiteurDc()}<span class="mode-badge cartes">Table${g.hote ? " · tu es l'hôte" : ""}</span>
@@ -5641,7 +5662,7 @@
     on("dc-revoir", () => { if (enCours && p.mon_siege != null) API.rpc("dc_reprendre", { p_code: g.code, p_joueur: joueurDefi() }).catch(() => {}); salonDc.voirAttente = 0; salonDc.revoir = p.numero; vueDc = null; recevoirSalonDc(etatSalonDc); });
     const partager = async () => {
       const pseudo = (amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "Quelqu'un";
-      const texte = `🃏 DERNIÈRE CARTE — ${pseudo} t'invite à la table « ${g.nom} » : chacun sur son téléphone, jusqu'à 6 joueurs.\nCode : ${g.code}\n${lienSalonDc(g.code)}`;
+      const texte = `🃏 ULTIMO — ${pseudo} t'invite à la table « ${g.nom} » : chacun sur son téléphone, jusqu'à 6 joueurs.\nCode : ${g.code}\n${lienSalonDc(g.code)}`;
       try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
       catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
       const c = $("dc-copie-ok"); if (c) c.classList.remove("hidden");
@@ -5763,7 +5784,7 @@
         <span class="dc-av">${s.bot ? `<span role="img" aria-label="robot">🤖</span>` : persoSiegeDc(s, 38, j)}</span>
         <span class="dc-nom">${s.moi ? "Toi" : esc(s.pseudo)}${s.auto && !s.bot ? " · auto" : ""}</span>
         <span class="dc-info"><i class="dc-dos" aria-hidden="true"></i><b aria-label="${pluriel(n, "carte")}">${n}</b>${a.scores[j] ? `<span class="et" aria-label="${pluriel(a.scores[j], "manche gagnée")}">★${a.scores[j]}</span>` : ""}</span>
-        ${une && !enBas ? `<span class="dc-flag">Dernière carte !</span>` : ""}${bulle ? `<span class="ch-bulle${r.neuf ? " neuf" : ""}" role="img" aria-label="${esc(s.pseudo)} réagit : ${REACTIONS_CH[r.e]}">${REACTIONS_CH[r.e]}</span>` : ""}</div>`;
+        ${une && !enBas ? (a.oubli === j ? `<span class="dc-flag oubli">Pas annoncée !</span>` : `<span class="dc-flag">Ultimo !</span>`) : ""}${bulle ? `<span class="ch-bulle${r.neuf ? " neuf" : ""}" role="img" aria-label="${esc(s.pseudo)} réagit : ${REACTIONS_CH[r.e]}">${REACTIONS_CH[r.e]}</span>` : ""}</div>`;
       if (bulle) r.neuf = false; return html; };
     const fam = FAM_DC[a.famille][0];
     t.innerHTML = `<svg class="dc-sens${a.sens < 0 ? " inverse" : ""}" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="100" cy="60" rx="97" ry="57"/><g><path d="M95 -4l11 7l-11 7z"/><path d="M105 124l-11-7l11-7z"/></g></svg>
@@ -5817,10 +5838,10 @@
     }
     P.anim = false;
     if (!vivant()) return;
-    if (!P.effetBref) effetDc(null);   // un bandeau qui s'efface tout seul (« Dernière carte ! ») va au bout de son temps
+    if (!P.effetBref) effetDc(null);   // un bandeau qui s'efface tout seul (« Ultimo ! ») va au bout de son temps
     P.aff = clone(P.cible); rendreTableDc(); rendreControlesDc();
     if (P.cible.gagnant != null) return finMancheDc();
-    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieDc === P) actionSoloDc(DCX.choisir(P.solo, true)); }, RYTHME_DC.souffle); }
+    if (P.mode === "solo" && P.sieges[P.cible.tour].bot) { clearTimeout(P.minuterie); P.minuterie = setTimeout(() => { if (partieDc === P) actionSoloDc(DCX.choisir(P.solo, true)); }, RYTHME_DC.souffle + (P.cible.oubli != null ? RYTHME_DC.oubli : 0)); }   // une dernière carte pas annoncée : le temps de le dire, ou de contrer
   }
   async function montrerEvtDc(P, evt, vivant) {
     const R = RYTHME_DC, moi = evt.j != null && evt.j === P.moi, qui = evt.j != null ? nomDc(evt.j) : "";
@@ -5840,6 +5861,21 @@
       return;
     }
     rendreTableDc(evt.j);
+    if (evt.t === "annonce") {   // « Ultimo ! » dite après coup, avant d'être contré
+      appliquerEvtDc(P, evt); rendreTableDc(evt.j);
+      effetDc(moi ? "Ultimo !" : `${qui} : « Ultimo ! »`, "bravo", 1300); msgDc(moi ? "Tu annonces ta dernière carte, juste à temps." : `${qui} annonce sa dernière carte, juste à temps.`);
+      effetCh("alerte", moi ? 0 : 25); await pauseCh(R.annonce); return;
+    }
+    if (evt.t === "contre") {    // « Contre ! » : celui qui n'avait pas annoncé pioche 2 cartes
+      const c = evt.cible, cMoi = c === P.moi, avant = (P.aff.main || []).slice(), q = pluriel(evt.tirees, "carte");
+      const texte = cMoi ? `${qui} te contre : dernière carte pas annoncée. Tu pioches ${q}.` : moi ? `Contre ! ${pseudoDc(c)} pioche ${q}.` : `${qui} contre ${pseudoDc(c)} : ${q} de pénalité.`;
+      effetDc(texte, cMoi ? "alerte" : moi ? "bravo" : ""); msgDc(texte); effetCh(cMoi ? "prise" : "jeton", cMoi ? [60, 40, 110] : moi ? 20 : 0);
+      for (let k = 0; k < Math.min(evt.tirees, 4); k++) setTimeout(() => { if (vivant()) volDc($("dc-pioche"), cMoi ? $("dc-main") : $("dc-siege-" + c), DOS_DC, 300); }, 80 + k * 110);
+      await pauseCh(R.contre * .45); if (!vivant()) return;
+      appliquerEvtDc(P, evt); rendreTableDc(evt.j); rendreMainDc(cMoi ? (P.aff.main || []).filter(x => !avant.includes(x)) : null);
+      await pauseCh(R.contre * .55); if (!vivant()) return;
+      effetDc(null); return;
+    }
     if (evt.t === "passe") { msgDc(moi ? "Tu gardes ta carte." : `${qui} garde sa carte.`); appliquerEvtDc(P, evt); await pauseCh(R.passe); P.dernierJ = evt.j; return; }
     if (evt.t === "pioche") {
       const n = Math.min(evt.tirees, 6), avant = (P.aff.main || []).slice();
@@ -5874,20 +5910,27 @@
       if (evt.tirees) for (let k = 0; k < Math.min(evt.tirees, 4); k++) setTimeout(() => { if (vivant()) volDc($("dc-pioche"), cMoi ? $("dc-main") : $("dc-siege-" + c), DOS_DC, 300); }, 80 + k * 110);
       await pauseCh(R.effet); if (!vivant()) return;
     }
-    if (evt.oubli) { const t = moi ? "Tu as oublié d'annoncer ta dernière carte : 2 cartes de pénalité." : `${qui} a oublié d'annoncer sa dernière carte : 2 cartes de pénalité.`;
-      effetDc(t, moi ? "alerte" : ""); msgDc(t); effetCh(moi ? "prise" : "jeton", moi ? [60, 40, 110] : 0); await pauseCh(R.oubli); if (!vivant()) return; }
-    else if (evt.derniere && !evt.fin) { effetDc(moi ? "Dernière carte !" : `${qui} : « Dernière carte ! »`, "bravo", 1300); effetCh("alerte", moi ? 0 : 25); }
+    // Dernière carte pas annoncée : rien n'est dit sur le tapis ; les boutons « Ultimo ! » (pour lui) et « Contre ! »
+    // (pour les autres) arrivent avec les contrôles, et le premier qui parle l'emporte.
+    if (evt.oubli) { if (evt.effet) effetDc(null); effetCh("alerte", moi ? [40, 30, 40] : 25); }
+    else if (evt.derniere && !evt.fin) { effetDc(moi ? "Ultimo !" : `${qui} : « Ultimo ! »`, "bravo", 1300); effetCh("alerte", moi ? 0 : 25); }
     if (evt.fin) { P.finMains = evt.mains; effetDc(moi ? "Tu poses ta dernière carte !" : `${qui} pose sa dernière carte !`, "bravo", 0); await pauseCh(R.fin); }
-    else if (evt.effet || evt.oubli) effetDc(null);
+    else if (evt.effet && !evt.oubli) effetDc(null);
     P.dernierJ = evt.j;
   }
 
   // Ce que le joueur peut faire maintenant : poser une carte, piocher, jouer ou garder la carte piochée, annoncer.
   const besoinDc = (v) => `une carte ${DCX.FAMILLES[v.famille]}${DCX.valeur(v.dessus) < 13 ? `, un ${nomValeurDc(DCX.valeur(v.dessus))}` : ""} ou un joker`;
+  // Une dernière carte n'a pas été annoncée : « Ultimo ! » pour l'étourdi, « Contre ! » pour les autres joueurs.
+  const htmlAlerteDc = (v) => { const P = partieDc; if (!P || P.moi == null || v.oubli == null || v.gagnant != null || P.attente) return "";
+    return v.oubli === P.moi ? `<button type="button" class="btn btn-large dc-annonce" id="dc-tard">Dire « Ultimo ! »</button>`
+      : `<button type="button" class="btn btn-large dc-contre" id="dc-contre">Contre ! ${esc(P.sieges[v.oubli].pseudo)} n'a pas annoncé</button>`; };
+  const brancherAlerteDc = () => { const t = $("dc-tard"), c = $("dc-contre");
+    if (t) t.addEventListener("click", () => envoyerDc({ a: "annoncer", j: partieDc.moi }, true)); if (c) c.addEventListener("click", () => envoyerDc({ a: "contrer", j: partieDc.moi }, true)); };
   function rendreControlesDc() {
     const P = partieDc; if (!P || P.anim) return;
     const v = P.cible, zone = $("dc-choix"), pile = $("dc-pioche"); if (!zone) return;
-    zone.innerHTML = ""; if (pile) { pile.disabled = true; pile.classList.remove("a-toi"); }
+    zone.innerHTML = ""; zone.classList.remove("feuille"); if (pile) { pile.disabled = true; pile.classList.remove("a-toi"); }
     if (v.gagnant != null) { rendreMainDc(); return; }
     const j = v.tour, aMoi = P.moi === j, siege = P.sieges[j];
     if (P.mode === "salon" && P.moi != null && P.sieges[P.moi].auto) {
@@ -5896,7 +5939,8 @@
       $("dc-reprendre-main").addEventListener("click", async () => { try { await API.rpc("dc_reprendre", { p_code: salonDc.code, p_joueur: joueurDefi() }); } catch (e2) {} rafraichirSalonDc(); });
       return;
     }
-    if (!aMoi) { P.choix = null; rendreMainDc(); msgDc(`C'est à ${siege.pseudo} de jouer${v.cumul ? ` (+${v.cumul} en attente)` : ""}…`); return; }
+    if (!aMoi) { P.choix = null; rendreMainDc(); zone.innerHTML = htmlAlerteDc(v); brancherAlerteDc();
+      msgDc(v.oubli != null && v.oubli === P.moi ? "Tu n'as pas annoncé ta dernière carte : dis « Ultimo ! » avant qu'on te contre !" : `C'est à ${siege.pseudo} de jouer${v.cumul ? ` (+${v.cumul} en attente)` : ""}…`); return; }
     // Le tour vient d'arriver chez moi : un petit signal, utile quand on regarde ailleurs. L'annonce repart de zéro.
     if (P.sonTour !== v.n) { P.sonTour = v.n; P.annonce = false; if (P.dernierJ !== j) effetCh("tour", 30); }
     if (P.attente) { rendreMainDc(); return; }
@@ -5906,6 +5950,7 @@
     if (P.choix) {
       // Un joker : quelle famille ? Un 7 (variante) : avec qui échanger ?
       const autres = P.sieges.map((s, k) => k).filter(k => k !== P.moi);
+      zone.classList.add("feuille"); // panneau opaque : sur un petit écran il recouvre la main, sans mélanger les textes
       zone.innerHTML = P.choix.type === "famille" ? `<p class="dc-titre-choix">Quelle famille demandes-tu ?</p><div class="dc-familles">${[0, 1, 2, 3].map(f => { const q = v.main.filter(c => c !== P.choix.carte && DCX.famille(c) === f).length;
           return `<button type="button" data-famille="${f}" style="--fam:${FAM_DC[f][0]};--fam-e:${FAM_DC[f][1]}">${svgSymbDc(f)}<span>${DCX.FAMILLES[f]}<small>${q ? pluriel(q, "carte") + " en main" : "aucune en main"}</small></span></button>`; }).join("")}</div>`
         : `<p class="dc-titre-choix">Avec qui échanges-tu ta main ?</p>${autres.map(k => `<button type="button" class="btn" data-cible="${k}">${puceDc(k)}<span>${esc(P.sieges[k].pseudo)}${P.sieges[k].bot ? " 🤖" : ""} · ${pluriel(v.nbs[k], "carte")}</span></button>`).join("")}`;
@@ -5921,10 +5966,11 @@
     if (tiree != null) msgDc(`Tu as pioché ${laCarteDc(tiree)} : ${DCX.valeur(tiree) >= 13 ? "il" : "elle"} se pose. Tu ${DCX.valeur(tiree) >= 13 ? "le" : "la"} joues ?`);
     else if (v.cumul) msgDc(possibles.length ? `+${v.cumul} en attente : pose un ${plus} pour renchérir, ou pioche les ${v.cumul} cartes.` : `Tu n'as pas de ${plus} : pioche les ${v.cumul} cartes.`);
     else msgDc(possibles.length ? `À toi : pose ${besoinDc(v)}.` : "Aucune de tes cartes ne se pose : pioche.");
-    zone.innerHTML = `${annoncer ? `<button type="button" class="btn btn-large dc-annonce" id="dc-annonce" aria-pressed="${P.annonce ? "true" : "false"}">${P.annonce ? "« Dernière carte ! » annoncée ✓" : "Annoncer « Dernière carte ! »"}</button>` : ""}
+    zone.innerHTML = `${htmlAlerteDc(v)}${annoncer ? `<button type="button" class="btn btn-large dc-annonce" id="dc-annonce" aria-pressed="${P.annonce ? "true" : "false"}">${P.annonce ? "« Ultimo ! » annoncé ✓" : "Annoncer « Ultimo ! »"}</button>` : ""}
       ${tiree != null ? `<div class="rangee"><button type="button" class="btn primary" id="dc-jouer-tiree">${htmlCarteDc(tiree)}Jouer</button><button type="button" class="btn" id="dc-garder">Garder</button></div>`
         : `<button type="button" class="btn${possibles.length ? "" : " primary"} btn-large" id="dc-btn-piocher">${v.cumul ? `Piocher les ${v.cumul} cartes` : "Piocher une carte"}</button>`}`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    brancherAlerteDc();
     on("dc-annonce", () => { P.annonce = !P.annonce; debloquerSonCh(); if (P.annonce) effetCh("alerte", 20); rendreControlesDc(); });
     on("dc-jouer-tiree", () => toucherCarteDc(tiree)); on("dc-garder", () => envoyerDc({ a: "passer" })); on("dc-btn-piocher", piocherDc);
     if (pile && tiree == null) { pile.disabled = false; pile.classList.toggle("a-toi", !possibles.length); pile.setAttribute("aria-label", v.cumul ? `Piocher les ${v.cumul} cartes` : "Piocher une carte"); }
@@ -5955,16 +6001,17 @@
     envoyerDc({ a: "jouer", carte, choix, annonce: v.main.length === 2 && (!!P.annonce || !v.regles.annonce) });
   }
   function piocherDc() { const P = partieDc; if (!monTourDc() || P.cible.ma_piochee != null) return; P.choix = null; envoyerDc({ a: "piocher" }); }
-  async function envoyerDc(action) {
+  // hors : « Ultimo ! » dite après coup ou « Contre ! », permis hors de son tour tant qu'un oubli est en cours.
+  async function envoyerDc(action, hors) {
     const P = partieDc; debloquerSonCh();
-    if (!monTourDc()) return;
+    if (hors ? !(P && !P.anim && !P.attente && P.moi != null && P.cible.gagnant == null && P.cible.oubli != null) : !monTourDc()) return;
     if (P.mode === "solo") { if (!actionSoloDc(action)) rendreControlesDc(); return; }
     P.attente = true; rendreControlesDc();
     let r = null;
     try { r = await API.rpc("dc_jouer", { p_code: salonDc.code, p_joueur: joueurDefi(), p_n: P.vu, p_action: action }); } catch (e) { toastNav("Connexion impossible : réessaie."); }
     if (partieDc !== P) return;
     P.attente = false;
-    if (r && r.salon) { if (!r.ok && r.raison === "coup") toastNav("Ce coup n'est pas permis."); return recevoirSalonDc(r.salon); }
+    if (r && r.salon) { if (!r.ok && hors) toastNav("Trop tard !"); else if (!r.ok && r.raison === "coup") toastNav("Ce coup n'est pas permis."); return recevoirSalonDc(r.salon); }
     rendreControlesDc(); if (r && !r.ok) rafraichirSalonDc();
   }
   function majTempsDc() {
@@ -6211,7 +6258,7 @@
       accroche: "Une lettre, 5 catégories, chacun sur son téléphone. Envoie le lien à tes amis.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: ouvrirBac });
     const e4 = puissanceActif() ? P4.memoire(profilDefi()) : null;
-    if (e4) l.push({ id: "puissance", couleur: "violet", ico: "🔴", nom: "Puissance 4", neuf: false,
+    if (e4) l.push({ id: "puissance", couleur: "violet", ico: ICO_P4, nom: "Puissance 4", neuf: false,
       accroche: "Aligne quatre jetons avant le robot, ou défie un ami.",
       court: e4.solo ? "Partie en cours" : "Robot ou ami", bouton: "Jouer au puissance 4", action: () => ouvrirPuissance(false) });
     const e6 = navaleActif() ? BN.memoire(profilDefi()) : null;
@@ -6247,7 +6294,7 @@
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurCartes ? "cartes" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurCartes ? "Retour à « Dernière carte »" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurCartes ? "cartes" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurCartes ? "Retour à Ultimo" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
     const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = navaleActif() ? BN.memoire(profilDefi()) : null;
@@ -6260,16 +6307,16 @@
       .concat(e4 ? e4.salons.slice(0, 4).map(x => ({ jeu: "puissance", code: x.code, titre: x.titre })) : [])
       .concat(e5 ? e5.salons.slice(0, 4).map(x => ({ jeu: "cartes", code: x.code, titre: x.titre || x.code })) : [])
       .concat(e6 ? e6.salons.slice(0, 4).map(x => ({ jeu: "navale", code: x.code, titre: x.titre })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴 Puissance 4", cartes: "🃏 Dernière carte", navale: "🚢 Bataille navale" };
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", navale: "🚢 Bataille navale" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "de « Dernière carte »", e6 && "de la bataille navale", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "de la bataille navale", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
     if (ed) cartes.push({ id: "defi-groupe", nom: "⚡ Défi express", info: "2 à 6 joueurs", action: () => { ouvrirDefi(true); formulaireGroupe("creer"); } });
     if (ec) cartes.push({ id: "chevaux-salon", nom: "🐴 Petits chevaux", info: "2 à 4 joueurs, des robots complètent", action: () => { ouvrirChevaux(true); formulaireSalonCh("creer"); } });
-    if (e4) cartes.push({ id: "puissance-duel", nom: "🔴 Puissance 4", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirPuissance(true); $("p4-creer").click(); } });
-    if (e5) cartes.push({ id: "cartes-table", nom: "🃏 Dernière carte", info: "2 à 6 joueurs, des robots complètent", action: () => { ouvrirCartes(true); formulaireSalonDc("creer"); } });
+    if (e4) cartes.push({ id: "puissance-duel", nom: "🔴🟡 Puissance 4", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirPuissance(true); $("p4-creer").click(); } });
+    if (e5) cartes.push({ id: "cartes-table", nom: "🃏 Ultimo", info: "2 à 6 joueurs, des robots complètent", action: () => { ouvrirCartes(true); formulaireSalonDc("creer"); } });
     if (e6) cartes.push({ id: "navale-duel", nom: "🚢 Bataille navale", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirNavale(true); $("bn-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
@@ -6795,8 +6842,8 @@
           entrEnCours ? () => ouvrirExercice(ENTR.grilles[iE].id) : ouvrirEntrainement, stE.length > 0)
       + tuile("chevaux", "🐴", "Petits chevaux", ecA && ecA.solo ? "Partie en cours" : ecA && ecA.parties ? `${pluriel(ecA.victoires, "victoire")} sur ${ecA.parties}` : "Seul ou entre amis", () => ouvrirChevaux(false), !!ecA)
       + tuile("bac", "🔤", "Petit bac", "2 à 6 joueurs", () => ouvrirBac(false), !!ebA)
-      + tuile("puissance", "🔴", "Puissance 4", e4A && e4A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirPuissance(false), !!e4A)
-      + tuile("cartes", "🃏", "Dernière carte", e5A && e5A.solo ? "Partie en cours" : e5A && e5A.parties ? `${pluriel(e5A.victoires, "victoire")} sur ${e5A.parties}` : "Seul ou jusqu'à 6", () => ouvrirCartes(false), !!e5A)
+      + tuile("puissance", ICO_P4, "Puissance 4", e4A && e4A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirPuissance(false), !!e4A)
+      + tuile("cartes", ICO_ULTIMO, "Ultimo", e5A && e5A.solo ? "Partie en cours" : e5A && e5A.parties ? `${pluriel(e5A.victoires, "victoire")} sur ${e5A.parties}` : "Seul ou jusqu'à 6", () => ouvrirCartes(false), !!e5A)
       + tuile("navale", "🚢", "Bataille navale", e6A && e6A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirNavale(false), !!e6A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).

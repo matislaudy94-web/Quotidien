@@ -41,9 +41,9 @@ window.QUOTIDIEN_CONFIG = {
   // AVANT de publier. Contre le robot, rien ne passe par le serveur. Le lien d'un duel (?puissance=CODE) reste jouable par
   // un visiteur qui ne participe pas au test.
   puissance: "tous",
-  // Mini-jeu « Dernière carte » (jeu de cartes à défausser : partie rapide contre 1 à 5 robots, tables de 1 à 6 joueurs
+  // Mini-jeu « Ultimo » (jeu de cartes à défausser : partie rapide contre 1 à 5 robots, tables de 1 à 6 joueurs
   // complétées par des robots, règles au choix) : "tous", "essai", "demo" ou "aucun". Les tables vivent dans les fonctions
-  // dc_* : sql/2026-12-22_derniere_carte.sql (appliqué à la base le 22/12/2026) ; sans lui, seule la partie rapide marche.
+  // dc_* : sql/2026-12-22_derniere_carte.sql (appliqué à la base le 22/12/2026, « Contre ! » compris) ; sans lui, seule la partie rapide marche.
   // Le lien d'une table (?cartes=CODE) reste jouable par un visiteur qui ne participe pas au test.
   cartes: "tous",
   // Mini-jeu « Bataille navale » (règles classiques : cinq navires sur une grille de 10 × 10, un tir chacun son tour ;

@@ -591,7 +591,7 @@ Object.assign(F, {
 const PUISSANCE = require("./puissance_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- Bataille navale entre amis (sql/2026-12-22_bataille_navale.sql) ----
 const NAVALE = require("./navale_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
-// ---- « Dernière carte » entre amis (sql/2026-12-22_derniere_carte.sql) ----
+// ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
@@ -625,7 +625,7 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/bn_temps") { res.end(NAVALE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/bn_absents") { NAVALE.absents(url.searchParams.get("code")); res.end("ok"); return; }
   if (url.pathname === "/__test/bn_flottes") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(NAVALE.flottes(url.searchParams.get("code")))); return; }
-  // Dernière carte : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
+  // Ultimo : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
   if (url.pathname === "/__test/cartes_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(CARTES.etat(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "inconnu")); return; }
   if (url.pathname === "/__test/cartes_temps") { res.end(CARTES.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/cartes_absents") { CARTES.absents(url.searchParams.get("code")); res.end("ok"); return; }

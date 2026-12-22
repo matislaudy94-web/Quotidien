@@ -5,7 +5,7 @@
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const path = require("path");
-const PORT = 8797, BASE = `http://localhost:${PORT}`;
+const PORT = 8798, BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
 const CAPT = process.env.CAPTURES || path.join(__dirname, "..", "captures_tests");
 let echecs = 0;

@@ -26,6 +26,8 @@ console.log("2. Lecture des réponses (mêmes cas que le SQL : tests/bac_cas.jso
 ok(CAS.norme.every(([t, r]) => BAC.norme(t) === r), `norme : ${CAS.norme.length} cas` + CAS.norme.filter(([t, r]) => BAC.norme(t) !== r).map(([t]) => ` [${t} → ${BAC.norme(t)}]`).join(""));
 ok(CAS.cle.every(([t, r]) => BAC.cle(t) === r), `clé de comparaison : ${CAS.cle.length} cas` + CAS.cle.filter(([t, r]) => BAC.cle(t) !== r).map(([t]) => ` [${t} → ${BAC.cle(t)}]`).join(""));
 ok(CAS.commence.every(([t, l, r]) => BAC.commence(t, l) === r), `première lettre : ${CAS.commence.length} cas` + CAS.commence.filter(([t, l, r]) => BAC.commence(t, l) !== r).map(([t, l]) => ` [${t}/${l}]`).join(""));
+const fauxMeme = CAS.meme.filter(([a, b, c, r]) => BAC.meme(a, b, c) !== r || BAC.meme(b, a, c) !== r);
+ok(!fauxMeme.length, `même mot ou deux mots différents : ${CAS.meme.length} cas, dans les deux sens` + fauxMeme.map(([a, b]) => ` [${a} / ${b}]`).join(""));
 ok(BAC.cle("Le Havre") === BAC.cle("havre") && BAC.cle("Bébé") === BAC.cle("BEBE") && BAC.cle("Brest") !== BAC.cle("Bresse"), "deux écritures de la même réponse ont la même clé ; deux réponses différentes, non");
 
 console.log("3. Tirage d'une manche");

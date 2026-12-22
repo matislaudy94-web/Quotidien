@@ -43,6 +43,8 @@ function bacNorme(x) { let r = ""; for (const c of String(x == null ? "" : x).to
 const bacSansArticle = (n) => n.replace(/^(?:le|la|les|l|un|une|des|du|de|d|the) /, "") || n;
 const bacCle = (x) => bacSansArticle(bacNorme(x)).replace(/ /g, "");
 const bacCommence = (x, l) => { const n = bacNorme(x), k = String(l || "").toLowerCase(); return !!n && !!k && bacCle(x).length >= 2 && (n[0] === k || bacSansArticle(n)[0] === k); };
+// « Même mot » (fonction SQL _bac_meme) : la règle de bac.js elle-même ; tests/test_bac_sql.js vérifie que le SQL donne pareil.
+const bacMeme = (() => { const window = {}; require("vm").runInNewContext(require("fs").readFileSync(require("path").join(__dirname, "..", "bac.js"), "utf8"), { window, localStorage: { getItem: () => null, setItem() {} } }); return window.QuotidienBac.meme; })();
 const bacSalon = (code) => db.bac_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const bacDerniere = (code) => db.bac_manches.filter(m => m.salon === code).sort((a, b) => b.numero - a.numero)[0];
 function bacPhase(m) { const now = maintenant().getTime();
@@ -56,10 +58,10 @@ function bacCopies(m) { const rs = db.bac_reponses.filter(r => r.manche === m.id
     const nbContre = vs.filter(v => v.note === 0).length, nbPour = vs.filter(v => v.note >= 1).length;
     // « pour » : les autres joueurs qui acceptent la réponse. Elle commence par la lettre : tous sauf ceux qui la contestent. Hors lettre : ceux qui l'accordent.
     const pour = auto === "ok" ? autres - nbContre : auto === "vide" ? 0 : nbPour;
-    lignes.push({ joueur: r.joueur, cat: i, texte, cle: bacCle(texte), auto, pour, refus: auto === "vide" ? 0 : Math.max(autres - pour, 0),
+    lignes.push({ joueur: r.joueur, cat: i, texte, auto, pour, refus: auto === "vide" ? 0 : Math.max(autres - pour, 0),
       refuse: auto === "ok" ? (autres - pour) * 2 > autres : auto === "vide" ? false : !(pour * 2 > autres) }); }
   for (const c of lignes) { const valide = c.auto !== "vide" && !c.refuse;
-    const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto !== "vide" && !d.refuse && d.cle === c.cle);
+    const meme = lignes.some(d => d.cat === c.cat && d.joueur !== c.joueur && d.auto !== "vide" && !d.refuse && bacMeme(d.texte, c.texte, m.categories[c.cat].id));
     c.doublon = valide && meme; c.points = !valide ? 0 : meme ? 1 : 2; }
   return lignes; }
 function bacTotaux(m) { const cs = bacCopies(m); // fonction SQL _bac_totaux

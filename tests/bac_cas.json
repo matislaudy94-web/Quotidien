@@ -17,5 +17,17 @@
     ["Œuf", "O", true], ["Île", "I", true], ["Âne", "A", true], ["Un", "U", true], ["De Gaulle", "G", true], ["De Gaulle", "D", true],
     ["Tata", "B", false], ["2CV", "C", false], ["Çà et là", "C", true], ["-Banane", "B", true], ["d'Artagnan", "A", true],
     ["D", "D", false], ["d.", "D", false], ["Dé", "D", true], ["Do", "D", true], ["L'A", "A", false], ["Le D", "D", false], ["Y", "Y", false]
+  ],
+  "meme": [
+    ["Beatles", "Beattles", "groupe", true], ["Tomate", "Tomates", "fruit", true], ["Éléphant", "elephants", "animal", true], ["Le Havre", "havre", "ville", true],
+    ["Saint-Malo", "saintmalo", "ville", true], ["Gâteau", "Gateaux", "dessert", true], ["Lituanie", "Lithuanie", "pays", true], ["Menusier", "Menuisier", "metier", true],
+    ["Australie", "Autsralie", "pays", true], ["Manchester united", "Manchester uniterd", "club", true], ["Dirty dancing", "Dirty dansing", "film", true], ["Lasagne", "Lasagnes", "plat", true],
+    ["Emma", "Ema", "prenom", true], ["Elliott", "Eliot", "prenom", true], ["Mickael", "Mickaël", "prenom", true],
+    ["Manchester", "Manchester united", "club", false], ["Pomme", "Pomme de terre", "fruit", false], ["Guinée", "Guinée-Bissau", "pays", false],
+    ["Bologne", "Boulogne", "ville", false], ["Saint-Marin", "Saint-Martin", "ville", false], ["Saint-Denis", "Saint-Genis", "ville", false], ["Niger", "Nigeria", "pays", false],
+    ["Slovénie", "Slovaquie", "pays", false], ["Mante", "Mangue", "animal", false], ["Poulet", "Poulpe", "animal", false], ["Dauphin", "Dauphine", "animal", false],
+    ["Rocky 2", "Rocky 3", "film", false], ["Rocky II", "Rocky III", "film", false], ["Terminator II", "Terminator III", "film", false], ["Terminator 2", "Terminator 3", "film", false],
+    ["Carlos", "Carlo", "prenom", false], ["Valentin", "Valentine", "prenom", false], ["Stéphane", "Stéphanie", "prenom_ancien", false], ["Christine", "Christiane", "prenom_f", false],
+    ["Christina", "Christian", "mononyme", false], ["Chat", "Chien", "animal", false], ["Damien", "Daniel", "prenom", false], ["Deauville", "Drancy", "ville", false], ["1917", "197", "film", false]
   ]
 }

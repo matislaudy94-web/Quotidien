@@ -21,6 +21,38 @@
   function sansArticle(n) { const s = n.replace(ARTICLE, ""); return s || n; }
   // Clé de comparaison : deux réponses de même clé sont « la même réponse » (1 point chacune au lieu de 2).
   function cle(t) { return sansArticle(norme(t)).replace(/ /g, ""); }
+  // Deux réponses écrites autrement mais qui sont le même mot : « Beatles / Beattles », « Tomate / Tomates »,
+  // « Menusier / Menuisier ». Mêmes règles que les fonctions SQL _bac_forme, _bac_faute et _bac_meme (cas partagés :
+  // tests/bac_cas.json). Prudence voulue : dans le doute, deux réponses restent différentes (« Bologne / Boulogne »,
+  // « Rocky II / Rocky III »). Dans les colonnes de prénoms, seules les lettres doublées sont ignorées (« Emma / Ema ») :
+  // « Carlos / Carlo » ou « Stéphane / Stéphanie » sont deux prénoms.
+  const PRENOMS = /^(prenom|mononyme|surnom)/, CHIFFRE = /[0-9]|(^| )[ivx]+( |$)/;
+  // Forme rapprochée, mot par mot : lettres doublées réduites à une, puis s ou x final retiré (mots de 4 lettres et plus).
+  function forme(t, prenom) {
+    return sansArticle(norme(t)).split(" ").map(m => {
+      if (/^[ivx]+$/.test(m)) return m; // chiffres romains
+      const d = m.replace(/([a-z])\1+/g, "$1");
+      return prenom ? d : d.replace(/^(.{3,})[sx]$/, "$1");
+    }).join(" ");
+  }
+  // Une seule faute entre deux mots : une lettre changée, oubliée, ajoutée, ou deux voisines échangées ; jamais la première
+  // ni la dernière lettre (« Valentin / Valentine »), et seulement si le plus long a 7 lettres ou plus.
+  function faute(a, b) {
+    if (a.length < b.length) [a, b] = [b, a];
+    const la = a.length, lb = b.length;
+    if (la < 7 || la - lb > 1 || a[0] !== b[0] || a[la - 1] !== b[lb - 1]) return false;
+    let p = 0; while (p < lb && a[p] === b[p]) p++;
+    if (a.slice(p + 1) === b.slice(la === lb ? p + 1 : p)) return true;
+    return la === lb && a[p] === b[p + 1] && a[p + 1] === b[p] && a.slice(p + 2) === b.slice(p + 2);
+  }
+  function meme(x, y, categorie) {
+    if (cle(x) === cle(y)) return true;
+    const prenom = PRENOMS.test(String(categorie || "")), a = forme(x, prenom), b = forme(y, prenom), ca = a.replace(/ /g, ""), cb = b.replace(/ /g, "");
+    if (ca === cb) return true;
+    if (prenom || Math.min(ca.length, cb.length) < 8 || CHIFFRE.test(a) || CHIFFRE.test(b)) return false;
+    const ma = a.split(" "), mb = b.split(" "), ecarts = ma.map((m, i) => i).filter(i => ma[i] !== mb[i]);
+    return ma.length === mb.length && ecarts.length === 1 && faute(ma[ecarts[0]], mb[ecarts[0]]);
+  }
   // Une lettre seule n'est pas un mot : il faut au moins 2 caractères (article non compté) pour qu'une réponse compte.
   function commence(t, lettre) {
     const n = norme(t), l = String(lettre || "").toLowerCase();
@@ -118,6 +150,6 @@
   }
 
   window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, MIN_COLONNES, MAX_COLONNES, MANCHES, MANCHES_DEFAUT,
-    norme, cle, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres, colonnes, lettresPour,
+    norme, cle, forme, meme, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres, colonnes, lettresPour,
     lire, memoriserSalon, oublierSalon, noterLettreSolo, enregistrerSolo };
 })();

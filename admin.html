@@ -34,6 +34,7 @@
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
   .tabs button { background: transparent; color: var(--ink); }
   .tabs button.on { background: var(--ink); color: var(--bg); }
+  #tab-jeux th { white-space: normal; vertical-align: bottom; } #tab-jeux th.num { width: 15%; }
   ul.comments { margin: 4px 0; padding-left: 18px; } ul.comments li { white-space: normal; }
 </style>
 </head>
@@ -80,8 +81,11 @@
       <h2>Entonnoir de comportement</h2>
       <p class="muted">Une personne compte une seule fois par ligne. « Revenu sans rappel » exclut tout retour dans les 24 h suivant un lien de rappel envoyé à cette personne.</p>
       <div class="scroll"><table id="tab-entonnoir"></table></div>
-      <h3 style="margin:18px 0 4px">Entraînement et Défi express <span class="muted" style="font-weight:400">(hors mesures du test)</span></h3>
-      <p class="muted" style="margin:0 0 6px;font-size:13px">Exercices supplémentaires, distincts du calendrier. Ces parties n'entrent dans aucune ligne de l'entonnoir ci-dessus (événements de type « entrainement », « defi » et « minijeu » uniquement). Les amis non participants qui jouent un défi n'apparaissent nulle part ici.</p>
+      <h3 style="margin:18px 0 4px">Quel jeu fait revenir ?</h3>
+      <p class="muted" style="margin:0 0 6px;font-size:13px">Nombre de personnes par jeu. « Joué » = au moins une partie, une manche ou une grille allée au bout. « En revenant sans rappel » = un jour de retour spontané, même définition que ci-dessus. La dernière colonne dit, pour chacun de ces jours de retour, quel jeu a été fini en premier : c'est le meilleur indice de ce qui a fait revenir la personne, pas une preuve. Une personne qui revient par le lien d'un ami n'est pas un retour sans rappel : pour les jeux à plusieurs, lisez aussi la ligne « Revenu par le lien d'un ami ».</p>
+      <div class="scroll"><table id="tab-jeux"></table></div>
+      <h3 style="margin:18px 0 4px">Détail des mini-jeux, de l'entraînement et des amis <span class="muted" style="font-weight:400">(hors mesures du test)</span></h3>
+      <p class="muted" style="margin:0 0 6px;font-size:13px">Exercices supplémentaires, distincts du calendrier. Ces parties n'entrent dans aucune ligne de l'entonnoir ci-dessus (événements de type « entrainement », « defi » et « minijeu » uniquement). Les amis non participants qui jouent avec un testeur (Défi, petit bac, petits chevaux) n'apparaissent nulle part ici.</p>
       <div class="scroll"><table id="tab-entrainement"></table></div>
       <div class="note">Lecture : <strong>R</strong> = reçoit un lien de rappel s'il le demande, <strong>S</strong> = aucun rappel, doit revenir seul ; <strong>invité</strong> = arrivé par le lien de partage d'un joueur ; <strong>organique</strong> = arrivé sur la page sans lien personnel ni invitation. Une ouverture de page n'est pas une preuve d'intérêt : regardez d'abord « a commencé », « a terminé » et « revenu sans rappel ».</div>
     </section>
@@ -275,6 +279,34 @@
   });
 
   // ---------- Calculs ----------
+  const ecartJours = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
+  // Tous les jeux, avec la même définition pour chacun. joue : l'événement prouve que la personne a joué (une partie, une
+  // manche ou une grille allée au bout) ; ouvert : elle est seulement entrée dans le jeu.
+  const mini = (jeu, ...actions) => (e) => e.type === "minijeu" && e.donnees.jeu === jeu && actions.includes(e.donnees.action);
+  const JEUX = [
+    { nom: "Grille du jour", ouvert: e => e.type === "debut", joue: e => e.type === "fin" },
+    { nom: "Grilles bonus", ouvert: e => e.type === "entrainement" && !!e.donnees.bonus && e.donnees.action === "debut", joue: e => e.type === "entrainement" && !!e.donnees.bonus && e.donnees.action === "fin" },
+    { nom: "Entraînement", ouvert: e => e.type === "entrainement" && !e.donnees.bonus && e.donnees.action === "ouverture", joue: e => e.type === "entrainement" && !e.donnees.bonus && e.donnees.action === "fin" },
+    { nom: "Mot intrus", ouvert: mini("intrus", "ouverture"), joue: mini("intrus", "fin") },
+    { nom: "Expression mystère", ouvert: mini("expression", "ouverture"), joue: mini("expression", "fin") },
+    { nom: "Défi express", ouvert: e => e.type === "defi" && e.donnees.action === "ouverture", joue: e => e.type === "defi" && e.donnees.action === "fin" },
+    { nom: "Petit bac", ouvert: mini("bac", "ouverture"), joue: mini("bac", "manche_jouee", "solo_fin") },
+    { nom: "Petits chevaux", ouvert: mini("chevaux", "ouverture"), joue: mini("chevaux", "partie_finie", "solo_fin") },
+  ];
+  // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
+  // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
+  function parJeu(x) {
+    const premier = {}, r = {};
+    for (const j of JEUX) r[j.nom] = { ouvert: false, jours: new Set(), retours: new Set(), premier: 0 };
+    for (const e of x.ev.slice().sort((a, b) => a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id - b.id)) for (const j of JEUX) {
+      const c = r[j.nom];
+      if (j.ouvert(e) || j.joue(e)) c.ouvert = true;
+      if (!j.joue(e)) continue;
+      const jour = jourParis(e.created_at); c.jours.add(jour);
+      if (x.jours_spontanes.has(jour)) { c.retours.add(jour); if (!premier[jour]) { premier[jour] = j.nom; c.premier++; } }
+    }
+    return r;
+  }
   function calculer() {
     const P = D.participants, E = D.evenements, R = D.rappels;
     const parP = {};
@@ -297,7 +329,8 @@
         grilles_terminees: [...new Set(fins.map(e => e.grille))],
         grilles_gagnees: [...new Set(fins.filter(e => e.donnees.gagne).map(e => e.grille))],
         a_demande: ev.some(e => e.type === "demande_suivante"),
-        retours_spontanes_jours: joursSpont.size,
+        retours_spontanes_jours: joursSpont.size, jours_spontanes: joursSpont,
+        retours_semaine_2: [...joursSpont].filter(j => ecartJours(visites.map(v => jourParis(v.created_at)).sort()[0], j) >= 7).length,
         retours_apres_rappel: cls("retour_apres_rappel").length,
         retours_defi: cls("retour_defi").length,
         retours_rappel_probable: cls("retour_rappel_probable").length,
@@ -315,9 +348,9 @@
 
   // ---------- Rendu ----------
   function rendreTout() {
-    if (!D) { ["tab-entonnoir", "tab-entrainement", "tab-rappels", "tab-participants"].forEach(t => $(t).innerHTML = ""); $("res-grille").innerHTML = ""; return; }
+    if (!D) { ["tab-entonnoir", "tab-jeux", "tab-entrainement", "tab-rappels", "tab-participants"].forEach(t => $(t).innerHTML = ""); $("res-grille").innerHTML = ""; return; }
     const M = calculer();
-    rendreEntonnoir(M); rendreEntrainementAdmin(M); rendreRappels(M); rendreParticipants(M); rendreOnglets(); rendreGrille(M);
+    rendreEntonnoir(M); rendreJeux(M); rendreEntrainementAdmin(M); rendreRappels(M); rendreParticipants(M); rendreOnglets(); rendreGrille(M);
     window.__M = M;
   }
 
@@ -334,8 +367,9 @@
       ["A demandé une autre grille", x => x.a_demande],
       ["Revenu après un rappel", x => x.retours_apres_rappel > 0],
       ["Revenu sans rappel (au moins 1 jour)", x => x.retours_spontanes_jours > 0, true],
-      ["Revenu par le lien de groupe d'un ami (pas compté comme spontané)", x => x.retours_defi > 0],
+      ["Revenu par le lien d'un ami : groupe, salon ou ajout d'ami (pas compté comme spontané)", x => x.retours_defi > 0],
       ["Revenu sans rappel 2 jours ou plus", x => x.retours_spontanes_jours >= 2],
+      ["Revenu sans rappel la 2e semaine (7 jours ou plus après sa première visite)", x => x.retours_semaine_2 > 0, true],
       ["A cliqué sur « Inviter »", x => x.partages > 0],
       ["A fait venir un invité qui a joué", x => x.invites_actifs > 0],
       ["⚠ Lien ouvert sur 2 appareils ou plus", x => x.appareils >= 2],
@@ -345,6 +379,16 @@
       h += `<tr><td>${fort ? "<strong>" + lib + "</strong>" : lib}</td>${cols.map(([g]) => { const s = sous(g); const n = s.filter(f).length; return `<td class="num">${n}${lib.startsWith("Participants") ? "" : ` <span class="muted">(${pct(n, s.length)})</span>`}</td>`; }).join("")}</tr>`;
     }
     $("tab-entonnoir").innerHTML = h;
+  }
+
+  // Quel jeu fait revenir ? Une ligne par jeu, des nombres de personnes (sauf la dernière colonne : des jours de retour).
+  function rendreJeux(M) {
+    const L = Object.values(M).map(x => ({ x, j: parJeu(x) })), nb = (f) => L.filter(f).length;
+    const joursRetour = L.reduce((t, { x }) => t + x.jours_spontanes.size, 0);
+    const avecJeu = L.reduce((t, { j }) => t + new Set(JEUX.flatMap(g => [...j[g.nom].retours])).size, 0);
+    $("tab-jeux").innerHTML = `<tr><th>Jeu</th><th class="num">Ouvert</th><th class="num">Joué</th><th class="num">Joué 2 jours ou plus</th><th class="num">Joué en revenant sans rappel</th><th class="num">Premier jeu joué en revenant (jours)</th></tr>`
+      + JEUX.map(({ nom }) => { const c = (f) => nb(({ j }) => f(j[nom])); return `<tr><td>${nom}</td><td class="num">${c(v => v.ouvert)}</td><td class="num">${c(v => v.jours.size > 0)}</td><td class="num">${c(v => v.jours.size >= 2)}</td><td class="num"><strong>${c(v => v.retours.size > 0)}</strong></td><td class="num">${L.reduce((t, { j }) => t + j[nom].premier, 0)}</td></tr>`; }).join("")
+      + `<tr><td class="muted">Revenu sans rappel mais sans finir aucun jeu ce jour-là</td><td class="num" colspan="5">${joursRetour - avecJeu} <span class="muted">jour(s) sur ${joursRetour}</span></td></tr>`;
   }
 
   // Mode entraînement : lu uniquement depuis les événements « entrainement » (action = ouverture, debut, fin, solution, passe).
@@ -372,6 +416,20 @@
       ["Expression mystère : a terminé au moins une partie", x => x.ev.some(e => e.type === "minijeu" && e.donnees.jeu === "expression" && e.donnees.action === "fin")],
       ["Expression mystère : a fait 5/5 au moins une fois", x => x.ev.some(e => e.type === "minijeu" && e.donnees.jeu === "expression" && e.donnees.action === "fin" && e.donnees.score === e.donnees.total)],
       ["Mot intrus : a fait 5/5 au moins une fois", x => x.ev.some(e => e.type === "minijeu" && e.donnees.jeu === "intrus" && e.donnees.action === "fin" && e.donnees.score === e.donnees.total)],
+      ["Petit bac : a ouvert le jeu", x => x.ev.some(mini("bac", "ouverture"))],
+      ["Petit bac : a créé un salon", x => x.ev.some(mini("bac", "salon_cree"))],
+      ["Petit bac : a rejoint le salon d'un ami", x => x.ev.some(mini("bac", "salon_rejoint"))],
+      ["Petit bac : a joué au moins une manche à plusieurs", x => x.ev.some(mini("bac", "manche_jouee"))],
+      ["Petit bac : s'est entraîné seul", x => x.ev.some(mini("bac", "solo_fin"))],
+      ["Petits chevaux : a ouvert le jeu", x => x.ev.some(mini("chevaux", "ouverture"))],
+      ["Petits chevaux : a créé un salon", x => x.ev.some(mini("chevaux", "salon_cree"))],
+      ["Petits chevaux : a rejoint le salon d'un ami", x => x.ev.some(mini("chevaux", "salon_rejoint"))],
+      ["Petits chevaux : a fini une partie de salon", x => x.ev.some(mini("chevaux", "partie_finie"))],
+      ["Petits chevaux : a fini une partie rapide (robots)", x => x.ev.some(mini("chevaux", "solo_fin"))],
+      ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
+      ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
+      ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],
+      ["Amis : a accepté une invitation", x => x.ev.some(mini("amis", "invitation_acceptee"))],
     ];
     let h = `<tr><th>Étape</th>${cols.map(c => `<th class="num">${c[1]}</th>`).join("")}</tr>`;
     for (const [lib, f] of lignes) h += `<tr><td>${lib}</td>${cols.map(([g]) => { const s = sous(g); const n = s.filter(f).length; return `<td class="num">${n} <span class="muted">(${pct(n, s.length)})</span></td>`; }).join("")}</tr>`;
@@ -519,8 +577,8 @@
   }
   $("btn-csv-participants").addEventListener("click", () => {
     if (!D) return; const M = calculer();
-    const t = [["id", "groupe", "invite_par", "lien_envoye_le", "visites", "a_commence", "grilles_commencees", "grilles_terminees", "grilles_resolues", "a_demande_autre_grille", "jours_revenu_sans_rappel", "retours_apres_rappel", "retours_rappel_probable", "clics_inviter", "invites_ayant_joue", "appareils_distincts", "rappels_envoyes", "derniere_visite"]];
-    for (const x of Object.values(M)) t.push([x.id, x.groupe, x.invite_par, x.lien_envoye_le || "", x.visites, x.a_commence ? 1 : 0, x.grilles_commencees.join(" "), x.grilles_terminees.join(" "), x.grilles_gagnees.join(" "), x.a_demande ? 1 : 0, x.retours_spontanes_jours, x.retours_apres_rappel, x.retours_rappel_probable, x.partages, x.invites_actifs, x.appareils, x.rappels_envoyes, x.derniere_visite || ""]);
+    const t = [["id", "groupe", "invite_par", "lien_envoye_le", "visites", "a_commence", "grilles_commencees", "grilles_terminees", "grilles_resolues", "a_demande_autre_grille", "jours_revenu_sans_rappel", "retours_apres_rappel", "retours_rappel_probable", "clics_inviter", "invites_ayant_joue", "appareils_distincts", "rappels_envoyes", "derniere_visite", "jours_revenu_semaine_2", ...JEUX.map(j => "jours_joues : " + j.nom), ...JEUX.map(j => "jours_premier_jeu_au_retour : " + j.nom)]];
+    for (const x of Object.values(M)) t.push([x.id, x.groupe, x.invite_par, x.lien_envoye_le || "", x.visites, x.a_commence ? 1 : 0, x.grilles_commencees.join(" "), x.grilles_terminees.join(" "), x.grilles_gagnees.join(" "), x.a_demande ? 1 : 0, x.retours_spontanes_jours, x.retours_apres_rappel, x.retours_rappel_probable, x.partages, x.invites_actifs, x.appareils, x.rappels_envoyes, x.derniere_visite || "", x.retours_semaine_2, ...((j) => [...JEUX.map(g => j[g.nom].jours.size), ...JEUX.map(g => j[g.nom].premier)])(parJeu(x))]);
     telecharger(`quotidien_participants_${sessionId}.csv`, csv(t));
   });
   $("btn-csv-evenements").addEventListener("click", () => {

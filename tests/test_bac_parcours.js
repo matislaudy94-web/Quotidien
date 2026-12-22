@@ -191,10 +191,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pa.locator("#bac-r1").focus();
     await pa.waitForFunction(() => /Une lettre seule ne compte pas/.test(document.querySelector("#bac-aide").textContent), null, { timeout: 3000 });
     ok(!seulB.ok && !seulB.non && seulB.marque === "" && seulB.stop, "la lettre « B » toute seule n'est pas un mot : ni ✓ ni ✗, STOP impossible, rappel « Une lettre seule ne compte pas »");
-    await pb.fill("#bac-r1", "Bleu"); await pb.fill("#bac-r4", "Gentil");
+    await pb.fill("#bac-r1", "Bleus"); await pb.fill("#bac-r4", "Gentil");
     ok(await pb.locator("#bac-r1").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-r4").evaluate(e => e.classList.contains("non")) && /ne commence pas par B/.test(await texte(pb)), "aide : ✓ pour un mot en B, ✗ pour « Gentil »");
     await pb.waitForTimeout(2300); // plusieurs rafraîchissements passent pendant qu'on écrit
-    ok((await pb.inputValue("#bac-r1")) === "Bleu" && (await pb.inputValue("#bac-r4")) === "Gentil", "les mises à jour du salon n'effacent pas ce qui est en cours de saisie");
+    ok((await pb.inputValue("#bac-r1")) === "Bleus" && (await pb.inputValue("#bac-r4")) === "Gentil", "les mises à jour du salon n'effacent pas ce qui est en cours de saisie");
     await pb.fill("#bac-r0", "Brest"); await pb.fill("#bac-r2", "Le brise-glace");
     ok(await pb.locator("#bac-r2").evaluate(e => e.classList.contains("ok")) && await pb.locator("#bac-stop").isDisabled(), "« Le brise-glace » compte pour B (article ignoré) ; STOP impossible tant qu'une case est vide ou fausse");
     await remplir(pc, ["brest", "Bordeaux", "Bicyclette", "Bijoux", "Bavard"]);
@@ -204,7 +204,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pa.screenshot({ path: path.join(CAPT, "bac_3_saisie.png") });
     await pb.waitForTimeout(1200); // la copie de Bob part au fil de l'eau
     const avantStop = (await db()).bac_reponses.find(r => r.reponses[2] === "Le brise-glace");
-    ok(!!avantStop && avantStop.reponses[1] === "Bleu", "la copie est sauvegardée au fil de la saisie (avant le STOP)");
+    ok(!!avantStop && avantStop.reponses[1] === "Bleus", "la copie est sauvegardée au fil de la saisie (avant le STOP)");
     const triche = await rpc("b_repondre", { p_code: CODE, p_joueur: avantStop.joueur, p_numero: 1, p_reponses: avantStop.reponses, p_stop: true });
     ok(triche.ok && !triche.stop && !(await db()).bac_manches[0].stop_par, "STOP refusé par le serveur si la copie n'est pas complète");
     await pa.click("#bac-stop");
@@ -217,11 +217,12 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     console.log("5. Points automatiques : 2 seul, 1 en double");
     const points = async () => { const d = await db(); return Object.fromEntries(d.bac_reponses.filter(r => r.manche === 1).map(r => [d.bac_membres.find(m => m.joueur === r.joueur).pseudo, r])); };
     let pts = await points();
-    ok(JSON.stringify(pts.Alice.points) === "[2,1,2,2,2]" && pts.Alice.total === 9, "Alice : Bayonne 2 (seule) + Bleu 1 (Bob a le même) + Banane 2 + Bermuda 2 + Bienveillant 2 = 9");
-    ok(JSON.stringify(pts.Bob.points) === "[1,1,2,0,0]" && pts.Bob.total === 4, "Bob : Brest 1 (« brest » chez Chloé) + Bleu 1 + Le brise-glace 2 + case vide 0 + « Gentil » 0 (ne commence pas par B) = 4");
+    ok(JSON.stringify(pts.Alice.points) === "[2,1,2,2,2]" && pts.Alice.total === 9, "Alice : Bayonne 2 (seule) + Bleu 1 (Bob a « Bleus », le même mot au pluriel) + Banane 2 + Bermuda 2 + Bienveillant 2 = 9");
+    ok(JSON.stringify(pts.Bob.points) === "[1,1,2,0,0]" && pts.Bob.total === 4, "Bob : Brest 1 (« brest » chez Chloé) + Bleus 1 + Le brise-glace 2 + case vide 0 + « Gentil » 0 (ne commence pas par B) = 4");
     ok(JSON.stringify(pts["Chloé"].points) === "[1,2,2,2,2]" && pts["Chloé"].total === 9, "Chloé : brest 1 + Bordeaux 2 + Bicyclette 2 + Bijoux 2 + Bavard 2 = 9");
     const tp = (await texte(pa)).replace(/\n/g, " ");
     ok(/Manche 1 sur 3 · lettre B/.test(tp) && /Alice \(toi\)\s*\+9 pts/.test(tp) && /Bob\s*\+4 pts/.test(tp) && /Classement de la partie/.test(tp) && await pa.locator("#nav-bas").isVisible(), "résultats de la manche et classement de la partie affichés ; la barre du bas revient");
+    ok(/même mot que « Bleus »/.test(tp) && /même mot que « Bleu »/.test(tp) && !/même mot que « brest »/i.test(tp), "« Bleu » et « Bleus » : l'écran dit avec quel mot la réponse a été rapprochée ; « Brest / brest » reste « même réponse qu'un autre joueur »");
     // Personnages des joueurs (21/12/2026) : chaque ligne d'un classement montre le personnage du joueur, ou l'initiale de son pseudo s'il n'en a pas (visiteur).
     const lignesAv = await pa.$$eval("#ecran-bac .classement tr", trs => trs.map(t => ({ dessin: t.querySelectorAll(".nom-av .avatar-svg").length, initiale: t.querySelectorAll(".nom-av .av-initiale").length })));
     ok(lignesAv.length >= 4 && lignesAv.every(l => l.dessin + l.initiale === 1) && lignesAv.some(l => l.dessin === 1), "classements de la manche et de la partie : un personnage (ou une initiale) devant chaque pseudo, " + lignesAv.length + " lignes");

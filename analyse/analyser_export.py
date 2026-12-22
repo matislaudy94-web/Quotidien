@@ -902,18 +902,22 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
         modes = [("Entraînement", lambda e: e["type"] == "entrainement", True),
                  ("Défi express", lambda e: e["type"] == "defi", False),
                  ("Mot intrus", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "intrus", True),
-                 ("Expression mystère", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "expression", True)]
+                 ("Expression mystère", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "expression", True),
+                 ("Petit bac", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "bac", False),
+                 ("Petits chevaux", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "chevaux", False)]
+        # Fins de partie : « fin » partout, sauf dans les jeux à plusieurs (une manche de petit bac, une partie de chevaux, le solo).
+        FINS = ("fin", "manche_jouee", "partie_finie", "solo_fin")
         lignes_t, resm = [], {}
         for lib, f, a_debut in modes:
             ev = [e for e in EV if f(e)]
             act = lambda a: [e for e in ev if e["d"].get("action") == a]
-            joueurs = {e["p"] for e in ev if e["d"].get("action") in ("debut", "fin")}
+            joueurs = {e["p"] for e in ev if e["d"].get("action") in ("debut",) + FINS}
             resm[lib] = {"ouvert": len({e["p"] for e in act("ouverture")}), "joueurs": len(joueurs),
-                         "commencees": len(act("debut")) if a_debut else None, "terminees": len(act("fin"))}
+                         "commencees": len(act("debut")) if a_debut else None, "terminees": sum(len(act(a)) for a in FINS)}
             lignes_t.append([lib, resm[lib]["ouvert"], len(joueurs),
                              sum(1 for p in joueurs if P[p]["groupe"] == "R"), sum(1 for p in joueurs if P[p]["groupe"] == "S"),
-                             len(act("debut")) if a_debut else "non tracé", len(act("fin"))])
-        R += tableau(["Mode", "Ont ouvert", "Ont joué (≥ 1 partie commencée ou terminée)", "dont R", "dont S", "Parties commencées", "Parties terminées"], lignes_t)
+                             len(act("debut")) if a_debut else "non tracé", resm[lib]["terminees"]])
+        R += tableau(["Mode", "Ont ouvert", "Ont joué (≥ 1 partie commencée ou terminée)", "dont R", "dont S", "Parties commencées", "Parties terminées (petit bac : manches)"], lignes_t)
         res["modes"] = resm
         R.append("")
         defi_fin = [e for e in EV if e["type"] == "defi" and e["d"].get("action") == "fin"]
@@ -925,14 +929,14 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
         R.append("")
         R.append("**Mini-jeu le jour J et retour à J+1 (comptes bruts, aucun pourcentage).** Unité : un « participant-jour », "
                  "c'est-à-dire un participant un jour où il a eu au moins un événement, quand le lendemain est dans la période. "
-                 "« A joué un mini-jeu » = entraînement, Mot intrus ou Expression mystère commencé ou terminé, ou Défi terminé, ce jour-là. "
+                 "« A joué un mini-jeu » = entraînement, Mot intrus ou Expression mystère commencé ou terminé, ou Défi, petit bac ou petits chevaux terminé, ce jour-là. "
                  "« Revenu à J+1 » = au moins un événement le lendemain.")
         R.append("")
         actif, mini = defaultdict(set), defaultdict(set)
         for e in EV:
             actif[e["p"]].add(e["jour"])
             a = e["d"].get("action")
-            if (e["type"] in ("entrainement", "minijeu") and a in ("debut", "fin")) or (e["type"] == "defi" and a == "fin"):
+            if (e["type"] in ("entrainement", "minijeu") and a in ("debut",) + FINS) or (e["type"] == "defi" and a == "fin"):
                 mini[e["p"]].add(e["jour"])
         croise, pers = Counter(), defaultdict(set)
         for p, js in actif.items():

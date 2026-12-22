@@ -39,8 +39,8 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
   await new Promise(r => setTimeout(r, 800));
   const browser = await chromium.launch();
   const erreurs = [];
-  const nouveau = async () => {
-    const ctx = await browser.newContext({ ...devices["iPhone 13"], permissions: ["clipboard-read", "clipboard-write"] });
+  const nouveau = async (ecran) => {
+    const ctx = await browser.newContext({ ...devices["iPhone 13"], ...(ecran ? { viewport: ecran } : {}), permissions: ["clipboard-read", "clipboard-write"] });
     await ctx.addInitScript(() => { try { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); delete Navigator.prototype.share; } catch (e) {} });
     const page = await ctx.newPage();
     page.on("pageerror", e => erreurs.push(String(e)));
@@ -175,6 +175,22 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await pa.waitForTimeout(400); await capture(pa, "cartes_7_podium.png");
     await pa.click("#dc-rejouer"); await pa.waitForSelector("#dc-table .dc-siege");
     ok((await memoire(pa, A)).solo.etat.manche === 1, "« Rejouer » relance une partie avec les mêmes règles");
+
+    console.log("7 bis. Petits écrans : toute la partie tient à l'écran, jusqu'au bouton « Piocher »");
+    // iPhone SE : 320 × 568 (premier modèle) et 375 × 548 (modèles récents dans Safari, barres affichées). Main de 12 cartes, table à 6.
+    for (const ecran of [{ width: 320, height: 568 }, { width: 375, height: 548 }]) {
+      const { ctx: cs, page: ps } = await nouveau(ecran);
+      const main12 = [c(V, 5), c(V, 6), c(S, 1), c(T, 23), c(L, 19), 100, c(S, 9), c(V, 2), c(T, 4), c(L, 7), c(S, 12), c(V, 20)];
+      await reprendre(ps, etat([main12].concat([0, 1, 2, 3, 4].map(i => [c(L, 1) + i, c(T, 6) + i, c(S, 3) + i])), c(V, 3)),
+        ["Alice", "Robo", "Bip", "Zed", "Kiki", "Nono"].map((pseudo, i) => ({ pseudo, bot: i > 0, moi: i === 0 })));
+      await monTour(ps); await ps.waitForSelector("#dc-choix .btn"); await ps.waitForTimeout(400);
+      const m = await ps.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), b = r("#dc-choix .btn"), q = r("#dc-quitter"), t = r("#dc-table"), h = r("#dc-main");
+        return { haut: innerHeight, bouton: [Math.round(b.top), Math.round(b.bottom)], hBouton: Math.round(b.height), quitter: Math.round(q.top), table: Math.round(t.height), main: Math.round(h.bottom), large: document.documentElement.scrollWidth > innerWidth }; });
+      ok(m.bouton[1] <= m.haut && m.quitter >= 0 && m.bouton[0] >= m.main && m.hBouton >= 44 && !m.large,
+        `écran de ${ecran.width} × ${ecran.height} : « Quitter », la table (${m.table} px), la main et « Piocher une carte » (${m.bouton[0]} à ${m.bouton[1]} px, 44 px de haut au moins) sont à l'écran, sans défiler ni se chevaucher`);
+      if (ecran.width === 320) await ps.screenshot({ path: path.join(CAPT, "cartes_14_petit_ecran.png") });
+      await cs.close();
+    }
 
     console.log("8. Table entre amis : créer, rejoindre par lien et par code");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");

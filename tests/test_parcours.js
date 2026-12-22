@@ -110,7 +110,9 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/XP au total/.test(xpA.total) && nb(xpA.total) === nb(xpA.heros) + nb(xpA.bonus) && nb(xpA.total) === xpA.lignes.reduce((x, y) => x + y, 0), "détail : total = partie + bonus = somme des lignes (" + xpA.total + ")");
     await pa.click('#nav-bas [data-ecran="accueil"]');
     ok((await pa.locator("#carte-jour").innerText()).includes("+50 XP") && await pa.locator("#carte-jour.compacte").count() === 1, "accueil : la carte du jour, réduite à une ligne une fois la grille faite, affiche le même chiffre que le résultat (+50 XP)");
-    ok(await pa.locator('#accueil-continuer:not(.hidden) [data-continuer]').count() >= 2 && await pa.locator("#mini-jeux").isHidden(), "accueil : « Continue à jouer » juste sous la carte du jour (un jeu mis en avant et des tuiles), à la place des tuiles habituelles");
+    // Depuis le 22/12/2026 : un seul jeu mis en avant ; les tuiles de tous les jeux restent dessous, à leur place (voir test_accueil.js).
+    ok(await pa.locator('#accueil-continuer:not(.hidden) .continuer-vedette [data-continuer]').count() === 1 && await pa.locator("#mini-jeux").isVisible()
+      && await pa.evaluate(() => document.getElementById("accueil-continuer").getBoundingClientRect().bottom <= document.getElementById("mini-jeux").getBoundingClientRect().top), "accueil : « Continue à jouer » juste sous la carte du jour (un jeu mis en avant), puis les tuiles de tous les jeux");
     ok(await pa.locator("footer").isVisible() && !/Test anonyme/.test(await pa.locator("footer").innerText()), "accueil : la mention d'enregistrement est visible, sans « Test anonyme »");
     const ico = await pa.evaluate(async () => {
       const l = document.querySelector('link[rel="apple-touch-icon"]'), r = l ? await fetch(l.href) : null;

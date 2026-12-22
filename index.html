@@ -460,6 +460,34 @@
   .mode-badge.bonus { background: var(--c0); box-shadow: 0 2px 0 var(--c0e); }
   .mode-badge.expr { background: #ffab5c; box-shadow: 0 2px 0 #d27321; }
   .mini-jeu.orange { background: #ffab5c; box-shadow: 0 5px 0 #d27321; animation-delay: .08s; }
+  /* Accueil (22/12/2026) : tous les jeux, à place fixe, en tuiles basses (icône à gauche) pour tenir sur le premier écran. */
+  .mini-jeu.menthe { background: #7fe0c8; box-shadow: 0 5px 0 #36a288; animation-delay: .14s; }
+  .mini-rang.lanceur { gap: 8px; }
+  .lanceur .mini-zone { flex-direction: row; align-items: center; gap: 9px; padding: 8px 8px 8px 9px; min-height: 56px; }
+  .lanceur .mini-jeu .ico { flex: none; width: 38px; height: 38px; font-size: 21px; }
+  .lanceur .mini-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lanceur .mini-jeu h3 { margin: 0; font-size: 14.5px; }
+  .lanceur .mini-jeu .chiffre { font-size: 11.5px; }
+  .lanceur .mini-jeu::before { top: -44px; right: -44px; }
+  @media (max-width: 350px) { .lanceur .mini-zone { gap: 7px; padding: 8px 6px 8px 7px; } .lanceur .mini-jeu h3 { font-size: 13px; } .lanceur .mini-jeu .ico { width: 32px; height: 32px; font-size: 18px; } }
+  .ligne-code { display: flex; align-items: center; gap: 10px; background: var(--plate); color: #fff; border-radius: var(--r-l); padding: 10px 10px 10px 14px; margin: 12px 0 0; box-shadow: 0 4px 0 var(--plate-edge); font-weight: 800; font-size: 14px; }
+  .ligne-code span { flex: 1; min-width: 0; } .ligne-code small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; } .ligne-code .btn { flex: none; min-height: 44px; padding-left: 16px; padding-right: 16px; }
+  #ecran-accueil .mini-jeux { margin-top: 14px; } #ecran-accueil .mini-jeux .mini-titre { margin-bottom: 6px; }
+  /* Niveau : une bande basse, entièrement cliquable (elle mène à la progression). */
+  .carte-xp.fine { padding: 0; }
+  .xp-zone { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 10px 14px 11px; cursor: pointer; border-radius: var(--r-l); -webkit-tap-highlight-color: transparent; }
+  .xp-zone:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  .xp-zone .ligne { align-items: center; }
+  .xp-zone .niv { font-size: 16px; }
+  .xp-zone .xp-fleche { color: var(--c0); font-family: var(--title); font-weight: 700; margin-left: 6px; }
+  .xp-zone .bas { margin-top: 6px; flex-wrap: wrap; row-gap: 3px; }
+  .xp-zone .barre { flex: 1 1 110px; margin: 0; height: 10px; }
+  .xp-zone .sous { flex: none; }
+  /* Onglet Jeux : sommaire (un toucher mène à la carte du jeu). */
+  .sommaire.jeux-sommaire { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 12px; gap: 7px; }
+  .sommaire.jeux-sommaire a { font-size: 11.5px; line-height: 1.15; padding: 7px 2px 8px; min-height: 54px; overflow-wrap: anywhere; }
+  .sommaire.jeux-sommaire a b { font-size: 19px; font-weight: 400; margin-bottom: 2px; }
+  #ecran-jeux .carte-jeu, #ecran-jeux .jeux-section { scroll-margin-top: 12px; }
   .carte-jeu.orange { --accent: #ffab5c; --accent-e: #d27321; }
   .barre-expr { height: 10px; border-radius: var(--pill); background: rgba(255,255,255,.12); overflow: hidden; margin: 10px 0 4px; }
   .barre-expr i { display: block; height: 100%; background: linear-gradient(90deg, #ffab5c, var(--c0)); border-radius: var(--pill); transition: width .4s ease; }
@@ -956,13 +984,16 @@
     <div class="carte-jour" id="carte-jour"></div>
     <div class="continuer hidden" id="accueil-continuer"></div>
     <div class="mini-jeux hidden" id="mini-jeux">
-      <h2 class="mini-titre">Jeux <span>en plus de la grille</span><button class="lien-titre" data-ecran="jeux">Tous les jeux →</button></h2>
-      <div class="mini-rang">
+      <h2 class="mini-titre">Tous les jeux<button class="lien-titre" data-ecran="jeux">Règles et records →</button></h2>
+      <div class="mini-rang lanceur">
         <div class="mini-jeu rose hidden" id="carte-defi"></div>
         <div class="mini-jeu orange hidden" id="carte-expression"></div>
         <div class="mini-jeu jaune hidden" id="carte-intrus"></div>
         <div class="mini-jeu bleu hidden" id="carte-entr"></div>
+        <div class="mini-jeu menthe hidden" id="carte-chevaux"></div>
+        <div class="mini-jeu corail hidden" id="carte-bac"></div>
       </div>
+      <div class="ligne-code hidden" id="accueil-code"></div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
@@ -2819,6 +2850,7 @@
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
     const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
     const r = $("jeux-amis-txt"); if (r) r.textContent = resumeAmis();
+    document.querySelectorAll(".amis-resume").forEach(x => { x.textContent = resumeAmis(); });
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
   const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null]);
@@ -3855,11 +3887,12 @@
     if (k > 0) l.unshift(l.splice(k, 1)[0]);
     return l;
   }
-  function blocContinuer(el, titre, sous) {
-    const l = jeuxSuivants();
+  // « seul » (accueil) : uniquement le jeu mis en avant ; les autres jeux y sont déjà, en tuiles, juste dessous.
+  function blocContinuer(el, titre, sous, seul) {
+    const l = seul ? jeuxSuivants().slice(0, 1) : jeuxSuivants();
     el.classList.toggle("hidden", !l.length); if (!l.length) { el.innerHTML = ""; return; }
     const [a, ...r] = l;
-    el.innerHTML = `<h2 class="mini-titre">${titre}${sous ? ` <span>${sous}</span>` : ""}<button class="lien-titre" data-ecran="jeux">Tous les jeux →</button></h2>
+    el.innerHTML = `<h2 class="mini-titre">${titre}${sous ? ` <span>${sous}</span>` : ""}${seul ? "" : `<button class="lien-titre" data-ecran="jeux">Tous les jeux →</button>`}</h2>
       <article class="carte-jeu ${a.couleur} continuer-vedette"><div class="cj-tete"><span class="ico" aria-hidden="true">${a.ico}</span>
         <div><h3>${a.nom}</h3><p class="cj-phrase">${a.accroche}</p></div></div>
         <button class="btn btn-large btn-jeu" data-continuer="${a.id}">${a.bouton}</button></article>
@@ -3879,25 +3912,26 @@
     // Rappel de la grille du jour si elle n'est pas encore jouée : elle reste l'activité centrale.
     const jourFait = !grille || (DEMO ? reussiesDemo().has(grille.id) : !!(store.get("quotidien_etat_" + (participant ? participant.id : "") + "_" + grille.id) || {}).fin);
     // Les jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) ont leur onglet : « Amis ». Ici, ce qui se joue seul.
+    // « court » : le nom du jeu dans le sommaire du haut de page.
     const cartes = { rapides: [], progresser: [], challenger: [] };
-    if (ed) cartes.rapides.push({ id: "defi", couleur: "rose", ico: "⚡", nom: "Défi express",
+    if (ed) cartes.rapides.push({ id: "defi", couleur: "rose", ico: "⚡", nom: "Défi express", court: "Défi express",
       phrase: "Regroupe les mots par catégorie avant la fin du chrono. Les paliers grandissent.",
       infos: ["⏱ 1 à 3 min", "🧠 Rapidité · catégories", "👥 En groupe aussi : onglet Amis"],
       etat: ed.record ? `Ton record : <b>${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}</b> · ${ed.parties} partie${ed.parties > 1 ? "s" : ""}` : "Pas encore de record : à toi de le poser.",
       bouton: ed.parties ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirDefi });
     const ex = exprActif() ? EX.lire(profilDefi()) : null;
-    if (ex) cartes.rapides.push({ id: "expression", couleur: "orange", ico: "💬", nom: "Expression mystère",
+    if (ex) cartes.rapides.push({ id: "expression", couleur: "orange", ico: "💬", nom: "Expression mystère", court: "Expression",
       phrase: "Retrouve le mot qui manque dans une expression française, grâce à un indice.",
       infos: [`⏱ 2 à 4 min · ${EX.TAILLE} expressions`, "🧠 Expressions · vocabulaire", `⭐ +${PROG.BAREME.expression} XP par expression trouvée la 1re fois`],
       etat: ex.meilleur != null ? `Ton meilleur score : <b>${ex.meilleur}/${EX.TAILLE}</b> · ${ex.trouvees.length}/${EX.BANQUE.expressions.length} expressions trouvées` : `${EX.BANQUE.expressions.length} expressions vérifiées, avec leur sens et un exemple.`,
       bouton: ex.parties ? "Rejouer" : "Jouer", action: ouvrirExpression });
-    if (ei) cartes.rapides.push({ id: "intrus", couleur: "jaune", ico: "🔎", nom: "Le mot intrus",
+    if (ei) cartes.rapides.push({ id: "intrus", couleur: "jaune", ico: "🔎", nom: "Le mot intrus", court: "Mot intrus",
       phrase: "Quatre mots, trois vont ensemble : touche celui qui n'a rien à faire là.",
       infos: [`⏱ 2 min · ${IN.TAILLE_SERIE} questions`, "🧠 Logique · vocabulaire", "📖 Une explication à chaque réponse"],
       etat: ei.meilleur != null ? `Ton meilleur score : <b>${ei.meilleur}/${IN.TAILLE_SERIE}</b> · ${ei.series} série${ei.series > 1 ? "s" : ""}` : `${IN.BANQUE.questions.length} questions vérifiées, tirées au hasard.`,
       bouton: ei.series ? "Rejouer" : "Jouer maintenant", principal: true, action: ouvrirIntrus });
     const ec = chevauxActif() ? CHX.lire(profilDefi()) : null;
-    if (ec) cartes.rapides.push({ id: "chevaux", couleur: "menthe", ico: "🐴", nom: "Petits chevaux",
+    if (ec) cartes.rapides.push({ id: "chevaux", couleur: "menthe", ico: "🐴", nom: "Petits chevaux", court: "Petits chevaux",
       phrase: "Fais un 1 ou un 6 pour sortir de l'écurie, renvoie les chevaux des autres à la leur et rentre tous les tiens à la maison.",
       infos: ["⏱ 5 à 15 min", "👥 Seul contre des robots · de 2 à 4 entre amis : onglet Amis", "🎲 Hasard · un peu de tactique"],
       etat: ec.solo ? "Une partie rapide est en cours : <b>reprends-la</b>." : ec.parties ? `<b>${pluriel(ec.victoires, "victoire")}</b> sur ${pluriel(ec.parties, "partie")} rapide${ec.parties > 1 ? "s" : ""}` : "Une partie rapide tout de suite, contre des robots.",
@@ -3905,13 +3939,13 @@
     if (avecEntr) {
       const chap = ENTR.chapitres.map(c => { const ids = ENTR.grilles.map((g, k) => [g, k]).filter(([g]) => g.chapitre === c.n); const ok = ids.filter(([, k]) => stE[k] === "reussi").length;
         return `<li class="${ok === ids.length ? "fait" : ok ? "encours" : ""}" title="${c.titre}"><b>${ok === ids.length ? "✓" : c.n}</b>${c.titre}</li>`; }).join("");
-      cartes.progresser.push({ id: "entr", couleur: "bleu", ico: "🎯", nom: "Mode entraînement",
+      cartes.progresser.push({ id: "entr", couleur: "bleu", ico: "🎯", nom: "Mode entraînement", court: "Entraî&shy;nement",
         phrase: `Un parcours de ${ENTR.grilles.length} grilles complètes en ${ENTR.chapitres.length} chapitres, avec une astuce par chapitre.`,
         infos: ["⏱ 3 à 5 min par exercice", "🧠 Associations · stratégie", "⭐ XP à la première réussite"],
         etat: `<b>${reussisE}/${ENTR.grilles.length}</b> exercices réussis${iE >= 0 ? ` · prochain : exercice ${iE + 1}` : " · parcours terminé"}`,
         extra: `<ol class="cj-chapitres" aria-label="Chapitres">${chap}</ol>`,
         bouton: iE < 0 ? "Revoir le parcours" : stE[iE] === "en_cours" ? "Reprendre mon parcours" : reussisE ? "Continuer le parcours" : "Commencer le parcours", principal: true, action: ouvrirEntrainement });
-      cartes.challenger.push({ id: "sans-erreur", couleur: "vert", ico: "💎", nom: "Défi sans erreur",
+      cartes.challenger.push({ id: "sans-erreur", couleur: "vert", ico: "💎", nom: "Défi sans erreur", court: "Sans erreur",
         phrase: "Réussis un exercice d'entraînement du premier coup, sans aucune erreur ni indice.",
         infos: ["⏱ 3 à 5 min", "🧠 Précision", "⭐ Bonus sans faute de +25 XP"],
         etat: `<b>${sansErreur}/${ENTR.grilles.length}</b> exercices réussis sans erreur${sansErreur ? "" : " pour l'instant"}.`,
@@ -3924,7 +3958,7 @@
     if (ei) lignes.push(`<li><span>🔎 Le mot intrus</span><b>${ei.meilleur != null ? `${ei.meilleur}/${IN.TAILLE_SERIE}` : "–"}</b></li>`);
     lignes.push(`<li><span>📅 ${DEMO ? "Grilles de démo" : "Grille du jour"}</span><b>${m ? `${m.erreurs} erreur${m.erreurs > 1 ? "s" : ""}${m.duree_s != null ? ` · ${fmtDuree(m.duree_s * 1000)}` : ""}` : "–"}</b></li>`);
     if (avecEntr) lignes.push(`<li><span>💎 Sans erreur</span><b>${sansErreur}/${ENTR.grilles.length}</b></li>`);
-    cartes.challenger.push({ id: "records", couleur: "violet", ico: "🏅", nom: "Mes records", phrase: "Tes meilleurs résultats, enregistrés sur cet appareil.",
+    cartes.challenger.push({ id: "records", couleur: "violet", ico: "🏅", nom: "Mes records", court: "Records", phrase: "Tes meilleurs résultats, enregistrés sur cet appareil.",
       infos: ["📱 Sur cet appareil", "🔒 Sans compte"], extra: `<ul class="cj-records">${lignes.join("")}</ul>`,
       bouton: "Voir toutes mes stats", action: () => naviguer("stats") });
     const section = (cle, titre, sous) => cartes[cle].length ? `<h2 class="titre-ecran jeux-section">${titre}</h2><p class="sous-ecran">${sous}</p>${cartes[cle].map(carteJeu).join("")}` : "";
@@ -3932,14 +3966,24 @@
     // jour par les signes de vie, voir « Amis »).
     const aPlusieurs = [bacActif() && "petit bac", chevauxActif() && "petits chevaux", defiActif() && "Défi en groupe"].filter(Boolean);
     const versAmis = !ongletAmisActif() ? "" : `<div class="vers-amis"><span>👥 ${aPlusieurs.length ? `À plusieurs : ${aPlusieurs.join(", ")}, dans l'onglet Amis.` : "Tes amis sont dans l'onglet Amis."}${amisActif() ? `<small id="jeux-amis-txt">${esc(resumeAmis())}</small>` : ""}</span><button class="btn" data-ecran="amis">Y aller</button></div>`;
+    // Sommaire (22/12/2026) : la page fait plusieurs écrans de haut ; un toucher mène à la carte du jeu, dans l'ordre de la
+    // page. Le petit bac, seul jeu sans carte ici (il se joue à plusieurs : onglet Amis), y a quand même sa case, qui
+    // ouvre le jeu : on le cherche d'abord dans « Jeux ». Le renvoi vers l'onglet Amis, lui, était tout en bas de la page :
+    // il suit maintenant les défis rapides.
+    const ordre = ["rapides", "progresser", "challenger"].flatMap(k => cartes[k]);
+    const caseBac = bacActif() && ongletAmisActif() ? `<a href="#" id="jeux-sommaire-bac" data-ecran="bac" aria-label="Petit bac, à plusieurs : ouvrir le jeu"><b aria-hidden="true">🔤</b>Petit bac</a>` : "";
+    const sommaire = ordre.length > 3 ? `<nav class="sommaire jeux-sommaire" aria-label="Aller à un jeu">${ordre.map(o => `<a href="#jeu-${o.id}" data-saut="jeu-${o.id}"><b aria-hidden="true">${o.ico}</b>${o.court}</a>`).join("")}${caseBac}</nav>` : "";
     el.innerHTML = `<h2 class="titre-ecran">Jeux</h2>
       <p class="sous-ecran">Choisis selon ton envie et le temps que tu as. ${DEMO ? "" : "Ces jeux ne remplacent pas la grille du jour."}</p>
+      ${sommaire}
       ${grille && !jourFait ? `<div class="rappel-jour"><span>📅 ${DEMO ? `La grille ${indexGrille(grille.id) + 1} t'attend.` : "La grille du jour t'attend."}</span><button class="btn primary" id="jeux-jour">Jouer</button></div>` : ""}
       ${section("rapides", "Défis rapides", "Une partie en quelques minutes.")}
+      ${versAmis}
       ${section("progresser", "Pour progresser", "Des grilles complètes, à ton rythme.")}
-      ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}
-      ${versAmis}`;
+      ${section("challenger", "Pour se challenger", "Viser la perfection et battre tes records.")}`;
+    const cb = $("jeux-sommaire-bac"); if (cb) cb.addEventListener("click", ev => ev.preventDefault());
     brancherNav(el);
+    el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     Object.values(cartes).flat().forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     const bj = $("jeux-jour"); if (bj) bj.addEventListener("click", allerJouer);
     if (amis.profil && amis.liste === null) pouls();
@@ -4420,10 +4464,12 @@
   function rendreAccueil() {
     const p = progression();
     const b = barreXp(p);
-    const lignesXp = `<div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
-      <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:0"></i></div>`;
-    $("carte-xp").innerHTML = lignesXp + `
-      <div class="ligne"><div class="sous">${b.txt}</div><button class="pill-niveau" data-ecran="progression" style="padding:4px 10px 5px;font-size:12px">🏆 Ma progression</button></div>`;
+    // Niveau (22/12/2026) : une bande basse, cliquable en entier (elle mène à la progression, comme l'onglet et le
+    // personnage en haut à droite). Le bouton « Ma progression » qui s'y trouvait faisait une troisième entrée au même endroit.
+    $("carte-xp").classList.add("fine");
+    $("carte-xp").innerHTML = `<button class="xp-zone" type="button" data-ecran="progression" aria-label="Niveau ${p.niveau.n}, ${p.niveau.nom}, ${p.xp} XP. ${b.txt}. Ouvrir ma progression">
+      <span class="ligne"><span class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></span><span><span class="xp-txt">${p.xp} XP</span><span class="xp-fleche" aria-hidden="true">›</span></span></span>
+      <span class="ligne bas"><span class="barre"><i style="width:0"></i></span><span class="sous">${b.txt}</span></span></button>`;
     requestAnimationFrame(() => requestAnimationFrame(() => { const i = $("carte-xp").querySelector(".barre i"); if (i) i.style.width = b.pct + "%"; }));
 
     // Carte du jour
@@ -4434,6 +4480,10 @@
     const reussieDemo = DEMO && grille && reussiesDemo().has(grille.id);
     const suivDemo = reussieDemo ? grilleSuivanteDemo() : null;
     const prochaine = participant ? prochaineDate() : null;
+    // Les règles en quatre lignes servent à la première visite. Dès qu'une grille du jour a été terminée, une ligne suffit
+    // (les règles complètes restent derrière le « ? » en haut) : la place gagnée remonte les jeux sur le premier écran.
+    const connaitLaGrille = !DEMO && PROG.lireJournal(profil()).some(e => !e.mode);
+    const partieOuverte = !!((etatLocal && etatLocal.debut) || (DEMO && etat && grille && etat.grilleId === grille.id && etat.debut && !etat.fin));
     if (!grille) {
       cj.innerHTML = `<span class="etiquette">La grille du jour</span><h2>Pas de grille aujourd'hui</h2>
         ${prochaine ? `<p>La prochaine grille arrive le <strong>${formatDate(prochaine)}</strong>.</p><div class="compte" id="compte-a-rebours"></div>` : `<p>Le test est terminé. Merci d'avoir joué !</p>`}`;
@@ -4457,7 +4507,7 @@
         <div class="meta">${DEMO ? `<span class="tag ${grille.niveau}">${LIB_NIV[grille.niveau] || ""}</span>${grille.nbVersions > 1 && grille.version > 1 ? `<span class="tag">Version ${grille.version}/${grille.nbVersions}</span>` : ""}` : ""}
           <span class="tag ${reussieDemo ? "ok" : ""}">${reussieDemo ? "Réussie ✓" : DEMO && terminee ? "À réussir" : terminee ? "Terminée" : (etatLocal && etatLocal.debut) || (DEMO && etat && etat.grilleId === grille.id && etat.debut && !etat.fin) ? "En cours" : "À jouer"}</span>
           <span class="tag">${dejaComptee && gainJournal ? `+${gainJournal.xp} XP gagnés` : DEMO ? `Jusqu'à ${xpMax} XP` : "XP à gagner"}</span>${htmlSerie(false)}</div>
-        <p>${reussieDemo ? (suivDemo ? `Bravo, grille réussie ! La grille ${indexGrille(suivDemo) + 1} est débloquée.` : "Bravo, tu as réussi la dernière grille !") : DEMO && terminee ? `Pas encore réussie : retente ta chance pour débloquer la grille suivante${grille.nbVersions > 1 ? ", avec d'autres mots" : ""}.` : terminee ? "Tu as déjà joué cette grille." : `${DEMO ? "" : "Une nouvelle grille chaque jour. "}16 mots, 4 groupes à retrouver, 4 erreurs permises. Un mot peut sembler aller dans deux groupes : une seule solution utilise les 16.`}</p>
+        <p>${reussieDemo ? (suivDemo ? `Bravo, grille réussie ! La grille ${indexGrille(suivDemo) + 1} est débloquée.` : "Bravo, tu as réussi la dernière grille !") : DEMO && terminee ? `Pas encore réussie : retente ta chance pour débloquer la grille suivante${grille.nbVersions > 1 ? ", avec d'autres mots" : ""}.` : terminee ? "Tu as déjà joué cette grille." : connaitLaGrille ? (partieOuverte ? "Ta partie t'attend là où tu l'as laissée." : "16 mots, 4 groupes à retrouver, 4 erreurs permises.") : `${DEMO ? "" : "Une nouvelle grille chaque jour. "}16 mots, 4 groupes à retrouver, 4 erreurs permises. Un mot peut sembler aller dans deux groupes : une seule solution utilise les 16.`}</p>
         ${suivDemo ? `<button class="btn primary btn-large" id="btn-suivante" style="margin-bottom:10px">Jouer la grille ${indexGrille(suivDemo) + 1} →</button>` : ""}
         <button class="btn ${suivDemo || (terminee && !DEMO) ? "" : "primary"}" id="btn-jouer">${terminee ? (DEMO ? (reussieDemo ? "Rejouer (sans XP)" : "Réessayer (sans XP)") : "Voir mon résultat") : (etatLocal && etatLocal.debut) || (DEMO && etat && etat.grilleId === grille.id && etat.debut && !etat.fin) ? "Reprendre la partie" : "Jouer maintenant"}</button>
         ${terminee && !DEMO && prochaine ? `<div class="compte" id="compte-accueil" style="margin:12px 0 0"></div>` : ""}`;
@@ -4466,23 +4516,40 @@
       if (terminee && !DEMO && prochaine) compteARebours($("compte-accueil"), prochaine);
     }
 
-    // Jeux en plus de la grille : trois tuiles compactes (le détail est dans l'onglet Jeux).
+    // Tous les jeux (22/12/2026) : une tuile par jeu ouvert, toujours à la même place, que la grille du jour soit faite ou
+    // non. Avant, l'accueil ne montrait que quatre jeux (ni petits chevaux ni petit bac), sous le premier écran, et
+    // l'ordre comme les noms changeaient une fois la grille finie. Les quatre premières tuiles gardent leur place d'avant ;
+    // les deux nouvelles viennent à la suite. La deuxième ligne d'une tuile ne dit que du vrai : record, avancement,
+    // partie en cours, sinon ce qu'est le jeu.
     const tuile = (id, ico, nom, chiffre, action, actif) => {
       const el = $("carte-" + id); el.classList.toggle("hidden", !actif); if (!actif) return 0;
-      el.innerHTML = `<button class="mini-zone" id="btn-${id}" aria-label="${nom} : ${chiffre}"><span class="ico" aria-hidden="true">${ico}</span><h3>${nom}</h3><span class="chiffre">${chiffre}</span></button>`;
+      el.innerHTML = `<button class="mini-zone" id="btn-${id}" aria-label="${nom} : ${chiffre}"><span class="ico" aria-hidden="true">${ico}</span><span class="mini-txt"><h3>${nom}</h3><span class="chiffre">${chiffre}</span></span></button>`;
       $("btn-" + id).addEventListener("click", action); return 1;
     };
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, exA = exprActif() ? EX.lire(profilDefi()) : null;
+    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null;
     const stE = entrainementActif() && ENTR.grilles.length ? statutsEntr() : [];
+    // Entraînement : un exercice laissé en cours se reprend d'un seul geste ; sinon la tuile ouvre le parcours.
+    const iE = stE.length ? prochainEntr(stE) : -1, entrEnCours = iE >= 0 && stE[iE] === "en_cours";
     const nbMini = tuile("defi", "⚡", "Défi express", ed && ed.record ? `Record : ${ed.record.paliers} palier${ed.record.paliers > 1 ? "s" : ""}` : "30 s au chrono", ouvrirDefi, !!ed)
       + tuile("expression", "💬", "Expression mystère", exA && exA.meilleur != null ? `Meilleur : ${exA.meilleur}/${EX.TAILLE}` : `${EX.TAILLE} expressions`, ouvrirExpression, !!exA)
       + tuile("intrus", "🔎", "Le mot intrus", ei && ei.meilleur != null ? `Meilleur : ${ei.meilleur}/${IN.TAILLE_SERIE}` : `${IN.TAILLE_SERIE} questions`, ouvrirIntrus, !!ei)
-      + tuile("entr", "🎯", "Entraînement", `${stE.filter(x => x === "reussi").length}/${ENTR.grilles.length} réussis`, ouvrirEntrainement, stE.length > 0);
-    // Grille du jour faite : le bloc « Continue à jouer » (un jeu mis en avant + tuiles) remplace les tuiles habituelles.
+      + tuile("entr", "🎯", "Entraînement", entrEnCours ? `En cours · Exercice ${iE + 1}/${ENTR.grilles.length}` : `${stE.filter(x => x === "reussi").length}/${ENTR.grilles.length} réussis`,
+          entrEnCours ? () => ouvrirExercice(ENTR.grilles[iE].id) : ouvrirEntrainement, stE.length > 0)
+      + tuile("chevaux", "🐴", "Petits chevaux", ecA && ecA.solo ? "Partie en cours" : ecA && ecA.parties ? `${pluriel(ecA.victoires, "victoire")} sur ${ecA.parties}` : "Seul ou entre amis", () => ouvrirChevaux(false), !!ecA)
+      + tuile("bac", "🔤", "Petit bac", "2 à 6 joueurs", ouvrirBac, !!ebA);
+    // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
+    // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
     const faite = !DEMO && !!grille && terminee;
     cj.classList.toggle("compacte", faite);
-    if (faite) blocContinuer($("accueil-continuer"), "Continue à jouer"); else $("accueil-continuer").classList.add("hidden");
-    $("mini-jeux").classList.toggle("hidden", !nbMini || faite);
+    if (faite) blocContinuer($("accueil-continuer"), "Continue à jouer", "", true); else $("accueil-continuer").classList.add("hidden");
+    $("mini-jeux").classList.toggle("hidden", !nbMini);
+    // Un code reçu d'un ami : l'endroit où le taper est à un geste (le champ de l'onglet Amis, qui reconnaît le jeu tout
+    // seul). La ligne dit aussi qui est en ligne quand la liste d'amis est activée (mise à jour par les signes de vie).
+    const zc = $("accueil-code"), avecCode = ongletAmisActif() && (!!ebA || !!ecA || !!ed);
+    zc.classList.toggle("hidden", !avecCode);
+    zc.innerHTML = avecCode ? `<span>👥 Un ami t'a donné un code ?${amisActif() ? `<small class="amis-resume">${esc(resumeAmis())}</small>` : ""}</span><button class="btn" id="accueil-rejoindre" type="button">Rejoindre</button>` : "";
+    if (avecCode) $("accueil-rejoindre").addEventListener("click", () => { ouvrirAmis(); const c = $("rejoindre-code"); if (c) { c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); } });
 
     // Derniers résultats (seulement s'il y en a) : tirés des données réellement enregistrées sur cet appareil.
     const recents = derniersResultats().slice(0, 3), zr = $("accueil-recents");

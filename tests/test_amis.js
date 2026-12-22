@@ -159,14 +159,14 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("10. Interrupteurs : sans jeu à plusieurs, pas d'onglet Amis");
     const { page: po } = await nouveau();
-    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun"};` }));
+    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun"};` }));
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#nav-bas:not(.hidden)");
     const visibles = await po.$$eval("#nav-bas button", b => b.filter(x => x.offsetParent).map(x => x.dataset.ecran).join());
     ok(visibles === "accueil,jeu,jeux,progression", "jeux à plusieurs et liste d'amis éteints : quatre onglets (" + visibles + ")");
     await po.click('#nav-bas [data-ecran="jeux"]'); await po.waitForSelector("#ecran-jeux:not(.hidden)");
     ok(await po.locator(".vers-amis").count() === 0, "et aucun renvoi vers Amis dans Jeux");
     const { page: pq } = await nouveau();
-    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun"};` }));
+    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun"};` }));
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#nav-bas:not(.hidden)");
     await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#rejoindre-form");
     ok(await pq.locator("#jeu-bac").count() === 0 && await pq.locator("#jeu-defi-groupe").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");

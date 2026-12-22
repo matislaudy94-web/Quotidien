@@ -12,7 +12,7 @@ let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg); if (!cond) echecs++; };
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
-const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
+const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissance"];
 
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
@@ -41,7 +41,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
 
     console.log("1. Nouveau joueur : la grille du jour d'abord, tous les jeux juste dessous");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
-    ok((await tuiles(page)).join() === ORDRE.join(), "six tuiles, une par jeu ouvert, dans l'ordre : " + (await tuiles(page)).join(", "));
+    ok((await tuiles(page)).join() === ORDRE.join(), "sept tuiles, une par jeu ouvert, dans l'ordre : " + (await tuiles(page)).join(", "));
     ok(await page.locator("#btn-jouer.primary").count() === 1 && await page.locator("#mini-jeux .primary").count() === 0, "le seul bouton vert reste celui de la grille du jour");
     ok(/Une nouvelle grille chaque jour/.test(await page.locator("#carte-jour").innerText()) && /une seule solution/.test(await page.locator("#carte-jour").innerText()), "première visite : la carte du jour explique les règles en entier");
     const txt = async (id) => (await page.locator("#carte-" + id).innerText()).replace(/\s+/g, " ");
@@ -50,11 +50,11 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
     const nav = await haut(page, "#nav-bas");
     ok(await haut(page, "#carte-jour") < await haut(page, "#mini-jeux") && await bas(page, "#carte-defi") <= nav, "la première rangée de tuiles est entière sur le premier écran (bas de la tuile : " + await bas(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
     const tailles = await page.$$eval("#mini-jeux .mini-zone, #accueil-rejoindre, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 8 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, « Rejoindre », bande du niveau) : " + tailles.join(", "));
+    ok(tailles.length === 9 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, « Rejoindre », bande du niveau) : " + tailles.join(", "));
     await page.screenshot({ path: path.join(CAPT, "accueil_1_nouveau.png"), fullPage: true });
 
     console.log("2. Chaque tuile ouvre son jeu, le retour ramène à l'accueil");
-    for (const [id, ecran] of [["defi", "defi"], ["expression", "expression"], ["intrus", "intrus"], ["entr", "entrainement"], ["chevaux", "chevaux"], ["bac", "bac"]]) {
+    for (const [id, ecran] of [["defi", "defi"], ["expression", "expression"], ["intrus", "intrus"], ["entr", "entrainement"], ["chevaux", "chevaux"], ["bac", "bac"], ["puissance", "puissance"]]) {
       await page.click("#btn-" + id); await page.waitForSelector(`#ecran-${ecran}:not(.hidden)`);
       const onglet = await page.evaluate(() => { const b = document.querySelector("#nav-bas button.on"); return b ? b.dataset.ecran : ""; });
       ok(onglet === (id === "bac" ? "amis" : "jeux"), `tuile « ${id} » : un geste, écran du jeu ouvert, onglet ${onglet} allumé`);
@@ -79,7 +79,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
     console.log("5. Onglet Jeux : sommaire, petit bac, renvoi vers Amis");
     await page.click('#mini-jeux [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
     const cases = await page.$$eval("#ecran-jeux .jeux-sommaire a", a => a.map(x => x.textContent.replace(/\u00ad/g, "").replace(/\s+/g, " ").trim()));
-    ok(cases.length === 8 && /Petit bac$/.test(cases[7]) && /Défi express$/.test(cases[0]), "« Règles et records » ouvre Jeux ; sommaire : une case par carte, plus le petit bac → " + cases.join(" | "));
+    ok(cases.length === 9 && /Petit bac$/.test(cases[8]) && /Défi express$/.test(cases[0]), "« Règles et records » ouvre Jeux ; sommaire : une case par carte, plus le petit bac → " + cases.join(" | "));
     ok(await page.$$eval("#ecran-jeux .jeux-sommaire a", a => a.every(x => x.getBoundingClientRect().height >= 44 && x.scrollWidth <= x.clientWidth + 1)), "cases du sommaire : au moins 44 px de haut, aucun nom coupé");
     const ordreCartes = await page.$$eval("#ecran-jeux .carte-jeu", c => c.map(x => x.id));
     const ordreSommaire = await page.$$eval("#ecran-jeux .jeux-sommaire a[data-saut]", a => a.map(x => x.dataset.saut));
@@ -148,7 +148,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
     await ps.screenshot({ path: path.join(CAPT, "accueil_4_petit_ecran.png"), fullPage: true });
     await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector("#ecran-jeux:not(.hidden)");
     ok(!(await ps.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await ps.$$eval("#ecran-jeux .jeux-sommaire a", a => a.every(x => x.scrollWidth <= x.clientWidth + 1)), "onglet Jeux : sommaire sans débordement ni nom coupé");
-    await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun");
+    await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
     ok((await tuiles(ps)).join() === "expression,intrus,entr" && await ps.locator("#accueil-code").isHidden(), "jeux à plusieurs et Défi éteints : trois tuiles (" + (await tuiles(ps)).join(", ") + "), pas de ligne « code »");
     await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector("#ecran-jeux:not(.hidden)");
@@ -158,7 +158,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac"];
     console.log("10. Démo");
     const { page: pd } = await nouveau();
     await pd.goto(`${BASE}/?demo=1`); await pd.waitForSelector("#carte-jour"); await pd.waitForTimeout(400);
-    ok((await tuiles(pd)).join() === ORDRE.join() && /16 mots, 4 groupes/.test(await pd.locator("#carte-jour").innerText()), "démo : les six tuiles, la carte de la grille garde ses règles");
+    ok((await tuiles(pd)).join() === ORDRE.join() && /16 mots, 4 groupes/.test(await pd.locator("#carte-jour").innerText()), "démo : les sept tuiles, la carte de la grille garde ses règles");
     const avant = (await db()).evenements.length;
     await pd.click("#btn-entr"); await pd.waitForSelector("#btn-entr-continuer");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#ecran-accueil:not(.hidden)");

@@ -904,8 +904,9 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
                  ("Mot intrus", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "intrus", True),
                  ("Expression mystère", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "expression", True),
                  ("Petit bac", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "bac", False),
-                 ("Petits chevaux", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "chevaux", False)]
-        # Fins de partie : « fin » partout, sauf dans les jeux à plusieurs (une manche de petit bac, une partie de chevaux, le solo).
+                 ("Petits chevaux", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "chevaux", False),
+                 ("Puissance 4", lambda e: e["type"] == "minijeu" and e["d"].get("jeu") == "puissance", False)]
+        # Fins de partie : « fin » partout, sauf dans les jeux à plusieurs (une manche de petit bac, une partie de chevaux ou de puissance 4, le solo).
         FINS = ("fin", "manche_jouee", "partie_finie", "solo_fin")
         lignes_t, resm = [], {}
         for lib, f, a_debut in modes:
@@ -929,7 +930,7 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
         R.append("")
         R.append("**Mini-jeu le jour J et retour à J+1 (comptes bruts, aucun pourcentage).** Unité : un « participant-jour », "
                  "c'est-à-dire un participant un jour où il a eu au moins un événement, quand le lendemain est dans la période. "
-                 "« A joué un mini-jeu » = entraînement, Mot intrus ou Expression mystère commencé ou terminé, ou Défi, petit bac ou petits chevaux terminé, ce jour-là. "
+                 "« A joué un mini-jeu » = entraînement, Mot intrus ou Expression mystère commencé ou terminé, ou Défi, petit bac, petits chevaux ou puissance 4 terminé, ce jour-là. "
                  "« Revenu à J+1 » = au moins un événement le lendemain.")
         R.append("")
         actif, mini = defaultdict(set), defaultdict(set)

@@ -1,8 +1,8 @@
 // Tableau de bord : « Quel jeu fait revenir ? », détail des jeux entre amis, retour la 2e semaine et export.
 // Les données sont inventées ici et servies à la place de la base ; les nombres attendus sont calculés à la main.
-// Lancer : node tests/test_admin_jeux.js   (port 8791, démarre lui-même le serveur de test local)
+// Lancer : node tests/test_admin_jeux.js   (port 8793, démarre lui-même le serveur de test local)
 const { chromium } = require("playwright"), { spawn } = require("child_process"), path = require("path"), fs = require("fs");
-const PORT = 8791, BASE = `http://localhost:${PORT}`;
+const PORT = 8793, BASE = `http://localhost:${PORT}`;
 let echecs = 0, total = 0;
 const ok = (c, m) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m); if (!c) echecs++; };
 let n = 0; const EV = [];

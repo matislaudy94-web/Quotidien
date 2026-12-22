@@ -1,4 +1,4 @@
-// Base simulée de « DERNIÈRE CARTE » entre amis : reproduit sql/2026-12-22_derniere_carte.sql pour tests/serveur_test.js.
+// Base simulée de ULTIMO entre amis : reproduit sql/2026-12-22_derniere_carte.sql pour tests/serveur_test.js.
 // Les règles viennent de cartes.js (le même fichier que le navigateur) ; les vraies fonctions SQL sont vérifiées à part,
 // sur un Postgres en mémoire, par tests/test_cartes_sql.js (qui compare aussi chaque coup du JS et du SQL).
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -72,7 +72,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
       db.cartes_membres.filter(m => m.salon === s.code).forEach(m => { m.auto = false; m.retards = 0; });
       ranger(s, r.etat, [r.evt]); return { ok: true, numero: s.partie }; },
     dc_jouer({ p_code, p_joueur, p_n, p_action }) { const s = salon(p_code), j = amJ(p_joueur); if (!s) return non("inconnu");
-      // Hors de son tour : « Dernière carte ! » dite après coup, ou « Contre ! ». Le siège est retrouvé ici, jamais lu dans la demande.
+      // Hors de son tour : « Ultimo ! » dite après coup, ou « Contre ! ». Le siège est retrouvé ici, jamais lu dans la demande.
       const hors = !!p_action && ["annoncer", "contrer"].includes(p_action.a), siege = hors ? (s.sieges || []).findIndex(x => x.joueur === j) : -1;
       let raison = !s.etat || s.etat.gagnant != null ? "pas_de_partie" : (hors ? siege < 0 : s.sieges[s.etat.tour].joueur !== j) ? "pas_ton_tour" : p_n !== s.etat.n ? "retard" : null;
       if (!raison && !appliquer(s, hors ? { a: p_action.a, j: siege } : p_action, false)) raison = "coup";

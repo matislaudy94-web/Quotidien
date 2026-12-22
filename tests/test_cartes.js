@@ -1,4 +1,4 @@
-// Tests du moteur de « DERNIÈRE CARTE » (cartes.js), sans navigateur : paquet, donne équilibrée, règles de base (famille
+// Tests du moteur de ULTIMO (cartes.js), sans navigateur : paquet, donne équilibrée, règles de base (famille
 // ou valeur, Blocage, Demi-tour, +2, jokers, pioche, annonce), variantes (cumul, pioche, sept), remélange, manche bloquée,
 // manches et partie, vues sans fuite, robot, équité entre les sièges, mémoire locale. Lancer : node tests/test_cartes.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -102,14 +102,14 @@ console.log("4. Piocher");
   ok(r.evt.tirees === 0 && r.etat.tour === 1 && !r.evt.fin && f.evt.bloque && f.evt.fin && f.etat.gagnant === 1 && f.etat.scores.join() === "0,1" && f.etat.points.join() === "3,1", "manche bloquée : elle va à la main qui vaut le moins de points");
 }
 
-console.log("5. « Dernière carte ! »");
+console.log("5. « Ultimo ! »");
 {
   const e = etat([[carte(1, 5), carte(1, 6)], [carte(3, 1), carte(3, 2)]], carte(1, 3));
   const dit = K.jouer(e, carte(1, 5), null, true), oubli = K.jouer(e, carte(1, 5), null, false);
   ok(dit.evt.derniere && !dit.evt.oubli && dit.etat.mains[0].length === 1, "annoncée en posant l'avant-dernière carte : rien à piocher");
   ok(oubli.evt.oubli && !oubli.evt.derniere && oubli.etat.mains[0].length === 1 && oubli.etat.oubli === 0 && oubli.etat.tour === 1 && K.publique(oubli.etat).oubli === 0 && K.vue(oubli.etat, 1).oubli === 0 && dit.etat.oubli === null,
     "oubliée : pas de pénalité d'office, mais tout le monde voit qu'elle n'est pas annoncée");
-  // « Dernière carte ! » dite après coup, ou « Contre ! » : le premier qui parle l'emporte.
+  // « Ultimo ! » dite après coup, ou « Contre ! » : le premier qui parle l'emporte.
   const tard = K.annoncer(oubli.etat, 0), contre = K.contrer(oubli.etat, 1);
   ok(tard.evt.t === "annonce" && tard.evt.j === 0 && tard.etat.oubli === null && tard.etat.mains[0].length === 1 && tard.etat.tour === 1 && tard.etat.n === oubli.etat.n + 1 && K.contrer(tard.etat, 1) === null,
     "dite après coup : plus personne ne peut contrer, le tour ne change pas");

@@ -588,7 +588,7 @@ Object.assign(F, {
 });
 // ---- Puissance 4 entre amis (sql/2026-12-22_puissance4.sql) ----
 const PUISSANCE = require("./puissance_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
-// ---- « Dernière carte » entre amis (sql/2026-12-22_derniere_carte.sql) ----
+// ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
@@ -619,7 +619,7 @@ const serveur = http.createServer((req, res) => {
   // Puissance 4 : le chrono en cours avance de « ms » ; les deux joueurs passent absents.
   if (url.pathname === "/__test/p4_temps") { res.end(PUISSANCE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/p4_absents") { PUISSANCE.absents(url.searchParams.get("code")); res.end("ok"); return; }
-  // Dernière carte : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
+  // Ultimo : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
   if (url.pathname === "/__test/cartes_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(CARTES.etat(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "inconnu")); return; }
   if (url.pathname === "/__test/cartes_temps") { res.end(CARTES.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/cartes_absents") { CARTES.absents(url.searchParams.get("code")); res.end("ok"); return; }

@@ -63,7 +63,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const ta = await pa.locator("#ecran-amis").innerText();
     ok(/Entre amis/.test(ta) && /Rejoindre une partie/.test(ta) && /Créer une partie/.test(ta), "titres : Entre amis, Rejoindre une partie, Créer une partie");
     const creer = await pa.$$eval("#amis-creer .amis-ligne", t => t.map(e => e.innerText.replace(/\s+/g, " ").trim()));
-    ok(creer.length === 5 && /Petit bac/.test(creer[0]) && /Défi express/.test(creer[1]) && /Petits chevaux/.test(creer[2]) && /Puissance 4/.test(creer[3]) && /Dernière carte/.test(creer[4]) && creer.every(x => /Créer$/.test(x)), "« Créer une partie » : une ligne par jeu, un bouton « Créer » (" + creer.join(" | ") + ")");
+    ok(creer.length === 5 && /Petit bac/.test(creer[0]) && /Défi express/.test(creer[1]) && /Petits chevaux/.test(creer[2]) && /Puissance 4/.test(creer[3]) && /Ultimo/.test(creer[4]) && creer.every(x => /Créer$/.test(x)), "« Créer une partie » : une ligne par jeu, un bouton « Créer » (" + creer.join(" | ") + ")");
     const hCreer = await pa.evaluate(() => Math.round(document.getElementById("amis-creer").getBoundingClientRect().height));
     ok(hCreer < 400 && await pa.locator("#amis-bac-regles").count() === 0, "le bloc tient en moins de 400 px (" + hCreer + " px), soit environ un demi-écran (les règles de chaque jeu sont sur son écran, plus ici)");
     ok(await pa.locator("#ecran-amis").count() === 1 && /Retrouve tes amis/.test(ta), "un seul écran Amis, avec la liste d'amis à activer");

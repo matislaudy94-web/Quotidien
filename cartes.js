@@ -1,4 +1,4 @@
-// Mini-jeu « Dernière carte » : moteur (paquet, donne, règles, variantes, robots, mémoire locale). Aucune XP, aucun lien
+// Mini-jeu « Ultimo » : moteur (paquet, donne, règles, variantes, robots, mémoire locale). Aucune XP, aucun lien
 // avec la grille du jour. Les mêmes règles sont écrites en SQL pour les salons en ligne (fonctions _dc_*, voir
 // sql/2026-12-22_derniere_carte.sql) : toute modification doit être faite des deux côtés, puis vérifiée par
 // node tests/test_cartes_sql.js (les deux moteurs rejouent les mêmes parties et doivent donner les mêmes états).
@@ -21,7 +21,7 @@
 // - Blocage : le suivant passe son tour. Demi-tour : le sens change (à 2 joueurs, il vaut un Blocage).
 //   +2 : le suivant pioche 2 cartes et passe. Joker : on choisit la famille. Joker +4 : en plus, le suivant pioche 4
 //   cartes et passe ;
-// - avec une seule carte en main, il faut l'annoncer (« Dernière carte ! »), en posant l'avant-dernière ou juste après.
+// - avec une seule carte en main, il faut l'annoncer (« Ultimo ! »), en posant l'avant-dernière ou juste après.
 //   Tant qu'elle n'est pas annoncée et que personne n'a rejoué, n'importe quel autre joueur peut dire « Contre ! » :
 //   l'étourdi pioche 2 cartes. Le premier des deux qui parle l'emporte ; dès que le joueur suivant joue, l'oubli est effacé ;
 // - le premier qui n'a plus de carte gagne la manche (1 point). La partie se joue en 1, 3, 5 ou 10 manches gagnées.
@@ -187,7 +187,7 @@
   }
 
   // Poser une carte. choix : la famille demandée (joker), ou le joueur avec qui échanger (7, variante « sept »).
-  // annonce : « Dernière carte ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (voir contrer)
+  // annonce : « Ultimo ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (voir contrer)
   // jusqu'au coup suivant. Renvoie {etat, evt}, ou null si le coup n'est pas permis.
   function jouer(etat, carte, choix, annonce) {
     if (etat.gagnant != null) return null;
@@ -249,7 +249,7 @@
     e.piochee = null; e.oubli = null; e.tour = suivant(e, j, 1);
     return clore(etat, e, { t: "passe", j });
   }
-  // « Dernière carte ! » dite après coup par le joueur j, qui l'avait oubliée : plus personne ne peut le contrer.
+  // « Ultimo ! » dite après coup par le joueur j, qui l'avait oubliée : plus personne ne peut le contrer.
   function annoncer(etat, j) {
     if (etat.gagnant != null || etat.oubli == null || etat.oubli !== j) return null;
     const e = copie(etat); e.oubli = null;
@@ -314,7 +314,7 @@
 
   // Rythme de la partie à l'écran, en millisecondes. Le serveur laisse la même durée aux téléphones avant de faire jouer
   // un robot ou de lancer le chrono du joueur suivant (fonction SQL _dc_duree : mêmes nombres, égalité vérifiée par test).
-  // oubli : le temps laissé, après une avant-dernière carte posée sans annonce, pour dire « Dernière carte ! » ou « Contre ! »
+  // oubli : le temps laissé, après une avant-dernière carte posée sans annonce, pour dire « Ultimo ! » ou « Contre ! »
   // avant qu'un robot ne s'en mêle.
   const RYTHME = { donne: 1500, pose: 600, effet: 650, oubli: 2600, annonce: 700, contre: 1100, pioche: 380, carte: 130, passe: 350, fin: 900, souffle: 850, pause: 8000 };
   const dureeEvt = (v) => v.t === "donne" ? RYTHME.donne : v.t === "passe" ? RYTHME.passe : v.t === "annonce" ? RYTHME.annonce : v.t === "contre" ? RYTHME.contre

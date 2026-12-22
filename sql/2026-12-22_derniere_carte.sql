@@ -1,4 +1,4 @@
--- Quotidien — mini-jeu de cartes « Dernière carte » en salon (22/12/2026).
+-- Quotidien — mini-jeu de cartes « Ultimo » en salon (22/12/2026 ; nommé « Dernière carte » à sa sortie, d'où ce fichier et le préfixe dc_).
 --
 -- Un salon (code de 6 caractères), 1 à 6 joueurs, des robots pour compléter la table. L'hôte choisit les règles et
 -- lance la partie ; elle se joue en manches (1, 3, 5 ou 10 manches gagnées). Le serveur mélange, distribue et applique
@@ -263,7 +263,7 @@ begin
 end $$;
 
 -- Poser une carte. p_choix : la famille demandée (joker) ou le joueur avec qui échanger (7, variante « sept »).
--- p_annonce : « Dernière carte ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (_dc_contrer)
+-- p_annonce : « Ultimo ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (_dc_contrer)
 -- jusqu'au coup suivant. Renvoie {etat, evt}, ou null si le coup n'est pas permis.
 create or replace function public._dc_jouer(p_etat jsonb, p_carte int, p_choix int, p_annonce boolean) returns jsonb
 language plpgsql immutable set search_path to '' as $$
@@ -349,7 +349,7 @@ begin
   if jsonb_typeof(p_etat -> 'gagnant') <> 'null' or jsonb_typeof(p_etat -> 'piochee') = 'null' then return null; end if;
   return public._dc_clore(p_etat, p_etat || jsonb_build_object('piochee', null, 'oubli', null, 'tour', public._dc_suivant(p_etat, j, 1)), jsonb_build_object('t', 'passe', 'j', j));
 end $$;
--- « Dernière carte ! » dite après coup par le joueur p_j, qui l'avait oubliée : plus personne ne peut le contrer.
+-- « Ultimo ! » dite après coup par le joueur p_j, qui l'avait oubliée : plus personne ne peut le contrer.
 create or replace function public._dc_annoncer(p_etat jsonb, p_j int) returns jsonb
 language plpgsql immutable set search_path to '' as $$
 begin
@@ -776,7 +776,7 @@ begin
   end if;
   return coalesce(r, jsonb_build_object('ouvert', false, 'max', 0, 'nb', 0, 'membre', false));
 end $$;
--- Bilan d'un salon, pour la carte et le total de la conversation. Dernière carte : parties finies, gagnées par chacun.
+-- Bilan d'un salon, pour la carte et le total de la conversation. Ultimo : parties finies, gagnées par chacun.
 create or replace function public._conv_bilan(p_jeu text, p_code text) returns jsonb
 language plpgsql stable set search_path to '' as $$
 declare v_n int; v_scores jsonb;

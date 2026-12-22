@@ -1,4 +1,4 @@
-// Les règles de « DERNIÈRE CARTE » existent deux fois : cartes.js (navigateur, parties contre les robots) et les fonctions
+// Les règles de ULTIMO existent deux fois : cartes.js (navigateur, parties contre les robots) et les fonctions
 // SQL _dc_* (serveur, salons). Ce test rejoue les mêmes parties dans les deux moteurs, avec les mêmes paquets et les mêmes
 // choix, et exige les mêmes états, les mêmes événements, les mêmes cartes posables, le même choix du robot et la même
 // vue de chaque siège, à chaque coup. Il vérifie ensuite les salons : mains cachées, tours, manches, robots, discussion,
@@ -185,7 +185,7 @@ const net = (v) => JSON.parse(JSON.stringify(v));
   e0 = await etatBrut(); await poser({ tour: 0, defausse: [29], famille: 1 }); e0 = await etatBrut();
   const j2 = await f("dc_jouer", S, J.A, e0.n, { a: "jouer", carte: 30, annonce: false });
   ok(j2.ok && j2.salon.partie.journal[0].oubli === true && j2.salon.partie.etat.main.length === 1 && j2.salon.partie.etat.oubli === 0 && j2.salon.partie.etat.tour === 1 && (await f("dc_etat", S, J.B, e0.n)).partie.etat.oubli === 0,
-    "avant-dernière carte posée sans « Dernière carte ! » : pas de pénalité d'office, tout le monde voit l'oubli");
+    "avant-dernière carte posée sans « Ultimo ! » : pas de pénalité d'office, tout le monde voit l'oubli");
   e0 = await etatBrut();
   ok((await f("dc_jouer", S, J.A, e0.n, { a: "contrer" })).raison === "coup" && (await f("dc_jouer", S, J.B, e0.n, { a: "annoncer" })).raison === "coup" && (await f("dc_jouer", S, J.C, e0.n, { a: "contrer" })).raison === "pas_ton_tour"
     && (await f("dc_jouer", S, J.B, e0.n - 1, { a: "contrer" })).raison === "retard" && (await etatBrut()).n === e0.n,
@@ -193,7 +193,7 @@ const net = (v) => JSON.parse(JSON.stringify(v));
   // Elle le dit après coup, hors de son tour (c'est au robot du siège 1) : plus personne ne peut la contrer.
   const t1 = await f("dc_jouer", S, J.A, e0.n, { a: "annoncer", j: 3 });
   ok(t1.ok && t1.salon.partie.journal[0].t === "annonce" && t1.salon.partie.journal[0].j === 0 && t1.salon.partie.etat.oubli === null && t1.salon.partie.etat.main.length === 1 && t1.salon.partie.etat.tour === 1
-    && (await f("dc_jouer", S, J.B, e0.n + 1, { a: "contrer" })).raison === "coup", "« Dernière carte ! » dite après coup, hors de son tour : elle est à l'abri, le tour ne change pas");
+    && (await f("dc_jouer", S, J.B, e0.n + 1, { a: "contrer" })).raison === "coup", "« Ultimo ! » dite après coup, hors de son tour : elle est à l'abri, le tour ne change pas");
   // Même oubli, mais Bob (siège 2) dit « Contre ! » le premier. Le siège vient du serveur : celui de la demande (0, Alice) est ignoré.
   await poser({ oubli: 0 }); e0 = await etatBrut();
   const c1 = await f("dc_jouer", S, J.B, e0.n, { a: "contrer", j: 0 }), ev1 = c1.salon.partie.journal[0];
@@ -203,7 +203,7 @@ const net = (v) => JSON.parse(JSON.stringify(v));
   e0 = await etatBrut(); const m2 = e0.mains.slice(); const rendues = m2[0].filter(c => c !== 100); m2[0] = [100, 5];
   await poser({ mains: m2, pioche: e0.pioche.filter(c => c !== 5).concat(rendues), tour: 0, defausse: [4], famille: 0 }); e0 = await etatBrut();
   const j3 = await f("dc_jouer", S, J.A, e0.n, { a: "jouer", carte: 5, annonce: true });
-  ok(j3.ok && j3.salon.partie.journal[0].derniere === true && j3.salon.partie.etat.main.length === 1, "avec l'annonce : pas de pénalité, tout le monde voit « Dernière carte ! »");
+  ok(j3.ok && j3.salon.partie.journal[0].derniere === true && j3.salon.partie.etat.main.length === 1, "avec l'annonce : pas de pénalité, tout le monde voit « Ultimo ! »");
   // Variante « cumul » : Bob reçoit un +2, renchérit avec le sien ; le suivant encaisse 4 cartes.
   e0 = await etatBrut(); const m3 = e0.mains.slice(); m3[2] = [23, 28]; m3[3] = [51, 52, 53, 54, 55, 56, 57];   // le robot d'après n'a que des chiffres
   await poser({ mains: m3, pioche: e0.pioche.filter(c => c !== 23 && c !== 28), tour: 2, defausse: [48], famille: 1, cumul: 2 }); e0 = await etatBrut();

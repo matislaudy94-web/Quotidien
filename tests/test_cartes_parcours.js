@@ -1,4 +1,4 @@
-// Tests de bout en bout de « DERNIÈRE CARTE » (Playwright, émulation iPhone) : carte du jeu dans les onglets, règles et
+// Tests de bout en bout de ULTIMO (Playwright, émulation iPhone) : carte du jeu dans les onglets, règles et
 // variantes au choix, partie rapide contre des robots (cartes posables, joker, pioche, annonce, oubli, cumul, 7 qui
 // échange, manches, podium, reprise), table entre amis à 3 téléphones + 1 robot (mains cachées, discussion, réactions,
 // chrono, pilote automatique, quitter et revenir, manche suivante, podium), demande d'ami, invitation, signalement,
@@ -65,13 +65,13 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     console.log("1. Accueil et page du jeu");
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
-    ok(/Dernière carte/.test(await pa.locator("#carte-cartes").innerText()) && /Seul ou jusqu'à 6/.test(await pa.locator("#carte-cartes").innerText()), "accueil : tuile « Dernière carte »");
+    ok(/Ultimo/.test(await pa.locator("#carte-cartes").innerText()) && /Seul ou jusqu'à 6/.test(await pa.locator("#carte-cartes").innerText()), "accueil : tuile « Ultimo »");
     ok((await pa.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran))).join() === "accueil,amis,progression" && !/uno/i.test(await pa.locator("body").innerText()), "trois onglets, le jeu se lance depuis l'accueil ; le nom d'un jeu du commerce n'apparaît nulle part");
     await pa.click("#btn-cartes"); await pa.waitForSelector("#dc-solo");
     let acc = await texte(pa);
     ok(await onglet(pa) === "accueil" && await pa.locator("#btn-quitter").isVisible() && !/Retour aux jeux|Retour à « Entre amis »/.test(acc), "ouvert par sa tuile, le jeu reste dans l'onglet Accueil ; un seul retour, la flèche du haut");
     ok(/1 à 5 robots/.test(acc) && /jusqu'à 6 joueurs/.test(acc), "la page du jeu présente la partie rapide et la table entre amis");
-    ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Dernière carte ! »/.test(acc) && /« Contre ! »/.test(acc) && /piocher 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
+    ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Ultimo ! »/.test(acc) && /« Contre ! »/.test(acc) && /piocher 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
     await pa.click("#ecran-cartes details summary");
     acc = await texte(pa);
     ok(/Blocage : le joueur suivant passe son tour/.test(acc) && /Demi-tour : le sens du jeu change/.test(acc) && /\+2 : le joueur suivant pioche 2 cartes/.test(acc) && /Joker \+4 : tu choisis la famille, et le suivant pioche 4 cartes/.test(acc) && (await pa.locator(".dc-legende .dc-carte svg").count()) === 5, "cartes spéciales expliquées, chacune avec son dessin");
@@ -95,7 +95,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await pa.waitForTimeout(600); await capture(pa, "cartes_2_table_6_joueurs.png");
     // Quitter : la partie est gardée, et se reprend depuis « Parties en cours ».
     await pa.click("#dc-quitter"); await pa.click("#quitter-oui"); await pa.waitForSelector("#parties-en-cours");
-    ok(/Dernière carte/.test(await pa.locator("#parties-en-cours").innerText()) && /contre 5 robots/.test(await pa.locator("#parties-en-cours").innerText()), "quitter : la partie attend dans « Parties en cours »");
+    ok(/Ultimo/.test(await pa.locator("#parties-en-cours").innerText()) && /contre 5 robots/.test(await pa.locator("#parties-en-cours").innerText()), "quitter : la partie attend dans « Parties en cours »");
     await pa.click('#parties-en-cours [data-partie="cartes"] [data-reprendre]'); await pa.waitForSelector("#dc-table .dc-siege");
     ok((await pa.locator(".dc-siege").count()) === 6 && (await main(pa)).length >= 1, "elle se reprend où elle en était");
 
@@ -117,13 +117,13 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await poser(pa, 100); await pa.click('#dc-choix [data-famille="2"]');
     await attendre(pa, /Joker : tu demandes Trèfle/); await monTour(pa);
     ok((await pa.locator("#dc-defausse .dc-demande svg").count()) === 1 && /Famille demandée : Trèfle/.test(await pa.getAttribute("#dc-defausse", "aria-label")) && /Trèfle/.test(await pa.locator("#dc-msg").innerText()) && (await jouables(pa)).join() === String(c(T, 9)), "je demande Trèfle : une médaille Trèfle sur le joker, la phrase le dit, seul mon Trèfle se pose");
-    ok(/Annoncer « Dernière carte ! »/.test(await pa.locator("#dc-annonce").innerText()) && await pa.getAttribute("#dc-annonce", "aria-pressed") === "false", "deux cartes en main : le bouton d'annonce apparaît");
+    ok(/Annoncer « Ultimo ! »/.test(await pa.locator("#dc-annonce").innerText()) && await pa.getAttribute("#dc-annonce", "aria-pressed") === "false", "deux cartes en main : le bouton d'annonce apparaît");
     // Posée sans annoncer : pas de pénalité d'office. Je peux encore le dire, tant que personne ne m'a contrée.
     await poser(pa, c(T, 9)); await pa.waitForSelector("#dc-tard");
-    ok(/Dire « Dernière carte ! »/.test(await pa.locator("#dc-tard").innerText()) && /Tu n'as pas annoncé ta dernière carte : dis-le vite/.test(await pa.locator("#dc-msg").innerText()) && (await main(pa)).length === 1 && (await memoire(pa, A)).solo.etat.oubli === 0,
+    ok(/Dire « Ultimo ! »/.test(await pa.locator("#dc-tard").innerText()) && /Tu n'as pas annoncé ta dernière carte : dis « Ultimo ! »/.test(await pa.locator("#dc-msg").innerText()) && (await main(pa)).length === 1 && (await memoire(pa, A)).solo.etat.oubli === 0,
       "posée sans annoncer : aucune carte de pénalité, un bouton rouge me laisse le dire avant d'être contrée");
     await pa.click("#dc-tard"); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
-    ok(/Dernière carte !/.test(await pa.locator("#dc-effet").innerText()) && (await pa.locator("#dc-tard").count()) === 0 && (await memoire(pa, A)).solo.etat.oubli === null, "dite après coup, à temps : je suis à l'abri");
+    ok(/Ultimo !/.test(await pa.locator("#dc-effet").innerText()) && (await pa.locator("#dc-tard").count()) === 0 && (await memoire(pa, A)).solo.etat.oubli === null, "dite après coup, à temps : je suis à l'abri");
     await monTour(pa);
     ok((await main(pa)).length === 1, "aucune pénalité : il me reste une carte");
     ok(/Aucune de tes cartes ne se pose : pioche/.test(await pa.locator("#dc-msg").innerText()) && await pa.locator("#dc-pioche.a-toi").count() === 1 && /Piocher une carte/.test(await pa.locator("#dc-btn-piocher").innerText()), "rien à poser : la pioche m'appelle");
@@ -162,9 +162,9 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     console.log("5. Partie rapide : annonce, manche gagnée, manche suivante");
     await reprendre(pa, etat([[c(V, 5), c(V, 6)], [c(L, 1), c(L, 2), c(L, 3)]], c(V, 3)));
     await monTour(pa); await pa.click("#dc-annonce");
-    ok(await pa.getAttribute("#dc-annonce", "aria-pressed") === "true" && /annoncée ✓/.test(await pa.locator("#dc-annonce").innerText()), "j'annonce « Dernière carte ! » avant de poser");
+    ok(await pa.getAttribute("#dc-annonce", "aria-pressed") === "true" && /annoncé ✓/.test(await pa.locator("#dc-annonce").innerText()), "j'annonce « Ultimo ! » avant de poser");
     await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
-    ok(/Dernière carte !/.test(await pa.locator("#dc-effet").innerText()), "l'annonce s'affiche sur le tapis");
+    ok(/Ultimo !/.test(await pa.locator("#dc-effet").innerText()), "l'annonce s'affiche sur le tapis");
     await monTour(pa);
     ok((await main(pa)).length === 1 && (await pa.locator("#dc-annonce").count()) === 0, "aucune pénalité : il me reste une carte");
     await poser(pa, c(V, 6)); await pa.waitForSelector("#dc-suite");
@@ -222,7 +222,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     console.log("8. Table entre amis : créer, rejoindre par lien et par code");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-cartes-table-btn");
-    ok(/Dernière carte\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /de « Dernière carte »/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Dernière carte » dans « Créer une partie », et le champ de code cite le jeu");
+    ok(/Ultimo\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /d'Ultimo/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Ultimo » dans « Créer une partie », et le champ de code cite le jeu");
     await pa.click("#jeu-cartes-table-btn"); await pa.fill("#dc-champ-nom", "Les cousins"); await pa.fill("#dc-champ-pseudo", "Alice"); await pa.click("#dc-form-salon button[type=submit]");
     await pa.waitForSelector("#dc-lancer");
     const code = (await pa.locator("#dc-code").innerText()).trim();
@@ -282,7 +282,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
       await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-tard", { timeout: 8000 }); await pb.waitForSelector("#dc-contre", { timeout: 8000 }); await pc.waitForSelector("#dc-contre", { timeout: 8000 });
     };
     await oubliA();
-    ok(/Dire « Dernière carte ! »/.test(await pa.locator("#dc-tard").innerText()) && /Contre ! Alice n'a pas annoncé/.test(await pc.locator("#dc-contre").innerText()) && /Contre ! Alice/.test(await pb.locator("#dc-contre").innerText())
+    ok(/Dire « Ultimo ! »/.test(await pa.locator("#dc-tard").innerText()) && /Contre ! Alice n'a pas annoncé/.test(await pc.locator("#dc-contre").innerText()) && /Contre ! Alice/.test(await pb.locator("#dc-contre").innerText())
       && /Pas annoncée !/.test(await pb.locator("#dc-siege-0 .dc-flag").innerText()) && (await pa.locator("#dc-contre").count()) === 0 && (await db()).cartes_salons.find(x => x.code === code).etat.oubli === 0,
       "Alice pose son avant-dernière carte sans annoncer : elle peut encore le dire, Bob (dont c'est le tour) et Carl peuvent la contrer");
     await pc.click("#dc-contre", { force: true });   // le bouton pulse : pas d'attente de stabilité
@@ -293,7 +293,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await oubliA(); await pa.click("#dc-tard");
     await attendre(pb, /Alice annonce sa dernière carte, juste à temps/, "ecran-cartes", 8000); await pc.waitForFunction(() => !document.querySelector("#dc-contre"), null, { timeout: 8000 });
     sc = (await db()).cartes_salons.find(x => x.code === code).etat;
-    ok(sc.mains[0].length === 1 && sc.oubli === null && sc.tour === 1 && (await pb.locator("#dc-contre").count()) === 0 && /Dernière carte !/.test(await pb.locator("#dc-siege-0 .dc-flag").innerText()),
+    ok(sc.mains[0].length === 1 && sc.oubli === null && sc.tour === 1 && (await pb.locator("#dc-contre").count()) === 0 && /Ultimo !/.test(await pb.locator("#dc-siege-0 .dc-flag").innerText()),
       "Alice le dit la première : plus personne ne peut la contrer");
 
     console.log("10. Table entre amis : discussion et réactions");
@@ -365,7 +365,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     const { page: pv } = await nouveau();
     await pv.goto(`${BASE}/?cartes=${code}`); await pv.waitForSelector("#dc-form-rejoindre");
     const vis = await pv.locator("body").innerText();
-    ok(/Les cousins/.test(vis) && /Ici, tu joues seulement à « Dernière carte »/.test(vis) && await pv.locator("#nav-bas").isHidden() && /Dernière carte et amis/.test(await pv.locator("footer").innerText()), "visiteur venu par un lien, sans participer au test : il ne voit que ce jeu");
+    ok(/Les cousins/.test(vis) && /Ici, tu joues seulement à Ultimo/.test(vis) && await pv.locator("#nav-bas").isHidden() && /Ultimo et amis/.test(await pv.locator("footer").innerText()), "visiteur venu par un lien, sans participer au test : il ne voit que ce jeu");
     await pv.fill("#dc-champ-pseudo", "Dana"); await pv.click("#dc-form-rejoindre button[type=submit]"); await attendre(pv, /Alice choisit les règles/);
     ok((await db()).cartes_membres.some(m => m.salon === code && m.pseudo === "Dana"), "il rejoint la table avec un pseudo");
     const ev = (await db()).evenements, mini = ev.filter(e => e.type === "minijeu" && (e.donnees || {}).jeu === "cartes"), actions = new Set(mini.map(e => e.donnees.action));

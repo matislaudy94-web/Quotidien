@@ -60,6 +60,10 @@ alter table public.amis_invitations add constraint amis_invitations_jeu_check ch
 alter table public.conv_messages drop constraint if exists conv_messages_jeu_check;
 alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance'));
 
+-- Parties de petits chevaux abandonnées, déduites du bilan par _conv_bilan ci-dessous : colonne déjà créée en base par la
+-- migration amis_petits_chevaux_10_parties_abandonnees ; répétée ici pour que ce fichier se joue avec ou sans elle.
+alter table public.chevaux_salons add column if not exists annulees int not null default 0;
+
 -- ---------- Règles ----------
 -- Où en est une partie après son dernier coup : 0 ou 1 (ce camp gagne ; camp 0 = coups pairs, en comptant depuis 0),
 -- 2 (nulle), null (elle continue), -1 (dernier coup impossible). Les coups d'avant ont déjà été vérifiés un par un.
@@ -268,7 +272,7 @@ language plpgsql stable set search_path to '' as $$
 declare v_n int; v_scores jsonb;
 begin
   if p_jeu = 'chevaux' then
-    select s.partie - case when s.etat is not null and s.finie_le is null then 1 else 0 end into v_n from public.chevaux_salons s where s.code = p_code;
+    select s.partie - s.annulees - case when s.etat is not null and s.finie_le is null then 1 else 0 end into v_n from public.chevaux_salons s where s.code = p_code;
     select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.chevaux_membres where salon = p_code and parties > 0;
   elsif p_jeu = 'bac' then
     select count(m.id)::int into v_n from public.bac_salons s left join public.bac_manches m on m.salon = s.code and m.close_le is not null where s.code = p_code group by s.code;

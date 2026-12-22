@@ -100,7 +100,7 @@ const tirages = Array.from({ length: 6000 }, ((rnd) => () => C.tirerDe(rnd))(ale
 ok([1, 2, 3, 4, 5, 6].every(v => { const k = tirages.filter(x => x === v).length; return k > 850 && k < 1150; }), "le dé est équilibré (6 000 lancers)");
 
 const R = C.RYTHME, dep = C.lancer(etat([[4, -1], [-1, -1]]), 5), av = C.jouer(dep.etat, 0);
-ok(C.duree([dep.evt, av.evt]) === R.de + R.resultat + 5 * R.pas && R.pas >= 300 && C.duree([]) === 0, `rythme : un 5 joué se regarde en ${C.duree([dep.evt, av.evt]) / 1000} s (dé, résultat, puis un arrêt sur chacune des 5 cases)`);
+ok(C.duree([dep.evt, av.evt]) === R.de + R.resultat + 5 * R.pas && R.pas >= 250 && C.duree([]) === 0, `rythme : un 5 joué se regarde en ${C.duree([dep.evt, av.evt]) / 1000} s (dé, résultat, puis un arrêt sur chacune des 5 cases)`);
 
 console.log("8. Noms de robots");
 const rndN = alea(42), noms = []; for (let i = 0; i < 3000; i++) noms.push(C.nomRobot(rndN, noms.slice(-3)));

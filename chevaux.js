@@ -113,7 +113,7 @@
   }
   // Rythme de la partie à l'écran, en millisecondes. Le serveur laisse la même durée aux téléphones avant de faire jouer
   // un robot ou de lancer le chrono du joueur suivant (fonction SQL _ch_duree : mêmes nombres, égalité vérifiée par test).
-  const RYTHME = { de: 600, resultat: 450, passe: 1000, trois_six: 1200, pas: 320, sortie: 600, prise: 1100, maison: 900, souffle: 700 };
+  const RYTHME = { de: 500, resultat: 370, passe: 800, trois_six: 1000, pas: 265, sortie: 500, prise: 950, maison: 750, souffle: 550 };
   const dureeEvt = (v) => v.t === "de" ? RYTHME.de + (v.suite === "choix" ? RYTHME.resultat : RYTHME[v.suite])
     : (v.depuis === -1 ? RYTHME.sortie : RYTHME.pas * (v.vers - v.depuis)) + (v.prises.length ? RYTHME.prise : v.vers === MAISON && !v.gagne ? RYTHME.maison : 0);
   const duree = (evts) => evts.reduce((t, v) => t + dureeEvt(v), 0);

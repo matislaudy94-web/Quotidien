@@ -3059,7 +3059,11 @@
   async function appelJoueur(nom, params) {
     const bts = $("joueur-corps").querySelectorAll("button"), dire = (t) => { const e = $("joueur-err"); if (e) { e.textContent = t; e.classList.remove("hidden"); } bts.forEach(b => { b.disabled = false; }); };
     bts.forEach(b => { b.disabled = true; });
-    try { const r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params)); if (r && r.ok) return r;
+    try { let r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params)); const c = params.p_cible;
+      // Le joueur est sorti du salon pendant que la fenêtre était ouverte : on le retrouve par son dernier message.
+      if (r && r.raison === "inconnu" && c && c.pseudo) { const m = (tchatCh && tchatCh.code === c.salon ? tchatCh.messages : []).filter(x => !x.moi && x.pseudo === c.pseudo).pop();
+        if (m) r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params, { p_cible: { salon: c.salon, message: m.id } })); }
+      if (r && r.ok) return r;
       dire({ inconnu: "Ce joueur n'est plus là.", trop: "Tu as atteint la limite : réessaie demain." }[r && r.raison] || "Action impossible."); }
     catch (e) { dire("Connexion impossible. Vérifie ta connexion puis réessaie."); }
     return null;

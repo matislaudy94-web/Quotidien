@@ -551,9 +551,9 @@ end $$;
 create or replace function public._ch_duree(p_evts jsonb) returns int
 language sql immutable set search_path to '' as $$
   select coalesce(sum(case when v ->> 't' = 'de'
-      then 600 + case v ->> 'suite' when 'passe' then 1000 when 'trois_six' then 1200 else 450 end
-      else case when (v ->> 'depuis')::int = -1 then 600 else 320 * ((v ->> 'vers')::int - (v ->> 'depuis')::int) end
-         + case when jsonb_array_length(v -> 'prises') > 0 then 1100 when (v ->> 'vers')::int = 56 and not (v ->> 'gagne')::boolean then 900 else 0 end
+      then 500 + case v ->> 'suite' when 'passe' then 800 when 'trois_six' then 1000 else 370 end
+      else case when (v ->> 'depuis')::int = -1 then 500 else 265 * ((v ->> 'vers')::int - (v ->> 'depuis')::int) end
+         + case when jsonb_array_length(v -> 'prises') > 0 then 950 when (v ->> 'vers')::int = 56 and not (v ->> 'gagne')::boolean then 750 else 0 end
       end), 0)::int
   from jsonb_array_elements(p_evts) as t(v)
 $$;
@@ -587,7 +587,7 @@ begin
   from (select t.v, t.o from jsonb_array_elements(s.journal || v_evts) with ordinality as t(v, o) order by t.o desc limit 24) x;
   -- Le chrono du joueur suivant part quand les téléphones ont fini de montrer ce coup ; un robot attend un peu plus.
   v_duree := public._ch_duree(v_evts);
-  update public.chevaux_salons set etat = e, journal = v_journal, tour_le = now() + make_interval(secs => v_duree / 1000.0), agir_le = now() + make_interval(secs => (v_duree + 700) / 1000.0),
+  update public.chevaux_salons set etat = e, journal = v_journal, tour_le = now() + make_interval(secs => v_duree / 1000.0), agir_le = now() + make_interval(secs => (v_duree + 550) / 1000.0),
     finie_le = case when jsonb_typeof(e -> 'gagnant') <> 'null' then now() end
   where code = p_code;
   if jsonb_typeof(e -> 'gagnant') <> 'null' then

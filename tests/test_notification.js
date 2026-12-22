@@ -224,7 +224,7 @@ const bonusDuJour = (iso) => {
     ok(/écran d'accueil/.test(await pi.locator("#dlg-notif").innerText()) && manif && manif.display === "standalone" && !("start_url" in manif) && await pi.evaluate(() => !window.__demandes),
       "iPhone dans Safari : la marche à suivre s'affiche, le manifeste est ajouté (application, sans adresse imposée : le lien personnel est gardé), aucune question posée");
     await pi.click("#dlg-notif [data-close]");
-    ok(await pi.locator("#btn-notif").isEnabled(), "marche à suivre fermée : le bouton reste disponible");
+    ok(await pi.locator("#btn-notif").isEnabled() && await pi.evaluate(() => location.search) === "?p=" + D, "marche à suivre fermée : le bouton reste disponible, l'adresse reste le lien personnel");
 
     console.log("8. Interrupteur : « aucun » et « essai »");
     await fetch(`${BASE}/__test/interrupteurs?notification=essai`);
@@ -235,8 +235,17 @@ const bonusDuJour = (iso) => {
     ok(await pe.locator("#btn-notif").count() === 0 && await pe.locator("#btn-demande").isVisible() && await pe.locator("#reglage-notif").isHidden() && (await pe.locator("#son-titre").innerText()) === "Son",
       "« essai », appareil ordinaire : aucun bouton de notification, l'écran est celui d'avant");
     await pe.click("#dlg-son [data-close]");
+    // Un invité arrivé par un lien d'ami ou de salon est « à l'essai » pour les jeux, pas pour la notification.
+    await pe.evaluate(() => localStorage.setItem("quotidien_essai", "1"));
+    await pe.goto(`${BASE}/?p=${E}`); await pe.waitForSelector("#btn-jouer"); await pe.click("#btn-jouer"); await pe.waitForSelector("#fin:not(.hidden)");
+    ok(await pe.locator("#btn-notif").count() === 0 && await pe.locator("#btn-demande").isVisible(), "« essai », invité arrivé par un lien d'ami : toujours pas de bouton de notification");
     await pe.goto(`${BASE}/?p=${E}&essai=1`); await pe.waitForSelector("#btn-jouer"); await pe.click("#btn-jouer"); await pe.waitForSelector("#fin:not(.hidden)");
     ok(await pe.locator("#btn-notif").isVisible(), "« essai », appareil passé par ?essai=1 : le bouton de notification apparaît");
+    await pi.goto(`${BASE}/?p=${D}&essai=1`); await pi.waitForSelector("#btn-jouer"); await pi.click("#btn-jouer"); await pi.waitForSelector("#fin:not(.hidden)");
+    await pi.click("#btn-notif"); await pi.waitForSelector("#dlg-notif[open]");
+    ok(await pi.evaluate(() => location.search) === "?p=" + D + "&essai=1", "« essai », iPhone : l'adresse gardée par l'écran d'accueil porte l'essai (le jeu installé a sa propre mémoire)");
+    await pi.goto(`${BASE}/?p=${D}&essai=non`); await pi.waitForSelector("#btn-jouer"); await pi.click("#btn-jouer"); await pi.waitForSelector("#fin:not(.hidden)");
+    ok(await pi.locator("#btn-notif").count() === 0, "?essai=non referme l'essai de la notification sur cet appareil");
     await fetch(`${BASE}/__test/interrupteurs`);
     await pe.goto(`${BASE}/?p=${E}`); await pe.waitForSelector("#btn-jouer"); await pe.click("#btn-jouer"); await pe.waitForSelector("#fin:not(.hidden)");
     ok(await pe.locator("#btn-notif").count() === 0 && await pe.locator("#btn-demande").isVisible() && await pe.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !r)), "interrupteur fermé (valeur par défaut) : pas de bouton, sw.js jamais installé");

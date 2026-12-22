@@ -1341,8 +1341,11 @@
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
   // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4 ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
-  if (params.get("essai") === "non") store.del("quotidien_essai");
+  if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
   else if (params.get("essai") != null || chevauxParam || puissanceParam || amiParam) store.set("quotidien_essai", 1);
+  // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
+  // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
+  if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
   const interrupteur = (v) => (v || "tous") === "tous" || (v === "demo" && DEMO) || (v === "essai" && !!store.get("quotidien_essai"));
   const visiteId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   // Identifiant d'appareil : aléatoire, propre à ce navigateur, sans lien avec la personne.
@@ -6183,7 +6186,8 @@
     if (mode !== "entr" && e === etat) sauver(); else store.set("quotidien_etat_" + participant.id + "_" + g.id, e);
     envoyer("demande_suivante", g.id, via ? { via } : {});
   }
-  const notifActif = () => !DEMO && !!participant && !!CFG.notification && interrupteur(CFG.notification);
+  const notifActif = () => !DEMO && !!participant && !!CFG.notification
+    && (CFG.notification === "essai" ? !!store.get("quotidien_essai_notif") : interrupteur(CFG.notification));
   const etatNotif = () => notifActif() ? NOTIF.etat(participant.id) : "indisponible";
   // Sous le compte à rebours : la notification quand l'appareil la permet, sinon le bouton d'origine.
   function rendreActionRdv(message) {
@@ -6210,7 +6214,12 @@
     serveur: "Impossible d'activer la notification. Vérifie ta connexion et réessaie.", appareil: "La notification n'a pas pu être activée sur cet appareil." };
   // Le toucher du joueur lance la question du navigateur. Réussie : la demande de la prochaine grille est notée aussi.
   async function activerNotif() {
-    if (etatNotif() === "iphone") { NOTIF.preparerInstallation(); $("dlg-son").close(); $("dlg-notif").showModal(); rendreReglageNotif(); rendreActionRdv(); return; }
+    if (etatNotif() === "iphone") {
+      NOTIF.preparerInstallation();
+      // Le jeu installé a sa propre mémoire : à l'essai, l'adresse que l'iPhone va garder dit que cet appareil en fait partie.
+      if (CFG.notification === "essai") history.replaceState(history.state, "", location.pathname + "?p=" + participant.id + "&essai=1");
+      $("dlg-son").close(); $("dlg-notif").showModal(); rendreReglageNotif(); rendreActionRdv(); return;
+    }
     const r = await NOTIF.activer(participant.id);
     // Activée depuis « Rendez-vous demain » : c'est aussi une demande de la prochaine grille. Depuis la fenêtre 🔊,
     // à un autre moment de la journée, ce n'est qu'un réglage.

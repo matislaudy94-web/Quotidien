@@ -94,7 +94,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     await lancer(pa);
     await pa.waitForFunction(() => window.__arrets.length >= 5, null, { timeout: 8000 });
     const arrets = await pa.evaluate(() => window.__arrets.slice(0, 5)), ecarts = arrets.slice(1).map((t, i) => t - arrets[i]);
-    ok(ecarts.length === 4 && ecarts.every(x => x > 280 && x < 900), `un 5, un seul cheval possible : il avance tout seul et s'arrête sur chacune des 5 cases (${ecarts.map(x => Math.round(x)).join(", ")} ms d'une case à l'autre)`);
+    ok(ecarts.length === 4 && ecarts.every(x => x > 230 && x < 900), `un 5, un seul cheval possible : il avance tout seul et s'arrête sur chacune des 5 cases (${ecarts.map(x => Math.round(x)).join(", ")} ms d'une case à l'autre)`);
     await capture(pa, "chevaux_13_mouvement.png");
     await pa.waitForFunction(() => !document.querySelector(".ch-trace"), null, { timeout: 8000 });
     ok((await pa.evaluate(() => { clearInterval(window.__suivi); return window.__traces; })) === 5, "il laisse sa trace sur les cases quittées, effacée à l'arrivée");

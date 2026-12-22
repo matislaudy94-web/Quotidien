@@ -54,8 +54,8 @@ window.QUOTIDIEN_CONFIG = {
   echecs: "tous",
   // Mini-jeu « Bataille navale » (règles classiques : cinq navires sur une grille de 10 × 10, un tir chacun son tour ;
   // seul contre un robot à trois niveaux, ou en duel avec un ami, avec ou sans chrono). Mêmes valeurs : "tous", "essai",
-  // "demo" ou "aucun". Les duels vivent dans les fonctions bn_* : sql/2026-12-22_bataille_navale.sql doit être appliqué
-  // AVANT de publier. Contre le robot, rien ne passe par le serveur. Le lien d'un duel (?navale=CODE) reste jouable par
+  // "demo" ou "aucun". Les duels vivent dans les fonctions bn_* : sql/2026-12-22_bataille_navale.sql (appliqué à la base le
+  // 22/12/2026). Contre le robot, rien ne passe par le serveur. Le lien d'un duel (?navale=CODE) reste jouable par
   // un visiteur qui ne participe pas au test.
   navale: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",

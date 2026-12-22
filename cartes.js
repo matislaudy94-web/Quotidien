@@ -1,4 +1,4 @@
-// Mini-jeu « Dernière carte » : moteur (paquet, donne, règles, variantes, robots, mémoire locale). Aucune XP, aucun lien
+// Mini-jeu « Ultimo » : moteur (paquet, donne, règles, variantes, robots, mémoire locale). Aucune XP, aucun lien
 // avec la grille du jour. Les mêmes règles sont écrites en SQL pour les salons en ligne (fonctions _dc_*, voir
 // sql/2026-12-22_derniere_carte.sql) : toute modification doit être faite des deux côtés, puis vérifiée par
 // node tests/test_cartes_sql.js (les deux moteurs rejouent les mêmes parties et doivent donner les mêmes états).
@@ -21,19 +21,21 @@
 // - Blocage : le suivant passe son tour. Demi-tour : le sens change (à 2 joueurs, il vaut un Blocage).
 //   +2 : le suivant pioche 2 cartes et passe. Joker : on choisit la famille. Joker +4 : en plus, le suivant pioche 4
 //   cartes et passe ;
-// - avec une seule carte en main, il faut l'avoir annoncée (« Dernière carte ! ») en posant l'avant-dernière : un
-//   oubli coûte 2 cartes ;
+// - avec une seule carte en main, il faut l'annoncer (« Ultimo ! »), en posant l'avant-dernière ou juste après.
+//   Tant qu'elle n'est pas annoncée et que personne n'a rejoué, n'importe quel autre joueur peut dire « Contre ! » :
+//   l'étourdi pioche 2 cartes. Le premier des deux qui parle l'emporte ; dès que le joueur suivant joue, l'oubli est effacé ;
 // - le premier qui n'a plus de carte gagne la manche (1 point). La partie se joue en 1, 3, 5 ou 10 manches gagnées.
 // Variantes, choisies à la création de la partie (objet « regles ») :
 // - cumul : un +2 se pose sur un +2, un +4 sur un +4 ; le premier qui ne peut pas renchérir pioche le total ;
 // - pioche : on pioche jusqu'à tirer une carte qui se pose ;
 // - sept : un 7 fait échanger sa main avec le joueur de son choix, un 0 fait passer toutes les mains au voisin ;
-// - annonce : faux pour jouer sans l'annonce de la dernière carte.
+// - annonce : faux pour jouer sans l'annonce de la dernière carte (ni « Contre ! »).
 //
 // État d'une partie (le même objet côté navigateur et côté serveur) :
 //   { nb, regles, mains: [[cartes de chaque joueur]], pioche: [cartes, la prochaine à la fin], defausse: [cartes, le
 //     dessus à la fin], famille (demandée), sens (1 ou -1), tour, cumul (cartes à piocher en attente), piochee (carte
 //     tirée à ce tour, qu'on peut encore poser ; sinon null), passes (tours de suite sans carte posée ni piochée),
+//     oubli (le joueur qui a une seule carte et ne l'a pas annoncée, tant qu'on peut le contrer ; sinon null),
 //     gagnant (de la manche, sinon null), champion (de la partie, sinon null), manche, premier (qui a commencé la
 //     manche), scores (manches gagnées), points (valeur des cartes restées en main, cumulée : départage), graine
 //     (pour remélanger la défausse quand la pioche est vide), n (nombre d'événements depuis le début) }
@@ -115,7 +117,7 @@
   // (« apres ») : un téléphone n'a qu'à l'afficher, sans refaire les règles.
   function publique(e) {
     return { nbs: e.mains.map(m => m.length), pioche: e.pioche.length, dessus: dessus(e), sous: e.defausse.length > 1 ? e.defausse[e.defausse.length - 2] : null,
-      famille: e.famille, sens: e.sens, tour: e.tour, cumul: e.cumul, piochee: e.piochee != null, gagnant: e.gagnant, champion: e.champion,
+      famille: e.famille, sens: e.sens, tour: e.tour, cumul: e.cumul, piochee: e.piochee != null, oubli: e.oubli == null ? null : e.oubli, gagnant: e.gagnant, champion: e.champion,
       manche: e.manche, premier: e.premier, scores: e.scores.slice(), points: e.points.slice() };
   }
   // Ce qu'un siège voit : la partie publique, sa main, et la carte qu'il vient de piocher s'il peut encore la poser.
@@ -144,7 +146,7 @@
     for (let k = 0; k < nb * r.main; k++) mains[k % nb].push(paquet[k]);
     const talon = paquet.slice(nb * r.main), i = talon.findIndex(c => valeur(c) <= 9), premiere = talon.splice(i, 1)[0];
     const e = { nb, regles: r, mains, pioche: talon, defausse: [premiere], famille: famille(premiere), sens: 1, tour: ((o.premier | 0) % nb + nb) % nb,
-      cumul: 0, piochee: null, passes: 0, gagnant: null, champion: null, manche: o.manche || 1, premier: ((o.premier | 0) % nb + nb) % nb,
+      cumul: 0, piochee: null, passes: 0, oubli: null, gagnant: null, champion: null, manche: o.manche || 1, premier: ((o.premier | 0) % nb + nb) % nb,
       scores: o.scores ? o.scores.slice() : Array(nb).fill(0), points: o.points ? o.points.slice() : Array(nb).fill(0), graine: o.graine, n: 0 };
     return clore({ n: o.n || 0, mains: [] }, e, { t: "donne", manche: e.manche, premier: e.premier });
   }
@@ -185,7 +187,8 @@
   }
 
   // Poser une carte. choix : la famille demandée (joker), ou le joueur avec qui échanger (7, variante « sept »).
-  // annonce : « Dernière carte ! » dite en posant l'avant-dernière. Renvoie {etat, evt}, ou null si le coup n'est pas permis.
+  // annonce : « Ultimo ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (voir contrer)
+  // jusqu'au coup suivant. Renvoie {etat, evt}, ou null si le coup n'est pas permis.
   function jouer(etat, carte, choix, annonce) {
     if (etat.gagnant != null) return null;
     const j = etat.tour, v = valeur(carte);
@@ -195,7 +198,7 @@
     if (echange && !(Number.isInteger(choix) && choix >= 0 && choix < etat.nb && choix !== j)) return null;
     const e = copie(etat), evt = { t: "pose", j, carte, effet: null, cible: null };
     e.mains[j].splice(e.mains[j].indexOf(carte), 1); e.defausse.push(carte);
-    e.famille = v >= J ? choix : famille(carte); e.piochee = null; e.passes = 0;
+    e.famille = v >= J ? choix : famille(carte); e.piochee = null; e.passes = 0; e.oubli = null;
     if (reste === 0) { finir(e, j, evt); return clore(etat, e, evt); }
     let pas = 1;
     if (v === B) { evt.effet = "blocage"; evt.cible = suivant(e, j, 1); pas = 2; }
@@ -208,7 +211,7 @@
     else if (echange) { evt.effet = "echange"; evt.cible = choix; const m = e.mains[j]; e.mains[j] = e.mains[choix]; e.mains[choix] = m; }
     else if (ronde) { evt.effet = "ronde"; const anciennes = e.mains.slice(); anciennes.forEach((m, k) => { e.mains[suivant(e, k, 1)] = m; }); }
     // Une seule carte en main après avoir posé : il fallait l'annoncer. (Pas après un échange : les mains ont changé de joueur.)
-    if (reste === 1 && !echange && !ronde) { if (e.regles.annonce && !annonce) { evt.oubli = true; tirer(e, j, 2); } else evt.derniere = true; }
+    if (reste === 1 && !echange && !ronde) { if (e.regles.annonce && !annonce) { evt.oubli = true; e.oubli = j; } else evt.derniere = true; }
     e.tour = suivant(e, j, pas);
     return clore(etat, e, evt);
   }
@@ -219,6 +222,7 @@
   function piocher(etat) {
     if (etat.gagnant != null || etat.piochee != null) return null;
     const e = copie(etat), j = e.tour, evt = { t: "pioche", j, tirees: 0, suite: "passe" };
+    e.oubli = null;
     if (e.cumul > 0) { evt.tirees = tirer(e, j, e.cumul); evt.suite = "encaisse"; e.cumul = 0; e.passes = 0; e.tour = suivant(e, j, 1); return clore(etat, e, evt); }
     let bonne = null;
     do {
@@ -242,8 +246,20 @@
   function passer(etat) {
     if (etat.gagnant != null || etat.piochee == null) return null;
     const e = copie(etat), j = e.tour;
-    e.piochee = null; e.tour = suivant(e, j, 1);
+    e.piochee = null; e.oubli = null; e.tour = suivant(e, j, 1);
     return clore(etat, e, { t: "passe", j });
+  }
+  // « Ultimo ! » dite après coup par le joueur j, qui l'avait oubliée : plus personne ne peut le contrer.
+  function annoncer(etat, j) {
+    if (etat.gagnant != null || etat.oubli == null || etat.oubli !== j) return null;
+    const e = copie(etat); e.oubli = null;
+    return clore(etat, e, { t: "annonce", j });
+  }
+  // « Contre ! » dit par le joueur j : celui qui n'a pas annoncé sa dernière carte pioche 2 cartes. Le tour ne change pas.
+  function contrer(etat, j) {
+    if (etat.gagnant != null || etat.oubli == null || etat.oubli === j || !Number.isInteger(j) || j < 0 || j >= etat.nb) return null;
+    const e = copie(etat), cible = e.oubli; e.oubli = null;
+    return clore(etat, e, { t: "contre", j, cible, tirees: tirer(e, cible, 2) });
   }
 
   // ---------- Robot (et pilote automatique d'un joueur absent) ----------
@@ -261,10 +277,15 @@
   }
   // Un robot oublie d'annoncer sa dernière carte une fois sur huit (décidé par l'état, donc pareil des deux côtés).
   const robotAnnonce = (e) => (e.graine + 13 * e.n) % 8 !== 0;
-  // L'action du joueur du tour : {a: "jouer", carte, choix, annonce}, {a: "piocher"} ou {a: "passer"}.
-  // bot : vrai pour un robot ; faux quand le serveur joue pour un joueur absent (il annonce toujours).
+  // Un robot dont le tour arrive contre trois fois sur quatre le joueur qui n'a pas annoncé (même principe).
+  // (Division par 8 avant le reste : sans elle, ce tirage serait lié à celui de l'oubli, et un robot étourdi toujours contré.)
+  const robotContre = (e) => Math.floor((e.graine + 7 * e.n) / 8) % 4 !== 0;
+  // L'action du joueur du tour : {a: "jouer", carte, choix, annonce}, {a: "piocher"}, {a: "passer"} ou, pour un robot
+  // qui en surprend un autre, {a: "contrer", j} (il jouera ensuite).
+  // bot : vrai pour un robot ; faux quand le serveur joue pour un joueur absent (il annonce toujours, ne contre jamais).
   function choisir(e, bot) {
     if (e.gagnant != null) return null;
+    if (bot && e.oubli != null && e.oubli !== e.tour && robotContre(e)) return { a: "contrer", j: e.tour };
     const j = e.tour, main = e.mains[j], possibles = coups(e);
     if (!possibles.length) return { a: e.piochee != null ? "passer" : "piocher" };
     let carte = null, note = -Infinity;
@@ -282,7 +303,8 @@
   // Applique une action (celle d'un robot, ou celle qu'un joueur demande) : renvoie {etat, evt} ou null.
   function agir(e, action) {
     if (!action) return null;
-    return action.a === "jouer" ? jouer(e, action.carte, action.choix == null ? null : action.choix, !!action.annonce) : action.a === "piocher" ? piocher(e) : action.a === "passer" ? passer(e) : null;
+    return action.a === "jouer" ? jouer(e, action.carte, action.choix == null ? null : action.choix, !!action.annonce) : action.a === "piocher" ? piocher(e) : action.a === "passer" ? passer(e)
+      : action.a === "annoncer" ? annoncer(e, action.j) : action.a === "contrer" ? contrer(e, action.j) : null;
   }
 
   // Classement de la partie : manches gagnées, puis le moins de points restés en main.
@@ -292,8 +314,10 @@
 
   // Rythme de la partie à l'écran, en millisecondes. Le serveur laisse la même durée aux téléphones avant de faire jouer
   // un robot ou de lancer le chrono du joueur suivant (fonction SQL _dc_duree : mêmes nombres, égalité vérifiée par test).
-  const RYTHME = { donne: 1500, pose: 600, effet: 650, oubli: 900, pioche: 380, carte: 130, passe: 350, fin: 900, souffle: 850, pause: 8000 };
-  const dureeEvt = (v) => v.t === "donne" ? RYTHME.donne : v.t === "passe" ? RYTHME.passe
+  // oubli : le temps laissé, après une avant-dernière carte posée sans annonce, pour dire « Ultimo ! » ou « Contre ! »
+  // avant qu'un robot ne s'en mêle.
+  const RYTHME = { donne: 1500, pose: 600, effet: 650, oubli: 2600, annonce: 700, contre: 1100, pioche: 380, carte: 130, passe: 350, fin: 900, souffle: 850, pause: 8000 };
+  const dureeEvt = (v) => v.t === "donne" ? RYTHME.donne : v.t === "passe" ? RYTHME.passe : v.t === "annonce" ? RYTHME.annonce : v.t === "contre" ? RYTHME.contre
     : v.t === "pioche" ? RYTHME.pioche + RYTHME.carte * Math.min(v.tirees, 6) + (v.fin ? RYTHME.fin : 0)
     : RYTHME.pose + (v.effet ? RYTHME.effet : 0) + (v.oubli ? RYTHME.oubli : 0) + (v.fin ? RYTHME.fin : 0);
   const duree = (evts) => evts.reduce((t, v) => t + dureeEvt(v), 0);
@@ -312,6 +336,7 @@
     if (toutes.length !== TOTAL || new Set(toutes).size !== TOTAL) return false;
     return [0, 1, 2, 3].includes(e.famille) && (e.sens === 1 || e.sens === -1) && Number.isInteger(e.tour) && e.tour >= 0 && e.tour < e.nb
       && Number.isInteger(e.cumul) && e.cumul >= 0 && (e.piochee === null || e.mains[e.tour].includes(e.piochee)) && Number.isInteger(e.passes)
+      && (e.oubli == null || (Number.isInteger(e.oubli) && e.oubli >= 0 && e.oubli < e.nb && e.mains[e.oubli].length === 1))
       && (e.gagnant === null || (Number.isInteger(e.gagnant) && e.gagnant >= 0 && e.gagnant < e.nb)) && (e.champion === null || e.champion === e.gagnant)
       && Number.isInteger(e.manche) && Number.isInteger(e.premier) && entiers(e.scores, 0, 99) && e.scores.length === e.nb && entiers(e.points, 0, 99999) && e.points.length === e.nb
       && Number.isInteger(e.graine) && e.graine > 0 && e.graine < MODULO && Number.isInteger(e.n);
@@ -333,6 +358,6 @@
   const enregistrerPartie = (profil, gagnee, manches) => ecrire(profil, e => { e.parties++; if (gagnee) e.victoires++; e.manches += manches | 0; e.solo = null; });
 
   window.QuotidienCartes = { TOTAL, FAMILLES, NOMS, V: { B, D, P2, J, P4 }, RYTHME, famille, valeur, points, pointsMain, nomCarte, regles, melanger, paquetMele, equilibre, equilibrer, paquetEquilibre,
-    tirerGraine, publique, vue, vueEvt, donner, mancheSuivante, jouable, coups, jouableVue, coupsVue, suivant, dessus, jouer, piocher, passer, noter, robotAnnonce, choisir, agir, classement, duree,
+    tirerGraine, publique, vue, vueEvt, donner, mancheSuivante, jouable, coups, jouableVue, coupsVue, suivant, dessus, jouer, piocher, passer, annoncer, contrer, noter, robotAnnonce, robotContre, choisir, agir, classement, duree,
     etatValide, lire, memoriserSalon, oublierSalon, reglages, garderSolo, enregistrerPartie };
 })();

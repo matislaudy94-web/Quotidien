@@ -341,7 +341,7 @@ const F = {
 };
 // ---- Amis et petits chevaux (reproduit sql/2026-12-21_amis_petits_chevaux.sql, fonction par fonction) ----
 // Les règles du jeu viennent de chevaux.js, dont l'égalité avec les fonctions SQL _ch_* est vérifiée par test_chevaux_sql.js.
-db.amis_profils = []; db.amis_liens = []; db.amis_invitations = []; db.chevaux_salons = []; db.chevaux_membres = []; db.chevaux_messages = [];
+db.amis_profils = []; db.amis_liens = []; db.amis_invitations = []; db.chevaux_salons = []; db.chevaux_membres = []; db.chevaux_messages = []; db.amis_blocages = []; db.signalements = [];
 const TCHAT = require("./tchat_filtre.js"); let seqMessage = 0;
 const CH = (() => { const w = {}; require("vm").runInContext(fs.readFileSync(path.join(RACINE, "chevaux.js"), "utf8"), require("vm").createContext({ window: w, localStorage: { getItem: () => null, setItem() {} } })); return w.QuotidienChevaux; })();
 let amisSeq = 0; const chDes = {}; // chDes[code] : dés imposés par un test (/__test/chevaux_des), consommés avant le hasard
@@ -349,6 +349,18 @@ const amJ = (j) => String(j == null ? "" : j).slice(0, 24);
 const amProfil = (j) => db.amis_profils.find(x => x.joueur === j);
 const amEnLigne = (o) => maintenant().getTime() - t(o.vu_le) < 35000 && (!o.parti_le || t(o.parti_le) < t(o.vu_le));
 const amLien = (a, b) => db.amis_liens.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+const amBloque = (qui, cible) => db.amis_blocages.some(x => x.qui === qui && x.cible === cible);
+// Comme _amis_cible : {lien}, {salon, pseudo} ou {salon, message} → le joueur visé, ou null.
+function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
+  if (typeof c.lien === "number") { const l = db.amis_liens.find(x => x.id === c.lien && (x.a === j || x.b === j)); o = l && amProfil(l.a === j ? l.b : l.a); moi = amProfil(j); }
+  else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
+    o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
+      : db.chevaux_membres.find(m => m.salon === salon && m.pseudo.toLowerCase() === String(c.pseudo || "").trim().toLowerCase()); }
+  return !o || o.joueur === j ? null : { joueur: o.joueur, pseudo: o.pseudo, salon, mon_pseudo: moi ? moi.pseudo : "" }; }
+function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
+  const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
+  db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
+  db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -374,11 +386,11 @@ function chVue(s, j) {
   if (s.etat) { const i = s.sieges.findIndex(x => x.joueur === j);
     partie = { numero: s.partie, etat: s.etat, journal: s.journal, finie: !!s.finie_le, limite_le: new Date(t(s.tour_le) + 30000).toISOString(), mon_siege: i < 0 ? null : i,
       sieges: s.sieges.map(x => { const m = membre(x.joueur); return { place: x.place, pseudo: m ? m.pseudo : x.pseudo, bot: x.bot, moi: !x.bot && x.joueur === j, en_ligne: x.bot || (!!m && now - t(m.vu_le) < 12000), auto: (!!m && m.auto) || (!x.bot && !m),
-        reaction: m && m.reaction_le && now - t(m.reaction_le) < 6000 ? { e: m.reaction, t: t(m.reaction_le) } : null }; }) }; }
+        reaction: m && m.reaction_le && now - t(m.reaction_le) < 6000 && !amBloque(j, m.joueur) ? { e: m.reaction, t: t(m.reaction_le) } : null }; }) }; }
   return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now, max_membres: s.max_membres, maintenant: maintenant().toISOString(), membre: !!membre(j), hote: s.hote === j,
-    tchat: membre(j) ? db.chevaux_messages.filter(x => x.salon === s.code).reduce((m, x) => Math.max(m, x.id), 0) : 0,
+    tchat: membre(j) ? db.chevaux_messages.filter(x => x.salon === s.code && !amBloque(j, x.joueur)).reduce((m, x) => Math.max(m, x.id), 0) : 0,
     membres: ms.map(m => { const l = m.joueur !== j ? amLien(j, m.joueur) : null;
-      return { pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }; }),
+      return { pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, bloque: amBloque(j, m.joueur), lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }; }),
     partie };
 }
 Object.assign(F, {
@@ -397,10 +409,12 @@ Object.assign(F, {
     return { ok: true, code: p.code, pseudo: p.pseudo, maintenant: now.toISOString(),
       invitations: db.amis_invitations.filter(i => i.vers === j && i.etat === "envoyee" && t(i.expire_le) > now.getTime()).sort((a, b) => t(b.cree_le) - t(a.cree_le) || b.id - a.id).map(i => ({ id: i.id, de: amProfil(i.de).pseudo, jeu: i.jeu, code: i.code })),
       demandes: miens.filter(l => l.b === j && l.etat === "attente").map(l => ({ lien: l.id, pseudo: amProfil(l.a).pseudo })),
-      en_ligne: miens.filter(l => l.etat === "ok" && amEnLigne(autre(l))).length, amis }; },
+      en_ligne: miens.filter(l => l.etat === "ok" && amEnLigne(autre(l))).length, amis,
+      bloques: p_complet ? db.amis_blocages.filter(x => x.qui === j).sort((a, b) => b.id - a.id).map(x => ({ id: x.id, pseudo: x.pseudo })) : null }; },
   am_ajouter({ p_joueur, p_code }) { const j = amJ(p_joueur); if (!amProfil(j)) return { ok: false, raison: "profil" };
     const o = db.amis_profils.find(x => x.code === String(p_code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase()); if (!o) return { ok: false, raison: "inconnu" };
     if (o.joueur === j) return { ok: false, raison: "soi_meme" };
+    if (amBloque(j, o.joueur)) return { ok: false, raison: "bloque" }; if (amBloque(o.joueur, j)) return { ok: false, raison: "refuse" };
     const l = amLien(j, o.joueur); if (l) { if (l.etat === "attente" && l.b === j) { l.etat = "ok"; return { ok: true, pseudo: o.pseudo, amis: true }; } return { ok: true, deja: true, pseudo: o.pseudo, amis: l.etat === "ok" }; }
     if (db.amis_liens.filter(x => x.a === j && x.etat === "attente").length >= 30) return { ok: false, raison: "trop" };
     if (db.amis_liens.filter(x => x.a === j || x.b === j).length >= 100) return { ok: false, raison: "trop" };
@@ -409,12 +423,25 @@ Object.assign(F, {
     const ms = db.chevaux_membres.filter(m => m.salon === code); if (!ms.some(m => m.joueur === j)) return { ok: false, raison: "pas_membre" };
     const c = ms.find(m => m.joueur !== j && m.pseudo.toLowerCase() === String(p_pseudo || "").trim().toLowerCase()); if (!c) return { ok: false, raison: "inconnu" };
     if (!amProfil(c.joueur)) return { ok: false, raison: "sans_profil" };
+    if (amBloque(j, c.joueur)) return { ok: false, raison: "bloque" }; if (amBloque(c.joueur, j)) return { ok: false, raison: "refuse" };
     const l = amLien(j, c.joueur); if (l) { if (l.etat === "attente" && l.b === j) { l.etat = "ok"; return { ok: true, amis: true }; } return { ok: true, deja: true, amis: l.etat === "ok" }; }
     db.amis_liens.push({ id: ++amisSeq, a: j, b: c.joueur, etat: "attente", cree_le: maintenant().toISOString() }); return { ok: true, amis: false }; },
   am_repondre({ p_joueur, p_lien, p_accepter }) { const j = amJ(p_joueur), l = db.amis_liens.find(x => x.id === p_lien && x.b === j && x.etat === "attente"); if (!l) return { ok: false };
     if (p_accepter) l.etat = "ok"; else db.amis_liens.splice(db.amis_liens.indexOf(l), 1); return { ok: true }; },
   am_retirer({ p_joueur, p_lien }) { const j = amJ(p_joueur), l = db.amis_liens.find(x => x.id === p_lien && (x.a === j || x.b === j)); if (!l) return { ok: false };
     db.amis_liens.splice(db.amis_liens.indexOf(l), 1); db.amis_invitations = db.amis_invitations.filter(i => !((i.de === l.a && i.vers === l.b) || (i.de === l.b && i.vers === l.a))); return { ok: true }; },
+  am_bloquer({ p_joueur, p_cible }) { const j = amJ(p_joueur), c = amCible(j, p_cible); if (!c) return { ok: false, raison: "inconnu" };
+    if (db.amis_blocages.filter(x => x.qui === j).length >= 200) return { ok: false, raison: "trop" }; amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo }; },
+  am_debloquer({ p_joueur, p_id }) { const n = db.amis_blocages.length; db.amis_blocages = db.amis_blocages.filter(x => !(x.id === p_id && x.qui === amJ(p_joueur))); return { ok: db.amis_blocages.length < n }; },
+  am_signaler({ p_joueur, p_cible, p_motif, p_bloquer }) { const j = amJ(p_joueur), c = amCible(j, p_cible), now = maintenant(); if (!c) return { ok: false, raison: "inconnu" };
+    if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
+    const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
+    if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+    if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
+  a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
+    cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
+  a_signalement_traite({ code, p_id, p_traite }) { admin(code); const x = db.signalements.find(y => y.id === p_id); if (x) x.traite_le = p_traite === false ? null : maintenant().toISOString(); return { ok: !!x }; },
   am_inviter({ p_joueur, p_liens, p_jeu, p_code }) { const j = amJ(p_joueur), code = String(p_code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase(), now = maintenant(); if (!amProfil(j)) return { ok: false, raison: "profil" };
     const ouvert = (x) => !!x && t(x.expire_le) > now.getTime();
     const membre = p_jeu === "chevaux" ? ouvert(chSalon(code)) && db.chevaux_membres.some(m => m.salon === code && m.joueur === j)
@@ -440,6 +467,7 @@ Object.assign(F, {
     const j = amJ(p_joueur), ps = pseudoOk(p_pseudo); if (j.length < 6 || !ps) return { ok: false, raison: "pseudo" };
     const ms = db.chevaux_membres.filter(m => m.salon === s.code), deja = ms.find(m => m.joueur === j), now = maintenant().toISOString();
     if (deja) { deja.vu_le = now; return { ok: true, deja: true }; }
+    if (amBloque(s.hote, j)) return { ok: false, raison: "refuse" };
     if (ms.length >= s.max_membres) return { ok: false, raison: "complet" };
     if (ms.some(m => m.pseudo.toLowerCase() === ps.toLowerCase())) return { ok: false, raison: "pseudo_pris" };
     db.chevaux_membres.push({ salon: s.code, joueur: j, pseudo: ps, rejoint_le: now, vu_le: now, parties: 0, victoires: 0, retards: 0, auto: false }); return { ok: true }; },
@@ -496,7 +524,7 @@ Object.assign(F, {
     return { ok: true, id }; },
   c_messages({ p_code, p_joueur, p_apres }) { const s = chSalon(p_code), j = amJ(p_joueur);
     if (!s || !db.chevaux_membres.some(x => x.salon === s.code && x.joueur === j)) return { ok: false, raison: "pas_membre" };
-    return { ok: true, messages: db.chevaux_messages.filter(x => x.salon === s.code && x.id > (p_apres || 0)).slice(-40).map(x => ({ id: x.id, pseudo: x.pseudo, moi: x.joueur === j, texte: x.texte, t: t(x.cree_le) })) }; },
+    return { ok: true, messages: db.chevaux_messages.filter(x => x.salon === s.code && x.id > (p_apres || 0) && !amBloque(j, x.joueur)).slice(-40).map(x => ({ id: x.id, pseudo: x.pseudo, moi: x.joueur === j, texte: x.texte, t: t(x.cree_le) })) }; },
   c_etat({ p_code, p_joueur }) { const s = chSalon(p_code), j = amJ(p_joueur); if (!s) return { existe: false };
     const now = maintenant().getTime(), moi = db.chevaux_membres.find(x => x.salon === s.code && x.joueur === j), vuAvant = (m) => m === moi ? now : t(m.vu_le);
     if (chEnCours(s) && now >= t(s.agir_le)) { const siege = s.sieges[s.etat.tour]; let du = false, retard = false, m = null;

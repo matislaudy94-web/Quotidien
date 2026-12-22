@@ -78,9 +78,10 @@ function bacNouvelleManche(code, cats, lettres, duree) { const toutes = db.bac_m
   return numero; }
 const BAC_PAUSE = 30000; // délai avant le départ automatique de la manche suivante
 // ---- Grille servie par le serveur (reproduit sql/2026-11-14_grille_serveur.sql, fonction par fonction) ----
-db.grilles_serveur = []; db.parties = [];
+db.grilles_serveur = []; db.parties = []; db.notif_abonnements = [];
 const md5 = (s) => require("crypto").createHash("md5").update(s, "utf8").digest("hex");
 const GS_DIFF = { facile: 0, intermediaire: 1, difficile: 2 };
+const CLE_NOTIF_TEST = "BPnJFWIeYJRxcVXzHdm1f8mNwt2zUH1cSXEAcFBvQ7dRZ9mZrCqXvVlZP3gWMbKDcbXRXqtqmEpXkBFHmgo7Ho8"; // clé publique d'envoi factice (87 caractères)
 let interrupteurs = {}; // interrupteurs de config.js imposés par un test (/__test/interrupteurs?chevaux=essai), sinon valeurs par défaut
 let grilleServeur = process.env.GRILLE_SERVEUR === "1"; // interrupteur servi dans config.js (éteint par défaut)
 const gsParticipant = (id) => db.participants.find(x => x.id === String(id || "").toUpperCase());
@@ -120,9 +121,25 @@ const F = {
     const recent = (r) => now - new Date(r.created_at) < 86400000;
     const tokOk = p_token && db.rappels.some(r => r.token === p_token && r.participant_id === p.id && recent(r));
     const rapRecent = db.rappels.some(r => r.participant_id === p.id && recent(r));
-    const classe = !vis.length ? "premiere_visite" : vis.some(v => jour(v.created_at) === jour(now)) ? "revisite_meme_jour" : tokOk ? "retour_apres_rappel" : p_entree === "defi" ? "retour_defi" : rapRecent ? "retour_rappel_probable" : "retour_spontane";
+    // Notification de la grille du jour (sql/2026-12-22_notifications.sql) : arrivée par la notification, ou notification envoyée dans les 24 heures.
+    const notifRecente = db.evenements.some(e => e.participant_id === p.id && e.type === "notification" && e.donnees.action === "envoyee" && recent(e));
+    const classe = !vis.length ? "premiere_visite" : vis.some(v => jour(v.created_at) === jour(now)) ? "revisite_meme_jour" : tokOk ? "retour_apres_rappel" : p_entree === "defi" ? "retour_defi" : rapRecent ? "retour_rappel_probable" : p_entree === "notification" || notifRecente ? "retour_notification" : "retour_spontane";
     db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: p_visite, grille: p_grille, type: "visite", donnees: { entree: p_entree, classe, token: !!p_token, appareil: p_appareil || null }, created_at: now.toISOString() });
     return { ok: true, classe }; },
+  // ---- Notification de la grille du jour (reproduit sql/2026-12-22_notifications.sql) ----
+  q_notif_abonner({ p_id, p_abonnement }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
+    const a = p_abonnement || {}, h = (/^https:\/\/([A-Za-z0-9.-]+)\//.exec(a.endpoint || "") || [])[1];
+    if (!h || String(a.endpoint).length > 600 || !(h === "fcm.googleapis.com" || /\.push\.apple\.com$|\.push\.services\.mozilla\.com$|\.notify\.windows\.com$/.test(h))) return { ok: false, raison: "adresse" };
+    if (!/^[A-Za-z0-9_-]{87}$/.test(a.p256dh || "") || !/^[A-Za-z0-9_-]{22}$/.test(a.auth || "")) return { ok: false, raison: "cles" };
+    const deja = db.notif_abonnements.some(x => x.endpoint === a.endpoint && x.participant_id === p.id);
+    db.notif_abonnements = db.notif_abonnements.filter(x => x.endpoint !== a.endpoint).concat([{ endpoint: a.endpoint, participant_id: p.id, p256dh: a.p256dh, auth: a.auth, cree_le: maintenant().toISOString(), envoyee_le: null }]);
+    const miens = db.notif_abonnements.filter(x => x.participant_id === p.id); if (miens.length > 5) { const trop = miens.slice(0, miens.length - 5); db.notif_abonnements = db.notif_abonnements.filter(x => !trop.includes(x)); }
+    if (!deja) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "activee" }, created_at: maintenant().toISOString() });
+    return { ok: true }; },
+  q_notif_desabonner({ p_id, p_endpoint }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
+    const avant = db.notif_abonnements.length; db.notif_abonnements = db.notif_abonnements.filter(x => !(x.endpoint === p_endpoint && x.participant_id === p.id));
+    if (db.notif_abonnements.length < avant) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "desactivee" }, created_at: maintenant().toISOString() });
+    return { ok: true }; },
   q_evenement({ p_id, p_visite, p_grille, p_type, p_donnees }) { const p = db.participants.find(x => x.id === p_id); if (!p) return false;
     if (!["debut","essai","fin","demande_suivante","partage","questionnaire","regles","recompense","indice","entrainement","defi","minijeu"].includes(p_type)) return false;
     // Comme la vraie base (sql/2026-12-21_evenement_sans_doublon.sql) : un événement renvoyé (même participant, même « u ») n'est pas réenregistré.
@@ -576,7 +593,7 @@ const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, 
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
 const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE });
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
   if (url.pathname === "/__test/decaler") { decalageJours = Number(url.searchParams.get("jours")); res.end("ok"); return; }
@@ -611,6 +628,8 @@ const serveur = http.createServer((req, res) => {
   // Base d'avant les conversations ; messages vieillis de « ms » (débit, dates).
   if (url.pathname === "/__test/base_sans_conversations") { baseSansConversations = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
   if (url.pathname === "/__test/conv_vieillir") { CONV.vieillir(Number(url.searchParams.get("ms") || 0)); res.end("ok"); return; }
+  // Notification : simule un envoi du matin à un joueur (événement « envoyee », comme n_resultat).
+  if (url.pathname === "/__test/notif_envoyee") { const p = db.participants.find(x => x.id === url.searchParams.get("id")); if (p) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "envoyee" }, created_at: maintenant().toISOString() }); res.end(p ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let corps = ""; req.on("data", c => corps += c); req.on("end", () => {
@@ -620,7 +639,7 @@ const serveur = http.createServer((req, res) => {
     }); return;
   }
   let fichier = url.pathname === "/" ? "/index.html" : url.pathname;
-  if (fichier === "/config.js") { res.setHeader("Content-Type", types[".js"]); res.end(`window.QUOTIDIEN_CONFIG={supabaseUrl:"http://localhost:${PORT}",supabaseKey:"test"${grilleServeur ? ",grilleServeur:true" : ""}${Object.keys(interrupteurs).map(k => `,${k}:${JSON.stringify(interrupteurs[k])}`).join("")}};`); return; }
+  if (fichier === "/config.js") { res.setHeader("Content-Type", types[".js"]); res.end(`window.QUOTIDIEN_CONFIG={supabaseUrl:"http://localhost:${PORT}",supabaseKey:"test"${grilleServeur ? ",grilleServeur:true" : ""}${Object.keys(interrupteurs).map(k => `,${k}:${JSON.stringify(interrupteurs[k])}`).join("")}${interrupteurs.notification ? `,notificationCle:${JSON.stringify(CLE_NOTIF_TEST)}` : ""}};`); return; }
   const chemin = path.join(RACINE, path.normalize(fichier));
   if (!chemin.startsWith(RACINE) || !fs.existsSync(chemin)) { res.statusCode = 404; res.end("404"); return; }
   res.setHeader("Content-Type", types[path.extname(chemin)] || "application/octet-stream"); res.end(fs.readFileSync(chemin));

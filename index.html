@@ -9,7 +9,9 @@
 <link rel="preload" href="polices/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#1b1446">
 <!-- Icône et nom pour l'écran d'accueil du téléphone. Volontairement sans manifeste ni mode « application » :
-     le raccourci doit garder l'adresse en cours (le lien personnel ?p=…) et s'ouvrir dans le navigateur, qui connaît le joueur. -->
+     le raccourci doit garder l'adresse en cours (le lien personnel ?p=…) et s'ouvrir dans le navigateur, qui connaît le joueur.
+     Seule exception : notification.js ajoute manifest.webmanifest quand un joueur sur iPhone demande la notification
+     de la grille du jour (l'iPhone n'en envoie qu'à un jeu installé) ; ce manifeste n'impose aucune adresse. -->
 <link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
@@ -368,6 +370,7 @@
   .mini-jeu.corail { background: #ff9d7a; box-shadow: 0 5px 0 #c9603f; animation-delay: .12s; }
   .mini-titre { font-family: var(--title); font-weight: 700; font-size: 20px; color: #fff; margin: 0 2px 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .mini-titre span { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .panel .mini-titre { color: var(--ink); } /* sur fond clair (fin des grilles bonus) */
   .mini-rang { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .mini-jeu { border-radius: var(--r-l); color: var(--ink); position: relative; overflow: hidden; animation: mini-arrivee .45s cubic-bezier(.2,.9,.3,1.3) both; }
   .mini-jeu.bleu { background: var(--c2); box-shadow: 0 5px 0 var(--c2e); }
@@ -441,6 +444,14 @@
 
   /* ---------- Mini-jeu « Expression mystère » ---------- */
   .bonus-fini { text-align: center; font-weight: 700; margin: 0 0 8px; }
+  /* Rendez-vous demain : notification */
+  #rdv-bonus:not(:empty) { margin: 4px 0 14px; padding-top: 12px; border-top: 2px dashed rgba(34,24,79,.15); }
+  #rdv-bonus h2 { text-align: center; }
+  .notif-ok { text-align: center; font-family: var(--title); font-weight: 700; font-size: 18px; margin: 8px 0 0; }
+  .notif-ok small { display: block; font-family: var(--body, inherit); font-weight: 700; letter-spacing: 0; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .notif-note { text-align: center; margin: 8px 0; }
+  .etapes-notif { margin: 0 0 12px; padding-left: 22px; } .etapes-notif li { margin: 0 0 8px; }
+  .reglage-son:disabled { opacity: .6; }
   .mode-badge.bonus { background: var(--c0); box-shadow: 0 2px 0 var(--c0e); }
   .mode-badge.expr { background: #ffab5c; box-shadow: 0 2px 0 #d27321; }
   .mini-jeu.orange { background: #ffab5c; box-shadow: 0 5px 0 #d27321; animation-delay: .08s; }
@@ -1185,8 +1196,9 @@
   </section>
 
   <section id="fin" class="hidden">
-    <!-- Ordre de l'écran de fin : résultat, puis le rendez-vous du lendemain (série, compte à rebours, seul bouton
-         vert de l'écran), puis la solution, l'XP gagnée, le partage et l'avis. -->
+    <!-- Ordre de l'écran de fin : résultat, puis « Continue à jouer » (la grille bonus d'abord), puis la solution,
+         l'XP gagnée, le partage et l'avis. Le rendez-vous du lendemain (#suite : série, compte à rebours,
+         notification) ne s'affiche ici que s'il n'y a pas de grille bonus à jouer ; sinon il vient après la dernière. -->
     <div class="panel" id="resume"></div>
     <div class="panel" id="suite"></div>
     <div class="continuer hidden" id="continuer"></div>
@@ -1303,7 +1315,21 @@
   <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="musique"><span class="ico" aria-hidden="true">🎵</span><span class="txt"><b>Musique d'ambiance</b><small>Calme dans les menus, plus rapide pendant le Défi express.</small></span><span class="bascule" aria-hidden="true"></span></button>
   <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé, chevaux et jetons.</small></span><span class="bascule" aria-hidden="true"></span></button>
   <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
+  <button type="button" class="reglage-son hidden" role="switch" aria-checked="false" id="reglage-notif"><span class="ico" aria-hidden="true">📲</span><span class="txt"><b>Notification de la grille du jour</b><small></small></span><span class="bascule" aria-hidden="true"></span></button>
+  <p class="small" id="notif-msg" role="status" style="margin:8px 0 14px"></p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
+</div></dialog>
+
+<dialog id="dlg-notif" aria-labelledby="notif-titre"><div class="dlg">
+  <h2 id="notif-titre">Notification sur iPhone</h2>
+  <p>Sur iPhone et iPad, un site ne peut envoyer de notification que s'il est installé sur l'écran d'accueil.</p>
+  <ol class="etapes-notif">
+    <li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>.</li>
+    <li>Ouvre Quotidien depuis sa nouvelle icône.</li>
+    <li>Touche 🔊 en haut de l'écran, puis <b>« Notification de la grille du jour »</b>.</li>
+  </ol>
+  <p class="small">Il faut iOS 16.4 ou plus récent. Ta progression (XP, personnage, amis) reste dans Safari : elle ne suit pas encore dans l'application installée.</p>
+  <div class="actions"><button class="btn primary" data-close>J'ai compris</button></div>
 </div></dialog>
 
 <dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
@@ -1318,6 +1344,7 @@
     <li>tes visites (date, et si tu es venu par un lien de rappel ou de toi-même) ;</li>
     <li>tes essais, tes erreurs, les groupes trouvés et la durée de la partie ;</li>
     <li>tes clics sur « partager » et « prochaine grille » ;</li>
+    <li>si tu actives la notification : l'adresse technique que ton navigateur fournit pour t'envoyer ce message, et les jours où il t'a été envoyé. Elle est effacée quand tu désactives la notification ;</li>
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
@@ -1355,6 +1382,7 @@
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
+<script src="notification.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1399,8 +1427,11 @@
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
   // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
-  if (params.get("essai") === "non") store.del("quotidien_essai");
+  if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
   else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || amiParam) store.set("quotidien_essai", 1);
+  // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
+  // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
+  if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
   const interrupteur = (v) => (v || "tous") === "tous" || (v === "demo" && DEMO) || (v === "essai" && !!store.get("quotidien_essai"));
   const visiteId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   // Identifiant d'appareil : aléatoire, propre à ce navigateur, sans lien avec la personne.
@@ -1419,6 +1450,8 @@
   const CFG = window.QUOTIDIEN_CONFIG || {};
   let mode = "jour";          // "jour" = grille du jour (ou grille de démo) ; "entr" = exercice d'entraînement
   let sauvegardeJour = null;  // grille du jour mise de côté pendant l'entraînement : { grille, etat }
+  // Notification de la grille du jour (notification.js). Sans le fichier ou sans la clé d'envoi : « indisponible ».
+  const NOTIF = window.QuotidienNotif || { etat: () => "indisponible", activer: async () => ({ ok: false, raison: "appareil" }), desactiver: async () => ({ ok: true }), verifier() {}, preparerInstallation() {}, installe: () => false };
   let infoGain = null;        // en entraînement, raison d'une réussite sans XP : "deja" ou "solution"
   let entrOuvertTrace = false;
 
@@ -1566,7 +1599,9 @@
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
     // Le lien d'un salon de petit bac suit la même règle (c'est aussi l'invitation d'un ami, pas un retour de soi-même),
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 et le lien d'ami.
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
+    // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -1609,6 +1644,7 @@
       }
       API.rpc("q_visite", { p_id: pid, p_visite: visiteId, p_entree: entree, p_token: token, p_grille: grille ? grille.id : null, p_appareil: appareilId }).catch(() => {});
       viderFile();
+      if (notifActif()) NOTIF.verifier(pid);
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
@@ -7057,29 +7093,104 @@
     $("btn-partager").addEventListener("click", partager);
 
     if (DEMO) rendreSuiteDemo(); else cacherCta();
-    const prochaine = DEMO ? null : prochaineDate();
     const suite = $("suite");
+    // Grilles bonus encore à jouer (22/12/2026, retour du fondateur) : on enchaîne tout de suite. « Continue à jouer »
+    // vient juste sous le résultat, et « Rendez-vous demain » attend la fin des grilles bonus (voir finBonus).
+    // Sans grille bonus à proposer (interrupteur fermé, ou les 3 déjà faites), le rendez-vous reste ici, comme avant.
     if (DEMO) suite.innerHTML = `<h2>Prochaine grille</h2><p class="small">En mode démo, rien n'est enregistré.</p>`;
-    else if (!prochaine) suite.innerHTML = `<h2>C'était la dernière grille du test</h2><p>Merci d'avoir joué !</p>`;
-    else suite.innerHTML = `<h2>Rendez-vous demain</h2>
-      ${htmlSerie(true)}
-      <div class="compte" id="compte-a-rebours"></div>
-      <p class="small" style="text-align:center">Le <strong>${formatDate(prochaine)}</strong> à minuit, à la même adresse.</p>
-      <div class="actions"><button class="btn primary btn-large" id="btn-demande" ${etat.demande ? "disabled" : ""}>${etat.demande ? "C'est noté !" : "Oui, je veux jouer la prochaine"}</button></div>
-      <div id="apres-demande" class="${etat.demande ? "" : "hidden"}">${blocLienPersonnel()}</div>`;
-    const bd = $("btn-demande");
-    if (bd) bd.addEventListener("click", () => {
-      etat.demande = true; sauver(); journal("demande_suivante", {});
-      bd.disabled = true; bd.textContent = "C'est noté !"; $("apres-demande").classList.remove("hidden");
-    });
-    brancherCopie(suite);
-    if (!DEMO && prochaine) compteARebours($("compte-a-rebours"), prochaine);
+    else if (bonusActif() && prochainBonus()) { suite.innerHTML = ""; suite.classList.add("hidden"); }
+    else rendreRendezVous(suite);
 
     if (etat.questionnaire) { $("questionnaire").classList.add("hidden"); $("merci").classList.remove("hidden"); }
-    // Continuer à jouer tout de suite (21/12/2026) : juste sous le rendez-vous de demain, avant la solution et l'avis.
+    // Continuer à jouer tout de suite (21/12/2026), avant la solution et l'avis.
     // Avant, une seule proposition (l'entraînement) était tout en bas de l'écran, après le questionnaire : personne ne la voyait.
     blocContinuer($("continuer"), "Continue à jouer");
     simplifierFin();
+  }
+
+  // ---------- « Rendez-vous demain » ----------
+  // Série, compte à rebours, et de quoi être prévenu. Affiché à la fin des grilles bonus du jour (finBonus) ou, s'il
+  // n'y a pas de grille bonus à jouer, à la fin de la grille du jour.
+  function rendreRendezVous(el) {
+    const prochaine = prochaineDate();
+    if (!prochaine) { el.innerHTML = `<h2>C'était la dernière grille du test</h2><p>Merci d'avoir joué !</p>`; return; }
+    el.innerHTML = `<h2>Rendez-vous demain</h2>
+      ${htmlSerie(true)}
+      <div class="compte" id="compte-a-rebours"></div>
+      <p class="small" style="text-align:center">Le <strong>${formatDate(prochaine)}</strong> à minuit, à la même adresse.</p>
+      <div id="rdv-action"></div>`;
+    rendreActionRdv();
+    compteARebours($("compte-a-rebours"), prochaine);
+  }
+  // La partie du jour, même pendant une grille bonus (elle est alors mise de côté dans sauvegardeJour).
+  const grilleJour = () => mode === "entr" ? (sauvegardeJour && sauvegardeJour.grille) : grille;
+  function etatJour() {
+    const enMain = mode === "entr" ? (sauvegardeJour && sauvegardeJour.etat) : etat;
+    if (enMain) return enMain;
+    const g = grilleJour(); return g && participant ? (etatValide(store.get("quotidien_etat_" + participant.id + "_" + g.id)) || null) : null;
+  }
+  const demandeFaite = () => { const e = etatJour(); return !!(e && e.demande); };
+  // « Je veux la grille de demain » : une fois par grille du jour, toujours rattaché à elle (même noté depuis l'écran
+  // d'une grille bonus). « via » dit par quel bouton : absent = « Oui, je veux jouer la prochaine », sinon « notification ».
+  function noterDemande(via) {
+    const e = etatJour(), g = grilleJour();
+    if (DEMO || !participant || !g || !e || e.demande) return;
+    e.demande = true;
+    if (mode !== "entr" && e === etat) sauver(); else store.set("quotidien_etat_" + participant.id + "_" + g.id, e);
+    envoyer("demande_suivante", g.id, via ? { via } : {});
+  }
+  const notifActif = () => !DEMO && !!participant && !!CFG.notification
+    && (CFG.notification === "essai" ? !!store.get("quotidien_essai_notif") : interrupteur(CFG.notification));
+  const etatNotif = () => notifActif() ? NOTIF.etat(participant.id) : "indisponible";
+  // Sous le compte à rebours : la notification quand l'appareil la permet, sinon le bouton d'origine.
+  function rendreActionRdv(message) {
+    const z = $("rdv-action"); if (!z) return;
+    const e = etatNotif(), fait = demandeFaite();
+    const ancien = `<div class="actions"><button class="btn primary btn-large" id="btn-demande" ${fait ? "disabled" : ""}>${fait ? "C'est noté !" : "Oui, je veux jouer la prochaine"}</button></div>
+      <div id="apres-demande" class="${fait ? "" : "hidden"}">${blocLienPersonnel()}</div>`;
+    const note = message ? `<p class="small notif-note" role="status">${message}</p>` : "";
+    if (e === "active") z.innerHTML = `<p class="notif-ok" role="status"><span aria-hidden="true">🔔</span> Notification activée<small>Tu seras prévenu chaque matin où une grille t'attend, si tu n'as pas encore joué.</small></p>${note}
+      <div class="actions"><button class="lien-discret" id="btn-notif-off">Désactiver la notification</button></div>`;
+    else if (e === "possible" || e === "iphone") z.innerHTML = `<div class="actions"><button class="btn primary btn-large" id="btn-notif"><span aria-hidden="true">🔔</span> Activer la notification</button></div>
+      <p class="small" style="text-align:center">Un message sur ton téléphone chaque matin où une grille t'attend. Tu peux l'arrêter quand tu veux.</p>${note}`;
+    else z.innerHTML = (e === "refusee" ? `<p class="small notif-note">🔕 Les notifications de Quotidien sont bloquées sur cet appareil : autorise-les dans les réglages du navigateur pour être prévenu.</p>` : "") + note + ancien;
+    const bd = $("btn-demande");
+    if (bd) bd.addEventListener("click", () => {
+      noterDemande();
+      bd.disabled = true; bd.textContent = "C'est noté !"; $("apres-demande").classList.remove("hidden");
+    });
+    const bn = $("btn-notif"); if (bn) bn.addEventListener("click", () => { bn.disabled = true; activerNotif(); });
+    const bo = $("btn-notif-off"); if (bo) bo.addEventListener("click", () => { bo.disabled = true; desactiverNotif(); });
+    brancherCopie(z);
+  }
+  const NOTIF_ECHEC = { refusee: "", ignoree: "Notification non activée : tu n'as pas répondu à la question du navigateur.",
+    serveur: "Impossible d'activer la notification. Vérifie ta connexion et réessaie.", appareil: "La notification n'a pas pu être activée sur cet appareil." };
+  // Le toucher du joueur lance la question du navigateur. Réussie : la demande de la prochaine grille est notée aussi.
+  async function activerNotif() {
+    if (etatNotif() === "iphone") {
+      NOTIF.preparerInstallation();
+      // Le jeu installé a sa propre mémoire : à l'essai, l'adresse que l'iPhone va garder dit que cet appareil en fait partie.
+      if (CFG.notification === "essai") history.replaceState(history.state, "", location.pathname + "?p=" + participant.id + "&essai=1");
+      $("dlg-son").close(); $("dlg-notif").showModal(); rendreReglageNotif(); rendreActionRdv(); return;
+    }
+    const r = await NOTIF.activer(participant.id);
+    // Activée depuis « Rendez-vous demain » : c'est aussi une demande de la prochaine grille. Depuis la fenêtre 🔊,
+    // à un autre moment de la journée, ce n'est qu'un réglage.
+    if (r.ok && $("rdv-action")) noterDemande("notification");
+    rendreReglageNotif(r.ok ? "" : NOTIF_ECHEC[r.raison]); rendreActionRdv(r.ok ? "" : NOTIF_ECHEC[r.raison]);
+  }
+  async function desactiverNotif() {
+    await NOTIF.desactiver(participant.id);
+    rendreReglageNotif(); rendreActionRdv("Notification désactivée.");
+  }
+  // Le même réglage dans la fenêtre « Son et notification » (bouton 🔊 de l'en-tête), pour l'arrêter à tout moment.
+  function rendreReglageNotif(message) {
+    const b = $("reglage-notif"), e = etatNotif();
+    b.classList.toggle("hidden", e === "indisponible"); $("notif-msg").textContent = message || "";
+    $("son-titre").textContent = e === "indisponible" ? "Son" : "Son et notification";
+    b.disabled = false; b.setAttribute("aria-checked", e === "active" ? "true" : "false");
+    b.querySelector("small").textContent = e === "refusee" ? "Bloquée sur cet appareil : autorise-la dans les réglages du navigateur."
+      : e === "iphone" ? "Sur iPhone : ajoute d'abord Quotidien à ton écran d'accueil." : "Un message chaque matin où une grille t'attend, si tu n'as pas encore joué.";
   }
 
   // Écran de fin de la grille du jour : trois blocs seulement (résultat, rendez-vous de demain, solution). Le détail de
@@ -7214,7 +7325,7 @@
     $("fin-partage").classList.add("hidden");
     rendreSolution(gagne, tp, chapitreDe(grille).astuce);
     // Les choix de suite sont placés juste sous le résultat (sans défiler jusqu'aux explications).
-    $("suite").classList.add("hidden");
+    $("suite").classList.add("hidden"); $("suite").innerHTML = "";
     const suite = $("suite-entr");
     if (gagne) suite.innerHTML = `<div class="actions-fin">
         ${suivant ? `<button class="btn primary btn-large" id="entr-suivant">Exercice suivant</button>` : `<button class="btn primary btn-large" id="entr-parcours">Voir la fin du parcours</button>`}
@@ -7239,14 +7350,15 @@
     if (grille.bonus) { $("suite").after(suite); finBonus(suite, gagne, meta); }
     brancherNav(suite);
   }
-  // Fin d'une grille bonus : la suivante, ou « Continue à jouer » quand les 3 sont faites.
+  // Fin d'une grille bonus : la suivante, ou « Rendez-vous demain » puis les autres jeux quand les 3 sont faites.
   function finBonus(suite, gagne, meta) {
     const apres = prochainBonus(), total = grille.bonus.total;
     const lien = `<button class="lien-discret" data-ecran="accueil">Accueil</button>`;
     if (gagne && apres) suite.innerHTML = `<div class="actions-fin">
         <button class="btn primary btn-large" id="bonus-suivant">Grille bonus suivante (${apres}/${total})</button>
         <div class="rang"><button class="btn" id="entr-revoir">Revoir les solutions</button></div>${lien}</div>`;
-    else if (gagne) suite.innerHTML = `<p class="bonus-fini">Les ${total} grilles bonus du jour sont faites. 3 nouvelles demain, après ta grille du jour.</p><div class="continuer" id="continuer-bonus"></div>
+    else if (gagne) suite.innerHTML = `<p class="bonus-fini">Les ${total} grilles bonus du jour sont faites. 3 nouvelles demain, après ta grille du jour.</p>
+        <div id="rdv-bonus"></div><div class="continuer" id="continuer-bonus"></div>
         <div class="actions-fin"><button class="btn" id="entr-revoir">Revoir les solutions</button>${lien}</div>`;
     else suite.innerHTML = `<div class="actions-fin">
         <button class="btn primary btn-large" id="entr-reessayer">Réessayer${meta.solutionVue ? " (sans XP)" : ""}</button>
@@ -7258,7 +7370,8 @@
     if (gagne && apres) ctaCollant(b, `Grille bonus ${apres}/${total} débloquée`, "Encore une grille aujourd'hui", "Suivante →", () => ouvrirBonus(apres));
     else if (!gagne) ctaCollant(re, "Grille bonus pas encore réussie", "Réessaie, ou passe à la suivante", "Réessayer", nouvelleTentative);
     else cacherCta();
-    if (gagne && !apres) blocContinuer($("continuer-bonus"), "Continue à jouer");
+    // Tout est fait pour aujourd'hui (22/12/2026) : c'est ici que vient « Rendez-vous demain », avec la notification.
+    if (gagne && !apres) { rendreRendezVous($("rdv-bonus")); blocContinuer($("continuer-bonus"), "Envie de continuer ?"); }
   }
 
   async function partager() {
@@ -7320,7 +7433,8 @@
     b.setAttribute("aria-label", actif ? "Son (activé)" : "Son (coupé)");
     document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.setAttribute("aria-checked", r[i.dataset.son] ? "true" : "false"));
   }
-  $("btn-son").addEventListener("click", () => { rendreSon(); $("dlg-son").showModal(); });
+  $("btn-son").addEventListener("click", () => { rendreSon(); rendreReglageNotif(); $("dlg-son").showModal(); });
+  $("reglage-notif").addEventListener("click", () => { const e = etatNotif(); if (e === "refusee") return; $("reglage-notif").disabled = true; if (e === "active") desactiverNotif(); else activerNotif(); });
   document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.addEventListener("click", () => { SON.regler(i.dataset.son, !SON.reglages()[i.dataset.son]); rendreSon(); }));
   rendreSon();
   document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));

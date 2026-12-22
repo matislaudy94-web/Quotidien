@@ -88,6 +88,10 @@ const mesures = (page) => page.evaluate(() => ({
   const fermer = async (code) => { try { if (browser) await browser.close(); } catch (e) {} srv.kill(); process.exit(code); };
   if (!await attendre(async () => { try { return (await fetch(BASE + "/__test/db")).ok; } catch (e) { return false; } }, 8000)) { console.error("Serveur de test injoignable sur le port " + PORT); return fermer(1); }
   browser = await chromium.launch();
+  // Grilles bonus fermées pour tout ce fichier : « Rendez-vous demain » (compte à rebours, demande de la prochaine
+  // grille) s'affiche alors à la fin de la grille du jour, où ces scénarios le mettent à l'épreuve. Avec les grilles
+  // bonus, le même bloc vient après la dernière (tests/test_parcours.js et tests/test_notification.js).
+  await fetch(`${BASE}/__test/interrupteurs?bonus=aucun`);
 
   // Session et participants créés directement par les fonctions d'administration du serveur simulé.
   // Calendrier : aujourd'hui (heure de Paris) = g1, demain = g2, etc. — la même date que celle du serveur simulé.

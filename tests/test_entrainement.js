@@ -68,9 +68,10 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     await page.waitForSelector("#fin:not(.hidden)", { timeout: 5000 });
     // Écran de fin simplifié (13/11/2026) : l'avis et l'entraînement sont deux boutons d'une liste, dans cet ordre.
     ok(await page.locator("#plus-avis").isVisible() && await page.locator("#btn-partager").isVisible(), "écran de fin du jour : questionnaire et invitation présents");
-    // Depuis le 21/12/2026 : « Continue à jouer » juste sous le rendez-vous de demain, une autre grille (entraînement) en avant.
+    // Depuis le 22/12/2026 : « Continue à jouer » juste sous le résultat (le rendez-vous de demain attend la fin des grilles bonus).
     ok(await page.locator('#continuer:not(.hidden) .continuer-vedette [data-continuer="bonus"]').count() === 1 && await page.locator('#continuer .continuer-autres [data-continuer="entr"]').count() === 1
-      && await page.evaluate(() => document.getElementById("suite").nextElementSibling.id === "continuer"), "écran de fin du jour : « Continue à jouer » sous le rendez-vous de demain, la grille bonus en avant, l'entraînement juste à côté");
+      && await page.evaluate(() => document.getElementById("suite").nextElementSibling.id === "continuer"), "écran de fin du jour : « Continue à jouer », la grille bonus en avant, l'entraînement juste à côté");
+    ok(await page.locator("#suite").isHidden() && await page.locator("#btn-demande").count() === 0, "écran de fin du jour : pas de « Rendez-vous demain » tant qu'il reste une grille bonus");
     const xpJour = (await xpDe(page, A, "g1")).partie;
     ok(xpJour === 50, "grille du jour facile résolue avec 1 erreur : 50 XP (barème inchangé) → " + xpJour);
 

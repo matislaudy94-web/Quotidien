@@ -330,7 +330,7 @@ const mesures = (page) => page.evaluate(() => ({
     const t = { timeout: 1500 };
     await etape("accueil", () => page.waitForSelector("#btn-jouer", { timeout: 4000 }));
     await etape("grille", async () => { await page.click("#btn-jouer", t); await page.waitForSelector("#plateau .tile, #fin:not(.hidden)", t); });
-    await etape("toucher un mot", async () => { if (await page.locator("#jeu:not(.hidden)").count()) { await page.locator("#plateau .tile").first().click(t); await page.waitForSelector("#plateau .tile.sel", t); await page.click("#btn-quitter", t); } else await page.click('#nav-bas [data-ecran="accueil"]', t); });
+    await etape("toucher un mot", async () => { if (await page.locator("#jeu:not(.hidden)").count()) { await page.locator("#plateau .tile").first().click(t); await page.waitForSelector("#plateau .tile.sel", t); await page.click("#btn-quitter", t); await page.click("#quitter-oui", t); } else await page.click('#nav-bas [data-ecran="accueil"]', t); });
     for (const o of ["amis", "progression"]) await etape("onglet " + o, async () => { await page.click(`#nav-bas [data-ecran="${o}"]`, t); await page.waitForSelector(`#ecran-${o}:not(.hidden)`, t); });
     // Les statistiques sont un volet de la Progression (plus un onglet de la barre du bas, depuis le 21/12/2026).
     await etape("onglet stats", async () => { await page.click('#volets-profil [data-ecran="stats"]', t); await page.waitForSelector("#ecran-stats:not(.hidden)", t); });
@@ -366,7 +366,7 @@ const mesures = (page) => page.evaluate(() => ({
     const P = participant(); const { page } = await nouveau(appareil);
     await ouvrirPartie(page, `${BASE}/?p=${P}`);
     await jouerGroupes(page, G[0], [0]);
-    await page.click("#btn-quitter"); await page.click("#btn-intrus"); await page.waitForSelector("#intrus-go");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.click("#btn-intrus"); await page.waitForSelector("#intrus-go");
     const cles = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("quotidien_")));
     const toutes = [...new Set(cles.concat(["quotidien_file", "quotidien_pid", "quotidien_appareil", "quotidien_regles_vues", "quotidien_pseudo", "quotidien_defi_encours", `quotidien_journal_${P}`, `quotidien_etat_${P}_g1`,
       `quotidien_entr_meta_${P}`, `quotidien_entr_${P}_e01`, `quotidien_defi_${P}`, `quotidien_intrus_${P}`, `quotidien_expression_${P}`]))];
@@ -435,7 +435,7 @@ const mesures = (page) => page.evaluate(() => ({
     // au premier plan) et affiche l'écran de fin au lieu de laisser rejouer.
     await b.waitForSelector("#fin:not(.hidden)", { timeout: 5000 }).catch(() => {});
     ok(await b.locator("#fin:not(.hidden)").count() === 1, "partie terminée dans l'onglet A : l'onglet B affiche l'écran de fin sans action du joueur");
-    if (await b.locator("#jeu:not(.hidden)").count()) { await b.locator("#plateau .tile").first().click(); await b.click("#btn-quitter"); }
+    if (await b.locator("#jeu:not(.hidden)").count()) { await b.locator("#plateau .tile").first().click(); await b.click("#btn-quitter"); await b.click("#quitter-oui"); await b.click('#nav-bas [data-ecran="accueil"]'); }
     else await b.click('#nav-bas [data-ecran="accueil"]');
     await b.waitForSelector("#ecran-accueil:not(.hidden)");
     const etatApres = await b.evaluate((c) => JSON.parse(localStorage.getItem(c)), `quotidien_etat_${P}_g1`);
@@ -584,7 +584,7 @@ const mesures = (page) => page.evaluate(() => ({
     // g) Partage d'un score de jeu (Défi express) : aucun lien pour un participant.
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-defi"); await page.click("#defi-solo");
     await page.waitForSelector("#defi-abandon"); const motsDefi = await page.$$eval("#ecran-defi-jeu button[data-mot], #ecran-defi-jeu .tile", b => b.map(x => x.textContent.trim()).filter(Boolean));
-    await page.click("#defi-abandon"); await page.click("#defi-abandon"); await page.waitForSelector("#fin-partager");
+    await page.waitForSelector("#fin-partager", { timeout: 40000 });
     await partage("annule"); await page.click("#fin-partager"); await page.waitForTimeout(400);
     e = await etatPartage();
     ok(e.natifs.length === 1 && e.copies.length === 0 && await page.locator("#defi-copie:not(.hidden)").count() === 0 && errJs(page).length === 0, "Défi : partage du score annulé → aucune erreur, pas de faux « copié »");

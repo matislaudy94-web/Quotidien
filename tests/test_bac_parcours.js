@@ -354,7 +354,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pb.screenshot({ path: path.join(CAPT, "bac_6_solo.png"), fullPage: true });
     const tirees = [ls];
     for (let i = 0; i < 3; i++) { // on rejoue : la lettre change à chaque partie, les précédentes sont barrées (même si la partie est abandonnée)
-      if (i === 1) { await pb.goBack(); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); } else await pb.click("#bac-rejouer");
+      if (i === 1) { await pb.goBack(); await pb.click("#quitter-oui"); await pb.locator("#jeu-bac-btn:visible, #btn-bac:visible").first().click(); await pb.click("#bac-solo"); } else await pb.click("#bac-rejouer");
       await pb.waitForSelector("#bac-roulette");
       const barrees = await pb.locator(".roul-cases i.grise").evaluateAll(xs => xs.map(x => x.dataset.l).join(""));
       await pb.waitForSelector(".roul-lettre.pose"); const l = (await pb.locator("#bac-roulette-lettre").innerText()).trim();

@@ -68,7 +68,9 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(await pa.locator("#ecran-amis").count() === 1 && /Retrouve tes amis/.test(ta), "un seul écran Amis, avec la liste d'amis à activer");
     ok(await pa.locator("#amis-parties").count() === 0, "aucune partie pour l'instant : pas de liste « Mes parties »");
     ok(/Sans pseudo/.test(await pa.locator("#amis-moi").innerText()) && await pa.locator("#amis-moi .avatar-svg").count() === 1, "carte du joueur : son personnage, pas encore de pseudo");
-    ok(await pa.$$eval("#ecran-amis button, #ecran-amis input", t => t.every(b => b.getBoundingClientRect().height >= 44)), "boutons et champs : au moins 44 px de haut");
+    // Au dixième de pixel près : la mesure d'un bouton de 44 px varie de quelques cent-millièmes selon sa position.
+    const petits = await pa.$$eval("#ecran-amis button, #ecran-amis input", t => t.filter(b => b.getBoundingClientRect().height < 43.9).map(b => `${b.id || b.textContent.trim().slice(0, 20)} : ${b.getBoundingClientRect().height} px`));
+    ok(!petits.length, "boutons et champs : au moins 44 px de haut " + petits.join(", "));
     await pa.screenshot({ path: path.join(CAPT, "amis_2_onglet.png"), fullPage: true });
     // Code inconnu, code trop court
     await pa.fill("#rejoindre-code", "abc"); await pa.fill("#rejoindre-pseudo", "Matis"); await pa.click("#rejoindre-form button[type=submit]");

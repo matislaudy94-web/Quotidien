@@ -126,10 +126,12 @@ const groupesDefi = (page) => page.evaluate(() => {
     console.log("6. Grille du jour : bruitages, en-tête sur petit écran");
     const { page: pc } = await nouveau(devices["iPhone SE"]);
     await pc.goto(`${BASE}/?p=${C}`); await pc.waitForSelector("#btn-jouer"); await pc.click("#btn-jouer"); await pc.waitForSelector("#plateau .tile");
-    const boutons = await pc.$$eval("header .icon-btn:not(.hidden)", t => t.map(b => { const r = b.getBoundingClientRect(); return { id: b.id, l: r.width, h: r.height, d: r.right }; }));
+    const boutons = await pc.$$eval("header .icon-btn:not(.hidden)", t => t.map(b => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, "::after"), z = a.content !== "none";
+      // « Quitter » est petit (30 px de haut) : sa zone de toucher, elle, est agrandie par ::after.
+      return { id: b.id, l: r.width - (z ? parseFloat(a.left) + parseFloat(a.right) : 0), h: r.height - (z ? parseFloat(a.top) + parseFloat(a.bottom) : 0), haut: r.height, d: r.right }; }));
     const largeur = await pc.evaluate(() => ({ page: document.documentElement.scrollWidth, ecran: innerWidth, logo: document.querySelector(".logo").getBoundingClientRect().width }));
-    ok(boutons.length === 3 && boutons.every(b => b.l >= 44 && b.h >= 44 && b.d <= largeur.ecran) && largeur.page <= largeur.ecran && largeur.logo > 20,
-      "iPhone SE, partie en cours : 3 boutons de 44 px (retour, son, règles), logo réduit, aucun débordement (" + boutons.map(b => b.id).join(", ") + ")");
+    ok(boutons.length === 3 && boutons.every(b => b.l >= 44 && b.h >= 44 && b.d <= largeur.ecran) && boutons[0].haut <= 32 && largeur.page <= largeur.ecran && largeur.logo > 20,
+      "iPhone SE, partie en cours : 3 boutons à la zone de toucher de 44 px (« Quitter », petit : 30 px de haut ; son ; règles), logo réduit, aucun débordement (" + boutons.map(b => b.id).join(", ") + ")");
     const mots = await pc.$$eval("#plateau .tile", t => t.map(x => x.textContent.trim()));
     const duJour = G.find(g => g.groupes.flatMap(x => x.mots).sort().join() === mots.slice().sort().join());
     ok(!!duJour, "grille du jour reconnue à l'écran");

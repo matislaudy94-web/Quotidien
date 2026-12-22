@@ -24,7 +24,8 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   const db = new PGlite();
   await db.exec("create role anon; create role authenticated;");
   const sql = fs.readFileSync(path.join(RACINE, "sql", "2026-12-21_amis_petits_chevaux.sql"), "utf8")
-    + "\n" + fs.readFileSync(path.join(RACINE, "sql", "2026-12-22_conversations.sql"), "utf8");   // am_pouls et am_signaler lisent aussi les conversations
+    + "\n" + fs.readFileSync(path.join(RACINE, "sql", "2026-12-22_conversations.sql"), "utf8")
+    + "\n" + fs.readFileSync(path.join(RACINE, "sql", "2026-12-22_parties_abandonnees.sql"), "utf8");   // am_pouls et am_signaler lisent aussi les conversations
   await db.exec(sql);
   await db.exec(sql);
   ok(true, "les fichiers SQL (amis et petits chevaux, conversations) s'installent, et se rejouent tels quels");
@@ -217,6 +218,19 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   await db.exec("reset role");
   const fermes = (await db.query("select has_table_privilege('anon', 'public.amis_blocages', 'select') or has_table_privilege('anon', 'public.signalements', 'select') as t, bool_or(has_function_privilege('anon', p.oid, 'execute')) as f from pg_proc p where p.proname in ('_amis_bloque', '_amis_bloquer', '_amis_cible')")).rows[0];
   ok(!fermes.t && !fermes.f, "tables et fonctions internes fermées à la clé publique");
+
+  // Parties abandonnées (24 heures sans aucun coup) et supprimées par l'hôte.
+  const sa = (await un("select public.c_creer('appareil-alice-1', 'Alice', 'Abandon') as r", [])).code;
+  await un("select public.c_rejoindre($1, 'appareil-bob-22', 'Bob') as r", [sa]);
+  const lancerA = () => un("select public.c_lancer($1, 'appareil-alice-1', 2, 2, '[]'::jsonb) as r", [sa]), voirA = () => un("select public.c_etat($1, 'appareil-bob-22') as r", [sa]);
+  const reculer = (h) => db.query("update public.chevaux_salons set tour_le = now() - make_interval(hours => $2), agir_le = now() - make_interval(hours => $2) where code = $1", [sa, h]);
+  await lancerA(); await reculer(23); ok(!!(await voirA()).partie, "23 heures sans coup : la partie continue");
+  await reculer(25); ok((await voirA()).partie === null, "25 heures sans coup : la partie est abandonnée");
+  ok((await un("select public._conv_bilan('chevaux', $1) as r", [sa])).n === 0, "une partie abandonnée ne compte pas dans le bilan");
+  ok((await lancerA()).numero === 2, "une nouvelle partie peut être lancée");
+  const suppr = (j) => un("select public.c_supprimer($1, $2) as r", [sa, j]);
+  ok((await suppr("appareil-bob-22")).raison === "pas_hote" && !!(await voirA()).partie, "seul l'hôte supprime la partie en cours");
+  ok((await suppr("appareil-alice-1")).ok && (await voirA()).partie === null && (await suppr("appareil-alice-1")).raison === "pas_de_partie", "l'hôte supprime la partie");
 
   console.log(`\n${total - echecs}/${total} vérifications réussies`);
   await db.close();

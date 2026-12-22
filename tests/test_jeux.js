@@ -113,18 +113,20 @@ async function jouerIntrus(page, fautes = []) {
     await page.goBack(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(page.url().includes("?p=" + A), "retour depuis le mot intrus → accueil (on reste dans Quotidien)");
     await page.click("#btn-intrus"); await page.click("#intrus-go"); await page.waitForSelector("#ecran-intrus [data-mot]");
-    ok(await page.locator("#ecran-intrus [data-ecran]").count() === 0, "pendant une série : plus de lien « Quitter la série », le bouton « retour » du haut suffit");
-    await page.click("#btn-quitter"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(await page.locator("#ecran-intrus .btn-rouge").count() === 1 && await page.locator("#btn-quitter").isHidden(), "pendant une série : un seul bouton pour sortir, « Quitter » en rouge (la flèche du haut s'efface)");
+    await page.locator("#ecran-intrus .btn-rouge").click(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(true, "le bouton « retour » du haut fait la même chose que celui du téléphone");
     await page.click("#btn-entr"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     await page.click("#btn-entr-continuer"); await page.waitForSelector("#plateau .tile");
     await page.locator("#plateau .tile").first().click(); await page.waitForTimeout(200);
-    await page.goBack(); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
-    ok(/Reprendre l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "retour pendant un exercice → parcours d'entraînement, exercice sauvegardé (« Reprendre »)");
+    await page.goBack(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(/Reprendre l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "retour pendant un exercice → question, puis parcours d'entraînement, exercice sauvegardé (« Reprendre »)");
     await page.click("#btn-entr-continuer"); await page.waitForSelector("#plateau .tile");
-    await page.click("#btn-quitter"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
-    ok(true, "bouton « retour » du haut pendant un exercice → parcours d'entraînement, comme le retour du téléphone");
+    ok(await page.locator("#btn-quitter").innerText() === "Quitter", "pendant une grille, le bouton du haut est « Quitter »");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(await page.locator("#btn-quitter").innerText() === "←", "« Quitter » du haut : même question, même retour au parcours, où le bouton redevient « ← »");
     await page.goBack(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/Exercice 1/.test(await page.locator("#parties-en-cours").innerText()), "l'exercice quitté est dans « Parties en cours », sur l'accueil");
     await page.goBack(); await page.waitForTimeout(500);
     ok(!page.url().includes("?p="), "retour depuis l'accueil → on quitte bien l'application (pas de piège)");
 
@@ -133,8 +135,8 @@ async function jouerIntrus(page, fautes = []) {
     await page.click("#btn-defi"); await page.click("#defi-solo");
     await page.waitForSelector("#defi-plateau [data-mot]");
     await page.goBack(); await page.waitForTimeout(400);
-    ok(await page.locator("#ecran-defi-jeu:not(.hidden)").count() === 1 && await page.locator("#btn-quitter").isHidden(), "retour pendant une partie de Défi : la partie continue (on quitte avec « Abandonner » ; pas de bouton « retour » en haut)");
-    await page.click("#defi-abandon"); await page.click("#defi-abandon"); await page.waitForSelector("#fin-rejouer");
+    ok(await page.locator("#ecran-defi-jeu:not(.hidden)").count() === 1, "retour pendant une partie de Défi : la partie continue derrière la question"); await page.click("#quitter-non");
+    await page.waitForSelector("#fin-rejouer", { timeout: 40000 });
     ok(await page.locator("#fin-partager").isVisible() && await page.locator('#ecran-defi [data-ecran="accueil"]').isVisible(), "fin du Défi : « Partager mon score » et « Autres jeux »");
     await page.click("#fin-partager"); await page.waitForTimeout(300);
     ok(/Défi express : 0 palier/.test(await page.evaluate(() => navigator.clipboard.readText())), "partage du score du Défi (copie)");

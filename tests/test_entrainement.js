@@ -165,8 +165,8 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     await page.getByRole("button", { name: E[4].groupes[1].mots[0], exact: true }).click();
     await page.getByRole("button", { name: E[4].groupes[1].mots[1], exact: true }).click();
     const tAvant = await page.evaluate(() => document.getElementById("chrono").textContent);
-    await page.click("#btn-quitter"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
-    ok(/Reprendre l'exercice 5/.test(await page.locator("#btn-entr-continuer").innerText()), "après « ← » : retour au parcours, « Reprendre l'exercice 5 »");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(/Reprendre l'exercice 5/.test(await page.locator("#btn-entr-continuer").innerText()), "partie quittée : le parcours propose « Reprendre l'exercice 5 »");
     ok(await page.locator('.exo.passe[data-exo="e04"]').count() === 1, "l'exercice 4 apparaît comme « passé », rejouable plus tard");
     await page.waitForTimeout(3000); // temps passé hors de la partie
     await page.reload(); await page.waitForSelector("#btn-entr");
@@ -180,7 +180,7 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
 
     console.log("13. Aucune récompense créditée deux fois");
     const xpTotal = (await xpDe(page, A, "x")).xp;
-    await page.click("#btn-quitter"); await page.waitForSelector(".exo");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.waitForSelector(".exo");
     await page.click('[data-exo="e01"]'); await page.waitForSelector(".tile");
     await jouer(page, E[0], [0, 1, 2, 3]);
     await page.waitForSelector("#fin:not(.hidden)", { timeout: 5000 });
@@ -194,7 +194,7 @@ const xpDe = (page, pid, id) => page.evaluate(([pid, id]) => { const P = window.
     await page.reload(); await page.waitForSelector("#accueil-continuer:not(.hidden)");
     ok(/terminée/i.test(await page.locator("#carte-jour").innerText()), "la grille du jour reste « terminée »");
     ok(/En cours · Exercice 5\/20/.test(await page.locator("#carte-entr").innerText()), "après rechargement : la tuile de l'accueil dit où j'en suis → " + (await page.locator("#carte-entr").innerText()).replace(/\s+/g, " "));
-    await page.click("#btn-entr"); await page.waitForSelector("#plateau .tile"); await page.click("#btn-quitter"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    await page.click("#btn-entr"); await page.waitForSelector("#plateau .tile"); await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     ok(/3 \/ 20\s+réussis/i.test(await page.locator("#ecran-entrainement .carte-xp").innerText()), "et le parcours : 3/20 réussis (e01, e02, e03)");
 
     console.log("15. Statistiques séparées");

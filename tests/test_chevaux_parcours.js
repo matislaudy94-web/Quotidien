@@ -24,6 +24,8 @@ const lancer = (page) => page.locator("#ch-de").click({ force: true });
 const toucher = async (page, j, i) => { await page.waitForSelector(`#ch-p-${j}-${i}.jouable:not([disabled])`, { timeout: 15000 }); await page.locator(`#ch-p-${j}-${i}`).click({ force: true }); };
 const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), fullPage: true });
 
+// « Quitter » puis « Oui » : accueil (« Parties en cours »), puis la page des petits chevaux, qui propose de reprendre.
+const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#quitter-oui"); await p.waitForSelector("#parties-en-cours"); await p.click("#btn-chevaux"); await p.waitForSelector("#ch-reprendre"); };
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 800));
@@ -111,7 +113,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
 
     console.log("3. Reprise, prise et victoire");
     // Quatre chevaux, un 3 : deux peuvent avancer, deux restent à l'écurie. Le toucher vaut pour le plus proche de mes chevaux.
-    await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
+    await quitterCh(pa);
     const avant4 = await solo(pa, A);
     await pa.evaluate((p) => { const C = window.QuotidienChevaux, s = C.lire(p).solo; Object.assign(s.etat, { nb: 4, pions: [[2, 20, -1, -1], [-1, -1, -1, -1]], tour: 0, de: 3, six: 0 }); C.garderSolo(p, s); }, A);
     await pa.click("#ch-reprendre"); await pa.waitForSelector(".ch-pion.jouable:not([disabled])");
@@ -122,10 +124,10 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     const [mx, my] = await milieu(0); await pa.mouse.click(mx + 14, my + 12);
     await pa.waitForFunction((p) => window.QuotidienChevaux.lire(p).solo.etat.pions[0][0] === 5, A);
     ok(true, "toucher juste à côté d'un cheval suffit");
-    await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
+    await quitterCh(pa);
     await pa.evaluate(([p, s]) => window.QuotidienChevaux.garderSolo(p, s), [A, avant4]);
     await pa.click("#ch-reprendre"); await pa.waitForSelector("#ch-plateau");
-    await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
+    await quitterCh(pa);
     ok(/Reprendre ma partie/.test(await texte(pa)), "partie quittée : elle est gardée, « Reprendre ma partie »");
     await pa.reload(); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-chevaux");
@@ -140,7 +142,7 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     ok(e1.pions[1][0] === -1 && e1.pions[0][0] === 29 && e1.tour === 0, "prise : le cheval du robot retourne à l'écurie, et je rejoue");
     await capture(pa, "chevaux_4_prise.png");
     await pa.evaluate(() => { window.__des = [2]; });
-    await pa.click("#ch-quitter"); await pa.waitForSelector("#ch-reprendre");
+    await quitterCh(pa);
     await pa.evaluate((p) => { const C = window.QuotidienChevaux, s = C.lire(p).solo; Object.assign(s.etat, { pions: [[56, 54], [3, -1]], tour: 0, de: null, six: 0 }); C.garderSolo(p, s); }, A);
     await pa.click("#ch-reprendre"); await pa.waitForSelector("#ch-de.a-toi:not([disabled])");
     await lancer(pa); await pa.waitForSelector("#ch-rejouer", { timeout: 8000 });
@@ -382,8 +384,9 @@ const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), ful
     // Bouton « retour » du téléphone pendant une partie de salon : on reste dans la partie.
     await pa.click("#ch-lancer"); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
     ok((await pb.locator(".ch-joueur").count()) === 4 && !/🤖/.test(await pb.locator(".ch-joueurs").innerText()), "partie 2 : 4 joueurs, plus de robot (Dédé a pris la place)");
-    await pb.goBack(); await pb.waitForTimeout(400);
-    ok((await pb.locator("#ch-plateau").count()) === 1, "geste « retour » pendant une partie de salon : la partie reste à l'écran");
+    await pb.goBack(); await pb.waitForSelector("#dlg-quitter[open]");
+    ok(/Êtes-vous sûr de quitter/.test(await pb.locator("#dlg-quitter").innerText()), "geste « retour » pendant une partie de salon : la question est posée");
+    await pb.click("#quitter-non"); ok((await pb.locator("#ch-plateau").count()) === 1, "« Non » : la partie reste à l'écran");
     const ev = (await db()).evenements;
     const mini = ev.filter(e => e.type === "minijeu" && ["chevaux", "amis"].includes((e.donnees || {}).jeu));
     ok(mini.length > 0 && mini.every(e => [A, B].includes(e.participant_id)) && ev.filter(e => !["minijeu", "visite"].includes(e.type) && /chevaux|amis/.test(JSON.stringify(e.donnees || {}))).length === 0,

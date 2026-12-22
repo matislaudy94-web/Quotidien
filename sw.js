@@ -14,8 +14,8 @@ function adresse(p) {
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
-  e.waitUntil(self.registration.showNotification(String(d.titre || "Quotidien").slice(0, 60), {
-    body: String(d.texte || "La grille du jour t'attend.").slice(0, 160),
+  e.waitUntil(self.registration.showNotification(String(d.titre || "La grille du jour t'attend").slice(0, 60), {
+    body: String(d.texte || "4 groupes à trouver. À toi de jouer !").slice(0, 160),
     icon: "icones/icone-192.png", badge: "icones/icone-192.png",
     tag: "grille-du-jour", // une seule notification à la fois : celle du jour remplace celle de la veille
     data: { url: adresse(d.p) },

@@ -8,7 +8,8 @@ import { creerCles, envoyer } from "./push.js";
 
 const BASE = Deno.env.get("SUPABASE_URL") || "https://xxadgyslanxfzzszsbab.supabase.co";
 const CLE = "sb_publishable_ANnBVBUMDUfcZrmmfEVtbw_B6Zo-8Jh"; // clé publique, la même que config.js
-const MESSAGE = { titre: "Quotidien", texte: "La grille du jour t'attend." };
+// Pas de « Quotidien » dans le titre : le téléphone affiche déjà le nom du jeu à côté (iPhone : « from Quotidien »).
+const MESSAGE = { titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !" };
 
 async function rpc(nom: string, params: Record<string, unknown>) {
   const r = await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST",

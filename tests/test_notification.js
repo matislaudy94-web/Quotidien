@@ -32,8 +32,8 @@ async function testerServiceWorker() {
   vm.runInNewContext(fs.readFileSync(path.join(RACINE, "sw.js"), "utf8"), { self });
   ok(!ecoutes.fetch && ecoutes.push && ecoutes.notificationclick, "sw.js : écoute les notifications, n'intercepte aucune requête de la page (pas de « fetch »)");
   const lancer = async (nom, ev) => { let p = null; ecoutes[nom]({ ...ev, waitUntil: (x) => { p = x; } }); await p; };
-  await lancer("push", { data: { json: () => ({ titre: "Quotidien", texte: "La grille du jour t'attend.", p: "abc123" }) } });
-  ok(affichees.length === 1 && affichees[0].body === "La grille du jour t'attend." && affichees[0].tag === "grille-du-jour" && affichees[0].data.url === "https://exemple.fr/Quotidien/?p=ABC123&n=1",
+  await lancer("push", { data: { json: () => ({ titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !", p: "abc123" }) } });
+  ok(affichees.length === 1 && affichees[0].titre === "La grille du jour t'attend" && affichees[0].body === "4 groupes à trouver. À toi de jouer !" && affichees[0].tag === "grille-du-jour" && affichees[0].data.url === "https://exemple.fr/Quotidien/?p=ABC123&n=1",
     "message reçu : notification affichée, avec le lien personnel marqué « n=1 » → " + affichees[0].data.url);
   await lancer("push", { data: null });
   await lancer("push", { data: { json: () => { throw new Error("illisible"); } } });
@@ -68,9 +68,9 @@ async function testerEnvoi() {
   const cles = await P.creerCles();
   ok(/^[A-Za-z0-9_-]{87}$/.test(cles.publique) && JSON.parse(cles.privee).crv === "P-256", "clés d'envoi créées : clé publique de 87 caractères, comme l'attend le navigateur");
   let recu = null;
-  const r = await P.envoyer(ab, { titre: "Quotidien", texte: "La grille du jour t'attend.", p: "ABC123" }, cles, "https://exemple.fr/", async (url, o) => { recu = { url, ...o }; return { status: 201 }; });
+  const r = await P.envoyer(ab, { titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !", p: "ABC123" }, cles, "https://exemple.fr/", async (url, o) => { recu = { url, ...o }; return { status: 201 }; });
   const d = dechiffrer(Buffer.from(recu.body), appareil, auth);
-  ok(r.ok && recu.url === ab.endpoint && recu.method === "POST" && d.fin === 2 && d.taille === 4096 && JSON.parse(d.texte).texte === "La grille du jour t'attend." && JSON.parse(d.texte).p === "ABC123",
+  ok(r.ok && recu.url === ab.endpoint && recu.method === "POST" && d.fin === 2 && d.taille === 4096 && JSON.parse(d.texte).texte === "4 groupes à trouver. À toi de jouer !" && JSON.parse(d.texte).p === "ABC123",
     "message chiffré pour l'appareil, et lui seul : il le déchiffre → " + d.texte);
   ok(recu.headers["Content-Encoding"] === "aes128gcm" && recu.headers.TTL === "43200" && recu.headers.Topic === "grille-du-jour", "en-têtes : chiffrement « aes128gcm », 12 heures pour livrer, un seul message en attente");
   const [, jeton, k] = recu.headers.Authorization.match(/^vapid t=([^,]+), k=(.+)$/) || [];

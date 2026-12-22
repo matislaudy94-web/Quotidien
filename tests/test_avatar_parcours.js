@@ -128,8 +128,8 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(await page.locator("#ecran-accueil .avatar-svg").count() === 0 && await page.locator("#btn-profil:not(.hidden)").count() === 1, "accueil : pas de carte du personnage, il reste en haut à droite");
     await page.screenshot({ path: path.join(CAPT, "avatar_2b_accueil_apres.png") });
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(await page.locator("#btn-profil:not(.hidden)").count() === 1, "le profil reste en haut à droite sur l'onglet Jeux");
+    await page.click('#nav-bas [data-ecran="amis"]'); await page.waitForSelector("#ecran-amis:not(.hidden)");
+    ok(await page.locator("#btn-profil:not(.hidden)").count() === 1, "le profil reste en haut à droite sur l'onglet Amis");
     await page.click("#btn-profil"); await page.waitForSelector("#ecran-progression:not(.hidden) #prog-personnage");
     const tete = await page.locator("#prog-personnage").innerText();
     ok(/Matb/.test(tete) && /NIVEAU 1/i.test(tete) && /Prochain objet : Casquette du curieux, au niveau 2/.test(tete), "pseudo, niveau et prochain objet affichés");

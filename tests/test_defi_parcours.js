@@ -54,9 +54,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#carte-defi");
     ok(await pa.locator("#carte-defi").isVisible() && /30 s au chrono/.test(await pa.locator("#carte-defi").innerText()), "accueil : carte « Défi express » visible");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-defi-btn");
-    ok(/Défi express/.test(await pa.locator("#jeu-defi").innerText()), "onglet Jeux : carte « Défi express »");
-    await pa.click("#jeu-defi-btn"); await pa.waitForSelector("#defi-solo");
+    await pa.click("#btn-defi"); await pa.waitForSelector("#defi-solo");
     ok(/30 secondes pour toute la partie/.test(await pa.locator("#ecran-defi").innerText()) && /rajoute 2 secondes/.test(await pa.locator("#ecran-defi").innerText()) && /en retire 2/.test(await pa.locator("#ecran-defi").innerText()), "règles du Défi affichées (30 s pour toute la partie, +2 s par groupe, −2 s par erreur)");
     await pa.screenshot({ path: path.join(CAPT, "defi_1_accueil.png"), fullPage: true });
 
@@ -118,15 +116,15 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     console.log("3. Aléatoire : deux parties solo ne se ressemblent pas");
     await pa.click("#fin-rejouer"); await pa.waitForSelector("#defi-plateau [data-mot]");
     const p1a = (await pa.$$eval("#defi-plateau [data-mot]", t => t.map(x => x.dataset.mot))).sort().join();
-    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(await pa.locator("#nav-bas").isVisible(), "« Quitter » puis « Oui » : retour direct à l'onglet Jeux");
-    await pa.click("#jeu-defi-btn"); await pa.click("#defi-solo"); await pa.waitForSelector("#defi-plateau [data-mot]");
+    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(await pa.locator("#nav-bas").isVisible(), "« Quitter » puis « Oui » : retour direct à l'accueil");
+    await pa.click("#btn-defi"); await pa.click("#defi-solo"); await pa.waitForSelector("#defi-plateau [data-mot]");
     const p1b = (await pa.$$eval("#defi-plateau [data-mot]", t => t.map(x => x.dataset.mot))).sort().join();
     ok(p1a !== p1b, "nouveau tirage à chaque partie solo (" + p1a + " ≠ " + p1b + ")");
-    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-jeux:not(.hidden)");
+    await pa.click("#defi-abandon"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
 
     console.log("4. Créer un groupe (hôte A, participant)");
-    await pa.click("#jeu-defi-btn"); await pa.waitForSelector("#defi-creer");
+    await pa.click("#btn-defi"); await pa.waitForSelector("#defi-creer");
     await pa.click("#defi-creer"); await pa.fill("#champ-nom", "Les cousins"); await pa.fill("#champ-pseudo", "Matis"); await pa.click("#form-groupe button");
     await pa.waitForSelector("#g-manche");
     const lien = await pa.locator(".linkbox input").inputValue();
@@ -229,8 +227,8 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const avant = (await db()).evenements.length;
     await pd.click("#btn-defi"); await pd.click("#defi-solo"); await pd.waitForSelector("#defi-plateau [data-mot]");
     await jouerPaliers(pd, 1);
-    await pd.click("#defi-abandon"); await pd.click("#quitter-oui"); await pd.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(/1 palier/.test(await pd.locator("#jeu-defi").innerText()) && (await db()).evenements.length === avant, "démo : partie jouée, aucun événement envoyé");
+    await pd.click("#defi-abandon"); await pd.click("#quitter-oui"); await pd.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/1 palier/.test(await pd.locator("#carte-defi").innerText()) && (await db()).evenements.length === avant, "démo : partie jouée, aucun événement envoyé");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#carte-defi");
     ok(/Record : 1 palier/.test(await pd.locator("#carte-defi").innerText()), "démo : record affiché sur la carte de l'accueil");
     await pd.click('#nav-bas [data-ecran="progression"]'); await pd.waitForSelector("#ecran-progression:not(.hidden)");

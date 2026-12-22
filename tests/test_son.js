@@ -52,7 +52,7 @@ const groupesDefi = (page) => page.evaluate(() => {
     ok(taille.width >= 44 && taille.height >= 44, "bouton « Son » : zone tactile d'au moins 44 px");
 
     console.log("2. Musique calme dès le premier toucher");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-defi-btn");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-defi");
     ok(await attendre(pa, () => window.QuotidienSon.etat().musique === "calme"), "après le premier toucher, la musique calme démarre");
     e = await etat(pa);
     ok(e.contexte === "running" && sa.join() === "ambiance.mp3", "seul le fichier de la musique calme est téléchargé (" + sa.join() + ")");
@@ -60,12 +60,11 @@ const groupesDefi = (page) => page.evaluate(() => {
     // En parallèle (le chrono dure 60 s) : entraînement seul du petit bac sur un autre téléphone.
     const { page: pb } = await nouveau();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#carte-defi");
-    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-bac-regles");
-    await pb.click("#amis-bac-regles"); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-reste");
+    await pb.click("#btn-bac"); await pb.waitForSelector("#bac-solo"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-reste");
     const departBac = Date.now();
 
     console.log("3. Défi express : musique rapide et bruitages");
-    await pa.click("#jeu-defi-btn"); await pa.waitForSelector("#defi-solo");
+    await pa.click("#btn-defi"); await pa.waitForSelector("#defi-solo");
     ok(await attendre(pa, () => window.QuotidienSon.etat().chargees.includes("express")), "écran du Défi : la musique express est préparée avant la partie");
     ok((await etat(pa)).musique === "calme", "tant que la partie n'a pas commencé, la musique reste calme");
     await pa.click("#defi-solo"); await pa.waitForSelector("#defi-plateau [data-mot]");
@@ -110,14 +109,14 @@ const groupesDefi = (page) => page.evaluate(() => {
     sa.length = 0;
     await pa.reload(); await pa.waitForSelector("#carte-defi");
     ok((await pa.locator("#btn-son").innerText()).includes("🔇"), "après rechargement : le son reste coupé");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-defi-btn"); await pa.waitForTimeout(500);
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-defi"); await pa.waitForTimeout(500);
     e = await etat(pa);
     ok(sa.length === 0 && e.contexte === null, "son coupé : aucun fichier téléchargé, rien de préparé");
     await pa.click("#btn-son"); await pa.click('#dlg-son [data-son="musique"]');
     ok(await attendre(pa, () => window.QuotidienSon.etat().musique === "calme"), "musique réactivée : elle repart aussitôt");
     ok((await pa.locator("#btn-son").innerText()).includes("🔊"), "le bouton repasse à 🔊");
     await pa.click("#dlg-son [data-close]");
-    await pa.click("#jeu-intrus-btn"); await pa.waitForSelector("#intrus-go, #ecran-intrus [data-mot]");
+    await pa.click("#btn-intrus"); await pa.waitForSelector("#intrus-go, #ecran-intrus [data-mot]");
     if (await pa.locator("#intrus-go").count()) await pa.click("#intrus-go");
     await pa.waitForSelector("#ecran-intrus [data-mot]:not([disabled])");
     await pa.locator("#ecran-intrus [data-mot]").first().click(); await pa.waitForTimeout(200);
@@ -127,10 +126,12 @@ const groupesDefi = (page) => page.evaluate(() => {
     console.log("6. Grille du jour : bruitages, en-tête sur petit écran");
     const { page: pc } = await nouveau(devices["iPhone SE"]);
     await pc.goto(`${BASE}/?p=${C}`); await pc.waitForSelector("#btn-jouer"); await pc.click("#btn-jouer"); await pc.waitForSelector("#plateau .tile");
-    const boutons = await pc.$$eval("header .icon-btn:not(.hidden)", t => t.map(b => { const r = b.getBoundingClientRect(); return { id: b.id, l: r.width, h: r.height, d: r.right }; }));
+    const boutons = await pc.$$eval("header .icon-btn:not(.hidden)", t => t.map(b => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, "::after"), z = a.content !== "none";
+      // « Quitter » est petit (30 px de haut) : sa zone de toucher, elle, est agrandie par ::after.
+      return { id: b.id, l: r.width - (z ? parseFloat(a.left) + parseFloat(a.right) : 0), h: r.height - (z ? parseFloat(a.top) + parseFloat(a.bottom) : 0), haut: r.height, d: r.right }; }));
     const largeur = await pc.evaluate(() => ({ page: document.documentElement.scrollWidth, ecran: innerWidth, logo: document.querySelector(".logo").getBoundingClientRect().width }));
-    ok(boutons.length === 3 && boutons.every(b => b.l >= 44 && b.h >= 44 && b.d <= largeur.ecran) && largeur.page <= largeur.ecran && largeur.logo > 20,
-      "iPhone SE, partie en cours : 3 boutons de 44 px (retour, son, règles), logo réduit, aucun débordement (" + boutons.map(b => b.id).join(", ") + ")");
+    ok(boutons.length === 3 && boutons.every(b => b.l >= 44 && b.h >= 44 && b.d <= largeur.ecran) && boutons[0].haut <= 32 && largeur.page <= largeur.ecran && largeur.logo > 20,
+      "iPhone SE, partie en cours : 3 boutons à la zone de toucher de 44 px (« Quitter », petit : 30 px de haut ; son ; règles), logo réduit, aucun débordement (" + boutons.map(b => b.id).join(", ") + ")");
     const mots = await pc.$$eval("#plateau .tile", t => t.map(x => x.textContent.trim()));
     const duJour = G.find(g => g.groupes.flatMap(x => x.mots).sort().join() === mots.slice().sort().join());
     ok(!!duJour, "grille du jour reconnue à l'écran");
@@ -155,7 +156,7 @@ const groupesDefi = (page) => page.evaluate(() => {
     console.log("8. Fichiers de musique indisponibles : le jeu continue");
     const { page: pd, sons: sd } = await nouveau(devices["iPhone 13"], (page) => page.route("**/sons/**", r => r.abort()));
     await pd.goto(`${BASE}/?demo=1`); await pd.waitForSelector("#carte-defi");
-    await pd.click('#nav-bas [data-ecran="jeux"]'); await pd.waitForSelector("#jeu-defi-btn"); await pd.click("#jeu-defi-btn"); await pd.waitForSelector("#defi-solo");
+    await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#btn-defi"); await pd.click("#btn-defi"); await pd.waitForSelector("#defi-solo");
     await pd.click("#defi-solo"); await pd.waitForSelector("#defi-plateau [data-mot]");
     gr = await groupesDefi(pd);
     for (const m of gr[0]) await pd.click(`#defi-plateau [data-mot="${m}"]`);

@@ -1,7 +1,7 @@
 // Tests de bout en bout : l'accueil et le chemin pour retrouver un jeu (node tests/test_accueil.js ; Playwright, Chromium
 // en émulation iPhone 13 et petit écran de 320 px). Refonte du 22/12/2026 : niveau en bande basse, une tuile par jeu
-// ouvert à place fixe, « Continue à jouer » réduit au jeu mis en avant, ligne « Un ami t'a donné un code ? », sommaire
-// de l'onglet Jeux. Voir « L'accueil » dans le README.
+// ouvert à place fixe, « Continue à jouer » réduit au jeu mis en avant. Simplification du même jour : trois onglets
+// (Accueil, Amis, Progression), un seul bouton « retour » en haut de chaque écran. Voir « L'accueil » et « Navigation » dans le README.
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const path = require("path");
@@ -49,16 +49,17 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
       "chaque tuile dit ce qu'est le jeu, sans faux score (dont les petits chevaux et le petit bac, absents de l'accueil avant)");
     const nav = await haut(page, "#nav-bas");
     ok(await haut(page, "#carte-jour") < await haut(page, "#mini-jeux") && await bas(page, "#carte-defi") <= nav, "la première rangée de tuiles est entière sur le premier écran (bas de la tuile : " + await bas(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
-    const tailles = await page.$$eval("#mini-jeux .mini-zone, #accueil-rejoindre, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 9 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, « Rejoindre », bande du niveau) : " + tailles.join(", "));
+    const tailles = await page.$$eval("#mini-jeux .mini-zone, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
+    ok(tailles.length === 8 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
     await page.screenshot({ path: path.join(CAPT, "accueil_1_nouveau.png"), fullPage: true });
 
-    console.log("2. Chaque tuile ouvre son jeu, le retour ramène à l'accueil");
+    console.log("2. Chaque tuile ouvre son jeu, le bouton « retour » ramène à l'accueil");
     for (const [id, ecran] of [["defi", "defi"], ["expression", "expression"], ["intrus", "intrus"], ["entr", "entrainement"], ["chevaux", "chevaux"], ["bac", "bac"], ["puissance", "puissance"]]) {
       await page.click("#btn-" + id); await page.waitForSelector(`#ecran-${ecran}:not(.hidden)`);
       const onglet = await page.evaluate(() => { const b = document.querySelector("#nav-bas button.on"); return b ? b.dataset.ecran : ""; });
-      ok(onglet === (id === "bac" ? "amis" : "jeux"), `tuile « ${id} » : un geste, écran du jeu ouvert, onglet ${onglet} allumé`);
-      await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+      ok(onglet === "accueil" && await page.locator("#btn-quitter").isVisible(), `tuile « ${id} » : un geste, écran du jeu ouvert, onglet ${onglet} allumé, bouton « retour » en haut`);
+      ok(!/Retour aux jeux|Retour à « Entre amis »/.test(await page.locator(`#ecran-${ecran}`).innerText()), `« ${id} » : plus de lien « Retour… » en bas de l'écran`);
+      await page.click("#btn-quitter"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     }
 
     console.log("3. Niveau : la bande ouvre la progression");
@@ -68,38 +69,35 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     ok(true, "un toucher sur la bande ouvre l'onglet Progression");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
 
-    console.log("4. « Un ami t'a donné un code ? » : le champ du code à un geste");
-    ok(/Un ami t'a donné un code/.test(await page.locator("#accueil-code").innerText()) && await page.locator("#accueil-code .amis-resume").count() === 1, "la ligne est sous les tuiles, avec l'état de la liste d'amis");
-    ok(await haut(page, "#accueil-code") > await bas(page, "#carte-bac") - 1, "elle suit la dernière tuile");
-    await page.click("#accueil-rejoindre"); await page.waitForSelector("#ecran-amis:not(.hidden)");
-    ok(await page.evaluate(() => document.activeElement && document.activeElement.id === "rejoindre-code") && await page.evaluate(() => { const r = document.getElementById("rejoindre-code").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }),
-      "« Rejoindre » ouvre l'onglet Amis, le curseur dans le champ du code, visible à l'écran");
-    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    console.log("4. Trois onglets, rien en double sur l'accueil");
+    const onglets = await page.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
+    ok(onglets.join() === "accueil,amis,progression", "barre du bas : " + onglets.join(" · ") + " (plus d'onglet « Quotidien » ni « Jeux » : l'accueil lance déjà la grille du jour et tous les jeux)");
+    ok(await page.locator("#accueil-code, #accueil-rejoindre").count() === 0 && await page.locator('#ecran-accueil [data-ecran="amis"], #ecran-accueil [data-ecran="jeux"]').count() === 0,
+      "accueil : ni ligne « Un ami t'a donné un code ? » (c'est l'onglet Amis) ni lien « Règles et records »");
+    ok(await page.locator("#btn-quitter").isHidden() && await page.locator("#btn-regles").isVisible(), "accueil : pas de bouton « retour », le « ? » des règles de la grille est là");
 
-    console.log("5. Onglet Jeux : sommaire, petit bac, renvoi vers Amis");
-    await page.click('#mini-jeux [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    const cases = await page.$$eval("#ecran-jeux .jeux-sommaire a", a => a.map(x => x.textContent.replace(/\u00ad/g, "").replace(/\s+/g, " ").trim()));
-    ok(cases.length === 9 && /Petit bac$/.test(cases[8]) && /Défi express$/.test(cases[0]), "« Règles et records » ouvre Jeux ; sommaire : une case par carte, plus le petit bac → " + cases.join(" | "));
-    ok(await page.$$eval("#ecran-jeux .jeux-sommaire a", a => a.every(x => x.getBoundingClientRect().height >= 44 && x.scrollWidth <= x.clientWidth + 1)), "cases du sommaire : au moins 44 px de haut, aucun nom coupé");
-    const ordreCartes = await page.$$eval("#ecran-jeux .carte-jeu", c => c.map(x => x.id));
-    const ordreSommaire = await page.$$eval("#ecran-jeux .jeux-sommaire a[data-saut]", a => a.map(x => x.dataset.saut));
-    ok(ordreCartes.join() === ordreSommaire.join(), "le sommaire suit l'ordre des cartes de la page");
-    await page.click('#ecran-jeux .jeux-sommaire [data-saut="jeu-records"]'); await page.waitForTimeout(900);
-    ok(await page.evaluate(() => { const r = document.getElementById("jeu-records").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2; }), "un toucher sur « Records » amène la carte en haut de l'écran (elle était à plus de six écrans)");
-    ok(await page.evaluate(() => { const v = document.querySelector("#ecran-jeux .vers-amis"), d = document.getElementById("jeu-entr"); return !!v && !!d && v.getBoundingClientRect().top < d.getBoundingClientRect().top; })
-      && await page.locator("#ecran-jeux #jeu-bac, #ecran-jeux #jeu-petit-bac").count() === 0, "le renvoi vers l'onglet Amis suit les défis rapides (plus tout en bas) ; toujours pas de carte de jeu à plusieurs dans Jeux");
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.click("#jeux-sommaire-bac"); await page.waitForSelector("#ecran-bac:not(.hidden)");
-    ok(!page.url().endsWith("#"), "la case « Petit bac » ouvre le jeu, sans toucher à l'adresse");
-    await page.screenshot({ path: path.join(CAPT, "accueil_2_jeux.png") });
+    console.log("5. Un seul bouton « retour », en haut");
+    await page.click('#nav-bas [data-ecran="amis"]'); await page.waitForSelector("#ecran-amis:not(.hidden)");
+    ok(await page.locator("#btn-quitter").isHidden() && await page.locator("#btn-regles").isHidden(), "onglet Amis : ni « retour » ni « ? » (les règles de la grille n'ont rien à y faire)");
+    await page.click("#jeu-bac-btn"); await page.waitForSelector("#bac-form-salon");
+    ok(await page.evaluate(() => document.querySelector("#nav-bas button.on").dataset.ecran) === "amis" && await page.locator("#btn-quitter").isVisible(), "« Créer » un salon de petit bac depuis Amis : onglet Amis allumé, bouton « retour »");
+    await page.click("#btn-quitter"); await page.waitForSelector("#ecran-amis:not(.hidden)");
+    ok(true, "le « retour » ramène à l'onglet Amis (au même jeu ouvert par sa tuile, il ramène à l'accueil)");
+    await page.click('#nav-bas [data-ecran="progression"]'); await page.waitForSelector("#ecran-progression:not(.hidden)");
+    ok(await page.locator("#btn-quitter").isHidden(), "onglet Progression : pas de bouton « retour »");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    await page.click("#btn-defi"); await page.waitForSelector("#defi-solo");
+    await page.screenshot({ path: path.join(CAPT, "accueil_2_retour.png") });
+    await page.click("#btn-quitter"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
 
     console.log("6. Grille du jour terminée : un jeu mis en avant, les tuiles restent à leur place");
-    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     await page.click("#btn-jouer"); await page.waitForSelector(".tile");
     const g = G.find(x => x.id === Object.values(cal)[0]);
     for (const gr of g.groupes) { for (const w of gr.mots) await page.getByRole("button", { name: w, exact: true }).click(); await page.getByRole("button", { name: "Valider" }).click(); await page.waitForTimeout(400); }
     await page.waitForSelector("#fin:not(.hidden)");
-    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-continuer:not(.hidden)"); await page.waitForTimeout(400);
+    ok(await page.locator("#nav-bas button.on").getAttribute("data-ecran") === "accueil" && await page.locator("#btn-quitter").isVisible() && await page.locator("#retour-accueil-fin").count() === 0,
+      "écran de fin : onglet Accueil allumé, bouton « retour » en haut, plus de bouton « Retour à l'accueil » en bas de page");
+    await page.click("#btn-quitter"); await page.waitForSelector("#accueil-continuer:not(.hidden)"); await page.waitForTimeout(400);
     ok(await page.locator("#accueil-continuer .continuer-vedette").count() === 1 && await page.locator("#accueil-continuer [data-continuer]").count() === 1 && await page.locator("#accueil-continuer .continuer-autres").count() === 0,
       "« Continue à jouer » : un seul jeu mis en avant (" + (await page.locator("#accueil-continuer .continuer-vedette h3").innerText()) + ")");
     ok((await tuiles(page)).join() === ORDRE.join(), "les six tuiles sont toujours là, dans le même ordre");
@@ -146,13 +144,14 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     const tp = await ps.$$eval("#mini-jeux .mini-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
     ok(tp.every(t => t >= 44), "tuiles d'au moins 44 px : " + tp.join(", "));
     await ps.screenshot({ path: path.join(CAPT, "accueil_4_petit_ecran.png"), fullPage: true });
-    await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(!(await ps.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await ps.$$eval("#ecran-jeux .jeux-sommaire a", a => a.every(x => x.scrollWidth <= x.clientWidth + 1)), "onglet Jeux : sommaire sans débordement ni nom coupé");
+    await ps.click("#btn-defi"); await ps.waitForSelector("#defi-solo");
+    ok(!(await ps.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await ps.evaluate(() => { const h = document.querySelector("header").getBoundingClientRect(); return [...document.querySelectorAll("header button:not(.hidden)")].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width >= 44; }) && h.right <= innerWidth; }),
+      "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
     await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
-    ok((await tuiles(ps)).join() === "expression,intrus,entr" && await ps.locator("#accueil-code").isHidden(), "jeux à plusieurs et Défi éteints : trois tuiles (" + (await tuiles(ps)).join(", ") + "), pas de ligne « code »");
-    await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(await ps.locator("#jeux-sommaire-bac").count() === 0 && await ps.locator("#ecran-jeux .vers-amis").count() === 0, "onglet Jeux : ni case « Petit bac » ni renvoi vers Amis");
+    ok((await tuiles(ps)).join() === "expression,intrus,entr", "jeux à plusieurs et Défi éteints : trois tuiles (" + (await tuiles(ps)).join(", ") + ")");
+    const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
+    ok(ongletsRestants.join() === "accueil,progression", "sans jeu à plusieurs ni liste d'amis : deux onglets (" + ongletsRestants.join(", ") + ")");
     await fetch(BASE + "/__test/interrupteurs");
 
     console.log("10. Démo");

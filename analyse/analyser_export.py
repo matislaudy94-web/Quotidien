@@ -48,10 +48,10 @@ TYPES_CONNUS = {"visite", "debut", "essai", "fin", "demande_suivante", "partage"
                 "regles", "recompense", "indice", "entrainement", "defi", "minijeu"}
 # Classes de visite attribuées par la base (tests/serveur_test.js ligne 40)
 CLASSES = ["premiere_visite", "revisite_meme_jour", "retour_apres_rappel", "retour_rappel_probable",
-           "retour_defi", "retour_spontane"]
+           "retour_defi", "retour_notification", "retour_spontane"]
 LIB_CLASSE = {"premiere_visite": "Première visite", "revisite_meme_jour": "Revisite le même jour (pas un retour)",
               "retour_apres_rappel": "Retour après rappel", "retour_rappel_probable": "Retour rappel probable",
-              "retour_defi": "Retour par le lien de Défi d'un ami", "retour_spontane": "Retour spontané",
+              "retour_defi": "Retour par le lien de Défi d'un ami", "retour_notification": "Retour après une notification", "retour_spontane": "Retour spontané",
               "": "Classe absente"}
 LIB_GROUPE = {"R": "R (rappels)", "S": "S (sans rappel)", "invite": "Invités", "organique": "Organiques"}
 
@@ -508,7 +508,7 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
                  f"(exports faits à des moments différents ?) : {', '.join(sorted(hors_export)[:10])}. Leur groupe est lu dans les événements.")
     if "entree" in aE or a_json:
         ent = Counter(e["entree"] or "(vide)" for e in EV if e["type"] == "visite")
-        R.append("- Visites par type d'entrée (champ `entree` : `lien_personnel`, `rappel`, `invitation`, `sans_lien`, `defi`) : "
+        R.append("- Visites par type d'entrée (champ `entree` : `lien_personnel`, `rappel`, `invitation`, `sans_lien`, `defi`, `notification`) : "
                  + (", ".join(f"{k} {v}" for k, v in ent.most_common()) or "aucune visite") + ".")
     # Orphelins
     a_visite = {p for p in P if de_type(p, "visite")}
@@ -745,7 +745,8 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
             R.append("")
             retours = {}
             for c, lib in (("retour_spontane", "Revenu sans rappel (au moins 1 jour)"), ("retour_apres_rappel", "Revenu après un rappel"),
-                           ("retour_rappel_probable", "Retour « rappel probable » (rappel envoyé, lien non cliqué)"), ("retour_defi", "Revenu par le lien de Défi d'un ami")):
+                           ("retour_rappel_probable", "Retour « rappel probable » (rappel envoyé, lien non cliqué)"), ("retour_defi", "Revenu par le lien de Défi d'un ami"),
+                           ("retour_notification", "Revenu après une notification de la grille du jour (envoyée dans les 24 h, ou touchée)")):
                 for g in [x for x in ("R", "S") if x in groupes]:
                     base = {p["id"] for p in membres(g)} & a_visite
                     x = {e["p"] for e in visites if e["classe"] == c} & base
@@ -754,9 +755,9 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
             res["retours"] = retours
             R.append("")
             # J1 décomposé
-            R.append("Parmi les joueurs revenus jouer à J1, classe de leur visite ce jour-là (comptes bruts ; priorité : après rappel, rappel probable, Défi, spontané) :")
+            R.append("Parmi les joueurs revenus jouer à J1, classe de leur visite ce jour-là (comptes bruts ; priorité : après rappel, rappel probable, Défi, notification, spontané) :")
             R.append("")
-            prio = ["retour_apres_rappel", "retour_rappel_probable", "retour_defi", "retour_spontane"]
+            prio = ["retour_apres_rappel", "retour_rappel_probable", "retour_defi", "retour_notification", "retour_spontane"]
             lignes_t = []
             for g in cols_g:
                 cpt = Counter()
@@ -766,7 +767,7 @@ def analyser(chemin_participants, chemin_evenements, chemin_grilles=None, debut=
                         cl = {e["classe"] for e in de_type(pid, "visite") if e["jour"] == premier[pid] + timedelta(days=1)}
                         cpt[next((c for c in prio if c in cl), "autre")] += 1
                 lignes_t.append([lib_g(g) if g != "*" else "Total"] + [cpt[c] for c in prio] + [cpt["autre"]])
-            R += tableau(["Groupe", "Après rappel", "Rappel probable", "Lien de Défi", "Spontané", "Sans visite classée ce jour-là"], lignes_t)
+            R += tableau(["Groupe", "Après rappel", "Rappel probable", "Lien de Défi", "Notification", "Spontané", "Sans visite classée ce jour-là"], lignes_t)
             R.append("")
             anomalies = {e["p"] for e in visites if e["classe"] in ("retour_apres_rappel", "retour_rappel_probable") and P[e["p"]]["groupe"] == "S"}
             if "rappels_envoyes" in aP:

@@ -79,7 +79,7 @@
 
     <section>
       <h2>Entonnoir de comportement</h2>
-      <p class="muted">Une personne compte une seule fois par ligne. « Revenu sans rappel » exclut tout retour dans les 24 h suivant un lien de rappel envoyé à cette personne.</p>
+      <p class="muted">Une personne compte une seule fois par ligne. « Revenu sans rappel » exclut tout retour dans les 24 h suivant un lien de rappel envoyé à cette personne, et tout retour dans les 24 h suivant une notification (ou en la touchant).</p>
       <div class="scroll"><table id="tab-entonnoir"></table></div>
       <h3 style="margin:18px 0 4px">Quel jeu fait revenir ?</h3>
       <p class="muted" style="margin:0 0 6px;font-size:13px">Nombre de personnes par jeu. « Joué » = au moins une partie, une manche ou une grille allée au bout. « En revenant sans rappel » = un jour de retour spontané, même définition que ci-dessus. La dernière colonne dit, pour chacun de ces jours de retour, quel jeu a été fini en premier : c'est le meilleur indice de ce qui a fait revenir la personne, pas une preuve. Une personne qui revient par le lien d'un ami n'est pas un retour sans rappel : pour les jeux à plusieurs, lisez aussi la ligne « Revenu par le lien d'un ami ».</p>
@@ -335,6 +335,11 @@
         retours_apres_rappel: cls("retour_apres_rappel").length,
         retours_defi: cls("retour_defi").length,
         retours_rappel_probable: cls("retour_rappel_probable").length,
+        // Notification de la grille du jour (22/12/2026) : visites venues d'une notification (jamais comptées comme
+        // spontanées), et état actuel de l'abonnement (dernière trace « activee » ou « desactivee »).
+        retours_notification: cls("retour_notification").length,
+        notif_active: (ev.filter(e => e.type === "notification" && ["activee", "desactivee"].includes(e.donnees.action)).pop() || { donnees: {} }).donnees.action === "activee",
+        notif_activee: ev.some(e => e.type === "notification" && e.donnees.action === "activee"),
         partages: partages.length,
         appareils: new Set(visites.map(v => v.donnees.appareil).filter(Boolean)).size,
         rappels_envoyes: rappels.length,
@@ -367,6 +372,8 @@
       ["A terminé 2 grilles ou plus", x => x.grilles_terminees.length >= 2],
       ["A demandé une autre grille", x => x.a_demande],
       ["Revenu après un rappel", x => x.retours_apres_rappel > 0],
+      ["A activé la notification de la grille du jour", x => x.notif_activee],
+      ["Revenu après une notification (pas compté comme spontané)", x => x.retours_notification > 0],
       ["Revenu sans rappel (au moins 1 jour)", x => x.retours_spontanes_jours > 0, true],
       ["Revenu par le lien d'un ami : groupe, salon ou ajout d'ami (pas compté comme spontané)", x => x.retours_defi > 0],
       ["Revenu sans rappel 2 jours ou plus", x => x.retours_spontanes_jours >= 2],
@@ -454,7 +461,7 @@
     const auj = jourParis();
     $("tab-rappels").innerHTML = `<tr><th>Participant</th><th>Rappels déjà générés aujourd'hui</th><th>Lien de rappel</th></tr>` + liste.map(x => {
       const deja = D.rappels.filter(r => r.participant_id === x.id && jourParis(r.created_at) === auj);
-      return `<tr><td class="k">${x.id}</td><td>${deja.length}</td><td>${deja.length ? `<span class="k">${esc(lienPerso(x.id) + "&r=" + deja[deja.length - 1].token)}</span> <button class="mini sec" data-copier="${esc(lienPerso(x.id) + "&r=" + deja[deja.length - 1].token)}">Copier</button>` : `<button class="mini" data-rappel="${x.id}">Générer le lien</button>`}</td></tr>`;
+      return `<tr><td class="k">${x.id}${x.notif_active ? ` <span class="muted" title="Ce joueur a activé la notification : il est déjà prévenu chaque matin.">🔔 déjà prévenu par notification</span>` : ""}</td><td>${deja.length}</td><td>${deja.length ? `<span class="k">${esc(lienPerso(x.id) + "&r=" + deja[deja.length - 1].token)}</span> <button class="mini sec" data-copier="${esc(lienPerso(x.id) + "&r=" + deja[deja.length - 1].token)}">Copier</button>` : `<button class="mini" data-rappel="${x.id}">Générer le lien</button>`}</td></tr>`;
     }).join("");
     $("tab-rappels").querySelectorAll("[data-rappel]").forEach(b => b.addEventListener("click", async () => {
       await API.rpc("a_creer_rappel", { code: CODE, p_id: b.dataset.rappel, p_grille: gidJour }); charger();
@@ -480,7 +487,7 @@
         <td><select data-forcer="${x.id}">${opts(x.grille_forcee)}</select></td>
         <td class="num">${x.visites}</td><td>${x.grilles_commencees.join(", ")}</td>
         <td>${x.grilles_terminees.map(g => g + (x.grilles_gagnees.includes(g) ? " ✓" : " ✗")).join(", ")}</td>
-        <td>${x.a_demande ? "oui" : ""}</td><td class="num">${x.retours_spontanes_jours}</td><td class="num">${x.retours_apres_rappel}${x.retours_rappel_probable ? ` <span class="muted">(+${x.retours_rappel_probable} probable)</span>` : ""}</td>
+        <td>${x.a_demande ? "oui" : ""}${x.notif_active ? ` <span title="Notification activée">🔔</span>` : ""}</td><td class="num">${x.retours_spontanes_jours}</td><td class="num">${x.retours_apres_rappel}${x.retours_rappel_probable ? ` <span class="muted">(+${x.retours_rappel_probable} probable)</span>` : ""}${x.retours_notification ? ` <span class="muted">(+${x.retours_notification} notification)</span>` : ""}</td>
         <td class="num">${x.partages}</td><td class="num">${x.invites_actifs}</td><td class="num">${x.appareils}${x.appareils >= 2 ? ' <span class="err" title="Lien ouvert sur plusieurs appareils : lien transféré ou multi-appareils. À lire avec prudence.">⚠</span>' : ""}</td><td>${heure(x.derniere_visite)}</td></tr>`).join("");
     $("tab-participants").querySelectorAll("[data-lien]").forEach(b => b.addEventListener("click", async () => {
       const lien = lienPerso(b.dataset.lien);

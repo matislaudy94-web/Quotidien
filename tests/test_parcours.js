@@ -125,6 +125,17 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pa.locator("footer").isHidden() && !/÷|pas récompensée/.test(await pa.locator("#ecran-stats").innerText()), "onglet Stats : notes en langage courant");
     await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.click("#btn-jouer"); await pa.waitForSelector("#fin:not(.hidden)");
     ok(await pa.locator("footer").isHidden(), "écran de fin : plus de mention d'enregistrement");
+    // Depuis le 22/12/2026 : tant qu'il reste une grille bonus, l'écran de fin enchaîne (« Continue à jouer » juste sous le
+    // résultat) ; « Rendez-vous demain » attend la fin des grilles bonus (vérifié plus bas, avec le participant B).
+    ok(await pa.locator("#suite").isHidden() && await pa.locator("#compte-a-rebours").count() === 0 && await pa.locator("#btn-demande").count() === 0
+      && /Grille bonus 1\/3/.test(await pa.locator("#continuer .continuer-vedette").innerText())
+      && await pa.evaluate(() => { const h = (id) => document.getElementById(id).getBoundingClientRect(); return h("resume").bottom <= h("continuer").top && h("continuer").bottom <= h("solution").top; }),
+      "écran de fin du jour, grille bonus à jouer : pas de « Rendez-vous demain », la grille bonus 1/3 juste sous le résultat");
+    // Sans grille bonus à proposer (ici, les 3 marquées faites), le rendez-vous revient sur l'écran de fin du jour.
+    await pa.evaluate(([id, j]) => localStorage.setItem("quotidien_bonus_" + id, JSON.stringify({ jour: j, faites: [1, 2, 3] })), [A, today]);
+    await aller(pa, pa.url()); await pa.waitForSelector("#fin:not(.hidden)");
+    ok(await pa.locator("#suite").isVisible() && /Rendez-vous demain/.test(await pa.locator("#suite").innerText()) && await pa.locator('#continuer [data-continuer="bonus"]').count() === 0
+      && await pa.locator("#btn-notif").count() === 0, "écran de fin du jour, grilles bonus faites : « Rendez-vous demain » affiché, sans bouton de notification (interrupteur fermé)");
     ok(/Prochaine grille dans\s+\d{2}h \d{2}min \d{2}s/i.test((await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " ")), "compte à rebours affiché : " + (await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " "));
     const cible = await pa.evaluate(() => { const t = document.querySelector("#compte-a-rebours").innerText.match(/(\d{2})h (\d{2})min (\d{2})s/); return t ? (+t[1] * 3600 + +t[2] * 60 + +t[3]) : -1; });
     const attendu = Math.round((new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })).setHours(24, 0, 0, 0) - new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" })).getTime()) / 1000);
@@ -223,6 +234,15 @@ async function jouer(page, groupesAJouer, faux = 0) {
     for (const gr of bonusDuJour[2].groupes) { for (const w of gr.mots) await pb.getByRole("button", { name: w, exact: true }).click(); await pb.getByRole("button", { name: "Valider" }).click(); }
     await pb.waitForSelector("#fin:not(.hidden)");
     ok(/3 grilles bonus du jour sont faites/.test(await pb.locator("#suite-entr").innerText()) && await pb.locator('#continuer-bonus [data-continuer]').count() >= 2 && await pb.locator('#continuer-bonus [data-continuer="bonus"]').count() === 0, "fin de la 3e grille bonus : « les 3 sont faites » et d'autres jeux proposés, sans grille bonus");
+    // « Rendez-vous demain » (22/12/2026) : il vient ici, après la dernière grille bonus réussie, avant les autres jeux.
+    ok(/Rendez-vous demain/.test(await pb.locator("#rdv-bonus").innerText()) && /Prochaine grille dans/i.test(await pb.locator("#rdv-bonus #compte-a-rebours").innerText())
+      && await pb.locator("#compte-a-rebours").count() === 1 && await pb.locator("#btn-demande").count() === 1
+      && await pb.evaluate(() => { const h = (id) => document.getElementById(id).getBoundingClientRect(); return h("resume").bottom <= h("rdv-bonus").top && h("rdv-bonus").bottom <= h("continuer-bonus").top && h("continuer-bonus").bottom <= h("solution").top; }),
+      "fin de la 3e grille bonus : « Rendez-vous demain » (compte à rebours, bouton) sous le résultat, puis les autres jeux, puis les explications");
+    await pb.click("#btn-demande"); await pb.waitForSelector("#apres-demande:not(.hidden)");
+    await pb.waitForTimeout(400);
+    const demB = (await db()).evenements.filter(e => e.participant_id === B && e.type === "demande_suivante");
+    ok(demB.length === 1 && demB[0].grille === G[0].id && !("via" in demB[0].donnees) && (await pb.locator("#btn-demande").isDisabled()), "« Oui, je veux jouer la prochaine » depuis la fin des grilles bonus : demande enregistrée une fois, rattachée à la grille du jour (" + (demB[0] || {}).grille + ")");
     await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-continuer:not(.hidden)");
     ok(await pb.locator('#accueil-continuer [data-continuer="bonus"]').count() === 0, "accueil : plus de grille bonus proposée une fois les 3 faites");
 

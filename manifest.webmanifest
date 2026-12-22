@@ -1,0 +1,11 @@
+{
+  "name": "Quotidien",
+  "short_name": "Quotidien",
+  "display": "standalone",
+  "background_color": "#140f3a",
+  "theme_color": "#1b1446",
+  "icons": [
+    { "src": "icones/icone-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}

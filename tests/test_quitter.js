@@ -28,34 +28,34 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     ok(await p.locator("#btn-quitter").evaluate(b => getComputedStyle(b).backgroundColor) === "rgb(198, 40, 40)", "le bouton « Quitter » est rouge");
     await capt(p, "quitter_1_question.png");
     await p.click("#quitter-non"); ok(await p.locator("#plateau .tile").count() === 16, "« Non » : la partie continue"); await capt(p, "quitter_2_grille.png");
-    await p.click("#btn-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux"); ok(true, "« Oui » : onglet Jeux");
+    await p.click("#btn-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil"); ok(true, "« Oui » : accueil");
 
     console.log("2. Mot intrus et Expression mystère");
-    await p.click("#jeu-intrus-btn"); await p.click("#intrus-go"); await p.locator("#ecran-intrus [data-mot]").first().click(); await p.waitForSelector("#intrus-suite");
+    await p.click("#btn-intrus"); ok(await p.locator("#btn-quitter").innerText() === "←" && await p.locator("#btn-quitter").isVisible(), "écran d'un jeu, sans partie en cours : flèche « ← » en haut"); await p.click("#intrus-go"); await p.locator("#ecran-intrus [data-mot]").first().click(); await p.waitForSelector("#intrus-suite");
     await onglet(p, "progression"); ok(await p.locator("#dlg-quitter[open]").count() === 1, "toucher un autre onglet pendant une partie pose aussi la question");
-    await p.click("#quitter-non"); await p.locator("#ecran-intrus .btn-rouge").click(); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux");
-    await p.click("#jeu-expression-btn"); await p.click("#expr-go"); await p.waitForSelector("#expr-valider"); await p.goBack(); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux");
-    await p.click("#jeu-chevaux-btn"); await p.click("#ch-solo"); await p.waitForSelector("#ch-plateau"); await capt(p, "quitter_3_chevaux.png"); await p.click("#ch-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux");
-    await p.click("#jeu-entr-btn"); await p.click("#btn-entr-continuer"); await p.locator("#plateau .tile").first().click(); await p.click("#btn-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux");
+    await p.click("#quitter-non"); ok(await p.locator("#btn-quitter").isHidden(), "pendant la série : un seul bouton pour sortir, le « Quitter » rouge de la page"); await p.locator("#ecran-intrus .btn-rouge").click(); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");
+    await p.click("#btn-expression"); await p.click("#expr-go"); await p.waitForSelector("#expr-valider"); await p.goBack(); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");
+    await p.click("#btn-chevaux"); await p.click("#ch-solo"); await p.waitForSelector("#ch-plateau"); await capt(p, "quitter_3_chevaux.png"); await p.click("#ch-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");
+    await p.click("#btn-entr"); await p.click("#btn-entr-continuer"); await p.locator("#plateau .tile").first().click(); await p.click("#btn-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-entrainement"); await p.click("#btn-quitter"); await visible(p, "#ecran-accueil");
     ok(await p.locator(".en-cours-ligne").count() === 4, "« Parties en cours » : exercice, expression, intrus, petits chevaux");
     await p.locator("#parties-en-cours").scrollIntoViewIfNeeded(); await capt(p, "quitter_4_en_cours.png");
-    await p.reload(); await p.waitForSelector("#btn-jouer"); await onglet(p, "jeux");
+    await p.reload(); await p.waitForSelector("#btn-jouer");
     await p.click('[data-partie="intrus"] [data-reprendre]'); ok(/Question 2/.test(await p.locator("#ecran-intrus .palier").innerText()) && await p.locator("#ecran-intrus .pastilles li").first().innerText() !== "1", "page rechargée, mot intrus repris à la question 2, première réponse gardée");
     for (let k = 1; k < 5; k++) { await p.locator("#ecran-intrus [data-mot]:not([disabled])").first().click(); await p.click("#intrus-suite"); }
-    await p.waitForSelector("#intrus-rejouer"); await onglet(p, "jeux"); ok(await p.locator("#dlg-quitter[open]").count() === 0 && await p.locator('[data-partie="intrus"]').count() === 0, "série finie : plus de question, plus « en cours »");
+    await p.waitForSelector("#intrus-rejouer"); await onglet(p, "accueil"); ok(await p.locator("#dlg-quitter[open]").count() === 0 && await p.locator('[data-partie="intrus"]').count() === 0, "série finie : plus de question, plus « en cours »");
 
     console.log("3. Supprimer");
     await p.click('[data-partie="chevaux"] [data-supprimer]'); await p.click("#quitter-non"); ok(await p.locator('[data-partie="chevaux"]').count() === 1, "« Non » : la partie reste");
     await p.click('[data-partie="chevaux"] [data-supprimer]'); await p.click("#quitter-oui"); ok(await p.locator('[data-partie="chevaux"]').count() === 0, "« Oui » : petits chevaux supprimés");
-    await p.click('[data-partie="e01"] [data-supprimer]'); await p.click("#quitter-oui"); await p.click("#jeu-entr-btn"); ok(/Jouer l'exercice 1/.test(await p.locator("#btn-entr-continuer").innerText()), "exercice supprimé : il repart de zéro");
+    await p.click('[data-partie="e01"] [data-supprimer]'); await p.click("#quitter-oui"); await p.click("#btn-entr"); ok(/Jouer l'exercice 1/.test(await p.locator("#btn-entr-continuer").innerText()), "exercice supprimé : il repart de zéro");
 
     console.log("4. Abandon après 24 heures");
-    await p.click("#btn-entr-continuer"); await p.locator("#plateau .tile").first().click(); await p.click("#btn-quitter"); await p.click("#quitter-oui");
-    await p.click("#jeu-chevaux-btn"); await p.click("#ch-solo"); await p.click("#ch-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-jeux");
+    await p.click("#btn-entr-continuer"); await p.locator("#plateau .tile").first().click(); await p.click("#btn-quitter"); await p.click("#quitter-oui"); await p.click("#btn-quitter"); await visible(p, "#ecran-accueil");
+    await p.click("#btn-chevaux"); await p.click("#ch-solo"); await p.click("#ch-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");
     ok(await p.locator(".en-cours-ligne").count() === 3, "trois parties en cours");
-    await vieillir(p); await p.reload(); await p.waitForSelector("#btn-jouer"); await onglet(p, "jeux");
+    await vieillir(p); await p.reload(); await p.waitForSelector("#btn-jouer");
     ok(await p.locator("#parties-en-cours").count() === 0, "25 heures plus tard : tout est abandonné");
-    await p.click("#jeu-chevaux-btn"); ok(await p.locator("#ch-reprendre").count() === 0, "petits chevaux : rien à reprendre");
+    await p.click("#btn-chevaux"); ok(await p.locator("#ch-reprendre").count() === 0, "petits chevaux : rien à reprendre");
 
     console.log("5. Entre amis : petits chevaux");
     const jour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), session = await rpc("a_creer_session", { code: "code-test", p_nom: "Quitter", p_calendrier: { [jour]: "g1" } });

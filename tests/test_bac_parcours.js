@@ -39,9 +39,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-bac-btn");
-    ok(/Petit bac/.test(await pa.locator("#jeu-bac").innerText()) && new RegExp(`${BANQUE.categories.length} colonnes possibles · ${BANQUE.themes.length} thèmes`).test(await pa.locator("#jeu-bac").innerText()) && !/notez/.test(await pa.locator("#jeu-bac").innerText()), "onglet Amis : carte « Petit bac » avec le nombre de colonnes possibles et de thèmes");
+    ok(/Petit bac/.test(await pa.locator("#amis-creer").innerText()) && /2 à 6 joueurs/.test(await pa.locator("#amis-creer").innerText()), "onglet Amis : ligne « Petit bac » (2 à 6 joueurs) dans « Créer une partie »");
     await pa.screenshot({ path: path.join(CAPT, "bac_0_onglet_amis.png"), fullPage: true });
-    await pa.click("#amis-bac-regles"); await pa.waitForSelector("#bac-creer");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.click("#btn-bac"); await pa.waitForSelector("#bac-creer");
+    ok(new RegExp(`${BANQUE.categories.length} colonnes possibles, ${BANQUE.themes.length} thèmes`).test(await texte(pa)), "tuile de l'accueil : l'écran du petit bac, avec le nombre de colonnes possibles et de thèmes");
     ok(/STOP/.test(await texte(pa)) && /2 points/.test(await texte(pa)) && /1 point/.test(await texte(pa)) && /touchez-la/.test(await texte(pa)) && /majorité/.test(await texte(pa)) && /nombre de manches/.test(await texte(pa)) && /part toute seule/.test(await texte(pa)) && !/note/i.test(await pa.locator(".regles-defi").innerText()),
       "règles affichées : colonnes et nombre de manches au choix, STOP, 2 points seul, 1 point en double, manche suivante automatique, réponse fausse contestée à la majorité, aucune notation");
     await pa.click(".bac-liste summary");
@@ -341,7 +342,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(await pb.locator('#nav-bas [data-ecran="amis"][aria-current=page]').count() === 1 && /Les cousins/.test(await pb.locator("#amis-parties").innerText()) && /Petit bac/.test(await pb.locator("#amis-parties").innerText()), "second retour : onglet Amis, « Mes parties » rappelle le salon");
 
     console.log("9. Entraînement solo");
-    await pb.click("#amis-bac-regles"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-roulette");
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.click("#btn-bac"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-roulette");
     ok((await pb.locator("#bac-r0").count()) === 0 && (await pb.locator(".roul-cases i.grise").count()) === 0 && (await pb.locator("#bac-themes").count()) === 0 && await pb.locator("#nav-bas").isHidden(), "solo : la lettre est tirée à la roulette avant le chrono, sans colonne à choisir");
     await pb.waitForSelector(".roul-lettre.pose"); const lr = (await pb.locator("#bac-roulette-lettre").innerText()).trim();
     await pb.waitForSelector("#bac-r0");
@@ -353,7 +354,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pb.screenshot({ path: path.join(CAPT, "bac_6_solo.png"), fullPage: true });
     const tirees = [ls];
     for (let i = 0; i < 3; i++) { // on rejoue : la lettre change à chaque partie, les précédentes sont barrées (même si la partie est abandonnée)
-      if (i === 1) { await pb.goBack(); await pb.click("#quitter-oui"); await pb.waitForSelector("#ecran-jeux:not(.hidden)"); await pb.click("#jeux-sommaire-bac"); await pb.click("#bac-solo"); } else await pb.click("#bac-rejouer");
+      if (i === 1) { await pb.goBack(); await pb.click("#quitter-oui"); await pb.locator("#jeu-bac-btn:visible, #btn-bac:visible").first().click(); await pb.click("#bac-solo"); } else await pb.click("#bac-rejouer");
       await pb.waitForSelector("#bac-roulette");
       const barrees = await pb.locator(".roul-cases i.grise").evaluateAll(xs => xs.map(x => x.dataset.l).join(""));
       await pb.waitForSelector(".roul-lettre.pose"); const l = (await pb.locator("#bac-roulette-lettre").innerText()).trim();
@@ -434,7 +435,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const avant = (await db()).evenements.length;
     const { page: pdm } = await nouveau();
     await pdm.goto(`${BASE}/?demo=1`); await pdm.waitForSelector("#nav-bas:not(.hidden)");
-    await pdm.click('#nav-bas [data-ecran="amis"]'); await pdm.click("#amis-bac-regles"); await pdm.click("#bac-solo"); await pdm.waitForSelector("#bac-r0");
+    await pdm.click("#btn-bac"); await pdm.click("#bac-solo"); await pdm.waitForSelector("#bac-r0");
     await pdm.click("#bac-stop"); await pdm.waitForSelector("#bac-rejouer");
     ok(/0\/5/.test(await texte(pdm)) && (await db()).evenements.length === avant, "démo : le petit bac se joue, aucun événement envoyé");
 

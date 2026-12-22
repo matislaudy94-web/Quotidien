@@ -109,7 +109,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("5. Partie rapide contre des robots");
     const ps = await joueur("Solo", { espece: "ours", costume: "heros" });
-    await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.click("#jeu-chevaux-btn"); await ps.click("#ch-solo"); await ps.waitForSelector("#ch-plateau");
+    await ps.click('#nav-bas [data-ecran="accueil"]'); await ps.click("#btn-chevaux"); await ps.click("#ch-solo"); await ps.waitForSelector("#ch-plateau");
     const solo = await barre(ps); ok(!!solo[0].dessin && solo.slice(1).every(x => x.robot && !x.dessin) && solo.every(x => x.dedans), "mon personnage face aux robots");
 
     console.log("6. Base sans la colonne « avatar » : tout marche comme avant, avec les initiales");

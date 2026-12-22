@@ -59,20 +59,18 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     const reprendre = async (page, e, sieges) => {
       await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#nav-bas:not(.hidden)");
       await page.evaluate(([p, solo]) => window.QuotidienCartes.garderSolo(p, solo), [A, { etat: e, sieges: sieges || SIEGES2, coups: 0 }]);
-      await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-cartes-btn"); await page.click("#dc-reprendre"); await page.waitForSelector("#dc-table .dc-siege");
+      await page.click("#btn-cartes"); await page.click("#dc-reprendre"); await page.waitForSelector("#dc-table .dc-siege");
     };
 
-    console.log("1. Accueil, onglet Jeux et page du jeu");
+    console.log("1. Accueil et page du jeu");
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     ok(/Dernière carte/.test(await pa.locator("#carte-cartes").innerText()) && /Seul ou jusqu'à 6/.test(await pa.locator("#carte-cartes").innerText()), "accueil : tuile « Dernière carte »");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-cartes-btn");
-    const carteJeux = await pa.locator("#jeu-cartes").innerText();
-    ok(/Dernière carte/.test(carteJeux) && /même famille ou de la même valeur/.test(carteJeux) && /1 à 5 robots/.test(carteJeux) && /onglet Amis/.test(carteJeux), "onglet Jeux : carte du jeu (partie rapide), qui renvoie à l'onglet Amis pour jouer à plusieurs");
-    ok(/Dernière carte/.test(await pa.locator(".vers-amis").innerText()) && !/uno/i.test(await pa.locator("body").innerText()), "le renvoi vers Amis cite le jeu ; le nom d'un jeu du commerce n'apparaît nulle part");
-    await pa.click("#jeu-cartes-btn"); await pa.waitForSelector("#dc-solo");
+    ok((await pa.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran))).join() === "accueil,amis,progression" && !/uno/i.test(await pa.locator("body").innerText()), "trois onglets, le jeu se lance depuis l'accueil ; le nom d'un jeu du commerce n'apparaît nulle part");
+    await pa.click("#btn-cartes"); await pa.waitForSelector("#dc-solo");
     let acc = await texte(pa);
-    ok(await onglet(pa) === "jeux" && /Retour aux jeux/.test(acc), "ouvert depuis Jeux, le jeu reste dans l'onglet Jeux");
+    ok(await onglet(pa) === "accueil" && await pa.locator("#btn-quitter").isVisible() && !/Retour aux jeux|Retour à « Entre amis »/.test(acc), "ouvert par sa tuile, le jeu reste dans l'onglet Accueil ; un seul retour, la flèche du haut");
+    ok(/1 à 5 robots/.test(acc) && /jusqu'à 6 joueurs/.test(acc), "la page du jeu présente la partie rapide et la table entre amis");
     ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Dernière carte ! »/.test(acc) && /oubli coûte 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
     await pa.click("#ecran-cartes details summary");
     acc = await texte(pa);
@@ -181,7 +179,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     console.log("8. Table entre amis : créer, rejoindre par lien et par code");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-cartes-table-btn");
-    ok(/De 2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table").innerText()) && /de « Dernière carte »/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : carte « Dernière carte », et le champ de code cite le jeu");
+    ok(/Dernière carte\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /de « Dernière carte »/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Dernière carte » dans « Créer une partie », et le champ de code cite le jeu");
     await pa.click("#jeu-cartes-table-btn"); await pa.fill("#dc-champ-nom", "Les cousins"); await pa.fill("#dc-champ-pseudo", "Alice"); await pa.click("#dc-form-salon button[type=submit]");
     await pa.waitForSelector("#dc-lancer");
     const code = (await pa.locator("#dc-code").innerText()).trim();

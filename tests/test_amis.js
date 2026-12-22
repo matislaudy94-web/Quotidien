@@ -1,6 +1,6 @@
 // Tests de bout en bout de l'onglet « Amis » et de la fusion Progression + Statistiques (Playwright, Chromium en
 // émulation iPhone 13 et iPhone SE) : barre du bas, volets, rejoindre avec un seul code (salon du petit bac ou groupe du
-// Défi), « Mes parties », création, bouton retour, onglet Jeux sans les jeux à plusieurs, interrupteurs.
+// Défi), « Mes parties », création (une ligne par jeu), bouton retour, interrupteurs.
 // Lancer : node tests/test_amis.js
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
@@ -34,11 +34,11 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const s = await rpc("a_creer_session", { code: "code-test", p_nom: "Amis", p_calendrier: cal });
     const [{ id: A }, { id: B }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 2 });
 
-    console.log("1. Barre du bas : Accueil, Quotidien, Jeux, Amis, Progression");
+    console.log("1. Barre du bas : Accueil, Amis, Progression");
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     const libs = await pa.$$eval("#nav-bas button", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
-    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|👥Amis|🏆Progression", "cinq onglets : " + libs.join(" · "));
+    ok(libs.join("|") === "🏠Accueil|👥Amis|🏆Progression", "trois onglets : " + libs.join(" · "));
     ok(await pa.locator("#volets-profil").isHidden(), "accueil : pas de volets");
 
     console.log("2. Progression et Statistiques : un seul onglet, deux volets");
@@ -54,22 +54,24 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pa.goBack(); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(await pa.locator("#volets-profil").isHidden(), "bouton retour : accueil, volets cachés");
 
-    console.log("3. Onglet Jeux : ce qui se joue seul, et un renvoi vers Amis");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#ecran-jeux:not(.hidden)");
-    const tj = await pa.locator("#ecran-jeux").innerText();
-    ok(await pa.locator("#ecran-jeux #jeu-bac").count() === 0 && !/Entre amis/.test(tj) && await pa.locator("#jeu-defi").count() === 1, "plus de section « Entre amis » ni de carte « Petit bac » dans Jeux ; le Défi express (solo) y reste");
-    ok(/onglet Amis/.test(await pa.locator(".vers-amis").innerText()), "un renvoi indique où trouver les jeux à plusieurs");
-    await pa.click('.vers-amis [data-ecran="amis"]'); await pa.waitForSelector("#ecran-amis:not(.hidden)");
-    ok(await ongletAllume(pa) === "amis", "le renvoi ouvre l'onglet Amis");
+    console.log("3. Les jeux à plusieurs : onglet Amis, sans renvoi ailleurs");
+    ok(await pa.locator("#ecran-jeux, .vers-amis, #accueil-code").count() === 0, "plus d'onglet Jeux ni de renvoi « dans l'onglet Amis » : la barre du bas suffit");
+    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#ecran-amis:not(.hidden)");
+    ok(await ongletAllume(pa) === "amis", "l'onglet Amis s'ouvre depuis la barre du bas");
 
     console.log("4. Onglet Amis : rejoindre, créer");
     const ta = await pa.locator("#ecran-amis").innerText();
     ok(/Entre amis/.test(ta) && /Rejoindre une partie/.test(ta) && /Créer une partie/.test(ta), "titres : Entre amis, Rejoindre une partie, Créer une partie");
-    ok(await pa.locator("#ecran-amis #jeu-bac").count() === 1 && await pa.locator("#ecran-amis #jeu-defi-groupe").count() === 1 && await pa.locator("#ecran-amis #jeu-chevaux-salon").count() === 1, "trois jeux à plusieurs : Petit bac, Défi express en groupe, Petits chevaux");
+    const creer = await pa.$$eval("#amis-creer .amis-ligne", t => t.map(e => e.innerText.replace(/\s+/g, " ").trim()));
+    ok(creer.length === 5 && /Petit bac/.test(creer[0]) && /Défi express/.test(creer[1]) && /Petits chevaux/.test(creer[2]) && /Puissance 4/.test(creer[3]) && /Dernière carte/.test(creer[4]) && creer.every(x => /Créer$/.test(x)), "« Créer une partie » : une ligne par jeu, un bouton « Créer » (" + creer.join(" | ") + ")");
+    const hCreer = await pa.evaluate(() => Math.round(document.getElementById("amis-creer").getBoundingClientRect().height));
+    ok(hCreer < 400 && await pa.locator("#amis-bac-regles").count() === 0, "le bloc tient en moins de 400 px (" + hCreer + " px), soit environ un demi-écran (les règles de chaque jeu sont sur son écran, plus ici)");
     ok(await pa.locator("#ecran-amis").count() === 1 && /Retrouve tes amis/.test(ta), "un seul écran Amis, avec la liste d'amis à activer");
     ok(await pa.locator("#amis-parties").count() === 0, "aucune partie pour l'instant : pas de liste « Mes parties »");
     ok(/Sans pseudo/.test(await pa.locator("#amis-moi").innerText()) && await pa.locator("#amis-moi .avatar-svg").count() === 1, "carte du joueur : son personnage, pas encore de pseudo");
-    ok(await pa.$$eval("#ecran-amis button, #ecran-amis input", t => t.every(b => b.getBoundingClientRect().height >= 44)), "boutons et champs : au moins 44 px de haut");
+    // Au dixième de pixel près : la mesure d'un bouton de 44 px varie de quelques cent-millièmes selon sa position.
+    const petits = await pa.$$eval("#ecran-amis button, #ecran-amis input", t => t.filter(b => b.getBoundingClientRect().height < 43.9).map(b => `${b.id || b.textContent.trim().slice(0, 20)} : ${b.getBoundingClientRect().height} px`));
+    ok(!petits.length, "boutons et champs : au moins 44 px de haut " + petits.join(", "));
     await pa.screenshot({ path: path.join(CAPT, "amis_2_onglet.png"), fullPage: true });
     // Code inconnu, code trop court
     await pa.fill("#rejoindre-code", "abc"); await pa.fill("#rejoindre-pseudo", "Matis"); await pa.click("#rejoindre-form button[type=submit]");
@@ -118,20 +120,22 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pb.screenshot({ path: path.join(CAPT, "amis_4_mes_parties.png"), fullPage: true });
     await pb.click('#amis-parties [data-partie="defi"]'); await pb.waitForSelector("#g-code");
     ok((await pb.locator("#g-code").innerText()).trim() === codeGroupe, "« Ouvrir » rouvre le groupe sans redemander le pseudo");
-    await pb.click("#g-retour"); await pb.waitForSelector("#ecran-amis:not(.hidden)");
-    ok(true, "« Retour à Entre amis » depuis un groupe");
+    ok(await pb.locator("#g-retour").count() === 0, "dans un groupe : plus de lien « Retour à Entre amis » en bas de page");
+    await pb.click("#btn-quitter"); await pb.waitForSelector("#ecran-amis:not(.hidden)");
+    ok(true, "le bouton « retour » du haut ramène à l'onglet Amis depuis un groupe");
     await pb.click('#amis-parties [data-partie="bac"]'); await pb.waitForSelector("#bac-code");
     ok((await pb.locator("#bac-code").textContent()).trim() === codeSalon, "« Ouvrir » rouvre le salon");
     await pb.goBack(); await pb.waitForSelector("#bac-creer"); await pb.goBack(); await pb.waitForSelector("#ecran-amis:not(.hidden)");
     ok(true, "retours depuis un salon : accueil du petit bac, puis onglet Amis");
-    await pb.click("#amis-bac-regles"); await pb.waitForSelector("#bac-solo");
-    ok(/Retour à « Entre amis »/.test(await pb.locator("#ecran-bac").innerText()), "« Règles, thèmes et entraînement seul » ouvre l'accueil du petit bac, qui renvoie vers Entre amis");
-    await pb.click('#ecran-bac [data-ecran="amis"]'); await pb.waitForSelector("#ecran-amis:not(.hidden)");
-    // Le Défi ouvert depuis Jeux (solo) reste rattaché à Jeux.
-    await pb.click('#nav-bas [data-ecran="jeux"]'); await pb.click("#jeu-defi-btn"); await pb.waitForSelector("#defi-solo");
-    ok(await ongletAllume(pb) === "jeux" && /Retour aux jeux/.test(await pb.locator("#ecran-defi").innerText()), "le Défi ouvert depuis Jeux reste dans l'onglet Jeux");
-    await pb.goBack(); await pb.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(true, "bouton retour depuis le Défi en solo : onglet Jeux");
+    // Le même jeu ouvert par sa tuile de l'accueil appartient à l'accueil : le retour y ramène.
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.click("#btn-bac"); await pb.waitForSelector("#bac-solo");
+    ok(await ongletAllume(pb) === "accueil" && !/Retour à « Entre amis »/.test(await pb.locator("#ecran-bac").innerText()), "petit bac ouvert par sa tuile : onglet Accueil allumé, règles et entraînement seul sur cet écran");
+    await pb.click("#btn-quitter"); await pb.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "bouton « retour » depuis l'accueil du petit bac ouvert par sa tuile : accueil");
+    await pb.click("#btn-defi"); await pb.waitForSelector("#defi-solo");
+    ok(await ongletAllume(pb) === "accueil" && !/Retour aux jeux/.test(await pb.locator("#ecran-defi").innerText()), "le Défi ouvert depuis l'accueil reste dans l'onglet Accueil");
+    await pb.goBack(); await pb.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "bouton retour du téléphone depuis le Défi en solo : accueil");
 
     console.log("8. Modifier son pseudo depuis Amis ; mesures");
     await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-modifier");
@@ -147,29 +151,25 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     console.log("9. iPhone SE");
     const { page: ps } = await nouveau(devices["iPhone SE"]);
     await ps.goto(`${BASE}/?demo=1`); await ps.waitForSelector("#nav-bas:not(.hidden)");
-    ok(await ps.$$eval("#nav-bas button", b => b.every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().height >= 44)), "barre du bas : les cinq libellés tiennent, 44 px de haut");
+    ok(await ps.$$eval("#nav-bas button", b => b.every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().height >= 44)), "barre du bas : les trois libellés tiennent, 44 px de haut");
     await ps.click('#nav-bas [data-ecran="amis"]'); await ps.waitForSelector("#rejoindre-form");
     ok(await sansDebord(ps), "onglet Amis : pas de défilement horizontal");
     ok(await ps.$$eval("#rejoindre-form .champ", t => t.every(c => c.getBoundingClientRect().width >= 110)), "les deux champs (code, pseudo) restent utilisables côte à côte");
     await ps.screenshot({ path: path.join(CAPT, "amis_5_se.png") });
     await ps.click('#nav-bas [data-ecran="progression"]'); await ps.click('#volets-profil [data-ecran="stats"]'); await ps.waitForSelector("#ecran-stats:not(.hidden)");
     ok(await sansDebord(ps) && await ps.$$eval("#volets-profil button", t => t.every(b => b.scrollWidth <= b.clientWidth + 1)), "volets : pas de débordement, libellés entiers");
-    await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector(".vers-amis");
-    ok(await sansDebord(ps), "onglet Jeux avec le renvoi : pas de défilement horizontal");
 
     console.log("10. Interrupteurs : sans jeu à plusieurs, pas d'onglet Amis");
     const { page: po } = await nouveau();
     await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun"};` }));
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#nav-bas:not(.hidden)");
     const visibles = await po.$$eval("#nav-bas button", b => b.filter(x => x.offsetParent).map(x => x.dataset.ecran).join());
-    ok(visibles === "accueil,jeu,jeux,progression", "jeux à plusieurs et liste d'amis éteints : quatre onglets (" + visibles + ")");
-    await po.click('#nav-bas [data-ecran="jeux"]'); await po.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(await po.locator(".vers-amis").count() === 0, "et aucun renvoi vers Amis dans Jeux");
+    ok(visibles === "accueil,progression", "jeux à plusieurs et liste d'amis éteints : deux onglets (" + visibles + ")");
     const { page: pq } = await nouveau();
     await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun"};` }));
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#nav-bas:not(.hidden)");
     await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#rejoindre-form");
-    ok(await pq.locator("#jeu-bac").count() === 0 && await pq.locator("#jeu-defi-groupe").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");
+    ok(await pq.locator("#jeu-bac-btn").count() === 0 && await pq.locator("#jeu-defi-groupe-btn").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript " + erreurs.join(" | "));
   } catch (e) { console.error(e); echecs++; }

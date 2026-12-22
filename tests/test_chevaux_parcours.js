@@ -24,8 +24,8 @@ const lancer = (page) => page.locator("#ch-de").click({ force: true });
 const toucher = async (page, j, i) => { await page.waitForSelector(`#ch-p-${j}-${i}.jouable:not([disabled])`, { timeout: 15000 }); await page.locator(`#ch-p-${j}-${i}`).click({ force: true }); };
 const capture = (page, nom) => page.screenshot({ path: path.join(CAPT, nom), fullPage: true });
 
-// « Quitter » puis « Oui » : onglet Jeux, puis la page des petits chevaux, qui propose de reprendre.
-const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#quitter-oui"); await p.waitForSelector("#parties-en-cours"); await p.click("#jeu-chevaux-btn"); await p.waitForSelector("#ch-reprendre"); };
+// « Quitter » puis « Oui » : accueil (« Parties en cours »), puis la page des petits chevaux, qui propose de reprendre.
+const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#quitter-oui"); await p.waitForSelector("#parties-en-cours"); await p.click("#btn-chevaux"); await p.waitForSelector("#ch-reprendre"); };
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 800));
@@ -54,14 +54,13 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     console.log("1. Onglet Jeux et accueil des petits chevaux");
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-chevaux-btn");
-    const carte = await pa.locator("#jeu-chevaux").innerText();
-    ok(/Petits chevaux/.test(carte) && /Fais un 1 ou un 6 pour sortir/.test(carte) && /Seul contre des robots/.test(carte) && /onglet Amis/.test(carte), "onglet Jeux : carte « Petits chevaux » (partie rapide), qui renvoie à l'onglet Amis pour jouer à plusieurs");
-    ok(/petits chevaux/.test(await pa.locator(".vers-amis").innerText()) && /Retrouve tes amis/.test(await pa.locator("#jeux-amis-txt").innerText()), "onglet Jeux : le renvoi vers Amis cite les petits chevaux et la liste d'amis");
-    await capture(pa, "chevaux_0_onglet_jeux.png");
-    await pa.click("#jeu-chevaux-btn"); await pa.waitForSelector("#ch-solo");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-chevaux");
+    const carte = await pa.locator("#carte-chevaux").innerText();
+    ok(/Petits chevaux/.test(carte) && /Seul ou entre amis/.test(carte), "accueil : tuile « Petits chevaux » (seul ou entre amis)");
+    await capture(pa, "chevaux_0_accueil_tuile.png");
+    await pa.click("#btn-chevaux"); await pa.waitForSelector("#ch-solo");
     const acc = await texte(pa);
-    ok(await onglet(pa) === "jeux" && /Retour aux jeux/.test(acc), "ouverts depuis Jeux, les petits chevaux restent dans l'onglet Jeux");
+    ok(await onglet(pa) === "accueil" && !/Retour aux jeux/.test(acc) && await pa.locator("#btn-quitter").isVisible(), "ouverts par leur tuile, les petits chevaux restent dans l'onglet Accueil ; le retour est en haut");
     ok(/Il faut un 1 ou un 6 pour sortir/.test(acc) && /Seul le 6 fait rejouer/.test(acc) && /renvoie à son écurie/.test(acc) && /nombre exact/.test(acc) && /trois 6 de suite/i.test(acc), "règles affichées (1 ou 6 pour sortir, prise, nombre exact, trois 6)");
     ok(/des robots 🤖/.test(acc) || /robots/.test(acc), "les adversaires de la partie rapide sont annoncés comme des robots");
     await pa.waitForTimeout(300); await capture(pa, "chevaux_1_accueil.png");
@@ -131,11 +130,11 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await quitterCh(pa);
     ok(/Reprendre ma partie/.test(await texte(pa)), "partie quittée : elle est gardée, « Reprendre ma partie »");
     await pa.reload(); await pa.waitForSelector("#nav-bas:not(.hidden)");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-chevaux-btn");
-    ok(/reprends-la/.test(await pa.locator("#jeu-chevaux").innerText()), "après rechargement, la carte propose de reprendre la partie");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-chevaux");
+    ok(/Partie en cours/.test(await pa.locator("#carte-chevaux").innerText()), "après rechargement, la tuile dit qu'une partie est en cours");
     // Position imposée : mon cheval à 2 cases d'un cheval du robot (hors case sûre).
     await pa.evaluate((p) => { const C = window.QuotidienChevaux, s = C.lire(p).solo; Object.assign(s.etat, { pions: [[27, 5], [3, -1]], tour: 0, de: null, six: 0 }); C.garderSolo(p, s); }, A);
-    await pa.click("#jeu-chevaux-btn"); await pa.waitForSelector("#ch-reprendre"); await forcer(pa, [2, 1, 1, 1]);
+    await pa.click("#btn-chevaux"); await pa.waitForSelector("#ch-reprendre"); await forcer(pa, [2, 1, 1, 1]);
     await pa.click("#ch-reprendre"); await pa.waitForSelector("#ch-de.a-toi:not([disabled])");
     await lancer(pa); await toucher(pa, 0, 0);
     await attendre(pa, /à l'écurie ! Tu rejoues/);
@@ -182,7 +181,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     ok((await pb.locator(".amis-liste .pastille.on").count()) === 1, "Bob l'apprend tout seul : Alice est dans ses amis, en ligne");
     await capture(pa, "amis_1_liste.png");
     // Demande d'un inconnu pendant qu'Alice est ailleurs dans l'appli : bandeau, refus.
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-chevaux-btn");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.waitForSelector("#btn-chevaux");
     await rpc("am_profil", { p_joueur: "appareil-inconnu", p_pseudo: "Inconnu" });
     ok((await rpc("am_ajouter", { p_joueur: "appareil-inconnu", p_code: CODE_A })).amis === false, "un inconnu qui a récupéré le lien ne devient pas ami : sa demande attend");
     await pa.waitForSelector("#invitation:not(.hidden)", { timeout: 14000 });
@@ -202,7 +201,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     ok(/Chloé veut t'ajouter en ami/.test(await pa.locator("#invitation").innerText()), "la demande de Chloé arrive en bandeau");
     await pa.click("#dem-oui"); await pa.waitForSelector("#invitation", { state: "hidden" });
     await attendre(pc, /1 en ligne sur 1 ami/, "ecran-amis", 9000);
-    await pa.click('.vers-amis [data-ecran="amis"]');
+    await pa.click('#nav-bas [data-ecran="amis"]');
     await attendre(pa, /2 en ligne sur 2 amis/, "ecran-amis", 9000);
     ok((await pa.locator("#amis-tous").count()) === 1, "acceptée depuis le bandeau : 2 amis en ligne, bouton « Partie avec les 2 amis en ligne »");
     // Bob quitte la page : Alice le voit hors ligne.
@@ -396,7 +395,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     const avant = ev.length;
     const { page: pdm } = await nouveau();
     await pdm.goto(`${BASE}/?demo=1`); await pdm.waitForSelector("#nav-bas:not(.hidden)");
-    await pdm.click('#nav-bas [data-ecran="jeux"]'); await pdm.click("#jeu-chevaux-btn"); await pdm.click("#ch-solo"); await pdm.waitForSelector("#ch-plateau");
+    await pdm.click('#nav-bas [data-ecran="accueil"]'); await pdm.click("#btn-chevaux"); await pdm.click("#ch-solo"); await pdm.waitForSelector("#ch-plateau");
     ok((await pdm.locator(".ch-pion").count()) === 8 && (await db()).evenements.length === avant, "démo : la partie rapide se joue (4 joueurs par défaut), aucun événement envoyé");
 
 
@@ -443,7 +442,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     console.log("8 bis. Un seul onglet Amis : liste, code unique pour les trois jeux, mes parties");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-resume");
-    const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "rejoindre-form", "amis-parties", "jeu-bac", "jeu-chevaux-salon"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
+    const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "rejoindre-form", "amis-parties", "amis-creer", "jeu-chevaux-salon-btn"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
     ok(ordre.every((y, i) => y > 0 && (!i || y > ordre[i - 1])), "ordre : mon personnage, mes amis, rejoindre, mes parties, créer une partie");
     ok((await pa.locator("#amis-parties [data-partie=chevaux]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=bac]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=defi]").count()) >= 1, "« Mes parties » réunit les trois jeux");
     ok(/petit bac, des petits chevaux, du puissance 4, de « Dernière carte » ou du Défi/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » cite les cinq jeux");
@@ -459,7 +458,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pb.goto("about:blank"); await pa.waitForFunction(() => [...document.querySelectorAll("#amis-zone .amis-liste li")].some(li => /Bob/.test(li.textContent) && /hors ligne/.test(li.textContent)), null, { timeout: 15000 });
     ok(await pa.inputValue("#rejoindre-code") === "AB12", "Bob part : la liste se met à jour sans effacer le code en cours de saisie");
     await pa.click("#jeu-chevaux-salon-btn"); await pa.waitForSelector("#ch-form-salon");
-    ok(await onglet(pa) === "amis" && /Retour à « Entre amis »/.test(await texte(pa)), "« Créer un salon » de petits chevaux depuis Amis : formulaire ouvert, onglet Amis allumé");
+    ok(await onglet(pa) === "amis" && await pa.locator("#btn-quitter").isVisible(), "« Créer » un salon de petits chevaux depuis Amis : formulaire ouvert, onglet Amis allumé, retour en haut");
     await pa.fill("#ch-champ-nom", "Chez Alice"); await pa.click("#ch-form-salon button[type=submit]"); await pa.waitForSelector("#ch-code");
     const CODE_AMIS = (await pa.locator("#ch-code").innerText()).trim();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
@@ -479,22 +478,23 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await outil("/__test/interrupteurs?chevaux=essai&amis=essai");
     const { page: pf } = await nouveau();
     await pf.goto(`${BASE}/?p=${C}`); await pf.waitForSelector("#nav-bas:not(.hidden)");
-    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-defi-btn");
-    ok((await pf.locator("#jeu-chevaux").count()) === 0 && (await pf.locator("#jeux-amis-txt").count()) === 0 && !/chevaux/.test(await pf.locator(".vers-amis").innerText()), "interrupteurs sur « essai » : ni carte ni liste d'amis dans Jeux pour un joueur ordinaire");
+    await pf.click('#nav-bas [data-ecran="accueil"]'); await pf.waitForSelector("#btn-defi");
+    ok(await pf.locator("#carte-chevaux").isHidden() && !/chevaux/i.test(await pf.locator("#mini-jeux").innerText()), "interrupteurs sur « essai » : pas de tuile « Petits chevaux » sur l'accueil d'un joueur ordinaire");
     await pf.click('#nav-bas [data-ecran="amis"]'); await pf.waitForSelector("#rejoindre-form");
-    ok((await pf.locator("#amis-zone").count()) === 0 && (await pf.locator("#jeu-chevaux-salon").count()) === 0 && (await pf.locator("#jeu-bac").count()) === 1 && !/chevaux/.test(await texte(pf, "ecran-amis")), "l'onglet Amis de ce joueur : rejoindre et créer (petit bac, Défi), sans liste d'amis ni petits chevaux");
+    ok((await pf.locator("#amis-zone").count()) === 0 && (await pf.locator("#jeu-chevaux-salon-btn").count()) === 0 && (await pf.locator("#jeu-bac-btn").count()) === 1 && !/chevaux/.test(await texte(pf, "ecran-amis")), "l'onglet Amis de ce joueur : rejoindre et créer (petit bac, Défi), sans liste d'amis ni petits chevaux");
     await pf.goto(`${BASE}/?p=${C}&essai=1`); await pf.waitForSelector("#nav-bas:not(.hidden)");
-    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-chevaux-btn");
-    ok((await pf.locator("#jeux-amis-txt").count()) === 1, "adresse ouverte une fois avec ?essai=1 : la carte et les amis apparaissent sur cet appareil");
+    await pf.click('#nav-bas [data-ecran="accueil"]'); await pf.waitForSelector("#btn-chevaux");
+    await pf.click('#nav-bas [data-ecran="amis"]'); await pf.waitForSelector("#amis-zone");
+    ok(await pf.locator("#jeu-chevaux-salon-btn").count() === 1, "adresse ouverte une fois avec ?essai=1 : la tuile et les amis apparaissent sur cet appareil");
     await pf.goto(`${BASE}/?p=${C}`); await pf.waitForSelector("#nav-bas:not(.hidden)");
-    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-defi-btn");
-    ok((await pf.locator("#jeu-chevaux").count()) === 1, "l'essai reste ouvert aux visites suivantes");
+    await pf.click('#nav-bas [data-ecran="accueil"]'); await pf.waitForSelector("#btn-defi");
+    ok(await pf.locator("#carte-chevaux").isVisible(), "l'essai reste ouvert aux visites suivantes");
     const { page: pg } = await nouveau();
     await pg.goto(`${BASE}/?ami=${CODE_A}`); await pg.waitForSelector("#amis-form-profil");
     ok(await pg.evaluate(() => localStorage.getItem("quotidien_essai")) === "1", "un invité (lien d'ami ou de salon) entre dans l'essai lui aussi");
     await pf.goto(`${BASE}/?p=${C}&essai=non`); await pf.waitForSelector("#nav-bas:not(.hidden)");
-    await pf.click('#nav-bas [data-ecran="jeux"]'); await pf.waitForSelector("#jeu-defi-btn");
-    ok((await pf.locator("#jeu-chevaux").count()) === 0, "?essai=non referme l'essai sur l'appareil");
+    await pf.click('#nav-bas [data-ecran="accueil"]'); await pf.waitForSelector("#btn-defi");
+    ok(await pf.locator("#carte-chevaux").isHidden(), "?essai=non referme l'essai sur l'appareil");
     await outil("/__test/interrupteurs");
     ok(erreurs.length === 0, "aucune erreur JavaScript " + erreurs.join(" | "));
   } catch (e) { console.error(e); if (erreurs.length) console.error("Erreurs JavaScript :", erreurs); if (process.env.DEBOGAGE) { const z = await db(); console.error(JSON.stringify(z.chevaux_membres), JSON.stringify(z.chevaux_salons.map(x => [x.etat, x.tour_le, x.agir_le]))); } if (process.env.DEBOGAGE) for (const c of browser.contexts()) for (const pg of c.pages()) console.error("--- " + pg.url() + "\n" + await pg.locator("main").innerText().catch(() => "")); echecs++; }

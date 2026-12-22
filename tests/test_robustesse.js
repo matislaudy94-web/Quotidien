@@ -147,7 +147,7 @@ const mesures = (page) => page.evaluate(() => ({
     await ouvrirPartie(pc, `${BASE}/?p=${C}`);
     await jouerGroupes(pc, G[0], [0, 1, 2, 3]); await pc.waitForSelector("#fin:not(.hidden)");
     const selCompte = variante === "accueil" ? "#compte-accueil" : "#compte-a-rebours";
-    if (variante === "accueil") { await pc.click("#retour-accueil-fin button"); await pc.waitForSelector("#compte-accueil"); }
+    if (variante === "accueil") { await pc.click("#btn-quitter"); await pc.waitForSelector("#compte-accueil"); }
     const avant = await texte(pc, selCompte);
     const sec = (t) => { const m = t.match(/(\d{1,2})\s*h\s*(\d{2})\s*min\s*(\d{2})\s*s/); return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : -1; };
     const resteReel = Math.round((minuit - await pc.evaluate(() => Date.now())) / 1000);
@@ -181,7 +181,7 @@ const mesures = (page) => page.evaluate(() => ({
     // la grille de la veille sans enregistrer de visite.
     const suiteA = await texte(pa, "#suite");
     ok(/disponible/.test(suiteA) && !suiteA.includes(dateLongue(J2)), `écran de fin atteint après minuit : la grille du ${dateLongue(J1)} est proposée tout de suite (pas d'attente jusqu'au ${dateLongue(J2)}) → « ${suiteA.slice(0, 70)} »`);
-    await pa.click("#retour-accueil-fin button"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
+    await pa.click("#btn-quitter"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
     const carteA = await texte(pa, "#carte-jour");
     ok(/À jouer/.test(carteA) && !/Terminée|déjà joué/.test(carteA) && carteA.includes(dateLongue(J1)), `retour à l'accueil après minuit, sans rechargement manuel : la grille du ${dateLongue(J1)} est « À jouer » → « ${carteA.slice(0, 70)} »`);
     await accueil(pa, `${BASE}/?p=${A}`);
@@ -331,7 +331,7 @@ const mesures = (page) => page.evaluate(() => ({
     await etape("accueil", () => page.waitForSelector("#btn-jouer", { timeout: 4000 }));
     await etape("grille", async () => { await page.click("#btn-jouer", t); await page.waitForSelector("#plateau .tile, #fin:not(.hidden)", t); });
     await etape("toucher un mot", async () => { if (await page.locator("#jeu:not(.hidden)").count()) { await page.locator("#plateau .tile").first().click(t); await page.waitForSelector("#plateau .tile.sel", t); await page.click("#btn-quitter", t); await page.click("#quitter-oui", t); } else await page.click('#nav-bas [data-ecran="accueil"]', t); });
-    for (const o of ["jeux", "amis", "progression"]) await etape("onglet " + o, async () => { await page.click(`#nav-bas [data-ecran="${o}"]`, t); await page.waitForSelector(`#ecran-${o}:not(.hidden)`, t); });
+    for (const o of ["amis", "progression"]) await etape("onglet " + o, async () => { await page.click(`#nav-bas [data-ecran="${o}"]`, t); await page.waitForSelector(`#ecran-${o}:not(.hidden)`, t); });
     // Les statistiques sont un volet de la Progression (plus un onglet de la barre du bas, depuis le 21/12/2026).
     await etape("onglet stats", async () => { await page.click('#volets-profil [data-ecran="stats"]', t); await page.waitForSelector("#ecran-stats:not(.hidden)", t); });
     await etape("accueil (retour)", async () => { await page.click('#nav-bas [data-ecran="accueil"]', t); await page.waitForSelector("#ecran-accueil:not(.hidden)", t); });
@@ -366,7 +366,7 @@ const mesures = (page) => page.evaluate(() => ({
     const P = participant(); const { page } = await nouveau(appareil);
     await ouvrirPartie(page, `${BASE}/?p=${P}`);
     await jouerGroupes(page, G[0], [0]);
-    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.click("#jeu-intrus-btn"); await page.waitForSelector("#intrus-go");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.click("#btn-intrus"); await page.waitForSelector("#intrus-go");
     const cles = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("quotidien_")));
     const toutes = [...new Set(cles.concat(["quotidien_file", "quotidien_pid", "quotidien_appareil", "quotidien_regles_vues", "quotidien_pseudo", "quotidien_defi_encours", `quotidien_journal_${P}`, `quotidien_etat_${P}_g1`,
       `quotidien_entr_meta_${P}`, `quotidien_entr_${P}_e01`, `quotidien_defi_${P}`, `quotidien_intrus_${P}`, `quotidien_expression_${P}`]))];
@@ -582,7 +582,7 @@ const mesures = (page) => page.evaluate(() => ({
     await page.evaluate(() => { window.__clipKO = false; });
 
     // g) Partage d'un score de jeu (Défi express) : aucun lien pour un participant.
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-defi-btn"); await page.click("#defi-solo");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-defi"); await page.click("#defi-solo");
     await page.waitForSelector("#defi-abandon"); const motsDefi = await page.$$eval("#ecran-defi-jeu button[data-mot], #ecran-defi-jeu .tile", b => b.map(x => x.textContent.trim()).filter(Boolean));
     await page.waitForSelector("#fin-partager", { timeout: 40000 });
     await partage("annule"); await page.click("#fin-partager"); await page.waitForTimeout(400);
@@ -661,7 +661,7 @@ const mesures = (page) => page.evaluate(() => ({
     ok(fin.nav.gene.length === 0, "texte à 130 % : libellés de la barre du bas ni coupés ni superposés " + fin.nav.gene.join(","));
     if (fin.nav.depasse.length) note("texte à 130 % : libellé plus large que son bouton, sans être coupé ni toucher le voisin : " + fin.nav.depasse.join(", "));
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    for (const o of ["accueil", "jeux", "amis", "progression", "stats"]) { await page.click(o === "stats" ? '#volets-profil [data-ecran="stats"]' : `#nav-bas [data-ecran="${o}"]`); await page.waitForTimeout(150);
+    for (const o of ["accueil", "amis", "progression", "stats"]) { await page.click(o === "stats" ? '#volets-profil [data-ecran="stats"]' : `#nav-bas [data-ecran="${o}"]`); await page.waitForTimeout(150);
       const dx = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok(dx <= 1, `texte à 130 % : onglet ${o} sans débordement horizontal${dx > 1 ? " (+" + dx + " px)" : ""}`); }
     ok(errJs(page).length === 0, "aucune erreur JavaScript " + errJs(page).join(" | "));

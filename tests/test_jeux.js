@@ -1,4 +1,4 @@
-// Tests de bout en bout : navigation (5 onglets, bouton retour), onglet Jeux, mini-jeu « Le mot intrus », partage,
+// Tests de bout en bout : navigation (3 onglets, bouton retour), jeux ouverts depuis l'accueil, mini-jeu « Le mot intrus », partage,
 // séparation des données du test (node tests/test_jeux.js ; Playwright, Chromium en émulation iPhone).
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
@@ -56,28 +56,21 @@ async function jouerIntrus(page, fautes = []) {
     const [{ id: A }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 1 });
     const { page } = await nouveau();
 
-    console.log("1. Navigation : 5 onglets");
+    console.log("1. Navigation : 3 onglets");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
     const libs = await page.$$eval("#nav-bas button", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
-    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|👥Amis|🏆Progression", "barre du bas : " + libs.join(" · "));
+    ok(libs.join("|") === "🏠Accueil|👥Amis|🏆Progression", "barre du bas : " + libs.join(" · "));
     await page.screenshot({ path: path.join(CAPT, "jeux_0_accueil.png"), fullPage: true });
 
-    console.log("2. Onglet Jeux");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    const tj = await page.locator("#ecran-jeux").innerText();
-    ok(/Défis rapides/.test(tj) && /Pour progresser/.test(tj) && /Pour se challenger/.test(tj), "trois sections : Défis rapides, Pour progresser, Pour se challenger");
-    for (const id of ["defi", "intrus", "entr", "sans-erreur", "records"]) {
-      const c = page.locator(`#jeu-${id}`);
-      ok(await c.count() === 1 && await page.locator(`#jeu-${id}-btn`).isVisible() && /⏱|📱/.test(await c.innerText()), `carte « ${(await c.locator("h3").innerText())} » : description, indications et bouton d'action`);
-    }
-    ok(/0\/20/.test(await page.locator("#jeu-sans-erreur").innerText()) && /Pas encore de record/.test(await page.locator("#jeu-defi").innerText()), "états réels : aucun faux score (0/20 sans erreur, pas encore de record)");
-    ok(await page.locator(".rappel-jour").isVisible(), "rappel de la grille du jour, pas encore jouée");
-    ok(await page.locator('#nav-bas [data-ecran="jeux"].on').count() === 1, "onglet Jeux allumé");
-    await page.screenshot({ path: path.join(CAPT, "jeux_1_onglet.png"), fullPage: true });
+    console.log("2. Tous les jeux sont sur l'accueil");
+    ok(await page.locator("#ecran-jeux").count() === 0 && await page.locator('[data-ecran="jeux"]').count() === 0, "plus d'onglet ni d'écran « Jeux » : l'accueil les montre tous");
+    for (const id of ["defi", "expression", "intrus", "entr", "chevaux", "bac"]) ok(await page.locator(`#btn-${id}`).isVisible(), `tuile « ${(await page.locator(`#carte-${id} h3`).innerText())} » sur l'accueil`);
+    ok(/0\/20 réussis/.test(await page.locator("#carte-entr").innerText()) && /30 s au chrono/.test(await page.locator("#carte-defi").innerText()), "états réels : aucun faux score (0/20 réussis, pas de record inventé)");
 
     console.log("3. Le mot intrus : une série de 5 questions");
-    await page.click("#jeu-intrus-btn"); await page.waitForSelector("#intrus-go");
-    ok(await page.locator('#nav-bas [data-ecran="jeux"].on').count() === 1, "le mot intrus reste rattaché à l'onglet Jeux");
+    await page.click("#btn-intrus"); await page.waitForSelector("#intrus-go");
+    ok(await page.locator('#nav-bas [data-ecran="accueil"].on').count() === 1 && await page.locator("#btn-quitter").isVisible(), "le mot intrus est rattaché à l'accueil ; bouton « retour » en haut");
+    ok(await page.locator("#ecran-intrus [data-ecran]").count() === 0, "accueil du jeu : un seul bouton, « Commencer la série » (plus de « Retour aux jeux »)");
     await page.click("#intrus-go");
     await page.waitForSelector("#ecran-intrus [data-mot]");
     ok(await page.locator("#ecran-intrus [data-mot]").count() === 4 && /Question 1/.test(await page.locator("#ecran-intrus .palier").innerText()), "question 1 : 4 mots");
@@ -86,7 +79,7 @@ async function jouerIntrus(page, fautes = []) {
     const fin = await page.locator("#ecran-intrus").innerText();
     ok(/4\/5/.test(fin) && /Nouveau record/.test(fin), "écran de fin : 4/5 et nouveau record");
     ok(await page.locator(".expl-intrus").count() === 5 && await page.locator(".expl-intrus.faux").count() === 1, "les 5 explications, la question ratée signalée");
-    ok(await page.locator("#intrus-rejouer").isVisible() && await page.locator('#ecran-intrus [data-ecran="jeux"]').isVisible(), "boutons : Rejouer et Autres jeux (pas de nouvelle partie automatique)");
+    ok(await page.locator("#intrus-rejouer").isVisible() && await page.locator('#ecran-intrus [data-ecran="accueil"]').isVisible(), "boutons : Rejouer et Autres jeux (pas de nouvelle partie automatique)");
     await page.screenshot({ path: path.join(CAPT, "jeux_3_fin_intrus.png"), fullPage: true });
 
     console.log("4. Partage volontaire du score");
@@ -107,41 +100,44 @@ async function jouerIntrus(page, fautes = []) {
     ok(xp === null, "aucune XP : le journal de progression reste vide");
 
     console.log("6. Records visibles partout");
-    await page.click('#ecran-intrus [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(/4\/5/.test(await page.locator("#jeu-intrus").innerText()) && /4\/5/.test(await page.locator("#jeu-records").innerText()), "onglet Jeux : meilleur score 4/5 (carte et records)");
-    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#carte-intrus");
+    await page.click('#ecran-intrus [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "« Autres jeux » ramène à l'accueil, où sont tous les jeux");
     ok(/Meilleur : 4\/5/.test(await page.locator("#carte-intrus").innerText()), "accueil : tuile « Meilleur : 4/5 »");
     ok(/Le mot intrus/.test(await page.locator("#accueil-recents").innerText()), "accueil : la série apparaît dans « Tes derniers résultats »");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     ok(/le mot intrus/i.test(await page.locator("#ecran-stats").innerText()) && /80 %/.test(await page.locator("#ecran-stats").innerText()), "stats : rubrique mot intrus (80 % de bonnes réponses)");
 
     console.log("7. Bouton retour du téléphone");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    await page.click("#jeu-intrus-btn"); await page.waitForSelector("#intrus-go");
-    await page.goBack(); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(page.url().includes("?p=" + A), "retour depuis le mot intrus → onglet Jeux (on reste dans Quotidien)");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    await page.click("#btn-intrus"); await page.waitForSelector("#intrus-go");
     await page.goBack(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    ok(page.url().includes("?p=" + A), "retour depuis Jeux → accueil");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-entr-btn"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(page.url().includes("?p=" + A), "retour depuis le mot intrus → accueil (on reste dans Quotidien)");
+    await page.click("#btn-intrus"); await page.click("#intrus-go"); await page.waitForSelector("#ecran-intrus [data-mot]");
+    ok(await page.locator("#ecran-intrus .btn-rouge").count() === 1 && await page.locator("#btn-quitter").isHidden(), "pendant une série : un seul bouton pour sortir, « Quitter » en rouge (la flèche du haut s'efface)");
+    await page.locator("#ecran-intrus .btn-rouge").click(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "le bouton « retour » du haut fait la même chose que celui du téléphone");
+    await page.click("#btn-entr"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     await page.click("#btn-entr-continuer"); await page.waitForSelector("#plateau .tile");
     await page.locator("#plateau .tile").first().click(); await page.waitForTimeout(200);
-    await page.goBack(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(/Exercice 1/.test(await page.locator("#parties-en-cours").innerText()), "l'exercice quitté est dans « Parties en cours »");
-    await page.click("#jeu-entr-btn");
-    ok(/Reprendre l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "retour pendant un exercice → parcours d'entraînement, exercice sauvegardé (« Reprendre »)");
-    await page.waitForTimeout(100); await page.goBack(); await page.waitForSelector("#ecran-jeux:not(.hidden)");
+    await page.goBack(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(/Reprendre l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "retour pendant un exercice → question, puis parcours d'entraînement, exercice sauvegardé (« Reprendre »)");
+    await page.click("#btn-entr-continuer"); await page.waitForSelector("#plateau .tile");
+    ok(await page.locator("#btn-quitter").innerText() === "Quitter", "pendant une grille, le bouton du haut est « Quitter »");
+    await page.click("#btn-quitter"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    ok(await page.locator("#btn-quitter").innerText() === "←", "« Quitter » du haut : même question, même retour au parcours, où le bouton redevient « ← »");
     await page.goBack(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/Exercice 1/.test(await page.locator("#parties-en-cours").innerText()), "l'exercice quitté est dans « Parties en cours », sur l'accueil");
     await page.goBack(); await page.waitForTimeout(500);
     ok(!page.url().includes("?p="), "retour depuis l'accueil → on quitte bien l'application (pas de piège)");
 
     console.log("8. Défi express : fin de partie");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-defi-btn"); await page.click("#defi-solo");
+    await page.click("#btn-defi"); await page.click("#defi-solo");
     await page.waitForSelector("#defi-plateau [data-mot]");
     await page.goBack(); await page.waitForTimeout(400);
     ok(await page.locator("#ecran-defi-jeu:not(.hidden)").count() === 1, "retour pendant une partie de Défi : la partie continue derrière la question"); await page.click("#quitter-non");
     await page.waitForSelector("#fin-rejouer", { timeout: 40000 });
-    ok(await page.locator("#fin-partager").isVisible() && await page.locator('#ecran-defi [data-ecran="jeux"]').isVisible(), "fin du Défi : « Partager mon score » et « Autres jeux »");
+    ok(await page.locator("#fin-partager").isVisible() && await page.locator('#ecran-defi [data-ecran="accueil"]').isVisible(), "fin du Défi : « Partager mon score » et « Autres jeux »");
     await page.click("#fin-partager"); await page.waitForTimeout(300);
     ok(/Défi express : 0 palier/.test(await page.evaluate(() => navigator.clipboard.readText())), "partage du score du Défi (copie)");
 
@@ -166,10 +162,8 @@ async function jouerIntrus(page, fautes = []) {
     ok(coupes === 0, "barre du bas : aucun libellé coupé");
     const tailles = await ps.$$eval("#nav-bas button, .mini-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
     ok(tailles.every(t => t >= 44), "zones tactiles ≥ 44 px (barre du bas et tuiles) : " + tailles.join(", "));
-    await ps.click('#nav-bas [data-ecran="jeux"]'); await ps.waitForSelector("#ecran-jeux:not(.hidden)");
-    ok(!(await debord()), "onglet Jeux : aucun défilement horizontal");
     await ps.screenshot({ path: path.join(CAPT, "jeux_4_se.png"), fullPage: true });
-    await ps.click("#jeu-intrus-btn"); await ps.click("#intrus-go"); await ps.waitForSelector("#ecran-intrus [data-mot]");
+    await ps.click("#btn-intrus"); await ps.click("#intrus-go"); await ps.waitForSelector("#ecran-intrus [data-mot]");
     ok(!(await debord()), "question du mot intrus : aucun défilement horizontal");
     const mots = await ps.$$eval("#ecran-intrus [data-mot]", t => t.map(x => x.scrollWidth <= x.clientWidth + 1));
     ok(mots.every(Boolean), "les 4 mots tiennent dans leur case");
@@ -179,7 +173,7 @@ async function jouerIntrus(page, fautes = []) {
   } catch (e) { console.error(e); echecs++; }
   finally {
     await browser.close(); srv.kill();
-    console.log(echecs ? `${echecs} échec(s)` : "Navigation, Jeux et mot intrus : tous les tests passent.");
+    console.log(echecs ? `${echecs} échec(s)` : "Navigation, accueil des jeux et mot intrus : tous les tests passent.");
     process.exit(echecs ? 1 : 0);
   }
 })();

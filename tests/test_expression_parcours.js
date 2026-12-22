@@ -59,10 +59,9 @@ async function jouer(page, fautes = [], verif) {
     console.log("1. Accès depuis l'onglet Jeux");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
     ok(await page.locator("#carte-expression").isVisible(), "accueil : tuile Expression mystère");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.waitForSelector("#jeu-expression");
-    const carte = await page.locator("#jeu-expression").innerText();
-    ok(/Expression mystère/.test(carte) && /2 à 4 min/.test(carte) && /Jouer/.test(await page.locator("#jeu-expression-btn").innerText()) && !/meilleur score/i.test(carte), "carte : nom, description, durée, bouton « Jouer », pas de score tant qu'on n'a pas joué");
-    await page.click("#jeu-expression-btn"); await page.waitForSelector("#expr-go");
+    const carte = await page.locator("#carte-expression").innerText();
+    ok(/Expression mystère/.test(carte) && /5 expressions/.test(carte) && !/meilleur/i.test(carte), "tuile : nom, « 5 expressions », pas de score tant qu'on n'a pas joué");
+    await page.click("#btn-expression"); await page.waitForSelector("#expr-go");
     const acc = await page.locator("#ecran-expression").innerText();
     ok(/EXPRESSION MYSTÈRE/i.test(acc) && /mot qui manque/i.test(acc) && /2 à 4 minutes/.test(acc) && !/Meilleur score/.test(acc), "écran d'accueil : titre, principe, durée, aucun meilleur score fictif");
     await page.screenshot({ path: path.join(CAPT, "expr_1_accueil.png"), fullPage: true });
@@ -95,7 +94,7 @@ async function jouer(page, fautes = [], verif) {
     const fin = await page.locator("#ecran-expression").innerText();
     ok(/4\/5/.test(fin) && /80 %/.test(fin) && /temps/i.test(fin), "résultat : 4/5, 80 %, temps total");
     ok(/\+70 XP/.test(fin) && /4 expressions trouvées pour la première fois/.test(fin) && /Première expression mystère/.test(fin) && /Fin connaisseur/.test(fin), "XP réellement gagnées : 4 × 5 + objectifs (première partie 20, 4/5 30) = +70 XP");
-    ok(await page.locator("#expr-rejouer").isVisible() && await page.locator("#expr-revoir").isVisible() && await page.locator('#ecran-expression [data-ecran="jeux"]').isVisible(), "boutons : Rejouer (principal), Revoir les expressions, Retour aux jeux");
+    ok(await page.locator("#expr-rejouer").isVisible() && await page.locator("#expr-revoir").isVisible() && await page.locator('#ecran-expression [data-ecran="accueil"]').isVisible(), "boutons : Rejouer (principal), Revoir les expressions, Autres jeux");
     ok(await page.locator("#expr-revue .expl-intrus").count() === 5 && await page.locator("#expr-revue .expl-intrus.faux").count() === 1, "les 5 expressions de la partie, la ratée signalée");
     await page.click("#expr-revoir"); await page.waitForTimeout(500);
     ok(await page.evaluate(() => document.getElementById("expr-revue").getBoundingClientRect().top < window.innerHeight), "« Revoir les expressions » amène à la liste");
@@ -105,7 +104,7 @@ async function jouer(page, fautes = [], verif) {
     await page.reload(); await page.waitForSelector("#carte-jour");
     ok(/Meilleur : 4\/5/.test(await page.locator("#carte-expression").innerText()), "après rechargement : meilleur score 4/5 sur l'accueil");
     ok(/70 XP/.test(await page.locator("#carte-xp").innerText()), "XP conservée : 70 XP");
-    await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-expression-btn"); await page.click("#expr-go");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-expression"); await page.click("#expr-go");
     const vues2 = await jouer(page, []);
     ok(vues2.every(id => !vues1.includes(id)) && new Set(vues2).size === 5, "rejouer : 5 nouvelles expressions, aucune déjà vue, aucune répétée");
     const fin2 = await page.locator("#ecran-expression").innerText();

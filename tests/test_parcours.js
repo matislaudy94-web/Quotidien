@@ -121,11 +121,9 @@ async function jouer(page, groupesAJouer, faux = 0) {
     });
     ok(ico.statut === 200 && ico.type === "image/png" && ico.titre === "Quotidien", "écran d'accueil du téléphone : icône servie et nom « Quotidien »");
     ok(!ico.manifeste && !ico.appli && /^\?p=[A-Z0-9]+$/.test(ico.adresse), "raccourci : pas de manifeste ni de mode application, l'adresse reste le lien personnel (" + ico.adresse + ")");
-    await pa.click('#nav-bas [data-ecran="jeux"]');
-    ok(await pa.locator("footer").isHidden() && !/dans le test/.test(await pa.locator("#ecran-jeux").innerText()), "onglet Jeux : plus de mention d'enregistrement ni de « ne comptent pas dans le test »");
     await pa.click('#nav-bas [data-ecran="progression"]'); await pa.click('#volets-profil [data-ecran="stats"]');
     ok(await pa.locator("footer").isHidden() && !/÷|pas récompensée/.test(await pa.locator("#ecran-stats").innerText()), "onglet Stats : notes en langage courant");
-    await pa.click('#nav-bas [data-ecran="jeu"]'); await pa.waitForSelector("#fin:not(.hidden)");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.click("#btn-jouer"); await pa.waitForSelector("#fin:not(.hidden)");
     ok(await pa.locator("footer").isHidden(), "écran de fin : plus de mention d'enregistrement");
     ok(/Prochaine grille dans\s+\d{2}h \d{2}min \d{2}s/i.test((await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " ")), "compte à rebours affiché : " + (await pa.locator("#compte-a-rebours").innerText()).replace(/\n/g, " "));
     const cible = await pa.evaluate(() => { const t = document.querySelector("#compte-a-rebours").innerText.match(/(\d{2})h (\d{2})min (\d{2})s/); return t ? (+t[1] * 3600 + +t[2] * 60 + +t[3]) : -1; });
@@ -331,7 +329,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pa.locator("#mini-jeux").isVisible() && await pa.locator("#carte-intrus").isVisible(), "accueil : accès direct aux jeux (dont le mot intrus)");
     ok(await pa.locator(".raccourcis").count() === 0, "accueil : plus de raccourcis en double avec la barre du bas");
     const libs = await pa.$$eval("#nav-bas button", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
-    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|👥Amis|🏆Progression", "barre du bas : Accueil, Quotidien, Jeux, Amis, Progression → " + libs.join(" | "));
+    ok(libs.join("|") === "🏠Accueil|👥Amis|🏆Progression", "barre du bas : Accueil, Amis, Progression → " + libs.join(" | "));
     const navVisible = await pa.locator("#nav-bas:not(.hidden)").count() === 1;
     ok(navVisible, "navigation basse visible sur l'accueil");
     await pa.click('#nav-bas [data-ecran="progression"]'); await pa.waitForSelector("#ecran-progression:not(.hidden)");
@@ -343,7 +341,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await pa.click('#nav-bas [data-ecran="progression"]'); await pa.click('#volets-profil [data-ecran="stats"]'); await pa.waitForSelector("#ecran-stats:not(.hidden)");
     const st = (await pa.locator("#ecran-stats").innerText()).replace(/\s+/g, " ");
     ok(/1 Grilles terminées dont 1 résolue/i.test(st) && /100 % Taux de réussite/i.test(st) && /4 Groupes trouvés/i.test(st) && /1 Erreurs/i.test(st), "stats cohérentes avec la partie : 1 terminée, 1 résolue, 100 %, 4 groupes, 1 erreur → " + st.slice(0, 160));
-    await pa.click('#nav-bas [data-ecran="jeu"]'); await pa.waitForSelector(".tile");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.click("#btn-jouer"); await pa.waitForSelector(".tile");
     ok(await pa.locator("#nav-bas.hidden").count() === 1, "pendant la partie, la navigation basse s'efface (barre de jeu seule)");
     // Démo dans le même navigateur : progression séparée
     await aller(pa, `${BASE}/?demo=1&g=g1`); await pa.waitForSelector(".tile");

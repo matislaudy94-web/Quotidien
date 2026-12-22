@@ -54,9 +54,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#carte-defi");
     ok(await pa.locator("#carte-defi").isVisible() && /30 s au chrono/.test(await pa.locator("#carte-defi").innerText()), "accueil : carte « Défi express » visible");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-defi-btn");
-    ok(/Défi express/.test(await pa.locator("#jeu-defi").innerText()), "onglet Jeux : carte « Défi express »");
-    await pa.click("#jeu-defi-btn"); await pa.waitForSelector("#defi-solo");
+    await pa.click("#btn-defi"); await pa.waitForSelector("#defi-solo");
     ok(/30 secondes pour toute la partie/.test(await pa.locator("#ecran-defi").innerText()) && /rajoute 2 secondes/.test(await pa.locator("#ecran-defi").innerText()) && /en retire 2/.test(await pa.locator("#ecran-defi").innerText()), "règles du Défi affichées (30 s pour toute la partie, +2 s par groupe, −2 s par erreur)");
     await pa.screenshot({ path: path.join(CAPT, "defi_1_accueil.png"), fullPage: true });
 

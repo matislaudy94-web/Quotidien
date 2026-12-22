@@ -65,17 +65,18 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     console.log("4. Onglet Amis : rejoindre, créer");
     const ta = await pa.locator("#ecran-amis").innerText();
     ok(/Entre amis/.test(ta) && /Rejoindre une partie/.test(ta) && /Créer une partie/.test(ta), "titres : Entre amis, Rejoindre une partie, Créer une partie");
-    ok(await pa.locator("#ecran-amis #jeu-bac").count() === 1 && await pa.locator("#ecran-amis #jeu-defi-groupe").count() === 1, "deux jeux à plusieurs : Petit bac et Défi express en groupe");
+    ok(await pa.locator("#ecran-amis #jeu-bac").count() === 1 && await pa.locator("#ecran-amis #jeu-defi-groupe").count() === 1 && await pa.locator("#ecran-amis #jeu-chevaux-salon").count() === 1, "trois jeux à plusieurs : Petit bac, Défi express en groupe, Petits chevaux");
+    ok(await pa.locator("#ecran-amis").count() === 1 && /Retrouve tes amis/.test(ta), "un seul écran Amis, avec la liste d'amis à activer");
     ok(await pa.locator("#amis-parties").count() === 0, "aucune partie pour l'instant : pas de liste « Mes parties »");
     ok(/Sans pseudo/.test(await pa.locator("#amis-moi").innerText()) && await pa.locator("#amis-moi .avatar-svg").count() === 1, "carte du joueur : son personnage, pas encore de pseudo");
     ok(await pa.$$eval("#ecran-amis button, #ecran-amis input", t => t.every(b => b.getBoundingClientRect().height >= 44)), "boutons et champs : au moins 44 px de haut");
     await pa.screenshot({ path: path.join(CAPT, "amis_2_onglet.png"), fullPage: true });
     // Code inconnu, code trop court
-    await pa.fill("#amis-champ-code", "abc"); await pa.fill("#amis-champ-pseudo", "Matis"); await pa.click("#amis-form button[type=submit]");
-    ok(/6 caractères/.test(await pa.locator("#amis-err").innerText()), "code trop court : message clair, aucun appel");
-    await pa.fill("#amis-champ-code", "zzzzzz"); await pa.click("#amis-form button[type=submit]");
-    await pa.waitForFunction(() => /introuvable/.test(document.getElementById("amis-err").textContent));
-    ok(await pa.locator("#ecran-amis:not(.hidden)").count() === 1 && await pa.locator("#amis-form button[type=submit]").isEnabled(), "code inconnu : « Code introuvable », on reste sur l'onglet, le bouton est de nouveau utilisable");
+    await pa.fill("#rejoindre-code", "abc"); await pa.fill("#rejoindre-pseudo", "Matis"); await pa.click("#rejoindre-form button[type=submit]");
+    ok(/6 caractères/.test(await pa.locator("#rejoindre-err").innerText()), "code trop court : message clair, aucun appel");
+    await pa.fill("#rejoindre-code", "zzzzzz"); await pa.click("#rejoindre-form button[type=submit]");
+    await pa.waitForFunction(() => /introuvable/.test(document.getElementById("rejoindre-err").textContent));
+    ok(await pa.locator("#ecran-amis:not(.hidden)").count() === 1 && await pa.locator("#rejoindre-form button[type=submit]").isEnabled(), "code inconnu : « Code introuvable », on reste sur l'onglet, le bouton est de nouveau utilisable");
 
     console.log("5. Créer un salon du petit bac depuis Amis, le rejoindre avec le code");
     await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
@@ -85,11 +86,11 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(/^[A-Z0-9]{6}$/.test(codeSalon) && await ongletAllume(pa) === "amis", "salon créé (code " + codeSalon + "), toujours dans l'onglet Amis");
     const { page: pb } = await nouveau();
     await pb.goto(`${BASE}/?p=${B}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
-    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-form");
-    await pb.fill("#amis-champ-code", codeSalon.toLowerCase()); await pb.fill("#amis-champ-pseudo", "Matis"); await pb.click("#amis-form button[type=submit]");
-    await pb.waitForFunction(() => /déjà pris/.test(document.getElementById("amis-err").textContent));
+    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");
+    await pb.fill("#rejoindre-code", codeSalon.toLowerCase()); await pb.fill("#rejoindre-pseudo", "Matis"); await pb.click("#rejoindre-form button[type=submit]");
+    await pb.waitForFunction(() => /déjà pris/.test(document.getElementById("rejoindre-err").textContent));
     ok(true, "pseudo déjà pris dans le salon : le message du petit bac est repris tel quel");
-    await pb.fill("#amis-champ-pseudo", "Lina"); await pb.click("#amis-form button[type=submit]"); await pb.waitForSelector("#bac-code");
+    await pb.fill("#rejoindre-pseudo", "Lina"); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#bac-code");
     ok((await pb.locator("#bac-code").textContent()).trim() === codeSalon && /Les cousins/.test(await pb.locator("#ecran-bac").innerText()), "le code (tapé en minuscules) mène au salon du petit bac");
     ok(await ongletAllume(pb) === "amis", "le salon appartient à l'onglet Amis");
 
@@ -102,9 +103,9 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pa.fill("#champ-nom", "Les rapides"); await pa.click("#form-groupe button[type=submit]"); await pa.waitForSelector("#g-code");
     const codeGroupe = (await pa.locator("#g-code").innerText()).trim();
     ok(/^[A-Z0-9]{6}$/.test(codeGroupe) && codeGroupe !== codeSalon && await ongletAllume(pa) === "amis", "groupe créé (code " + codeGroupe + "), onglet Amis allumé");
-    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-form");
-    ok(await pb.inputValue("#amis-champ-pseudo") === "Lina", "le pseudo est retenu pour la partie suivante");
-    await pb.fill("#amis-champ-code", codeGroupe); await pb.click("#amis-form button[type=submit]"); await pb.waitForSelector("#g-code");
+    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");
+    ok(await pb.inputValue("#rejoindre-pseudo") === "Lina", "le pseudo est retenu pour la partie suivante");
+    await pb.fill("#rejoindre-code", codeGroupe); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#g-code");
     ok((await pb.locator("#g-code").innerText()).trim() === codeGroupe && /Les rapides/.test(await pb.locator("#ecran-defi").innerText()), "le même champ mène au groupe du Défi");
     ok(await ongletAllume(pb) === "amis", "le groupe appartient à l'onglet Amis");
     await pb.screenshot({ path: path.join(CAPT, "amis_3_groupe.png") });
@@ -137,7 +138,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pb.click("#amis-modifier"); await pb.waitForSelector("#dlg-avatar[open]");
     await pb.fill("#av-pseudo", "Lina2"); await pb.click("#av-enregistrer");
     await pb.waitForFunction(() => /Lina2/.test(document.getElementById("amis-moi").textContent));
-    ok(await pb.inputValue("#amis-champ-pseudo") === "Lina2", "« Modifier » ouvre l'éditeur du personnage ; le nouveau pseudo est repris dans l'onglet");
+    ok(await pb.inputValue("#rejoindre-pseudo") === "Lina2", "« Modifier » ouvre l'éditeur du personnage ; le nouveau pseudo est repris dans l'onglet");
     const base = await db();
     const types = [...new Set(base.evenements.map(e => e.type))].sort().join();
     ok(!/amis/.test(types), "l'onglet Amis n'enregistre aucun événement nouveau (" + types + ")");
@@ -147,9 +148,9 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const { page: ps } = await nouveau(devices["iPhone SE"]);
     await ps.goto(`${BASE}/?demo=1`); await ps.waitForSelector("#nav-bas:not(.hidden)");
     ok(await ps.$$eval("#nav-bas button", b => b.every(x => x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().height >= 44)), "barre du bas : les cinq libellés tiennent, 44 px de haut");
-    await ps.click('#nav-bas [data-ecran="amis"]'); await ps.waitForSelector("#amis-form");
+    await ps.click('#nav-bas [data-ecran="amis"]'); await ps.waitForSelector("#rejoindre-form");
     ok(await sansDebord(ps), "onglet Amis : pas de défilement horizontal");
-    ok(await ps.$$eval("#amis-form .champ", t => t.every(c => c.getBoundingClientRect().width >= 110)), "les deux champs (code, pseudo) restent utilisables côte à côte");
+    ok(await ps.$$eval("#rejoindre-form .champ", t => t.every(c => c.getBoundingClientRect().width >= 110)), "les deux champs (code, pseudo) restent utilisables côte à côte");
     await ps.screenshot({ path: path.join(CAPT, "amis_5_se.png") });
     await ps.click('#nav-bas [data-ecran="progression"]'); await ps.click('#volets-profil [data-ecran="stats"]'); await ps.waitForSelector("#ecran-stats:not(.hidden)");
     ok(await sansDebord(ps) && await ps.$$eval("#volets-profil button", t => t.every(b => b.scrollWidth <= b.clientWidth + 1)), "volets : pas de débordement, libellés entiers");
@@ -158,17 +159,17 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("10. Interrupteurs : sans jeu à plusieurs, pas d'onglet Amis");
     const { page: po } = await nouveau();
-    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun"};` }));
+    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun"};` }));
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#nav-bas:not(.hidden)");
     const visibles = await po.$$eval("#nav-bas button", b => b.filter(x => x.offsetParent).map(x => x.dataset.ecran).join());
-    ok(visibles === "accueil,jeu,jeux,progression", "petit bac et Défi éteints : quatre onglets (" + visibles + ")");
+    ok(visibles === "accueil,jeu,jeux,progression", "jeux à plusieurs et liste d'amis éteints : quatre onglets (" + visibles + ")");
     await po.click('#nav-bas [data-ecran="jeux"]'); await po.waitForSelector("#ecran-jeux:not(.hidden)");
     ok(await po.locator(".vers-amis").count() === 0, "et aucun renvoi vers Amis dans Jeux");
     const { page: pq } = await nouveau();
-    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun"};` }));
+    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun"};` }));
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#nav-bas:not(.hidden)");
-    await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#amis-form");
-    ok(await pq.locator("#jeu-bac").count() === 0 && await pq.locator("#jeu-defi-groupe").count() === 1, "petit bac éteint : l'onglet Amis ne propose que le Défi en groupe");
+    await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#rejoindre-form");
+    ok(await pq.locator("#jeu-bac").count() === 0 && await pq.locator("#jeu-defi-groupe").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript " + erreurs.join(" | "));
   } catch (e) { console.error(e); echecs++; }

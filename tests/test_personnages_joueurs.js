@@ -78,8 +78,8 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     console.log("2. Bob rejoint avec le code : chacun voit le personnage, le pseudo et la présence de l'autre");
     const { page: pb } = await nouveau();
     const avB = await habiller(pb, B, { espece: "humain", tuile: "caramel", coiffure: "longs", cheveux: "bleu", yeux: "grands", costume: "heros", fond: "ciel" });
-    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-form");
-    await pb.fill("#amis-champ-code", CODE); await pb.fill("#amis-champ-pseudo", "Bob"); await pb.click("#amis-form button[type=submit]"); await pb.waitForSelector("#bac-code");
+    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");
+    await pb.fill("#rejoindre-code", CODE); await pb.fill("#rejoindre-pseudo", "Bob"); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#bac-code");
     const attenduB = await dessinDe(pa, avB, 56), attenduA = await dessinDe(pb, avA, 56);
     const tB = await attendre(async () => { const t = await tuile(pa, "Bob"); return t && t.dessin && sansId(t.dessin) === attenduB ? t : null; });
     ok(!!tB, "Alice voit le personnage de Bob (" + choix(avB) + ")");
@@ -125,8 +125,8 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     await pa.click("#jeu-defi-groupe-btn"); await pa.waitForSelector("#form-groupe");
     await pa.fill("#champ-nom", "Les rapides"); await pa.click("#form-groupe button[type=submit]"); await pa.waitForSelector("#g-code");
     const CODEG = (await pa.locator("#g-code").innerText()).trim();
-    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#amis-form");
-    await pb.fill("#amis-champ-code", CODEG); await pb.click("#amis-form button[type=submit]"); await pb.waitForSelector("#g-code");
+    await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");
+    await pb.fill("#rejoindre-code", CODEG); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#g-code");
     const gB = await attendre(async () => { const t = await tuile(pa, "Bob"); return t && t.dessin && sansId(t.dessin) === attenduB2 ? t : null; });
     ok(!!gB && gB.info === "Connecté", "groupe : Alice voit Bob (renard), « Connecté »");
     const gA = await attendre(async () => { const t = await tuile(pb, "Alice"); return t && t.dessin && sansId(t.dessin) === attenduA ? t : null; });

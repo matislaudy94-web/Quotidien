@@ -79,7 +79,7 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   ok(ecarts === 0, `${PARTIES} parties complètes rejouées (2 à 4 joueurs, 2 ou 4 chevaux) : états, événements, coups possibles, notes et choix du robot, durée à l'écran identiques en JS et en SQL` + (premier ? "\n" + premier : ""));
   ok(coupsJoues > 5000 && prises > 100 && troisSix > 5 && passes > 500, `les cas des règles sont bien rencontrés : ${coupsJoues} coups, ${prises} prises, ${passes} tours passés, ${troisSix} fois trois 6 de suite`);
 
-  // ---------- Partie en salon : le joueur choisit toujours son cheval, le chrono attend la fin de l'animation ----------
+  // ---------- Partie en salon : le joueur choisit son cheval dès que plusieurs peuvent bouger, le chrono attend la fin de l'animation ----------
   const fait = async (q, params) => (await db.query(q, params)).rows[0].r;
   const cj = (await fait("select public.c_creer('appareil-alice-1', 'Alice', '') as r")).code;
   await fait("select public.c_rejoindre($1, 'appareil-bob-22', 'Bob') as r", [cj]);
@@ -97,6 +97,15 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   await db.query(`update public.chevaux_salons set etat = etat || '{"tour":0,"de":1,"six":0,"pions":[[-1,-1],[-1,-1]]}'::jsonb where code = $1`, [cj]);
   const coup = await fait("select public.c_coup($1, 'appareil-alice-1', 1) as r", [cj]);
   ok(coup.ok && coup.salon.partie.etat.pions[0].join() === "-1,0" && coup.salon.partie.etat.tour === 1, "avec un 1, Alice sort son 2e cheval ; la main passe à Bob");
+  let seul = 0, ouvert = 0, faux = 0;   // un cheval en piste, un à l'écurie : seul le 1 et le 6 laissent un choix
+  for (let k = 0; k < 60; k++) {
+    await db.query(`update public.chevaux_salons set etat = etat || '{"tour":0,"de":null,"six":0,"pions":[[-1,10],[-1,-1]]}'::jsonb where code = $1`, [cj]);
+    const { salon } = await fait("select public.c_de($1, 'appareil-alice-1') as r", [cj]), x = salon.partie, [a, b] = x.journal.slice(-2), chrono = Date.parse(x.limite_le) - Date.parse(salon.maintenant) - 30000;
+    if (b.t === "de" && [1, 6].includes(b.de) && x.etat.pions[0].join() === "-1,10" && x.etat.de === b.de) ouvert++;
+    else if (b.t === "coup" && ![1, 6].includes(b.de) && b.pion === 1 && x.etat.pions[0].join() === "-1," + (10 + b.de) && x.etat.tour === 1 && Math.abs(chrono - C.duree([a, b])) <= 2) seul++;
+    else faux++;
+  }
+  ok(faux === 0 && seul > 0 && ouvert > 0, `un seul cheval peut bouger : il avance d'office (${seul} fois) ; deux possibles : le joueur choisit (${ouvert} fois)`);
   await db.query("delete from public.chevaux_salons where code = $1", [cj]);
 
   // ---------- Discussion du salon : même filtre des insultes en JS (serveur de test) et en SQL, puis c_dire / c_messages ----------

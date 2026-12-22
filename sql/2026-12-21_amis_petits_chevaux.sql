@@ -296,7 +296,7 @@ language sql immutable set search_path to '' as $$
   from (select (t.ord - 1)::int as i, t.v::int as p from jsonb_array_elements_text(e -> 'pions' -> ((e ->> 'tour')::int)) with ordinality as t(v, ord)) x
   where (x.p = -1 and p_de in (1, 6)) or (x.p >= 0 and x.p < 56 and x.p + p_de <= 56)
 $$;
-drop function if exists public._ch_distincts(jsonb, int);   -- servait à jouer seul un coup forcé : le joueur choisit toujours
+drop function if exists public._ch_distincts(jsonb, int);   -- remplacée par le nombre de coups possibles (evt.coups)
 
 -- Lancer le dé : renvoie {etat, evt}, ou null si ce n'est pas le moment.
 create or replace function public._ch_lancer(e jsonb, p_de int) returns jsonb
@@ -424,8 +424,8 @@ $$;
 -- Petits chevaux : salons
 -- =====================================================================================================================
 -- Une action sur la partie en cours. p_auto (robot, joueur absent) : lancer le dé si besoin, puis déplacer le cheval
--- choisi par le serveur. Sinon : lancer le dé, ou, s'il est déjà lancé, déplacer le cheval p_pion ; un joueur choisit
--- toujours lui-même, même quand un seul cheval peut bouger. Renvoie false si le coup demandé n'est pas permis.
+-- choisi par le serveur. Sinon : lancer le dé (si un seul cheval peut bouger, il avance dans la foulée) ou, s'il est déjà
+-- lancé, déplacer le cheval p_pion choisi par le joueur. Renvoie false si le coup demandé n'est pas permis.
 create or replace function public._ch_agir(p_code text, p_pion int, p_auto boolean) returns boolean
 language plpgsql set search_path to '' as $$
 declare s public.chevaux_salons; e jsonb; r jsonb; v_journal jsonb; v_pion int := p_pion; v_gagnant text; v_evts jsonb := '[]'::jsonb; v_duree int;
@@ -436,7 +436,8 @@ begin
   if jsonb_typeof(e -> 'de') = 'null' then
     r := public._ch_lancer(e, 1 + floor(random() * 6)::int);
     e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt');
-    v_pion := case when p_auto and r -> 'evt' ->> 'suite' = 'choix' then public._ch_choisir(e) end;
+    v_pion := case when p_auto and r -> 'evt' ->> 'suite' = 'choix' then public._ch_choisir(e)
+      when jsonb_array_length(r -> 'evt' -> 'coups') = 1 then (r -> 'evt' -> 'coups' ->> 0)::int end;
   elsif p_auto then v_pion := public._ch_choisir(e);
   elsif v_pion is null then return false; end if;
   if v_pion is not null then
@@ -569,7 +570,7 @@ begin
   return jsonb_build_object('ok', true, 'numero', s.partie + 1);
 end $$;
 
--- Le joueur du tour lance le dé. Il choisit ensuite son cheval (c_coup), sauf si aucun ne peut bouger.
+-- Le joueur du tour lance le dé. Il choisit ensuite son cheval (c_coup), sauf si un seul peut bouger (il avance d'office) ou aucun.
 create or replace function public.c_de(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.chevaux_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, '')));

@@ -349,7 +349,7 @@ function chAgir(s, pion, auto) {
   if (e.de == null) {
     const file = chDes[s.code], r = CH.lancer(e, file && file.length ? file.shift() : 1 + Math.floor(Math.random() * 6));
     e = r.etat; evts.push(r.evt);
-    p = auto && r.evt.suite === "choix" ? CH.choisir(e) : null;
+    p = auto && r.evt.suite === "choix" ? CH.choisir(e) : r.evt.coups.length === 1 ? r.evt.coups[0] : null;
   } else if (auto) p = CH.choisir(e);
   else if (p == null) return false;
   if (p != null) { const r = CH.jouer(e, p); if (!r) return false; e = r.etat; evts.push(r.evt); }

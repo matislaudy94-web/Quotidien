@@ -2877,6 +2877,7 @@
       <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
+        <li>Tu <strong>touches le cheval</strong> que tu veux avancer. S'il n'y en a qu'un qui peut bouger, il avance tout seul.</li>
         <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 1 ou un 6. Et tu rejoues.</li>
         <li>Les cases de départ et les cases <strong>étoilées</strong> protègent : pas de prise dessus.</li>
         <li>Après un tour de plateau, le cheval monte son couloir et entre à la maison avec le <strong>nombre exact</strong>.</li>
@@ -3131,14 +3132,14 @@
     monterPlateauCh("Partie rapide");
     viderFileCh();
   }
-  // Une action en solo, comme _ch_agir côté serveur : le joueur lance le dé, puis choisit toujours lui-même son cheval ;
+  // Une action en solo, comme _ch_agir côté serveur : le joueur lance le dé, puis choisit son cheval (un seul peut bouger : il avance d'office) ;
   // un robot (auto) fait les deux d'un coup.
   function actionSoloCh(pion, auto) {
     const P = partieCh; if (!P || P.mode !== "solo" || P.anim || P.cible.gagnant != null) return;
     let e = P.cible, p = pion; const evts = [];
     if (e.de == null) {
       const r = CHX.lancer(e, CHX.tirerDe()); e = r.etat; evts.push(r.evt); P.lancers++;
-      p = auto && r.evt.suite === "choix" ? CHX.choisir(e) : null;
+      p = auto && r.evt.suite === "choix" ? CHX.choisir(e) : r.evt.coups.length === 1 ? r.evt.coups[0] : null;
     } else if (auto) p = CHX.choisir(e);
     else if (p == null) return;
     if (p != null) { const r = CHX.jouer(e, p); if (!r) return; e = r.etat; evts.push(r.evt); }
@@ -3384,7 +3385,7 @@
       if (P.sonTour !== e.n) { P.sonTour = e.n; if (P.dernierJ !== j) effetCh("tour", 30); }
       de.disabled = !!P.attente; de.classList.add("a-toi"); msgCh(e.six ? "Encore à toi : relance le dé !" : "À toi : touche le dé pour le lancer."); return; }
     de.disabled = true;
-    // Le joueur choisit sur le plateau : les chevaux qui peuvent bouger sont entourés, aucun coup n'est proposé ni joué d'office.
+    // Plusieurs chevaux peuvent bouger : ils sont entourés, le joueur touche celui qu'il veut, sans proposition du jeu.
     CHX.coups(e, e.de).forEach(i => { const b = $(`ch-p-${j}-${i}`); if (!b) return;
       b.classList.add("jouable"); b.disabled = !!P.attente; b.setAttribute("aria-label", `Cheval ${i + 1} : ${e.pions[j][i] === -1 ? "sortir de l'écurie" : `avancer de ${e.de}`}`); });
     msgCh(`Tu as fait ${e.de} : touche le cheval que tu veux ${e.pions[j].every(p => p === -1 || p >= CHX.MAISON) ? "sortir" : "jouer"}.`);

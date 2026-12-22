@@ -294,6 +294,7 @@
     { nom: "Petits chevaux", ouvert: mini("chevaux", "ouverture"), joue: mini("chevaux", "partie_finie", "solo_fin") },
     { nom: "Puissance 4", ouvert: mini("puissance", "ouverture"), joue: mini("puissance", "partie_finie", "solo_fin") },
     { nom: "Ultimo", ouvert: mini("cartes", "ouverture"), joue: mini("cartes", "partie_finie", "solo_fin") },
+    { nom: "Échecs", ouvert: mini("echecs", "ouverture"), joue: mini("echecs", "partie_finie", "solo_fin") },
     { nom: "Bataille navale", ouvert: mini("navale", "ouverture"), joue: mini("navale", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
@@ -446,6 +447,12 @@
       ["Ultimo : a créé une table", x => x.ev.some(mini("cartes", "salon_cree"))],
       ["Ultimo : a rejoint la table d'un ami", x => x.ev.some(mini("cartes", "salon_rejoint"))],
       ["Ultimo : a fini une partie entre amis", x => x.ev.some(mini("cartes", "partie_finie"))],
+      ["Échecs : a ouvert le jeu", x => x.ev.some(mini("echecs", "ouverture"))],
+      ["Échecs : a fini une partie contre un robot", x => x.ev.some(mini("echecs", "solo_fin"))],
+      ["Échecs : a créé un duel ou un tournoi", x => x.ev.some(mini("echecs", "salon_cree"))],
+      ["Échecs : a rejoint le salon d'un ami", x => x.ev.some(mini("echecs", "salon_rejoint"))],
+      ["Échecs : a fini une partie contre un ami", x => x.ev.some(mini("echecs", "partie_finie"))],
+      ["Échecs : a fini un mini-tournoi", x => x.ev.some(mini("echecs", "tournoi_fini"))],
       ["Bataille navale : a ouvert le jeu", x => x.ev.some(mini("navale", "ouverture"))],
       ["Bataille navale : a fini une partie contre le robot", x => x.ev.some(mini("navale", "solo_fin"))],
       ["Bataille navale : a créé un duel", x => x.ev.some(mini("navale", "salon_cree"))],

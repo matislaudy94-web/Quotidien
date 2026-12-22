@@ -21,13 +21,17 @@
 -- Quatre fonctions existantes apprennent le jeu « navale » : _conv_salon et _conv_bilan (carte et résultats dans une
 -- conversation), am_inviter, _amis_bloquer (un blocage ferme les duels entre les deux). Leur version de référence est
 -- DÉSORMAIS ICI : rejouer sql/2026-12-21_amis_petits_chevaux.sql, sql/2026-12-22_conversations.sql,
--- sql/2026-12-22_puissance4.sql ou sql/2026-12-22_derniere_carte.sql impose de rejouer ce fichier ensuite.
+-- sql/2026-12-22_puissance4.sql, sql/2026-12-22_derniere_carte.sql ou sql/2026-12-22_echecs.sql impose de rejouer ce
+-- fichier ensuite. Les branches « echecs » de _conv_salon, _conv_bilan et am_inviter sont recopiées telles quelles de
+-- sql/2026-12-22_echecs.sql (appliqué avant celui-ci) ; _amis_cible et am_signaler, que ce fichier-là redéfinit aussi,
+-- ne sont pas touchées ici.
 -- GARDE-FOU : ces quatre fonctions sont réécrites en entier par chaque nouveau jeu. Si la base connaît déjà un jeu que
 -- ce fichier ne connaît pas (ajouté entre-temps par un autre fichier), ce fichier s'arrête sans rien changer, au lieu
 -- d'effacer ce jeu des invitations et des conversations : il faut alors reporter ici les lignes de ce jeu.
 -- Il peut être rejoué tel quel.
 -- Tables illisibles avec la clé publique : tout passe par les fonctions bn_*. L'identifiant d'un joueur ne sort jamais.
--- Retour arrière : remettre les quatre fonctions d'avant (sql/2026-12-22_derniere_carte.sql), supprimer bn_* et _bn_*,
+-- Retour arrière : remettre les fonctions d'avant (_conv_salon, _conv_bilan, am_inviter : sql/2026-12-22_echecs.sql ;
+-- _amis_bloquer : sql/2026-12-22_derniere_carte.sql), supprimer bn_* et _bn_*,
 -- les lignes « navale » de conv_messages et amis_invitations, remettre les contraintes « jeu », puis supprimer les
 -- tables bn_*. Reproduit par tests/navale_base.js.
 
@@ -38,7 +42,7 @@ do $$
 declare v_def text; v_inconnus text;
 begin
   for v_def in select pg_catalog.pg_get_constraintdef(c.oid) from pg_catalog.pg_constraint c where c.conname in ('amis_invitations_jeu_check', 'conv_messages_jeu_check') loop
-    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'navale');
+    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale');
     if v_inconnus is not null then
       raise exception 'Bataille navale : la base connaît un jeu que ce fichier ne connaît pas (%). Reporter ce jeu dans _conv_salon, _conv_bilan, am_inviter, _amis_bloquer et les deux contraintes « jeu » de ce fichier avant de le rejouer.', v_inconnus;
     end if;
@@ -80,9 +84,9 @@ alter table public.bn_membres enable row level security;
 revoke all on public.bn_salons, public.bn_membres from anon, authenticated;
 
 alter table public.amis_invitations drop constraint if exists amis_invitations_jeu_check;
-alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'navale'));
+alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale'));
 alter table public.conv_messages drop constraint if exists conv_messages_jeu_check;
-alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'navale'));
+alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale'));
 
 -- ---------- Règles ----------
 -- La grille d'une flotte : 100 entiers (indice : case + 1), 0 pour l'eau, 1 à 5 pour le navire qui occupe la case.
@@ -328,7 +332,7 @@ begin
 end $$;
 
 -- ---------- Fonctions existantes, avec le jeu « navale » en plus ----------
--- Le salon d'une carte de conversation. « a_moi » et « duree » : puissance 4 et bataille navale seulement (à ce joueur
+-- Le salon d'une carte de conversation. « a_moi » et « duree » : puissance 4, échecs et bataille navale (à ce joueur
 -- de jouer, ou de placer sa flotte ; secondes par joueur).
 create or replace function public._conv_salon(p_jeu text, p_code text, p_joueur text) returns jsonb
 language plpgsql stable set search_path to '' as $$
@@ -351,6 +355,12 @@ begin
         'a_moi', s.expire_le > now() and s.partie > 0 and s.gagnant is null
           and coalesce(s.tour_depuis + s.restes[(s.premier + length(s.coups)) % 2 + 1] * interval '1 millisecond' > now(), true) and coalesce(bool_or(m.joueur = p_joueur and m.siege = (s.premier + length(s.coups)) % 2), false), 'duree', s.duree) into r
     from public.p4_salons s left join public.p4_membres m on m.salon = s.code where s.code = p_code group by s.code;
+  elsif p_jeu = 'echecs' then
+    select jsonb_build_object('ouvert', public._ec_ouvert(s.code), 'max', s.max_membres, 'nb', count(m.joueur)::int, 'membre', coalesce(bool_or(m.joueur = p_joueur), false),
+        'a_moi', public._ec_ouvert(s.code) and exists (select 1 from public.echecs_parties g where g.salon = s.code and g.tournoi = s.tournoi and g.gagnant is null and g.ronde <= s.ronde
+          and p_joueur = case when g.n % 2 = 0 then g.blanc else g.noir end and coalesce(g.tour_depuis + g.restes[g.n % 2 + 1] * interval '1 millisecond' > now(), true)),
+        'duree', s.duree, 'tournoi', s.genre = 'tournoi') into r
+    from public.echecs_salons s left join public.echecs_membres m on m.salon = s.code where s.code = p_code group by s.code;
   elsif p_jeu = 'navale' then
     select jsonb_build_object('ouvert', s.expire_le > now(), 'max', s.max_membres, 'nb', count(m.joueur)::int, 'membre', coalesce(bool_or(m.joueur = p_joueur), false),
         'a_moi', s.expire_le > now() and s.partie > 0 and s.gagnant is null
@@ -390,6 +400,9 @@ begin
   elsif p_jeu = 'puissance' then
     select s.partie - case when s.partie > 0 and s.gagnant is null then 1 else 0 end into v_n from public.p4_salons s where s.code = p_code;
     select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.p4_membres where salon = p_code and parties > 0;
+  elsif p_jeu = 'echecs' then
+    select (select count(*) from public.echecs_parties g where g.salon = s.code and g.gagnant in (0, 1, 2))::int into v_n from public.echecs_salons s where s.code = p_code;
+    select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.echecs_membres where salon = p_code and parties > 0;
   elsif p_jeu = 'navale' then
     select s.partie - case when s.partie > 0 and s.gagnant is null then 1 else 0 end into v_n from public.bn_salons s where s.code = p_code;
     select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.bn_membres where salon = p_code and parties > 0;
@@ -409,6 +422,7 @@ begin
     when 'bac' then exists (select 1 from public.bac_membres m join public.bac_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     when 'defi' then exists (select 1 from public.defi_membres m join public.defi_groupes s on s.code = m.groupe where m.groupe = v_code and m.joueur = v_j and s.expire_le > now())
     when 'puissance' then exists (select 1 from public.p4_membres m join public.p4_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
+    when 'echecs' then exists (select 1 from public.echecs_membres m join public.echecs_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     when 'navale' then exists (select 1 from public.bn_membres m join public.bn_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     else false end;
   if not coalesce(v_membre, false) then return jsonb_build_object('ok', false, 'raison', 'salon'); end if;

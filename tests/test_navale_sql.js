@@ -13,7 +13,7 @@ global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; d
   const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8");
   await db.exec("create role anon; create role authenticated;");
   for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", "2026-12-22_puissance4.sql", "2026-12-22_derniere_carte.sql",
-    "2026-12-22_bataille_navale.sql", "2026-12-22_bataille_navale.sql"]) await db.exec(lire(f));
+    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-22_bataille_navale.sql"]) await db.exec(lire(f));
   ok(true, "le fichier SQL s'installe après ceux des amis, des conversations, du puissance 4 et des cartes, et se rejoue tel quel");
   // am_inviter cite aussi le petit bac et le Défi : tables minimales, comme dans tests/test_cartes_sql.js.
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz); create table if not exists public.defi_membres (groupe text, joueur text);");
@@ -141,10 +141,10 @@ global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; d
 
   console.log("Garde-fou des fonctions partagées");
   await db.exec("reset role");
-  await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'navale', 'echecs'))");
+  await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames'))");
   let refus = ""; try { await db.exec(lire("2026-12-22_bataille_navale.sql")); } catch (e) { refus = e.message; await db.exec("rollback").catch(() => {}); }
-  ok(/echecs/.test(refus) && /ne connaît pas/.test(refus), "la base connaît un jeu de plus : le fichier s'arrête au lieu de l'effacer", refus);
+  ok(/dames/.test(refus) && /ne connaît pas/.test(refus), "la base connaît un jeu de plus : le fichier s'arrête au lieu de l'effacer", refus);
   const def = (await db.query("select pg_get_constraintdef(oid) as r from pg_constraint where conname = 'amis_invitations_jeu_check'")).rows[0].r;
-  ok(/echecs/.test(def) && /navale/.test(def), "et rien n'a changé dans la base", def);
+  ok(/dames/.test(def) && /echecs/.test(def) && /navale/.test(def), "et rien n'a changé dans la base", def);
   await db.close(); console.log(`\n${total - echecs}/${total} vérifications réussies`); process.exit(echecs ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

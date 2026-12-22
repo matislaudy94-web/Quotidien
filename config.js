@@ -46,6 +46,12 @@ window.QUOTIDIEN_CONFIG = {
   // dc_* : sql/2026-12-22_derniere_carte.sql (appliqué à la base le 22/12/2026, « Contre ! » compris) ; sans lui, seule la partie rapide marche.
   // Le lien d'une table (?cartes=CODE) reste jouable par un visiteur qui ne participe pas au test.
   cartes: "tous",
+  // Mini-jeu « Échecs » (seul contre 250 robots du plus faible au plus fort, duel contre un ami ou mini-tournoi de 3 à
+  // 8 joueurs, sans chrono ou de 1 à 20 minutes par joueur, discussion dans le salon) : "tous", "essai", "demo" ou "aucun".
+  // Les salons vivent dans les fonctions ec_* : sql/2026-12-22_echecs.sql doit être appliqué AVANT de publier ; sans lui,
+  // seules les parties contre les robots marchent. Le lien d'un salon (?echecs=CODE) reste jouable par un visiteur qui ne
+  // participe pas au test.
+  echecs: "tous",
   // Mini-jeu « Bataille navale » (règles classiques : cinq navires sur une grille de 10 × 10, un tir chacun son tour ;
   // seul contre un robot à trois niveaux, ou en duel avec un ami, avec ou sans chrono). Mêmes valeurs : "tous", "essai",
   // "demo" ou "aucun". Les duels vivent dans les fonctions bn_* : sql/2026-12-22_bataille_navale.sql doit être appliqué

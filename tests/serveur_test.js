@@ -396,6 +396,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
   if (typeof c.conversation === "number") return CONV.cible(j, c);
   if (typeof c.lien === "number") { const l = db.amis_liens.find(x => x.id === c.lien && (x.a === j || x.b === j)); o = l && amProfil(l.a === j ? l.b : l.a); moi = amProfil(j); }
   else if (c.jeu === "cartes") return CARTES.cible(j, c);
+  else if (c.jeu === "echecs") return ECHECS.cible(j, c);
   else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
     o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
       : db.chevaux_membres.find(m => m.salon === salon && m.pseudo.toLowerCase() === String(c.pseudo || "").trim().toLowerCase()); }
@@ -483,7 +484,7 @@ Object.assign(F, {
     if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
     const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
     if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
-      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : c.jeu === "echecs" ? ECHECS.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
     if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
   a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
     cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
@@ -494,6 +495,7 @@ Object.assign(F, {
       : p_jeu === "bac" ? ouvert(bacSalon(code)) && db.bac_membres.some(m => m.salon === code && m.joueur === j)
       : p_jeu === "defi" ? ouvert(db.groupes.find(g => g.code === code)) && db.membres.some(m => m.groupe === code && m.joueur === j)
       : p_jeu === "cartes" ? CARTES.ouvert(code, j)
+      : p_jeu === "echecs" ? ECHECS.ouvert(code, j)
       : p_jeu === "navale" ? NAVALE.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
@@ -595,7 +597,9 @@ const NAVALE = require("./navale_base.js")({ db, F, t, maintenant, amJ, amLien, 
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
-const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, NAVALE });
+// ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
+const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -621,6 +625,11 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/chevaux_temps") { const sl = chSalon(url.searchParams.get("code")), ms = Number(url.searchParams.get("ms") || 0); if (sl && sl.tour_le) { sl.tour_le = new Date(t(sl.tour_le) - ms).toISOString(); sl.agir_le = new Date(t(sl.agir_le) - ms).toISOString(); } res.end(sl ? "ok" : "inconnu"); return; }
   // Puissance 4 : le chrono en cours avance de « ms » ; les deux joueurs passent absents.
   if (url.pathname === "/__test/p4_temps") { res.end(PUISSANCE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  // Échecs : chronos avancés, joueurs absents, couleurs du duel (blanc=0 : l'hôte) et ordre du tournoi imposés, partie mise dans une position (corps : les coups).
+  if (url.pathname === "/__test/echecs_temps") { res.end(ECHECS.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/echecs_absents") { ECHECS.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  if (url.pathname === "/__test/echecs_imposer") { const o = {}; if (url.searchParams.get("blanc") != null) o.blancImpose = Number(url.searchParams.get("blanc")); if (url.searchParams.get("ordre") != null) o.ordreImpose = true; res.end(ECHECS.imposer(url.searchParams.get("code"), o) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/echecs_coups") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(ECHECS.coups(Number(url.searchParams.get("partie")), corps.trim()) ? "ok" : "inconnu")); return; }
   if (url.pathname === "/__test/p4_absents") { PUISSANCE.absents(url.searchParams.get("code")); res.end("ok"); return; }
   if (url.pathname === "/__test/bn_temps") { res.end(NAVALE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/bn_absents") { NAVALE.absents(url.searchParams.get("code")); res.end("ok"); return; }

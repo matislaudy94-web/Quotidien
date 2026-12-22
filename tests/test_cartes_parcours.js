@@ -71,7 +71,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     let acc = await texte(pa);
     ok(await onglet(pa) === "accueil" && await pa.locator("#btn-quitter").isVisible() && !/Retour aux jeux|Retour à « Entre amis »/.test(acc), "ouvert par sa tuile, le jeu reste dans l'onglet Accueil ; un seul retour, la flèche du haut");
     ok(/1 à 5 robots/.test(acc) && /jusqu'à 6 joueurs/.test(acc), "la page du jeu présente la partie rapide et la table entre amis");
-    ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Dernière carte ! »/.test(acc) && /oubli coûte 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
+    ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Dernière carte ! »/.test(acc) && /« Contre ! »/.test(acc) && /piocher 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
     await pa.click("#ecran-cartes details summary");
     acc = await texte(pa);
     ok(/Blocage : le joueur suivant passe son tour/.test(acc) && /Demi-tour : le sens du jeu change/.test(acc) && /\+2 : le joueur suivant pioche 2 cartes/.test(acc) && /Joker \+4 : tu choisis la famille, et le suivant pioche 4 cartes/.test(acc) && (await pa.locator(".dc-legende .dc-carte svg").count()) === 5, "cartes spéciales expliquées, chacune avec son dessin");
@@ -118,10 +118,37 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await attendre(pa, /Joker : tu demandes Trèfle/); await monTour(pa);
     ok((await pa.locator("#dc-defausse .dc-demande svg").count()) === 1 && /Famille demandée : Trèfle/.test(await pa.getAttribute("#dc-defausse", "aria-label")) && /Trèfle/.test(await pa.locator("#dc-msg").innerText()) && (await jouables(pa)).join() === String(c(T, 9)), "je demande Trèfle : une médaille Trèfle sur le joker, la phrase le dit, seul mon Trèfle se pose");
     ok(/Annoncer « Dernière carte ! »/.test(await pa.locator("#dc-annonce").innerText()) && await pa.getAttribute("#dc-annonce", "aria-pressed") === "false", "deux cartes en main : le bouton d'annonce apparaît");
-    await poser(pa, c(T, 9)); await attendre(pa, /Tu as oublié d'annoncer ta dernière carte : 2 cartes de pénalité/);
+    // Posée sans annoncer : pas de pénalité d'office. Je peux encore le dire, tant que personne ne m'a contrée.
+    await poser(pa, c(T, 9)); await pa.waitForSelector("#dc-tard");
+    ok(/Dire « Dernière carte ! »/.test(await pa.locator("#dc-tard").innerText()) && /Tu n'as pas annoncé ta dernière carte : dis-le vite/.test(await pa.locator("#dc-msg").innerText()) && (await main(pa)).length === 1 && (await memoire(pa, A)).solo.etat.oubli === 0,
+      "posée sans annoncer : aucune carte de pénalité, un bouton rouge me laisse le dire avant d'être contrée");
+    await pa.click("#dc-tard"); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
+    ok(/Dernière carte !/.test(await pa.locator("#dc-effet").innerText()) && (await pa.locator("#dc-tard").count()) === 0 && (await memoire(pa, A)).solo.etat.oubli === null, "dite après coup, à temps : je suis à l'abri");
     await monTour(pa);
-    ok((await main(pa)).length === 3, "posée sans annoncer : 2 cartes de pénalité");
+    ok((await main(pa)).length === 1, "aucune pénalité : il me reste une carte");
     ok(/Aucune de tes cartes ne se pose : pioche/.test(await pa.locator("#dc-msg").innerText()) && await pa.locator("#dc-pioche.a-toi").count() === 1 && /Piocher une carte/.test(await pa.locator("#dc-btn-piocher").innerText()), "rien à poser : la pioche m'appelle");
+
+    console.log("3 bis. Partie rapide : « Contre ! »");
+    // Le robot me contre. (Événement 2, graine 10 : ⌊(10 + 14) / 8⌋ = 3, il contre ; voir robotContre dans cartes.js.)
+    await reprendre(pa, etat([[c(V, 5), c(V, 6)], [c(L, 1), c(L, 2), c(L, 3)]], c(V, 3), { graine: 10 }));
+    await monTour(pa); await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-tard");
+    await attendre(pa, /Robo te contre : dernière carte pas annoncée\. Tu pioches 2 cartes/, "ecran-cartes", 9000);
+    await monTour(pa);
+    ok((await main(pa)).length === 3 && (await pa.locator("#dc-tard").count()) === 0 && (await memoire(pa, A)).solo.etat.oubli === null, "je n'annonce pas et je tarde : le robot dit « Contre ! », je pioche 2 cartes");
+    // Le robot oublie d'annoncer (événement 2, graine 6 : (6 + 26) % 8 = 0, voir robotAnnonce) : à moi de le contrer.
+    await reprendre(pa, etat([[c(V, 5), c(V, 6), c(S, 1)], [c(V, 1), c(L, 2)]], c(V, 3), { graine: 6 }));
+    await monTour(pa); await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-contre");
+    ok(/Contre ! Robo n'a pas annoncé/.test(await pa.locator("#dc-contre").innerText()) && /Pas annoncée !/.test(await pa.locator("#dc-siege-1 .dc-flag").innerText()) && (await pa.locator("#dc-effet.bravo:not(.hidden)").count()) === 0 && (await memoire(pa, A)).solo.etat.mains[1].length === 1,
+      "le robot pose son avant-dernière carte sans rien dire : un bouton « Contre ! » apparaît, son siège montre « Pas annoncée ! »");
+    await capture(pa, "cartes_15_contre.png");
+    await pa.click("#dc-contre", { force: true }); await attendre(pa, /Contre ! Robo pioche 2 cartes/); await monTour(pa);
+    ok((await memoire(pa, A)).solo.etat.mains[1].length === 3 && (await pa.locator("#dc-contre").count()) === 0 && /3/.test(await pa.locator("#dc-siege-1 .dc-info b").innerText()) && (await memoire(pa, A)).solo.etat.tour === 0,
+      "« Contre ! » : le robot pioche 2 cartes, et c'est toujours à moi de jouer");
+    // Trop tard : si je joue sans le contrer, l'oubli est effacé.
+    await reprendre(pa, etat([[c(V, 5), c(V, 6), c(V, 7), c(S, 1)], [c(V, 1), c(L, 2)]], c(V, 3), { graine: 6 }));
+    await monTour(pa); await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-contre"); await monTour(pa); await poser(pa, c(V, 6));
+    await pa.waitForFunction(() => !document.querySelector("#dc-contre"), null, { timeout: 5000 });
+    ok((await memoire(pa, A)).solo.etat.oubli === null && (await memoire(pa, A)).solo.etat.mains[1].length <= 2, "si je rejoue sans le contrer, c'est trop tard : il garde sa carte");
 
     console.log("4. Partie rapide : piocher, jouer ou garder la carte tirée");
     await reprendre(pa, etat([[c(T, 9), c(T, 8)], [c(L, 1), c(L, 2)]], c(V, 3), null, [c(V, 7)]));
@@ -247,6 +274,27 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     // Le robot pose son 9 de Soleil, puis c'est à Alice (famille Soleil).
     await attendre(pa, /pose le 9 de Soleil/, "ecran-cartes", 15000); await monTour(pa);
     ok((await jouables(pa)).join() === String(c(S, 1)) && /Famille demandée : Soleil/.test(await pa.getAttribute("#dc-defausse", "aria-label")), "le robot joue à son tour (même valeur), la famille demandée change pour tout le monde");
+
+    console.log("9 bis. Table entre amis : dernière carte pas annoncée, « Contre ! »");
+    const oubliA = async () => {
+      await imposer(etat([[c(V, 5), c(V, 6)], [c(L, 1), c(L, 2), c(V, 9)], [c(T, 1), c(T, 2), c(T, 3)], [c(S, 8), c(S, 9), c(L, 8)]], c(V, 3), { regles: R }));
+      await aLaMain(pa, [c(V, 5), c(V, 6)]); await aLaMain(pb, [c(L, 1), c(L, 2), c(V, 9)]); await aLaMain(pc, [c(T, 1), c(T, 2), c(T, 3)]); await monTour(pa);
+      await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-tard", { timeout: 8000 }); await pb.waitForSelector("#dc-contre", { timeout: 8000 }); await pc.waitForSelector("#dc-contre", { timeout: 8000 });
+    };
+    await oubliA();
+    ok(/Dire « Dernière carte ! »/.test(await pa.locator("#dc-tard").innerText()) && /Contre ! Alice n'a pas annoncé/.test(await pc.locator("#dc-contre").innerText()) && /Contre ! Alice/.test(await pb.locator("#dc-contre").innerText())
+      && /Pas annoncée !/.test(await pb.locator("#dc-siege-0 .dc-flag").innerText()) && (await pa.locator("#dc-contre").count()) === 0 && (await db()).cartes_salons.find(x => x.code === code).etat.oubli === 0,
+      "Alice pose son avant-dernière carte sans annoncer : elle peut encore le dire, Bob (dont c'est le tour) et Carl peuvent la contrer");
+    await pc.click("#dc-contre", { force: true });   // le bouton pulse : pas d'attente de stabilité
+    await attendre(pa, /Carl te contre : dernière carte pas annoncée\. Tu pioches 2 cartes/, "ecran-cartes", 8000); await attendre(pb, /Carl contre Alice : 2 cartes de pénalité/, "ecran-cartes", 8000);
+    await monTour(pb); base = await db(); let sc = base.cartes_salons.find(x => x.code === code).etat;
+    ok(sc.mains[0].length === 3 && sc.oubli === null && sc.tour === 1 && (await main(pa)).length === 3 && (await pb.locator("#dc-contre").count()) === 0 && (await pa.locator("#dc-tard").count()) === 0,
+      "Carl dit « Contre ! » hors de son tour : Alice pioche 2 cartes chez tout le monde, c'est toujours à Bob de jouer");
+    await oubliA(); await pa.click("#dc-tard");
+    await attendre(pb, /Alice annonce sa dernière carte, juste à temps/, "ecran-cartes", 8000); await pc.waitForFunction(() => !document.querySelector("#dc-contre"), null, { timeout: 8000 });
+    sc = (await db()).cartes_salons.find(x => x.code === code).etat;
+    ok(sc.mains[0].length === 1 && sc.oubli === null && sc.tour === 1 && (await pb.locator("#dc-contre").count()) === 0 && /Dernière carte !/.test(await pb.locator("#dc-siege-0 .dc-flag").innerText()),
+      "Alice le dit la première : plus personne ne peut la contrer");
 
     console.log("10. Table entre amis : discussion et réactions");
     await pa.fill("#dc-tchat-champ", "Bien joué les amis"); await pa.click("#dc-tchat-form button");

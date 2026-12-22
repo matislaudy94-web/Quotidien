@@ -74,7 +74,7 @@ const net = (v) => JSON.parse(JSON.stringify(v));
 
   console.log("Les règles : le serveur et le navigateur sont d'accord");
   const PARTIES = Number(process.env.PARTIES || 10);
-  const vus = { pose: 0, pioche: 0, passe: 0, blocage: 0, demi: 0, plus2: 0, plus4: 0, joker: 0, echange: 0, ronde: 0, oubli: 0, derniere: 0, encaisse: 0, remelange: 0, manches: 0, bloque: 0, refus: 0 };
+  const vus = { pose: 0, pioche: 0, passe: 0, blocage: 0, demi: 0, plus2: 0, plus4: 0, joker: 0, echange: 0, ronde: 0, oubli: 0, derniere: 0, annonce: 0, contre: 0, encaisse: 0, remelange: 0, manches: 0, bloque: 0, refus: 0 };
   let ecarts = 0, premier = null, actionsTotal = 0;
   const VARIANTES = [{}, { cumul: true }, { pioche: true }, { sept: true }, { cumul: true, pioche: true, sept: true, annonce: false }, { main: 5, but: 1 }, { main: 9, cumul: true }];
   for (let g = 0; g < PARTIES; g++) {
@@ -98,8 +98,15 @@ const net = (v) => JSON.parse(JSON.stringify(v));
           e.piochee == null && { a: "passer" }, e.piochee != null && { a: "piocher" }].filter(Boolean)[pas % 3] || { a: "jouer", carte: absente, choix: 1, annonce: false };
         actions.push({ a: "refus", essai }); attendu.push({ refus: K.agir(e, essai) === null }); vus.refus++;
       }
+      // Et, hors de son tour, un « Contre ! » ou une annonce qui ne sont pas permis (personne à contrer, soi-même, pour un autre).
+      if (pas % 11 === 5) {
+        const essai = e.oubli != null ? [{ a: "contrer", j: e.oubli }, { a: "annoncer", j: (e.oubli + 1) % e.nb }, { a: "contrer", j: e.nb }][pas % 3] : [{ a: "contrer", j: e.tour }, { a: "annoncer", j: e.tour }, { a: "contrer" }][pas % 3];
+        actions.push({ a: "refus", essai }); attendu.push({ refus: K.agir(e, essai) === null }); vus.refus++;
+      }
       let a = K.choisir(e, true);
-      if (hasard) {
+      // Une dernière carte pas annoncée : dans les parties au hasard, l'étourdi se rattrape ou un autre siège le contre.
+      if (hasard && e.oubli != null && rnd() < .7) a = rnd() < .5 ? { a: "annoncer", j: e.oubli } : { a: "contrer", j: (e.oubli + 1 + Math.floor(rnd() * (e.nb - 1))) % e.nb };
+      else if (hasard) {
         const c = K.coups(e), tirage = rnd();
         if (c.length && tirage < .8) { const carte = c[Math.floor(rnd() * c.length)], v = K.valeur(carte);
           a = { a: "jouer", carte, choix: v >= 13 ? Math.floor(rnd() * 4) : e.regles.sept && v === 7 && e.mains[e.tour].length > 1 ? K.suivant(e, e.tour, 1 + Math.floor(rnd() * (e.nb - 1))) : null, annonce: rnd() < .6 }; }
@@ -126,7 +133,7 @@ const net = (v) => JSON.parse(JSON.stringify(v));
     if (pasB.evt.bloque) vus.bloque++;
     ok(canon(net(pasA)) === canon(sqlA) && canon(net(pasB)) === canon(sqlB) && pasA.evt.tirees === 0 && pasA.etat.tour === 1 && pasB.evt.bloque === true && pasB.etat.gagnant === 1 && canon(pasB.etat.scores) === canon([0, 1]) && canon(pasB.etat.points) === canon([3, 1]),
       "manche bloquée (plus rien à piocher, personne ne peut poser) : elle va à la main la plus légère, pareil des deux côtés", { js: pasB.evt, sql: sqlB && sqlB.evt }); }
-  ok(["pose", "pioche", "passe", "blocage", "demi", "plus2", "plus4", "joker", "echange", "ronde", "oubli", "derniere", "encaisse", "remelange", "bloque", "refus"].every(k => vus[k] > 0) && vus.manches > PARTIES,
+  ok(["pose", "pioche", "passe", "blocage", "demi", "plus2", "plus4", "joker", "echange", "ronde", "oubli", "derniere", "annonce", "contre", "encaisse", "remelange", "bloque", "refus"].every(k => vus[k] > 0) && vus.manches > PARTIES,
     "les cas des règles sont bien rencontrés : " + Object.entries(vus).map(([k, n]) => `${k} ${n}`).join(", "));
 
   // ---------- Un salon ----------
@@ -174,10 +181,25 @@ const net = (v) => JSON.parse(JSON.stringify(v));
   ok(j1.ok && j1.salon.partie.etat.dessus === 3 && canon(j1.salon.partie.etat.main) === canon([30, 100]) && j1.salon.partie.journal.length === 1 && j1.salon.partie.journal[0].t === "pose" && j1.salon.partie.etat.tour === 1,
     "Alice pose son 3 de Soleil : sa main, le dessus de la défausse et le tour changent");
   ok((await f("dc_jouer", S, J.A, e0.n, { a: "jouer", carte: 30 })).ok === false, "le même envoi parti deux fois n'est joué qu'une fois");
-  // Alice a 2 cartes : sans annonce, 2 cartes de pénalité.
+  // Alice a 2 cartes : sans annonce, pas de pénalité d'office, mais elle peut être contrée jusqu'au coup suivant.
   e0 = await etatBrut(); await poser({ tour: 0, defausse: [29], famille: 1 }); e0 = await etatBrut();
   const j2 = await f("dc_jouer", S, J.A, e0.n, { a: "jouer", carte: 30, annonce: false });
-  ok(j2.ok && j2.salon.partie.journal[0].oubli === true && j2.salon.partie.etat.main.length === 3, "avant-dernière carte posée sans « Dernière carte ! » : 2 cartes de pénalité");
+  ok(j2.ok && j2.salon.partie.journal[0].oubli === true && j2.salon.partie.etat.main.length === 1 && j2.salon.partie.etat.oubli === 0 && j2.salon.partie.etat.tour === 1 && (await f("dc_etat", S, J.B, e0.n)).partie.etat.oubli === 0,
+    "avant-dernière carte posée sans « Dernière carte ! » : pas de pénalité d'office, tout le monde voit l'oubli");
+  e0 = await etatBrut();
+  ok((await f("dc_jouer", S, J.A, e0.n, { a: "contrer" })).raison === "coup" && (await f("dc_jouer", S, J.B, e0.n, { a: "annoncer" })).raison === "coup" && (await f("dc_jouer", S, J.C, e0.n, { a: "contrer" })).raison === "pas_ton_tour"
+    && (await f("dc_jouer", S, J.B, e0.n - 1, { a: "contrer" })).raison === "retard" && (await etatBrut()).n === e0.n,
+    "on ne se contre pas soi-même, on n'annonce pas pour un autre, un visiteur ne contre pas, un téléphone en retard non plus");
+  // Elle le dit après coup, hors de son tour (c'est au robot du siège 1) : plus personne ne peut la contrer.
+  const t1 = await f("dc_jouer", S, J.A, e0.n, { a: "annoncer", j: 3 });
+  ok(t1.ok && t1.salon.partie.journal[0].t === "annonce" && t1.salon.partie.journal[0].j === 0 && t1.salon.partie.etat.oubli === null && t1.salon.partie.etat.main.length === 1 && t1.salon.partie.etat.tour === 1
+    && (await f("dc_jouer", S, J.B, e0.n + 1, { a: "contrer" })).raison === "coup", "« Dernière carte ! » dite après coup, hors de son tour : elle est à l'abri, le tour ne change pas");
+  // Même oubli, mais Bob (siège 2) dit « Contre ! » le premier. Le siège vient du serveur : celui de la demande (0, Alice) est ignoré.
+  await poser({ oubli: 0 }); e0 = await etatBrut();
+  const c1 = await f("dc_jouer", S, J.B, e0.n, { a: "contrer", j: 0 }), ev1 = c1.salon.partie.journal[0];
+  ok(c1.ok && ev1.t === "contre" && ev1.j === 2 && ev1.cible === 0 && ev1.tirees === 2 && c1.salon.partie.etat.nbs[0] === 3 && c1.salon.partie.etat.oubli === null && c1.salon.partie.etat.tour === 1 && Object.keys(ev1.secret).length === 0
+    && (await f("dc_etat", S, J.A, e0.n)).partie.etat.main.length === 3 && (await f("dc_jouer", S, J.B, e0.n + 1, { a: "contrer" })).raison === "coup" && (await f("dc_jouer", S, J.A, e0.n + 1, { a: "annoncer" })).raison === "coup",
+    "« Contre ! » de Bob, hors de son tour : Alice pioche 2 cartes (qu'elle seule voit), une seule fois, et le tour ne change pas");
   e0 = await etatBrut(); const m2 = e0.mains.slice(); const rendues = m2[0].filter(c => c !== 100); m2[0] = [100, 5];
   await poser({ mains: m2, pioche: e0.pioche.filter(c => c !== 5).concat(rendues), tour: 0, defausse: [4], famille: 0 }); e0 = await etatBrut();
   const j3 = await f("dc_jouer", S, J.A, e0.n, { a: "jouer", carte: 5, annonce: true });
@@ -198,6 +220,14 @@ const net = (v) => JSON.parse(JSON.stringify(v));
   ok(fige.partie.etat.n === fige2.partie.etat.n, "un robot ne joue pas tant que les téléphones montrent le coup précédent");
   const limite = (await admin("select extract(epoch from tour_le + interval '30 seconds' - now()) as s, extract(epoch from agir_le - tour_le) * 1000 as souffle from public.cartes_salons where code = $1", [S]))[0];
   ok(limite.s > 29 && limite.s < 40 && Math.round(limite.souffle) === K.RYTHME.souffle, "30 secondes par tour, comptées après les animations ; un robot attend " + K.RYTHME.souffle + " ms de plus");
+  // Alice n'a pas annoncé et c'est au robot du siège 1 : il la contre (graine choisie pour), puis joue, dans la foulée.
+  e0 = await etatBrut(); const grC = e0.graine + Array.from({ length: 40 }, (_, i) => i).find(i => K.robotContre({ graine: e0.graine + i, n: e0.n }));
+  await poser({ tour: 1, oubli: 0, graine: grC, cumul: 0, piochee: null });
+  const vr = await f("dc_etat", S, J.A, e0.n), jr = vr.partie.journal;
+  ok(jr.length >= 2 && jr[0].t === "contre" && jr[0].j === 1 && jr[0].cible === 0 && jr[0].tirees === 2 && jr[1].j === 1 && jr[1].t !== "contre" && vr.partie.etat.oubli === null && vr.partie.etat.nbs[0] === e0.mains[0].length + 2,
+    "un robot dont le tour arrive dit « Contre ! » au joueur qui n'a pas annoncé, puis joue son coup", jr.map(x => x.t));
+  // Le temps laissé pour parler : après une avant-dernière carte posée sans annonce, le robot suivant attend 2,6 s de plus.
+  ok((await admin("select public._dc_duree($1::jsonb) as r", [JSON.stringify([{ t: "pose", effet: null, oubli: true }])]))[0].r === K.RYTHME.pose + K.RYTHME.oubli && K.RYTHME.oubli === 2600, "une dernière carte pas annoncée laisse 2,6 secondes pour parler avant qu'un robot ne joue");
   // Joueur présent mais lent : au 2e retard, pilote automatique. Tout le monde en automatique jusqu'à la fin de la manche.
   await admin("update public.cartes_salons set etat = jsonb_set(etat, '{tour}', '0'), agir_le = now() - interval '1 second', tour_le = now() - interval '31 seconds' where code = $1", [S]);
   v = await f("dc_etat", S, J.B, 0);

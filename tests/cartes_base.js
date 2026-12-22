@@ -24,7 +24,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
     let e = s.etat; const bot = !!s.sieges[e.tour].bot, evts = [];
     let r = DC.agir(e, auto ? DC.choisir(e, bot) : action); if (!r) return false;
     e = r.etat; evts.push(r.evt);
-    if (auto && r.evt.t === "pioche" && r.evt.suite === "choix") { r = DC.agir(e, DC.choisir(e, bot)); if (r) { e = r.etat; evts.push(r.evt); } }
+    for (let k = 0; auto && k < 2 && (r.evt.t === "contre" || (r.evt.t === "pioche" && r.evt.suite === "choix")); k++) { r = DC.agir(e, DC.choisir(e, bot)); if (!r) break; e = r.etat; evts.push(r.evt); }
     ranger(s, e, evts); return true;
   }
   function mancheSuivante(s) { const e = s.etat; if (!e || e.gagnant == null || e.champion != null || !s.suite_le || ici() < t(s.suite_le)) return;
@@ -72,8 +72,10 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
       db.cartes_membres.filter(m => m.salon === s.code).forEach(m => { m.auto = false; m.retards = 0; });
       ranger(s, r.etat, [r.evt]); return { ok: true, numero: s.partie }; },
     dc_jouer({ p_code, p_joueur, p_n, p_action }) { const s = salon(p_code), j = amJ(p_joueur); if (!s) return non("inconnu");
-      let raison = !s.etat || s.etat.gagnant != null ? "pas_de_partie" : s.sieges[s.etat.tour].joueur !== j ? "pas_ton_tour" : p_n !== s.etat.n ? "retard" : null;
-      if (!raison && !appliquer(s, p_action, false)) raison = "coup";
+      // Hors de son tour : « Dernière carte ! » dite après coup, ou « Contre ! ». Le siège est retrouvé ici, jamais lu dans la demande.
+      const hors = !!p_action && ["annoncer", "contrer"].includes(p_action.a), siege = hors ? (s.sieges || []).findIndex(x => x.joueur === j) : -1;
+      let raison = !s.etat || s.etat.gagnant != null ? "pas_de_partie" : (hors ? siege < 0 : s.sieges[s.etat.tour].joueur !== j) ? "pas_ton_tour" : p_n !== s.etat.n ? "retard" : null;
+      if (!raison && !appliquer(s, hors ? { a: p_action.a, j: siege } : p_action, false)) raison = "coup";
       if (raison) return non(raison, { salon: vue(s, j, p_n) });
       const m = membre(s, j); m.vu_le = iso(); m.retards = 0; m.auto = false; return { ok: true, salon: vue(s, j, p_n) }; },
     dc_quitter({ p_code, p_joueur }) { const s = salon(p_code), j = amJ(p_joueur); if (!s) return non("inconnu"); const m = membre(s, j);

@@ -190,7 +190,7 @@ const F = {
     const j = String(p_joueur || "").slice(0, 24), a = avatarPropre(p_avatar);
     if (j.length < 6) return { ok: false, raison: "joueur" }; if (!a) return { ok: false, raison: "avatar" };
     const texte = JSON.stringify(a), poser = (liste) => { let n = 0; liste.forEach(x => { if (String(x.joueur).slice(0, 24) === j && JSON.stringify(x.avatar || null) !== texte) { x.avatar = JSON.parse(texte); n++; } }); return n; };
-    return { ok: true, salons: poser(db.bac_membres), groupes: poser(db.membres) }; },
+    return { ok: true, salons: poser(db.bac_membres), groupes: poser(db.membres), chevaux: poser(db.chevaux_membres), amis: poser(db.amis_profils) }; },
   g_creer({ p_joueur, p_pseudo, p_nom }) { const ps = pseudoOk(p_pseudo); if (String(p_joueur || "").length < 6 || !ps) return { ok: false, raison: "pseudo" };
     const code = nid(); db.groupes.push({ code, nom: pseudoOk(p_nom) || "Groupe de " + ps, hote: p_joueur, max_membres: 6, expire_le: new Date(maintenant().getTime() + 30 * 86400000).toISOString() });
     db.membres.push({ groupe: code, joueur: p_joueur, pseudo: ps, rejoint_le: maintenant().toISOString(), vu_le: maintenant().toISOString() }); return { ok: true, code }; },
@@ -414,7 +414,7 @@ function chVue(s, j) {
   return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now, max_membres: s.max_membres, maintenant: maintenant().toISOString(), membre: !!membre(j), hote: s.hote === j,
     tchat: membre(j) ? db.chevaux_messages.filter(x => x.salon === s.code && !amBloque(j, x.joueur)).reduce((m, x) => Math.max(m, x.id), 0) : 0,
     membres: ms.map(m => { const l = m.joueur !== j ? amLien(j, m.joueur) : null;
-      return { pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, bloque: amBloque(j, m.joueur), lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }; }),
+      return avecAvatar({ pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, bloque: amBloque(j, m.joueur), lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }, m); }),
     partie };
 }
 Object.assign(F, {
@@ -428,13 +428,13 @@ Object.assign(F, {
     const autre = (l) => amProfil(l.a === j ? l.b : l.a), miens = db.amis_liens.filter(l => l.a === j || l.b === j);
     let amis = null;
     if (p_complet) amis = miens.filter(l => l.a === j || l.etat === "ok").map(l => { const o = autre(l), en = l.etat === "ok" && amEnLigne(o);
-      return { lien: l.id, pseudo: o.pseudo, attente: l.etat === "attente", en_ligne: en, activite: en ? o.activite : "", vu_le: l.etat === "ok" ? o.vu_le : null }; })
+      return avecAvatar({ lien: l.id, pseudo: o.pseudo, attente: l.etat === "attente", en_ligne: en, activite: en ? o.activite : "", vu_le: l.etat === "ok" ? o.vu_le : null }, l.etat === "ok" ? o : {}); })
       .sort((a, b) => (a.attente - b.attente) || (b.en_ligne - a.en_ligne) || a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase()) || a.lien - b.lien);
-    return { ok: true, code: p.code, pseudo: p.pseudo, maintenant: now.toISOString(),
+    return avecAvatar({ ok: true, code: p.code, pseudo: p.pseudo, maintenant: now.toISOString(),
       invitations: db.amis_invitations.filter(i => i.vers === j && i.etat === "envoyee" && t(i.expire_le) > now.getTime()).sort((a, b) => t(b.cree_le) - t(a.cree_le) || b.id - a.id).map(i => ({ id: i.id, de: amProfil(i.de).pseudo, jeu: i.jeu, code: i.code })),
-      demandes: miens.filter(l => l.b === j && l.etat === "attente").map(l => ({ lien: l.id, pseudo: amProfil(l.a).pseudo })),
+      demandes: miens.filter(l => l.b === j && l.etat === "attente").map(l => avecAvatar({ lien: l.id, pseudo: amProfil(l.a).pseudo }, amProfil(l.a))),
       en_ligne: miens.filter(l => l.etat === "ok" && amEnLigne(autre(l))).length, amis,
-      bloques: p_complet ? db.amis_blocages.filter(x => x.qui === j).sort((a, b) => b.id - a.id).map(x => ({ id: x.id, pseudo: x.pseudo })) : null }; },
+      bloques: p_complet ? db.amis_blocages.filter(x => x.qui === j).sort((a, b) => b.id - a.id).map(x => ({ id: x.id, pseudo: x.pseudo })) : null }, p); },
   am_ajouter({ p_joueur, p_code }) { const j = amJ(p_joueur); if (!amProfil(j)) return { ok: false, raison: "profil" };
     const o = db.amis_profils.find(x => x.code === String(p_code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase()); if (!o) return { ok: false, raison: "inconnu" };
     if (o.joueur === j) return { ok: false, raison: "soi_meme" };

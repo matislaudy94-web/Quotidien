@@ -89,6 +89,10 @@ create table if not exists public.chevaux_membres (
 );
 -- Réaction rapide (un emoji parmi 6, désigné par son numéro) : la dernière de chaque joueur, montrée 6 secondes.
 alter table public.chevaux_membres add column if not exists reaction int, add column if not exists reaction_le timestamptz;
+-- Personnage du joueur (11 choix du catalogue d'avatar.js), écrit par perso_avatar : sql/2026-12-21_personnage_joueurs.sql.
+alter table public.amis_profils add column if not exists avatar jsonb;
+alter table public.chevaux_membres add column if not exists avatar jsonb;
+create index if not exists chevaux_membres_joueur on public.chevaux_membres (joueur);
 
 -- Discussion du salon : les 60 derniers messages, déjà filtrés (le texte d'origine n'est jamais gardé). Partent avec le salon.
 create table if not exists public.chevaux_messages (
@@ -193,18 +197,19 @@ begin
   if not found then return jsonb_build_object('ok', false, 'raison', 'profil'); end if;
   if coalesce(p_complet, false) then
     select coalesce(jsonb_agg(jsonb_build_object('lien', x.id, 'pseudo', x.pseudo, 'attente', x.etat = 'attente', 'en_ligne', x.en_ligne,
-        'activite', case when x.en_ligne then x.activite else '' end, 'vu_le', case when x.etat = 'ok' then x.vu_le end)
+        'activite', case when x.en_ligne then x.activite else '' end, 'vu_le', case when x.etat = 'ok' then x.vu_le end,
+        'avatar', case when x.etat = 'ok' then x.avatar end)   -- comme la présence : rien tant que la demande n'est pas acceptée
         order by (x.etat = 'ok') desc, x.en_ligne desc, lower(x.pseudo), x.id), '[]'::jsonb)
       into v_amis
-    from (select l.id, l.etat, o.pseudo, o.activite, o.vu_le, l.etat = 'ok' and public._amis_en_ligne(o.vu_le, o.parti_le) as en_ligne
+    from (select l.id, l.etat, o.pseudo, o.activite, o.vu_le, o.avatar, l.etat = 'ok' and public._amis_en_ligne(o.vu_le, o.parti_le) as en_ligne
           from public.amis_liens l join public.amis_profils o on o.joueur = case when l.a = v_j then l.b else l.a end
           where (l.a = v_j or (l.b = v_j and l.etat = 'ok'))) x;   -- mes amis, et mes demandes encore sans réponse
   end if;
-  return jsonb_build_object('ok', true, 'code', p.code, 'pseudo', p.pseudo, 'maintenant', now(),
+  return jsonb_build_object('ok', true, 'code', p.code, 'pseudo', p.pseudo, 'avatar', p.avatar, 'maintenant', now(),
     'invitations', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'de', o.pseudo, 'jeu', i.jeu, 'code', i.code) order by i.cree_le desc), '[]'::jsonb)
       from public.amis_invitations i join public.amis_profils o on o.joueur = i.de
       where i.vers = v_j and i.etat = 'envoyee' and i.expire_le > now()),
-    'demandes', (select coalesce(jsonb_agg(jsonb_build_object('lien', l.id, 'pseudo', o.pseudo) order by l.cree_le), '[]'::jsonb)
+    'demandes', (select coalesce(jsonb_agg(jsonb_build_object('lien', l.id, 'pseudo', o.pseudo, 'avatar', o.avatar) order by l.cree_le), '[]'::jsonb)
       from public.amis_liens l join public.amis_profils o on o.joueur = l.a where l.b = v_j and l.etat = 'attente'),
     'en_ligne', (select count(*)::int from public.amis_liens l join public.amis_profils o on o.joueur = case when l.a = v_j then l.b else l.a end
       where (l.a = v_j or l.b = v_j) and l.etat = 'ok' and public._amis_en_ligne(o.vu_le, o.parti_le)),
@@ -621,7 +626,7 @@ begin
     'membre', v_membre, 'hote', s.hote = v_j,
     'tchat', case when v_membre then (select coalesce(max(id), 0) from public.chevaux_messages where salon = s.code and not public._amis_bloque(v_j, joueur)) else 0 end,
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', m.pseudo, 'hote', m.joueur = s.hote, 'moi', m.joueur = v_j,
-        'en_ligne', m.vu_le > now() - interval '12 seconds', 'parties', m.parties, 'victoires', m.victoires, 'bloque', public._amis_bloque(v_j, m.joueur),
+        'en_ligne', m.vu_le > now() - interval '12 seconds', 'parties', m.parties, 'victoires', m.victoires, 'avatar', m.avatar, 'bloque', public._amis_bloque(v_j, m.joueur),
         'lien', (select case when l.etat = 'ok' then 'ami' when l.a = v_j then 'envoyee' else 'recue' end from public.amis_liens l
                  where m.joueur <> v_j and least(l.a, l.b) = least(v_j, m.joueur) and greatest(l.a, l.b) = greatest(v_j, m.joueur)))
         order by m.rejoint_le, m.pseudo), '[]'::jsonb) from public.chevaux_membres m where m.salon = s.code),

@@ -112,7 +112,7 @@ async function jouer(page, fautes = [], verif) {
     ok(/5\/5/.test(fin2) && /\+65 XP/.test(fin2) && /Sans fausse note/.test(fin2) && /Niveau supérieur/.test(fin2), "5/5 : +25 XP + objectif parfait (40) = +65 XP, passage au niveau 2");
     await page.reload(); await page.waitForSelector("#carte-xp");
     ok(/135 XP/.test(await page.locator("#carte-xp").innerText()), "XP totale après rechargement : 135 (rien n'est crédité deux fois)");
-    await page.click('#nav-bas [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
+    await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     const st = (await page.locator("#ecran-stats").innerText()).replace(/\s+/g, " ");
     ok(/2 Parties terminées/i.test(st) && /5\/5 Meilleur score/i.test(st) && /90 % Réussite moyenne/i.test(st) && /9\/\d+ Expressions découvertes/i.test(st), "stats : 2 parties, meilleur 5/5, 90 % de réussite, 9 expressions découvertes");
     ok(/0 Grilles terminées/i.test(st), "stats de la grille du jour inchangées (0 grille terminée)");

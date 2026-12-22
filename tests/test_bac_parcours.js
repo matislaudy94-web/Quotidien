@@ -38,10 +38,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     console.log("1. Accès au petit bac et création d'un salon");
     const { page: pa } = await nouveau();
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
-    await pa.click('#nav-bas [data-ecran="jeux"]'); await pa.waitForSelector("#jeu-bac-btn");
-    ok(/Petit bac/.test(await pa.locator("#jeu-bac").innerText()) && new RegExp(`${BANQUE.categories.length} colonnes possibles · ${BANQUE.themes.length} thèmes`).test(await pa.locator("#jeu-bac").innerText()) && !/notez/.test(await pa.locator("#jeu-bac").innerText()), "onglet Jeux : carte « Petit bac » avec le nombre de colonnes possibles et de thèmes");
-    await pa.screenshot({ path: path.join(CAPT, "bac_0_onglet_jeux.png"), fullPage: true });
-    await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-creer");
+    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-bac-btn");
+    ok(/Petit bac/.test(await pa.locator("#jeu-bac").innerText()) && new RegExp(`${BANQUE.categories.length} colonnes possibles · ${BANQUE.themes.length} thèmes`).test(await pa.locator("#jeu-bac").innerText()) && !/notez/.test(await pa.locator("#jeu-bac").innerText()), "onglet Amis : carte « Petit bac » avec le nombre de colonnes possibles et de thèmes");
+    await pa.screenshot({ path: path.join(CAPT, "bac_0_onglet_amis.png"), fullPage: true });
+    await pa.click("#amis-bac-regles"); await pa.waitForSelector("#bac-creer");
     ok(/STOP/.test(await texte(pa)) && /2 points/.test(await texte(pa)) && /1 point/.test(await texte(pa)) && /touchez-la/.test(await texte(pa)) && /majorité/.test(await texte(pa)) && /nombre de manches/.test(await texte(pa)) && /part toute seule/.test(await texte(pa)) && !/note/i.test(await pa.locator(".regles-defi").innerText()),
       "règles affichées : colonnes et nombre de manches au choix, STOP, 2 points seul, 1 point en double, manche suivante automatique, réponse fausse contestée à la majorité, aucune notation");
     await pa.click(".bac-liste summary");
@@ -54,7 +54,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const vueCode = await pa.evaluate(() => { const b = document.querySelector("#bac-codebox"), cs = [...b.querySelectorAll(".bac-code span")], r = cs[0].getBoundingClientRect(), bb = b.getBoundingClientRect();
       return { petit: b.classList.contains("petit"), cases: cs.length, haut: r.height, police: parseFloat(getComputedStyle(cs[0]).fontSize), dansEcran: bb.top >= 0 && bb.bottom <= innerHeight && bb.left >= 0 && bb.right <= innerWidth,
         chiffres: cs.filter(c => c.classList.contains("chiffre")).map(c => c.textContent).join(""), texte: b.innerText }; });
-    ok(!vueCode.petit && vueCode.cases === 6 && vueCode.haut >= 56 && vueCode.police >= 34 && vueCode.dansEcran && /Code du salon/i.test(vueCode.texte) && /Rejoindre un salon/.test(vueCode.texte),
+    ok(!vueCode.petit && vueCode.cases === 6 && vueCode.haut >= 56 && vueCode.police >= 34 && vueCode.dansEcran && /Code du salon/i.test(vueCode.texte) && /onglet Amis, « Rejoindre une partie »/.test(vueCode.texte),
       `à la création, le code est affiché en grand en haut de l'écran : 6 cases de ${Math.round(vueCode.haut)} px, sans faire défiler`);
     ok(vueCode.chiffres === CODE.replace(/[^0-9]/g, ""), "les chiffres du code ont une case d'une autre couleur que les lettres");
     await pa.click("#bac-copier-code");
@@ -151,10 +151,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const seule = await rpc("b_lancer", { p_code: CODE, p_joueur: jAlice, p_categories: COLS.map(id => ({ id, nom: nomDe(id) })), p_lettres: "ABC", p_duree: 60 });
     ok(/Tu es prêt/.test(await texte(pa)) && /En attente de Bob et Chloé/.test(await texte(pa)) && (await pa.locator("#bac-flottant").count()) === 0 && (await db()).bac_manches.length === 0 && !seule.ok && seule.raison === "pas_prets",
       "l'hôte touche « Lancer la partie » : rien ne démarre, « En attente de Bob et Chloé » (le serveur refuse aussi un lancement forcé)");
-    await pb.waitForFunction(() => /Alice\s*· hôte · prêt ✓/i.test(document.querySelector("#ecran-bac").innerText));
+    await pb.waitForFunction(() => /prêt ✓/.test((document.querySelector('#ecran-bac .joueur[data-pseudo="Alice"]') || {}).innerText || ""));
     await pb.click("#bac-flottant-btn"); await pb.waitForSelector("#bac-pas-pret");
     await pa.waitForFunction(() => /En attente de Chloé\./.test(document.querySelector("#ecran-bac").innerText));
-    ok(/Tu es prêt/.test(await texte(pb)) && /En attente de Chloé/.test(await texte(pb)) && /Bob\s*· prêt ✓/i.test(await texte(pa)) && (await db()).bac_manches.length === 0, "Bob est prêt : on attend encore Chloé, toujours aucune manche");
+    ok(/Tu es prêt/.test(await texte(pb)) && /En attente de Chloé/.test(await texte(pb)) && /prêt ✓/.test(await pa.locator('#ecran-bac .joueur[data-pseudo="Bob"]').innerText()) && (await db()).bac_manches.length === 0, "Bob est prêt : on attend encore Chloé, toujours aucune manche");
     await pa.evaluate(() => scrollTo(0, 0)); await pa.screenshot({ path: path.join(CAPT, "bac_2e_attente_prets.png"), fullPage: true });
     await pb.click("#bac-pas-pret"); await pb.waitForSelector("#bac-pret");
     ok((await membres()).Bob === false && (await membres()).Alice === true, "« Annuler » : Bob n'est plus prêt");
@@ -222,6 +222,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(JSON.stringify(pts["Chloé"].points) === "[1,2,2,2,2]" && pts["Chloé"].total === 9, "Chloé : brest 1 + Bordeaux 2 + Bicyclette 2 + Bijoux 2 + Bavard 2 = 9");
     const tp = (await texte(pa)).replace(/\n/g, " ");
     ok(/Manche 1 sur 3 · lettre B/.test(tp) && /Alice \(toi\)\s*\+9 pts/.test(tp) && /Bob\s*\+4 pts/.test(tp) && /Classement de la partie/.test(tp) && await pa.locator("#nav-bas").isVisible(), "résultats de la manche et classement de la partie affichés ; la barre du bas revient");
+    // Personnages des joueurs (21/12/2026) : chaque ligne d'un classement montre le personnage du joueur, ou l'initiale de son pseudo s'il n'en a pas (visiteur).
+    const lignesAv = await pa.$$eval("#ecran-bac .classement tr", trs => trs.map(t => ({ dessin: t.querySelectorAll(".nom-av .avatar-svg").length, initiale: t.querySelectorAll(".nom-av .av-initiale").length })));
+    ok(lignesAv.length >= 4 && lignesAv.every(l => l.dessin + l.initiale === 1) && lignesAv.some(l => l.dessin === 1), "classements de la manche et de la partie : un personnage (ou une initiale) devant chaque pseudo, " + lignesAv.length + " lignes");
+    ok(await pa.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "les classements avec personnages ne débordent pas");
     ok((await pa.locator(".bac-notes").count()) === 0 && (await pa.locator("#bac-pret").count()) === 0 && (await pa.locator("#bac-clore").count()) === 0 && !/très bien|J'ai fini de noter|Note les réponses/i.test(tp), "plus aucune notation : ni boutons 1, 2, 3, ni « J'ai fini de noter »");
     ok(/2 pts\s*tu es le seul/.test(tp) && /1 pt\s*un autre joueur a le même mot/.test(tp) && /Touche-la/.test(tp) && /s'il y a 2 joueurs \(sur 2 autres\) à la toucher/.test(tp), "légende : 2 points seul, 1 point en double, et « touche-la » pour contester une réponse fausse");
     ok(await pa.locator("#bac-detail").evaluate(e => e.open) && /Bob/i.test(await pa.locator("#bac-detail").innerText()) && /Chloé/i.test(await pa.locator("#bac-detail").innerText()) && /même réponse qu'un autre joueur/.test(tp) && /ne commence pas par B/.test(tp) && /pas de réponse/.test(tp),
@@ -310,6 +314,8 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
       "après la 3e manche, la partie est finie : Alice 10 (7 + 2 + 1), Chloé 9, Bob 8 (6 + 0 + 2), Dan 1 (même mot qu'Alice)");
     ok(/Partie terminée/.test(await texte(pa)) && /Tu gagnes la partie avec 10 pts/.test(await texte(pa)) && /Alice gagne la partie avec 10 pts/.test(await texte(pb)) && (await pb.locator("#bac-suite").count()) === 0
       && /Rejouer une partie/.test(await pa.locator("#bac-lancer").innerText()) && (await pa.locator("#bac-themes").count()) === 1 && (await pc.locator("#bac-pret").count()) === 1, "« Partie terminée », le gagnant est annoncé, plus de compte à rebours ; l'hôte peut rejouer et les colonnes redeviennent modifiables");
+    ok((await Promise.all([pa, pb, pc, pd].map(p => p.waitForSelector("#dlg-podium[open]", { timeout: 6000 }).then(() => p.locator("#podium .marche.p1").getAttribute("data-pseudo"), () => null)))).every(x => x === "Alice"), "le podium s'ouvre chez les 4 joueurs, Alice sur la première marche");
+    for (const p of [pa, pb, pc, pd]) await p.click("#podium-fermer");
     await pa.screenshot({ path: path.join(CAPT, "bac_7_fin_partie.png"), fullPage: true });
     await fetch(`${BASE}/__test/bac_suite?code=${CODE}&dans=0`); await pa.waitForTimeout(3200);
     ok((await db()).bac_manches.length === 3, "aucune 4e manche ne part toute seule après la fin de la partie");
@@ -331,10 +337,10 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pb.click('[data-salon]'); await pb.waitForSelector("#bac-resultats");
     ok(/Les cousins/.test(await texte(pb)), "« Mes salons » rouvre le salon sans redemander le pseudo");
     await pb.goBack(); await pb.waitForSelector("#bac-creer"); await pb.goBack(); await pb.waitForSelector("#jeu-bac-btn");
-    ok(/Ton dernier salon : Les cousins/.test(await pb.locator("#jeu-bac").innerText()), "second retour : onglet Jeux, la carte rappelle le dernier salon");
+    ok(await pb.locator('#nav-bas [data-ecran="amis"][aria-current=page]').count() === 1 && /Les cousins/.test(await pb.locator("#amis-parties").innerText()) && /Petit bac/.test(await pb.locator("#amis-parties").innerText()), "second retour : onglet Amis, « Mes parties » rappelle le salon");
 
     console.log("9. Entraînement solo");
-    await pb.click("#jeu-bac-btn"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-roulette");
+    await pb.click("#amis-bac-regles"); await pb.click("#bac-solo"); await pb.waitForSelector("#bac-roulette");
     ok((await pb.locator("#bac-r0").count()) === 0 && (await pb.locator(".roul-cases i.grise").count()) === 0 && (await pb.locator("#bac-themes").count()) === 0 && await pb.locator("#nav-bas").isHidden(), "solo : la lettre est tirée à la roulette avant le chrono, sans colonne à choisir");
     await pb.waitForSelector(".roul-lettre.pose"); const lr = (await pb.locator("#bac-roulette-lettre").innerText()).trim();
     await pb.waitForSelector("#bac-r0");
@@ -427,7 +433,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     const avant = (await db()).evenements.length;
     const { page: pdm } = await nouveau();
     await pdm.goto(`${BASE}/?demo=1`); await pdm.waitForSelector("#nav-bas:not(.hidden)");
-    await pdm.click('#nav-bas [data-ecran="jeux"]'); await pdm.click("#jeu-bac-btn"); await pdm.click("#bac-solo"); await pdm.waitForSelector("#bac-r0");
+    await pdm.click('#nav-bas [data-ecran="amis"]'); await pdm.click("#amis-bac-regles"); await pdm.click("#bac-solo"); await pdm.waitForSelector("#bac-r0");
     await pdm.click("#bac-stop"); await pdm.waitForSelector("#bac-rejouer");
     ok(/0\/5/.test(await texte(pdm)) && (await db()).evenements.length === avant, "démo : le petit bac se joue, aucun événement envoyé");
 

@@ -26,6 +26,18 @@ const jour = (d) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" 
 const nid = () => Math.random().toString(36).slice(2, 8).toUpperCase();
 // ---- Petit bac (reproduit sql/2026-12-21_petit_bac.sql, fonction par fonction) ----
 db.bac_salons = []; db.bac_membres = []; db.bac_manches = []; db.bac_reponses = []; db.bac_votes = [];
+// Personnage des joueurs. _avatar_propre : seulement les 11 choix du catalogue, valeurs courtes en minuscules ; null si rien d'utilisable.
+db.compteurs = { perso_avatar: 0 };
+const AV_CLES = ["bouche", "chapeau", "cheveux", "coiffure", "costume", "espece", "fond", "lunettes", "tenue", "tuile", "yeux"];
+function avatarPropre(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p) || JSON.stringify(p).length > 1000) return null;
+  const r = {}; for (const k of AV_CLES) { const v = p[k]; if (v == null || typeof v === "object") continue; if (/^[a-z0-9_-]{1,24}$/.test(String(v))) r[k] = String(v); }
+  return Object.keys(r).length ? r : null;
+}
+// /__test/base_sans_avatar?oui=1 : la base d'avant ce fichier SQL (pas de clé « avatar » dans les états, pas de fonction perso_avatar).
+let baseSansAvatar = false;
+let baseSansTemps = false;   // base d'avant le départage au temps : b_etat ne renvoie pas « temps »
+const avecAvatar = (m, ligne) => baseSansAvatar ? m : Object.assign(m, { avatar: ligne.avatar || null });
 const BAC_AVEC = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ", BAC_SANS = "aaaaaaceeeeiiiinooooouuuuyy";
 function bacNorme(x) { let r = ""; for (const c of String(x == null ? "" : x).toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae")) { const i = BAC_AVEC.indexOf(c); r += i < 0 ? c : BAC_SANS[i]; } return r.replace(/[^a-z0-9]+/g, " ").trim(); }
 const bacSansArticle = (n) => n.replace(/^(?:le|la|les|l|un|une|des|du|de|d|the) /, "") || n;
@@ -169,6 +181,14 @@ const F = {
     if (p_paliers == null || p_paliers < 0 || p_paliers > 30 || p_temps_ms == null || p_temps_ms < p_paliers * 500 || p_temps_ms > 900000) return { ok: false, raison: "invalide" };
     const x = db.scores.find(y => y.salon === String(p_code).toUpperCase().trim() && y.joueur === p_joueur && y.paliers == null); if (!x) return { ok: false };
     x.paliers = p_paliers; x.temps_ms = p_temps_ms; return { ok: true }; },
+  // Personnage des joueurs (sql/2026-12-21_personnage_joueurs.sql) : recopié dans tous les salons et groupes du joueur.
+  perso_avatar({ p_joueur, p_avatar }) {
+    if (baseSansAvatar) { const e = new Error("Could not find the function public.perso_avatar(p_avatar, p_joueur) in the schema cache"); e.status = 404; throw e; }
+    db.compteurs.perso_avatar++;
+    const j = String(p_joueur || "").slice(0, 24), a = avatarPropre(p_avatar);
+    if (j.length < 6) return { ok: false, raison: "joueur" }; if (!a) return { ok: false, raison: "avatar" };
+    const texte = JSON.stringify(a), poser = (liste) => { let n = 0; liste.forEach(x => { if (String(x.joueur).slice(0, 24) === j && JSON.stringify(x.avatar || null) !== texte) { x.avatar = JSON.parse(texte); n++; } }); return n; };
+    return { ok: true, salons: poser(db.bac_membres), groupes: poser(db.membres) }; },
   g_creer({ p_joueur, p_pseudo, p_nom }) { const ps = pseudoOk(p_pseudo); if (String(p_joueur || "").length < 6 || !ps) return { ok: false, raison: "pseudo" };
     const code = nid(); db.groupes.push({ code, nom: pseudoOk(p_nom) || "Groupe de " + ps, hote: p_joueur, max_membres: 6, expire_le: new Date(maintenant().getTime() + 30 * 86400000).toISOString() });
     db.membres.push({ groupe: code, joueur: p_joueur, pseudo: ps, rejoint_le: maintenant().toISOString(), vu_le: maintenant().toISOString() }); return { ok: true, code }; },
@@ -189,7 +209,7 @@ const F = {
       return { pseudo: mb.pseudo, moi: mb.joueur === p_joueur, points, manches, victoires, paliers }; })
       .sort((a, b) => b.points - a.points || b.victoires - a.victoires || b.paliers - a.paliers || a.pseudo.localeCompare(b.pseudo));
     return { existe: true, code: g.code, nom: g.nom, ouvert: t(g.expire_le) > now.getTime(), max_membres: g.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: g.hote === p_joueur,
-      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === g.hote, moi: x.joueur === p_joueur, en_ligne: now.getTime() - t(x.vu_le) < 12000 })),
+      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === g.hote, moi: x.joueur === p_joueur, en_ligne: now.getTime() - t(x.vu_le) < 12000 }, x)),
       manche: m ? { numero: m.numero, demarre_le: m.demarre_le, statut: statutManche(m), cloturable: cloturable(m), je_participe: !!moi && t(moi.rejoint_le) <= t(m.lancee_le),
         mon_resultat: (r => r ? { paliers: r.paliers, temps_ms: r.temps_ms, termine: !!r.termine_le } : null)(db.resultats.find(r => r.manche === m.id && r.joueur === p_joueur)),
         resultats: db.resultats.filter(r => r.manche === m.id).map(r => ({ pseudo: ms.find(x => x.joueur === r.joueur).pseudo, moi: r.joueur === p_joueur, paliers: r.paliers, temps_ms: r.temps_ms, termine: !!r.termine_le })) } : null,
@@ -256,7 +276,7 @@ const F = {
     const ph = bacPhase(m); if (ph === "compte_a_rebours") return { ok: false, raison: "pas_encore" }; if (ph !== "jeu" && ph !== "collecte") return { ok: false, raison: "trop_tard" };
     const rep = m.categories.map((c, i) => String(Array.isArray(p_reponses) && p_reponses[i] != null ? p_reponses[i] : "").replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 40));
     const r = db.bac_reponses.find(x => x.manche === m.id && x.joueur === j);
-    if (r) { r.reponses = rep; r.maj_le = maintenant().toISOString(); } else db.bac_reponses.push({ manche: m.id, joueur: j, reponses: rep, pret: false, points: null, total: null, maj_le: maintenant().toISOString() });
+    if (r) { if (JSON.stringify(r.reponses) !== JSON.stringify(rep)) r.maj_le = maintenant().toISOString(); r.reponses = rep; } else db.bac_reponses.push({ manche: m.id, joueur: j, reponses: rep, pret: false, points: null, total: null, maj_le: maintenant().toISOString() });
     let stop = false;
     if (p_stop && ph === "jeu" && !m.stop_par && rep.every(x => bacCommence(x, m.lettre))) { m.stop_par = j; m.fin_le = new Date(Math.min(t(m.fin_le), maintenant().getTime() + 3000)).toISOString(); stop = true; }
     return { ok: true, stop, fin_le: m.fin_le }; },
@@ -310,14 +330,18 @@ const F = {
         manche.suite_le = suite ? new Date(t(m.close_le) + BAC_PAUSE).toISOString() : null; }
       suiteFinale = suite; }
     const closes = db.bac_manches.filter(x => x.salon === s.code && x.close_le && x.numero >= debut);
-    const general = ms.map(mb => { let points = 0, manches = 0, victoires = 0;
+    // « temps » : secondes mises à écrire ses réponses, de l'apparition de la lettre à la dernière modification de la copie
+    // (au plus la durée de la manche), toutes manches de la partie. À points égaux, le plus rapide passe devant.
+    const general = ms.map(mb => { let points = 0, manches = 0, victoires = 0, temps = 0;
       for (const mm of closes) { const rs = db.bac_reponses.filter(r => r.manche === mm.id), r = rs.find(x => x.joueur === mb.joueur); if (!r || r.total == null) continue;
-        points += r.total; manches++; if (r.total > 0 && r.total === Math.max(...rs.map(x => x.total || 0))) victoires++; }
-      return { pseudo: mb.pseudo, moi: mb.joueur === j, points, manches, victoires }; }).sort((a, b) => b.points - a.points || b.victoires - a.victoires || a.pseudo.localeCompare(b.pseudo));
+        points += r.total; manches++; if (r.total > 0 && r.total === Math.max(...rs.map(x => x.total || 0))) victoires++;
+        temps += Math.max(0, Math.min(t(r.maj_le) - t(mm.demarre_le), t(mm.fin_le) - t(mm.demarre_le))) / 1000; }
+      return Object.assign({ pseudo: mb.pseudo, moi: mb.joueur === j, points, manches, victoires }, baseSansTemps ? {} : { temps: Math.round(temps * 10) / 10 }); })
+      .sort((a, b) => b.points - a.points || (baseSansTemps ? 0 : (a.manches === 0) - (b.manches === 0) || a.temps - b.temps) || b.victoires - a.victoires || a.pseudo.localeCompare(b.pseudo));
     return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j,
       reglages: { themes: s.themes.slice(), duree: s.duree_s, manches: s.nb_manches },
       partie: !s.partie || !m || m.numero < debut ? null : { nb, manche: m.numero - debut + 1, finie: ph === "terminee" && !suiteFinale },
-      membres: ms.map(x => ({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000, pret: !!x.pret })), manche,
+      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000, pret: !!x.pret }, x)), manche,
       manches_jouees: closes.length, lettres_jouees: db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero).map(x => x.lettre).join(""), general }; },
   a_sessions({ code }) { admin(code); return db.sessions.slice().reverse(); },
   a_creer_session({ code, p_nom, p_calendrier }) { admin(code); db.sessions.forEach(s => s.active = false); const s = { id: "S" + nid(), nom: p_nom, calendrier: p_calendrier, active: true, created_at: new Date().toISOString() }; db.sessions.push(s); return { id: s.id }; },
@@ -545,6 +569,13 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/bac_suite") { const m = bacDerniere(String(url.searchParams.get("code")).toUpperCase()); if (m && m.close_le) m.close_le = new Date(maintenant().getTime() - BAC_PAUSE + Number(url.searchParams.get("dans") || 0)).toISOString(); res.end(m && m.close_le ? "ok" : "inconnu"); return; }
   // Tous les membres du salon passent « absents » (dernier passage il y a une minute).
   if (url.pathname === "/__test/bac_absent") { const code = String(url.searchParams.get("code")).toUpperCase(); db.bac_membres.filter(x => x.salon === code).forEach(x => { x.vu_le = new Date(maintenant().getTime() - 60000).toISOString(); }); res.end("ok"); return; }
+  if (url.pathname === "/__test/base_sans_temps") { baseSansTemps = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
+  // Fixe le temps d'un joueur : « s » secondes à chaque manche close du salon (chaque manche est étirée à 2 minutes pour que ce temps tienne dedans).
+  if (url.pathname === "/__test/bac_temps") { const code = String(url.searchParams.get("code")).toUpperCase(), mb = db.bac_membres.find(x => x.salon === code && x.pseudo === url.searchParams.get("pseudo"));
+    if (mb) db.bac_manches.filter(x => x.salon === code && x.close_le).forEach(mm => { if (t(mm.fin_le) - t(mm.demarre_le) < 120000) mm.demarre_le = new Date(t(mm.fin_le) - 120000).toISOString();
+      const r = db.bac_reponses.find(x => x.manche === mm.id && x.joueur === mb.joueur); if (r) r.maj_le = new Date(t(mm.demarre_le) + Number(url.searchParams.get("s")) * 1000).toISOString(); });
+    res.end(mb ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/base_sans_avatar") { baseSansAvatar = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
   // Petits chevaux : dés imposés (/__test/chevaux_des?code=X&des=6,3,1), état imposé (corps JSON fusionné dans la partie), horloges avancées.
   if (url.pathname === "/__test/chevaux_des") { const c = String(url.searchParams.get("code")).toUpperCase(); chDes[c] = String(url.searchParams.get("des") || "").split(",").filter(Boolean).map(Number); res.end(chSalon(c) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/chevaux_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => { const sl = chSalon(url.searchParams.get("code")); if (sl && sl.etat) Object.assign(sl.etat, JSON.parse(corps || "{}")); res.end(sl && sl.etat ? "ok" : "inconnu"); }); return; }

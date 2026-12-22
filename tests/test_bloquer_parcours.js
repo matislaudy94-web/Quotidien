@@ -96,10 +96,10 @@ const lisible = (page, re) => page.waitForFunction(([s, f]) => new RegExp(s, f).
     await amis(); await pa.goto(`${BASE}/?ami=${code(jC)}`); await attendre(pa, /sur 1 ami/, "ecran-amis");
     await pa.screenshot({ path: path.join(CAPT, "bloquer_3_amis.png"), fullPage: true });
     ok(/Joueurs bloqués\s*Max\s*Débloquer/.test(await texte(pa, "ecran-amis")), "« Mes amis » montre les joueurs bloqués");
-    await options(pa, "Chloé").click(); await bouton(pa, "Retirer").click(); await attendre(pa, /sur 0 ami/, "ecran-amis");
+    await options(pa, "Chloé").click(); await bouton(pa, "Retirer").click(); await attendre(pa, /Pas encore d'ami/, "ecran-amis");
     ok(!(await db()).amis_liens.length && !(await db()).amis_blocages.some(b => b.pseudo === "Chloé"), "« Retirer de mes amis » est passé dans le menu : retirer ne bloque pas");
     await amis(); await attendre(pa, /sur 1 ami/, "ecran-amis"); await options(pa, "Chloé").click(); await bouton(pa, "Bloquer").click(); await bouton(pa, "Bloquer").click();
-    await attendre(pa, /Joueurs bloqués\s*Chloé/, "ecran-amis"); ok(/sur 0 ami/.test(await texte(pa, "ecran-amis")) && !(await db()).amis_liens.length, "bloquer un ami le retire de la liste");
+    await attendre(pa, /Joueurs bloqués\s*Chloé/, "ecran-amis"); ok(/Pas encore d'ami/.test(await texte(pa, "ecran-amis")) && !(await db()).amis_liens.length, "bloquer un ami le retire de la liste");
     ok((await rpc("am_ajouter", { p_joueur: jC, p_code: code(jA) })).raison === "refuse", "Chloé ne peut plus demander Alice en ami");
     await pa.fill("#amis-champ-code", code(jC)); await pa.click("#amis-form-code button[type=submit]"); await attendre(pa, /débloque-le d'abord/, "ecran-amis");
     ok(true, "Alice qui l'ajoute elle-même est invitée à débloquer d'abord");

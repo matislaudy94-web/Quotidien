@@ -59,7 +59,7 @@ async function jouerIntrus(page, fautes = []) {
     console.log("1. Navigation : 5 onglets");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
     const libs = await page.$$eval("#nav-bas button", b => b.map(x => x.textContent.replace(/\s+/g, " ").trim()));
-    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|🏆Progression|📊Stats", "barre du bas : " + libs.join(" · "));
+    ok(libs.join("|") === "🏠Accueil|🧩Quotidien|🎮Jeux|👥Amis|🏆Progression", "barre du bas : " + libs.join(" · "));
     await page.screenshot({ path: path.join(CAPT, "jeux_0_accueil.png"), fullPage: true });
 
     console.log("2. Onglet Jeux");
@@ -112,7 +112,7 @@ async function jouerIntrus(page, fautes = []) {
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#carte-intrus");
     ok(/Meilleur : 4\/5/.test(await page.locator("#carte-intrus").innerText()), "accueil : tuile « Meilleur : 4/5 »");
     ok(/Le mot intrus/.test(await page.locator("#accueil-recents").innerText()), "accueil : la série apparaît dans « Tes derniers résultats »");
-    await page.click('#nav-bas [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
+    await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     ok(/le mot intrus/i.test(await page.locator("#ecran-stats").innerText()) && /80 %/.test(await page.locator("#ecran-stats").innerText()), "stats : rubrique mot intrus (80 % de bonnes réponses)");
 
     console.log("7. Bouton retour du téléphone");

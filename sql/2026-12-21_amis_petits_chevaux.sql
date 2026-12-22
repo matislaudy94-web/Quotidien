@@ -101,6 +101,37 @@ create table if not exists public.chevaux_messages (
 );
 create index if not exists chevaux_messages_salon on public.chevaux_messages (salon, id);
 
+-- Joueurs bloqués : « qui » ne veut plus avoir affaire à « cible ». Le pseudo est celui du moment du blocage.
+create table if not exists public.amis_blocages (
+  id bigint generated always as identity primary key,
+  qui text not null,
+  cible text not null,
+  pseudo text not null,
+  cree_le timestamptz not null default now(),
+  unique (qui, cible),
+  check (qui <> cible)
+);
+create index if not exists amis_blocages_cible on public.amis_blocages (cible);
+-- Signalements, lus dans admin.html. messages : les derniers messages de la cible dans ce salon (déjà masqués), copiés
+-- car la discussion n'en garde que 60. Effacés au bout de 180 jours.
+create table if not exists public.signalements (
+  id bigint generated always as identity primary key,
+  de text not null,
+  de_pseudo text not null,
+  cible text not null,
+  pseudo text not null,
+  motif text not null check (motif in ('insultes', 'pseudo', 'autre')),
+  salon text,
+  messages jsonb not null default '[]'::jsonb,
+  cree_le timestamptz not null default now(),
+  traite_le timestamptz
+);
+create index if not exists signalements_cible on public.signalements (cible);
+create index if not exists signalements_de on public.signalements (de, cree_le);
+
+alter table public.amis_blocages enable row level security;
+alter table public.signalements enable row level security;
+revoke all on public.amis_blocages, public.signalements from anon, authenticated;
 alter table public.amis_profils enable row level security;
 alter table public.amis_liens enable row level security;
 alter table public.amis_invitations enable row level security;
@@ -122,6 +153,12 @@ $$;
 create or replace function public._amis_en_ligne(p_vu timestamptz, p_parti timestamptz) returns boolean
 language sql stable set search_path to '' as $$
   select p_vu > now() - interval '35 seconds' and (p_parti is null or p_parti < p_vu)
+$$;
+
+-- p_qui a-t-il bloqué p_cible ?
+create or replace function public._amis_bloque(p_qui text, p_cible text) returns boolean
+language sql stable set search_path to '' as $$
+  select exists (select 1 from public.amis_blocages where qui = p_qui and cible = p_cible)
 $$;
 
 -- Créer son profil, ou changer de pseudo. Renvoie son code ami.
@@ -171,6 +208,8 @@ begin
       from public.amis_liens l join public.amis_profils o on o.joueur = l.a where l.b = v_j and l.etat = 'attente'),
     'en_ligne', (select count(*)::int from public.amis_liens l join public.amis_profils o on o.joueur = case when l.a = v_j then l.b else l.a end
       where (l.a = v_j or l.b = v_j) and l.etat = 'ok' and public._amis_en_ligne(o.vu_le, o.parti_le)),
+    'bloques', case when coalesce(p_complet, false) then (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'pseudo', x.pseudo) order by x.cree_le desc, x.id desc), '[]'::jsonb)
+      from public.amis_blocages x where x.qui = v_j) end,
     'amis', v_amis);
 end $$;
 
@@ -184,6 +223,8 @@ begin
   select * into o from public.amis_profils where code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
   if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
   if o.joueur = v_j then return jsonb_build_object('ok', false, 'raison', 'soi_meme'); end if;
+  if public._amis_bloque(v_j, o.joueur) then return jsonb_build_object('ok', false, 'raison', 'bloque'); end if;
+  if public._amis_bloque(o.joueur, v_j) then return jsonb_build_object('ok', false, 'raison', 'refuse'); end if;
   select * into l from public.amis_liens where least(a, b) = least(v_j, o.joueur) and greatest(a, b) = greatest(v_j, o.joueur);
   if found then
     if l.etat = 'attente' and l.b = v_j then   -- il m'avait déjà demandé : c'est une acceptation
@@ -208,6 +249,8 @@ begin
   select joueur into v_cible from public.chevaux_membres where salon = v_salon and joueur <> v_j and lower(pseudo) = lower(btrim(coalesce(p_pseudo, '')));
   if v_cible is null then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
   if not exists (select 1 from public.amis_profils where joueur = v_cible) then return jsonb_build_object('ok', false, 'raison', 'sans_profil'); end if;
+  if public._amis_bloque(v_j, v_cible) then return jsonb_build_object('ok', false, 'raison', 'bloque'); end if;
+  if public._amis_bloque(v_cible, v_j) then return jsonb_build_object('ok', false, 'raison', 'refuse'); end if;
   select * into l from public.amis_liens where least(a, b) = least(v_j, v_cible) and greatest(a, b) = greatest(v_j, v_cible);
   if found then
     if l.etat = 'attente' and l.b = v_j then   -- il m'avait déjà demandé : c'est une acceptation
@@ -274,6 +317,101 @@ language plpgsql security definer set search_path to '' as $$
 begin
   update public.amis_invitations set etat = case when coalesce(p_accepter, false) then 'acceptee' else 'refusee' end
   where id = p_id and vers = left(coalesce(p_joueur, ''), 24) and etat = 'envoyee';
+  return jsonb_build_object('ok', found);
+end $$;
+
+-- ---------- Bloquer, signaler ----------
+-- Le navigateur ne connaît jamais l'identifiant d'un autre joueur. Il le désigne par ce qu'il voit : {lien} (ami ou
+-- demande), {salon, pseudo} (joueur du salon) ou {salon, message} (auteur d'un message, même s'il est parti depuis).
+-- Renvoie {joueur, pseudo, salon, mon_pseudo}, ou null si la cible n'existe pas, est soi-même ou n'est pas à portée.
+create or replace function public._amis_cible(p_joueur text, p_cible jsonb) returns jsonb
+language plpgsql stable set search_path to '' as $$
+declare v_salon text := upper(btrim(coalesce(p_cible ->> 'salon', ''))); v_cible text; v_pseudo text; v_moi text;
+begin
+  if jsonb_typeof(p_cible -> 'lien') = 'number' then
+    v_salon := null;
+    select o.joueur, o.pseudo into v_cible, v_pseudo from public.amis_liens l join public.amis_profils o on o.joueur = case when l.a = p_joueur then l.b else l.a end
+    where l.id = (p_cible ->> 'lien')::numeric::bigint and (l.a = p_joueur or l.b = p_joueur);
+    select pseudo into v_moi from public.amis_profils where joueur = p_joueur;
+  else
+    select pseudo into v_moi from public.chevaux_membres where salon = v_salon and joueur = p_joueur;
+    if not found then return null; end if;
+    if jsonb_typeof(p_cible -> 'message') = 'number' then
+      select joueur, pseudo into v_cible, v_pseudo from public.chevaux_messages where salon = v_salon and id = (p_cible ->> 'message')::numeric::bigint;
+    else
+      select joueur, pseudo into v_cible, v_pseudo from public.chevaux_membres where salon = v_salon and lower(pseudo) = lower(btrim(coalesce(p_cible ->> 'pseudo', '')));
+    end if;
+  end if;
+  if v_cible is null or v_cible = p_joueur then return null; end if;
+  return jsonb_build_object('joueur', v_cible, 'pseudo', v_pseudo, 'salon', v_salon, 'mon_pseudo', coalesce(v_moi, ''));
+end $$;
+
+-- Effets d'un blocage : plus d'amitié, de demande ni d'invitation entre les deux ; la cible sort des salons de petits
+-- chevaux dont « qui » est l'hôte (si une partie est en cours, le serveur joue à sa place) et n'y rentre plus (c_rejoindre).
+create or replace function public._amis_bloquer(p_qui text, p_cible text, p_pseudo text) returns void
+language plpgsql set search_path to '' as $$
+begin
+  insert into public.amis_blocages (qui, cible, pseudo) values (p_qui, p_cible, p_pseudo) on conflict (qui, cible) do update set pseudo = excluded.pseudo;
+  delete from public.amis_liens where (a = p_qui and b = p_cible) or (a = p_cible and b = p_qui);
+  delete from public.amis_invitations where (de = p_qui and vers = p_cible) or (de = p_cible and vers = p_qui);
+  delete from public.chevaux_membres m using public.chevaux_salons s where m.salon = s.code and s.hote = p_qui and m.joueur = p_cible;
+end $$;
+
+-- Bloquer un joueur. Il n'en est pas averti.
+create or replace function public.am_bloquer(p_joueur text, p_cible jsonb) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare v_j text := left(coalesce(p_joueur, ''), 24); c jsonb := public._amis_cible(v_j, p_cible);
+begin
+  if c is null then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
+  if (select count(*) from public.amis_blocages where qui = v_j) >= 200 then return jsonb_build_object('ok', false, 'raison', 'trop'); end if;
+  perform public._amis_bloquer(v_j, c ->> 'joueur', c ->> 'pseudo');
+  return jsonb_build_object('ok', true, 'pseudo', c ->> 'pseudo');
+end $$;
+
+-- Débloquer : p_id vient de la liste « bloques » de am_pouls. L'amitié ne revient pas toute seule.
+create or replace function public.am_debloquer(p_joueur text, p_id bigint) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+begin
+  delete from public.amis_blocages where id = p_id and qui = left(coalesce(p_joueur, ''), 24);
+  return jsonb_build_object('ok', found);
+end $$;
+
+-- Signaler un joueur (et le bloquer si p_bloquer). Un signalement par joueur visé et par 24 heures, 20 par jour au plus.
+create or replace function public.am_signaler(p_joueur text, p_cible jsonb, p_motif text, p_bloquer boolean) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare v_j text := left(coalesce(p_joueur, ''), 24); c jsonb := public._amis_cible(v_j, p_cible); v_deja boolean;
+begin
+  if c is null then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
+  if p_motif is null or p_motif not in ('insultes', 'pseudo', 'autre') then return jsonb_build_object('ok', false, 'raison', 'motif'); end if;
+  v_deja := exists (select 1 from public.signalements where de = v_j and cible = c ->> 'joueur' and cree_le > now() - interval '1 day');
+  if not v_deja then
+    if (select count(*) from public.signalements where de = v_j and cree_le > now() - interval '1 day') >= 20 then return jsonb_build_object('ok', false, 'raison', 'trop'); end if;
+    delete from public.signalements where cree_le < now() - interval '180 days';
+    insert into public.signalements (de, de_pseudo, cible, pseudo, motif, salon, messages)
+    values (v_j, c ->> 'mon_pseudo', c ->> 'joueur', c ->> 'pseudo', p_motif, c ->> 'salon',
+      (select coalesce(jsonb_agg(x.texte order by x.id), '[]'::jsonb)
+       from (select id, texte from public.chevaux_messages where salon = c ->> 'salon' and joueur = c ->> 'joueur' order by id desc limit 10) x));
+  end if;
+  if coalesce(p_bloquer, false) then perform public._amis_bloquer(v_j, c ->> 'joueur', c ->> 'pseudo'); end if;
+  return jsonb_build_object('ok', true, 'pseudo', c ->> 'pseudo', 'deja', v_deja);
+end $$;
+
+-- Tableau de bord (admin.html, code vérifié par _verifier_admin) : les 200 derniers signalements, à traiter d'abord.
+-- « cible » est une empreinte courte, pas l'identifiant d'appareil ; « par » : combien de joueurs différents l'ont signalé.
+create or replace function public.a_signalements(code text) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+begin
+  perform public._verifier_admin(code);
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'le', x.cree_le, 'motif', x.motif, 'pseudo', x.pseudo, 'cible', left(md5(x.cible), 6), 'de', x.de_pseudo,
+      'salon', x.salon, 'messages', x.messages, 'traite', x.traite_le is not null,
+      'par', (select count(distinct y.de)::int from public.signalements y where y.cible = x.cible)) order by (x.traite_le is not null), x.id desc), '[]'::jsonb)
+    from (select * from public.signalements order by (traite_le is not null), id desc limit 200) x);
+end $$;
+create or replace function public.a_signalement_traite(code text, p_id bigint, p_traite boolean) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+begin
+  perform public._verifier_admin(code);
+  update public.signalements set traite_le = case when coalesce(p_traite, true) then now() end where id = p_id;
   return jsonb_build_object('ok', found);
 end $$;
 
@@ -475,15 +613,15 @@ begin
       'sieges', (select jsonb_agg(jsonb_build_object('place', (t.v ->> 'place')::int, 'pseudo', coalesce(m.pseudo, t.v ->> 'pseudo'), 'bot', (t.v ->> 'bot')::boolean,
           'moi', coalesce(t.v ->> 'joueur' = v_j, false), 'en_ligne', (t.v ->> 'bot')::boolean or coalesce(m.vu_le > now() - interval '12 seconds', false),
           'auto', coalesce(m.auto, false) or (not (t.v ->> 'bot')::boolean and m.joueur is null),
-          'reaction', case when m.reaction_le > now() - interval '6 seconds' then jsonb_build_object('e', m.reaction, 't', (extract(epoch from m.reaction_le) * 1000)::bigint) end) order by t.o)
+          'reaction', case when m.reaction_le > now() - interval '6 seconds' and not public._amis_bloque(v_j, m.joueur) then jsonb_build_object('e', m.reaction, 't', (extract(epoch from m.reaction_le) * 1000)::bigint) end) order by t.o)
         from jsonb_array_elements(s.sieges) with ordinality as t(v, o)
         left join public.chevaux_membres m on m.salon = s.code and m.joueur = t.v ->> 'joueur'));
   end if;
   return jsonb_build_object('existe', true, 'code', s.code, 'nom', s.nom, 'ouvert', s.expire_le > now(), 'max_membres', s.max_membres, 'maintenant', now(),
     'membre', v_membre, 'hote', s.hote = v_j,
-    'tchat', case when v_membre then (select coalesce(max(id), 0) from public.chevaux_messages where salon = s.code) else 0 end,
+    'tchat', case when v_membre then (select coalesce(max(id), 0) from public.chevaux_messages where salon = s.code and not public._amis_bloque(v_j, joueur)) else 0 end,
     'membres', (select coalesce(jsonb_agg(jsonb_build_object('pseudo', m.pseudo, 'hote', m.joueur = s.hote, 'moi', m.joueur = v_j,
-        'en_ligne', m.vu_le > now() - interval '12 seconds', 'parties', m.parties, 'victoires', m.victoires,
+        'en_ligne', m.vu_le > now() - interval '12 seconds', 'parties', m.parties, 'victoires', m.victoires, 'bloque', public._amis_bloque(v_j, m.joueur),
         'lien', (select case when l.etat = 'ok' then 'ami' when l.a = v_j then 'envoyee' else 'recue' end from public.amis_liens l
                  where m.joueur <> v_j and least(l.a, l.b) = least(v_j, m.joueur) and greatest(l.a, l.b) = greatest(v_j, m.joueur)))
         order by m.rejoint_le, m.pseudo), '[]'::jsonb) from public.chevaux_membres m where m.salon = s.code),
@@ -520,6 +658,7 @@ begin
     update public.chevaux_membres set vu_le = now() where salon = s.code and joueur = v_j;
     return jsonb_build_object('ok', true, 'deja', true);
   end if;
+  if public._amis_bloque(s.hote, v_j) then return jsonb_build_object('ok', false, 'raison', 'refuse'); end if;
   if (select count(*) from public.chevaux_membres where salon = s.code) >= s.max_membres then return jsonb_build_object('ok', false, 'raison', 'complet'); end if;
   if exists (select 1 from public.chevaux_membres where salon = s.code and lower(pseudo) = lower(v_pseudo)) then return jsonb_build_object('ok', false, 'raison', 'pseudo_pris'); end if;
   insert into public.chevaux_membres (salon, joueur, pseudo) values (s.code, v_j, v_pseudo);
@@ -754,7 +893,7 @@ begin
   return jsonb_build_object('ok', true, 'id', v_id);
 end $$;
 
--- Messages du salon plus récents que p_apres (les 40 derniers au plus), pour les joueurs du salon seulement.
+-- Messages du salon plus récents que p_apres (les 40 derniers au plus), pour les joueurs du salon seulement, sans ceux des joueurs qu'on a bloqués.
 create or replace function public.c_messages(p_code text, p_joueur text, p_apres bigint) returns jsonb
 language plpgsql stable security definer set search_path to '' as $$
 declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, '')));
@@ -762,22 +901,24 @@ begin
   if not exists (select 1 from public.chevaux_membres where salon = v_code and joueur = v_j) then return jsonb_build_object('ok', false, 'raison', 'pas_membre'); end if;
   return jsonb_build_object('ok', true, 'messages', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'pseudo', x.pseudo, 'moi', x.joueur = v_j, 'texte', x.texte,
       't', (extract(epoch from x.cree_le) * 1000)::bigint) order by x.id), '[]'::jsonb)
-    from (select * from public.chevaux_messages where salon = v_code and id > coalesce(p_apres, 0) order by id desc limit 40) x));
+    from (select * from public.chevaux_messages where salon = v_code and id > coalesce(p_apres, 0) and not public._amis_bloque(v_j, joueur) order by id desc limit 40) x));
 end $$;
 
 -- =====================================================================================================================
 -- Droits : seules les fonctions am_* et c_* sont appelables avec la clé publique
 -- =====================================================================================================================
-revoke all on function public._amis_pseudo(text), public._amis_en_ligne(timestamptz, timestamptz),
+revoke all on function public._amis_pseudo(text), public._amis_en_ligne(timestamptz, timestamptz), public._amis_bloque(text, text), public._amis_cible(text, jsonb), public._amis_bloquer(text, text, text),
   public._ch_abs(int, int), public._ch_sure(int), public._ch_coups(jsonb, int), public._ch_duree(jsonb), public._ch_lancer(jsonb, int),
   public._ch_jouer(jsonb, int), public._ch_menace(jsonb, int, int), public._ch_noter(jsonb, int), public._ch_choisir(jsonb),
   public._ch_agir(text, int, boolean), public._ch_vue(text, text), public._tchat_masquer(text) from public, anon, authenticated;
 revoke all on function public.am_profil(text, text), public.am_pouls(text, text, boolean), public.am_ajouter(text, text), public.am_demander(text, text, text),
   public.am_repondre(text, bigint, boolean), public.am_retirer(text, bigint), public.am_inviter(text, bigint[], text, text), public.am_invitation(text, bigint, boolean),
+  public.am_bloquer(text, jsonb), public.am_debloquer(text, bigint), public.am_signaler(text, jsonb, text, boolean), public.a_signalements(text), public.a_signalement_traite(text, bigint, boolean),
   public.c_creer(text, text, text), public.c_rejoindre(text, text, text), public.c_lancer(text, text, int, int, jsonb), public.c_de(text, text),
   public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_reagir(text, text, int), public.c_dire(text, text, text), public.c_messages(text, text, bigint), public.c_etat(text, text) from public, authenticated;
 grant execute on function public.am_profil(text, text), public.am_pouls(text, text, boolean), public.am_ajouter(text, text), public.am_demander(text, text, text),
   public.am_repondre(text, bigint, boolean), public.am_retirer(text, bigint), public.am_inviter(text, bigint[], text, text), public.am_invitation(text, bigint, boolean),
+  public.am_bloquer(text, jsonb), public.am_debloquer(text, bigint), public.am_signaler(text, jsonb, text, boolean), public.a_signalements(text), public.a_signalement_traite(text, bigint, boolean),
   public.c_creer(text, text, text), public.c_rejoindre(text, text, text), public.c_lancer(text, text, int, int, jsonb), public.c_de(text, text),
   public.c_coup(text, text, int), public.c_quitter(text, text), public.c_reprendre(text, text), public.c_reagir(text, text, int), public.c_dire(text, text, text), public.c_messages(text, text, bigint), public.c_etat(text, text) to anon;
 

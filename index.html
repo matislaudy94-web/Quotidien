@@ -826,7 +826,7 @@
   .amis-liste { list-style: none; margin: 6px 0 0; padding: 0; }
   .amis-liste li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e8e0d0; }
   .amis-liste li:last-child { border-bottom: 0; }
-  .amis-liste .nom { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .amis-liste .nom { flex: 1; min-width: 72px; display: flex; flex-direction: column; }
   .amis-liste .nom b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .amis-liste .nom small { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
   .amis-liste li.hors .nom b { color: var(--ink-soft); }
@@ -834,6 +834,10 @@
   .amis-liste .lien-texte { flex: none; min-height: 44px; padding: 8px 4px; font-size: 13px; text-decoration: underline; cursor: pointer; }
   .amis-liste .tag { flex: none; }
   .amis-liste li { flex-wrap: wrap; }
+  .amis-liste .btn-options { flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -4px; padding: 0; border: 0; border-radius: var(--pill); background: none; color: var(--ink-soft); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; }
+  #dlg-joueur .btn { width: 100%; } #dlg-joueur .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  #dlg-joueur h2 { overflow-wrap: anywhere; } #dlg-joueur .choix-case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 15px; cursor: pointer; }
+  #dlg-joueur .choix-case input { width: 22px; height: 22px; flex: none; accent-color: var(--ok-edge); } #dlg-joueur .err { color: #c0392b; margin: 8px 0 0; }
   .amis-choix { flex: 1 1 100%; background: #f4efe2; border-radius: var(--r-s); padding: 10px; margin-top: 2px; }
   .amis-choix p { margin: 0 0 8px; font-weight: 800; color: var(--ink); }
   .amis-ajout summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; } .amis-ajout summary::-webkit-details-marker { display: none; }
@@ -1132,6 +1136,7 @@
 </div></dialog>
 
 <dialog id="dlg-podium" aria-labelledby="podium-titre"><div class="dlg podium-dlg" id="podium-corps"></div></dialog>
+<dialog id="dlg-joueur" aria-labelledby="joueur-titre"><div class="dlg" id="joueur-corps"></div></dialog>
 
 <dialog id="dlg-vie-privee"><div class="dlg">
   <h2>Données enregistrées</h2>
@@ -1146,6 +1151,7 @@
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Ton pseudo apparaît à côté de tes réponses aux résultats. Quand tu contestes ou accordes une réponse, les autres joueurs voient seulement combien de joueurs l'ont fait, pas qui. N'écris rien de personnel dans tes réponses.</p>
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
+  <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou un groupe du Défi, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon ou ce groupe, pour que ses joueurs voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
@@ -2742,7 +2748,7 @@
   const amisActif = () => !!appareilId && interrupteur(CFG.amis);
   // choix : ami (numéro de lien) ou "tous" pour qui le choix du jeu est ouvert ; aPrevenir : amis hors ligne invités
   // dans le salon qu'on vient de créer (la salle d'attente propose de leur envoyer le lien par message).
-  const amis = { profil: null, liste: null, demandes: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0 };
+  const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0 };
   let sondeAmis = null, poulsEnCours = false;
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
@@ -2788,7 +2794,7 @@
         if (r.amis) {
           // Une demande que j'avais envoyée vient d'être acceptée : je l'apprends ici.
           if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); }); }
-          amis.liste = r.amis; amis.dernierComplet = Date.now();
+          amis.bloques = r.bloques || []; amis.liste = r.amis; amis.dernierComplet = Date.now();
         }
         rendreInvitation(); majVuesAmis();
       } else if (r && r.raison === "profil") { amis.profil = null; amis.liste = null; store.del(CLE_AMIS); rendreInvitation(); majVuesAmis(); } // profil effacé côté serveur
@@ -2812,7 +2818,7 @@
     const r = $("jeux-amis-txt"); if (r) r.textContent = resumeAmis();
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
-  const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.choix, amis.liste === null]);
+  const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null]);
   const amisOk = () => (amis.liste || []).filter(a => !a.attente);
   const resumeAmis = () => !amis.profil ? "Retrouve tes amis et vois qui est en ligne." : !amisOk().length && amis.liste ? "Pas encore d'ami : envoie ton lien."
     : `${amis.enLigne ? `${amis.enLigne} en ligne` : "Personne en ligne"}${amis.liste ? ` · ${pluriel(amisOk().length, "ami")}` : ""}${amis.demandes.length ? ` · ${pluriel(amis.demandes.length, "demande")}` : ""}`;
@@ -2947,7 +2953,7 @@
     if (!c) return "Tape le code de ton ami.";
     try {
       const r = await API.rpc("am_ajouter", { p_joueur: joueurDefi(), p_code: c });
-      if (!r || !r.ok) { const m = { inconnu: "Ce code d'ami n'existe pas. Vérifie-le.", soi_meme: "C'est ton propre code : envoie-le à un ami.", trop: "Trop de demandes en attente, ou liste d'amis pleine.", profil: "Choisis d'abord ton pseudo." }[r && r.raison] || "Ajout impossible."; toastNav(m); return m; }
+      if (!r || !r.ok) { const m = { inconnu: "Ce code d'ami n'existe pas. Vérifie-le.", soi_meme: "C'est ton propre code : envoie-le à un ami.", bloque: "Tu as bloqué ce joueur : débloque-le d'abord dans « Mes amis ».", refuse: "Tu ne peux pas ajouter ce joueur.", trop: "Trop de demandes en attente, ou liste d'amis pleine.", profil: "Choisis d'abord ton pseudo." }[r && r.raison] || "Ajout impossible."; toastNav(m); return m; }
       // Par lien ou par code, c'est une demande : l'autre accepte ou refuse (s'il m'avait déjà demandé, nous voilà amis).
       if (!r.deja) journalAmis(r.amis ? "ajout" : "demande", { par: parLien ? "lien" : "code" });
       if (!(r.deja && r.amis && parLien)) toastNav(r.amis ? (r.deja ? `${r.pseudo} est déjà dans tes amis.` : `${r.pseudo} et toi êtes maintenant amis.`)
@@ -2986,18 +2992,18 @@
     const ajoutOuvert = amis.ajoutOuvert === null ? !ok.length : amis.ajoutOuvert;
     el.innerHTML = `
       ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map(d => `<li><span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
-        <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button></li>`).join("")}</ul></div>` : ""}
+        <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button>${btnOptions({ lien: d.lien }, d.pseudo)}</li>`).join("")}</ul></div>` : ""}
       <div class="panel"><h2>${ok.length ? "Mes amis" : !amis.liste ? "Mes amis" : "Pas encore d'ami"}</h2>
         ${ok.length ? `<p class="small" id="amis-resume" style="margin:0">${enLigne.length ? `${enLigne.length} en ligne` : "Personne en ligne"} sur ${pluriel(ok.length, "ami")}.</p>` : ""}
         ${ok.length ? `<ul class="amis-liste">${ok.map(a => `<li class="${a.en_ligne ? "" : "hors"}"><span class="pastille ${a.en_ligne ? "on" : ""}" aria-hidden="true"></span>
           <span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : `hors ligne · vu ${depuisQuand(a.vu_le)}`}</small></span>
-          ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}<button class="lien-texte" data-retirer="${a.lien}" data-nom="${esc(a.pseudo)}" aria-label="Retirer ${esc(a.pseudo)} de mes amis">Retirer</button>
+          ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}${btnOptions({ lien: a.lien, ami: true }, a.pseudo)}
           ${amis.choix === a.lien ? choixJeu(a.en_ligne ? `À quoi jouer avec ${esc(a.pseudo)} ?` : `${esc(a.pseudo)} est hors ligne : choisis le jeu, puis envoie-lui l'invitation par message.`) : ""}</li>`).join("")}</ul>
           ${enLigne.length > 1 && jeux.length ? `<div class="actions" style="margin-top:12px"><button class="btn primary btn-large" id="amis-tous">Partie avec les ${enLigne.length} amis en ligne</button></div>${amis.choix === "tous" ? choixJeu(`À quoi jouer à ${enLigne.length + 1} ?`) : ""}` : ""}
           <p class="small" style="margin:10px 0 0">« Jouer » crée un salon et invite ton ami : il reçoit l'invitation où qu'il soit dans Quotidien. Hors ligne ? « Inviter » prépare le salon et le message à lui envoyer.</p>`
           : !amis.liste ? `<p class="small" style="margin:0">Chargement…</p>`
           : `<p class="small" style="margin:0">Envoie ton lien d'ami ci-dessous. Ton ami l'ouvre, tu acceptes sa demande, et vous voilà amis : vous voyez qui est en ligne et vous lancez une partie en un geste.</p>`}
-        ${attente.length ? `<h3 style="font-size:15px;margin:14px 0 2px">Demandes envoyées</h3><ul class="amis-liste">${attente.map(a => `<li class="hors"><span class="nom"><b>${esc(a.pseudo)}</b><small>en attente de sa réponse</small></span><button class="lien-texte" data-retirer="${a.lien}" data-nom="">Annuler</button></li>`).join("")}</ul>` : ""}</div>
+        ${attente.length ? `<h3 style="font-size:15px;margin:14px 0 2px">Demandes envoyées</h3><ul class="amis-liste">${attente.map(a => `<li class="hors"><span class="nom"><b>${esc(a.pseudo)}</b><small>en attente de sa réponse</small></span><button class="lien-texte" data-retirer="${a.lien}">Annuler</button></li>`).join("")}</ul>` : ""}</div>
       <details class="panel amis-ajout" id="amis-ajout" ${ajoutOuvert ? "open" : ""}><summary><h2>Ajouter un ami</h2></summary>
         <p class="small" style="margin:0">Ton code d'ami : <strong id="amis-code" style="font-size:16px;letter-spacing:.08em;color:var(--ink)">${esc(amis.profil.code)}</strong></p>
         <div class="linkbox"><input readonly value="${lienAmi(amis.profil.code)}" aria-label="Ton lien d'ami"><button class="btn" data-copie>Copier</button></div>
@@ -3005,7 +3011,8 @@
         <p class="small lien-partage hidden" id="amis-copie-ok">Lien copié : colle-le dans une conversation.</p>
         <form id="amis-form-code" style="margin-top:14px"><label class="small" for="amis-champ-code">Ou tape le code d'un ami (6 caractères)</label>
           <div class="linkbox"><input id="amis-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="text-transform:uppercase"><button class="btn" type="submit">Ajouter</button></div>
-          <p class="small" id="amis-code-err" role="alert" style="color:#c0392b;margin:6px 0 0"></p></form></details>`;
+          <p class="small" id="amis-code-err" role="alert" style="color:#c0392b;margin:6px 0 0"></p></form></details>
+      ${amis.bloques.length ? `<div class="panel" id="amis-bloques"><h2>Joueurs bloqués</h2><ul class="amis-liste">${amis.bloques.map(b => `<li class="hors"><span class="nom"><b>${esc(b.pseudo)}</b></span><button class="btn" data-debloquer="${b.id}" aria-label="Débloquer ${esc(b.pseudo)}">Débloquer</button></li>`).join("")}</ul></div>` : ""}`;
     $("amis-ajout").querySelector("summary").addEventListener("click", () => { amis.ajoutOuvert = !$("amis-ajout").open; });
     const sur = (sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => f(b)));
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
@@ -3015,8 +3022,9 @@
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
-      if (b.dataset.nom && !b.dataset.confirme) { b.dataset.confirme = "1"; b.textContent = "Confirmer"; return; }
       b.disabled = true; try { await API.rpc("am_retirer", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.retirer) }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
+    sur("[data-debloquer]", async (b) => { b.disabled = true; try { await API.rpc("am_debloquer", { p_joueur: joueurDefi(), p_id: Number(b.dataset.debloquer) }); toastNav("Joueur débloqué."); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
+    brancherOptions(el);
     const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (jeux.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), jeux[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreListeAmis(); });
     $("amis-partager").addEventListener("click", async () => {
       const texte = `👋 ${amis.profil.pseudo} t'invite à devenir amis sur Quotidien : on se voit en ligne et on lance une partie en un geste.\n${lienAmi(amis.profil.code)}`;
@@ -3029,6 +3037,67 @@
     brancherCopie(el); brancherNav(el);
   }
 
+  // ---------- Signaler ou bloquer un joueur ----------
+  // Une cible = ce que ce navigateur sait du joueur : { lien } (ami ou demande) ou { salon, pseudo } / { salon, message }
+  // (petits chevaux). Le serveur retrouve de qui il s'agit ; son identifiant n'arrive jamais ici.
+  const btnOptions = (cible, pseudo) => `<button type="button" class="btn-options" data-options="${esc(JSON.stringify(cible))}" data-pseudo="${esc(pseudo)}" aria-label="${cible.ami ? "Retirer, bloquer ou signaler" : "Signaler ou bloquer"} ${esc(pseudo)}">⋯</button>`;
+  const brancherOptions = (el) => el.querySelectorAll("[data-options]").forEach(b => b.addEventListener("click", () => ouvrirJoueur(JSON.parse(b.dataset.options), b.dataset.pseudo)));
+  const MOTIFS_SIGNALEMENT = [["insultes", "Insultes ou harcèlement"], ["pseudo", "Pseudo choquant"], ["autre", "Autre comportement gênant"]];
+  // Dessine un écran de la fenêtre. boutons : [libellé, action, classe] ; l'action reçoit le bouton touché.
+  function vueJoueur(titre, corps, boutons) {
+    const z = $("joueur-corps"), d = $("dlg-joueur");
+    z.innerHTML = `<h2 id="joueur-titre" tabindex="-1">${titre}</h2>${corps}<p class="err hidden" id="joueur-err" role="alert"></p><div class="actions">${boutons.map((b, i) => `<button type="button" class="btn ${b[2] || ""}" data-b="${i}">${b[0]}</button>`).join("")}</div>`;
+    z.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => boutons[Number(b.dataset.b)][1](b)));
+    if (!d.open) d.showModal();
+    $("joueur-titre").focus({ preventScroll: true });
+  }
+  const fermerJoueur = () => $("dlg-joueur").close();
+  // Appelle le serveur ; en cas de refus, le dit dans la fenêtre et rend les boutons.
+  async function appelJoueur(nom, params) {
+    const bts = $("joueur-corps").querySelectorAll("button"), dire = (t) => { const e = $("joueur-err"); if (e) { e.textContent = t; e.classList.remove("hidden"); } bts.forEach(b => { b.disabled = false; }); };
+    bts.forEach(b => { b.disabled = true; });
+    try { const r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params)); if (r && r.ok) return r;
+      dire({ inconnu: "Ce joueur n'est plus là.", trop: "Tu as atteint la limite : réessaie demain." }[r && r.raison] || "Action impossible."); }
+    catch (e) { dire("Connexion impossible. Vérifie ta connexion puis réessaie."); }
+    return null;
+  }
+  function ouvrirJoueur(cible, pseudo) {
+    const nom = esc(pseudo), c = { ...cible }; delete c.ami; delete c.bloque;
+    const actions = [["Signaler", signaler]];
+    if (!cible.bloque) actions.unshift(["Bloquer", bloquer]);
+    if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
+    vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
+    function bloquer() {
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux que tu as créés et ne peut plus y entrer.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+        [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
+    }
+    function signaler() {
+      vueJoueur(`Signaler ${nom}`, `<p>Que s'est-il passé ? Le responsable du jeu recevra vos deux pseudos, le motif${c.salon ? " et ses derniers messages dans ce salon" : ""}. ${nom} n'est pas prévenu.</p>${cible.bloque ? "" : `<label class="choix-case"><input type="checkbox" id="joueur-aussi" checked> Bloquer aussi ce joueur</label>`}`,
+        MOTIFS_SIGNALEMENT.map(([m, lib]) => [lib, async () => { const aussi = !!($("joueur-aussi") && $("joueur-aussi").checked), r = await appelJoueur("am_signaler", { p_cible: c, p_motif: m, p_bloquer: aussi });
+          if (!r) return; if (aussi) apresBlocage();
+          vueJoueur("Merci", `<p>${r.deja ? `Tu as déjà signalé ${nom} aujourd'hui : c'est bien noté.` : "Ton signalement est envoyé."}${aussi ? ` ${nom} est maintenant bloqué.` : ""}</p>`, [["Fermer", fermerJoueur, "primary"]]); }]).concat([["Annuler", fermerJoueur]]));
+    }
+    // Le salon ouvert et la liste d'amis se mettent à jour tout de suite, sans attendre la prochaine sonde.
+    function apresBlocage() {
+      if (salonCh && tchatCh) { tchatCh.messages = tchatCh.messages.filter(m => m.moi || m.pseudo !== pseudo); const d = $("ch-dit"); if (d) d.classList.add("hidden"); rendreTchatCh(true); }
+      if (salonCh) { vueCh = null; rafraichirSalonCh(); }
+      pouls();
+    }
+  }
+  // Joueurs du salon qu'on peut signaler : les membres, et les auteurs de messages partis depuis.
+  function ciblesSalonCh() {
+    const g = etatSalonCh; if (!g || !g.membre) return [];
+    const l = g.membres.filter(m => !m.moi).map(m => ({ pseudo: m.pseudo, cible: { salon: g.code, pseudo: m.pseudo, bloque: !!m.bloque } })), vus = new Set(g.membres.map(m => m.pseudo));
+    (tchatCh ? tchatCh.messages : []).slice().reverse().forEach(m => { if (!m.moi && !vus.has(m.pseudo)) { vus.add(m.pseudo); l.push({ pseudo: m.pseudo, cible: { salon: g.code, message: m.id } }); } });
+    return l;
+  }
+  function choisirJoueurCh() {
+    const l = ciblesSalonCh();
+    if (l.length === 1) return ouvrirJoueur(l[0].cible, l[0].pseudo);
+    vueJoueur(l.length ? "Quel joueur ?" : "Signaler ou bloquer", l.length ? "" : "<p>Il n'y a pas d'autre joueur dans ce salon. Les robots 🤖 ne se signalent pas.</p>", l.map(x => [esc(x.pseudo), () => ouvrirJoueur(x.cible, x.pseudo)]).concat([["Annuler", fermerJoueur]]));
+  }
+  const htmlSignalerCh = () => `<div class="actions" style="margin-top:10px"><button type="button" class="lien-discret" id="ch-signaler">Signaler ou bloquer un joueur</button></div>`;
+
   // ---------- Mini-jeu « Petits chevaux » ----------
   // Partie rapide : contre des robots, tout se passe dans ce navigateur (chevaux.js), rien n'est envoyé au serveur.
   // Salon : 1 à 4 joueurs chacun sur son téléphone, des robots pour compléter ; le serveur tire le dé et applique les
@@ -3038,7 +3107,7 @@
   const chevauxActif = () => !!CHX && (interrupteur(CFG.chevaux) || visiteurChevaux);
   const journalCh = (action, donnees) => journalMini("chevaux", action, donnees);
   const lienSalonCh = (code) => location.origin + location.pathname + "?chevaux=" + code;
-  const RAISONS_CH = { complet: "Ce salon est complet (4 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
+  const RAISONS_CH = { refuse: "Tu ne peux pas rejoindre ce salon.", complet: "Ce salon est complet (4 joueurs).", ferme: "Ce salon est fermé.", pseudo_pris: "Ce pseudo est déjà pris dans le salon : choisis-en un autre.",
     inconnu: "Code de salon introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de salons créés aujourd'hui sur cet appareil." };
   const mentionVisiteurCh = () => visiteurChevaux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux petits chevaux.</p>` : "";
   const RYTHME_CH = CHX ? CHX.RYTHME : {};   // vitesse de la partie : tout se règle dans chevaux.js (et _ch_duree côté serveur)
@@ -3280,8 +3349,8 @@
     // La discussion est posée une fois, hors de la zone redessinée : un joueur qui arrive ne ferme pas le clavier de celui qui écrit.
     let zone = $("ch-attente");
     if (!zone) {
-      el.innerHTML = `<div id="ch-attente"></div>${htmlTchatCh(false)}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ch-retour">Retour aux petits chevaux</button></div>`;
-      zone = $("ch-attente"); on("ch-retour", retour); brancherTchatCh();
+      el.innerHTML = `<div id="ch-attente"></div>${htmlTchatCh(false)}${htmlSignalerCh()}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ch-retour">Retour aux petits chevaux</button></div>`;
+      zone = $("ch-attente"); on("ch-retour", retour); on("ch-signaler", choisirJoueurCh); brancherTchatCh();
     }
     zone.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
@@ -3291,8 +3360,8 @@
       <div class="panel"><h2>Joueurs</h2>
         <ul class="amis-liste">${g.membres.map(x => `<li class="${x.en_ligne ? "" : "hors"}"><span class="pastille ${x.en_ligne ? "on" : ""}" aria-hidden="true"></span>
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
-          ${x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
-            : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}</li>`).join("")}</ul>
+          ${x.bloque ? `<span class="tag">Bloqué</span>` : x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
+            : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}${x.moi ? "" : btnOptions({ salon: g.code, pseudo: x.pseudo, bloque: !!x.bloque }, x.pseudo)}</li>`).join("")}</ul>
         ${g.membres.length < g.max_membres ? `<details ${salonCh.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalonCh(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ch-partager">Partager l'invitation</button></div>
@@ -3314,7 +3383,7 @@
       if (!(await assurerProfilAmis(moi && moi.pseudo))) { toastNav("Connexion impossible."); b.disabled = false; return; }
       try { const r = await API.rpc("am_demander", { p_joueur: joueurDefi(), p_salon: g.code, p_pseudo: b.dataset.ami });
         if (r && r.ok) { if (!r.deja) journalAmis(r.amis ? "ajout" : "demande", { par: "salon" }); toastNav(r.amis ? `${b.dataset.ami} et toi êtes maintenant amis.` : `Demande envoyée à ${b.dataset.ami}.`); }
-        else toastNav(r && r.raison === "sans_profil" ? `${b.dataset.ami} n'a pas encore de liste d'amis.` : r && r.raison === "trop" ? "Trop de demandes en attente." : "Demande impossible.");
+        else toastNav(r && r.raison === "sans_profil" ? `${b.dataset.ami} n'a pas encore de liste d'amis.` : r && r.raison === "trop" ? "Trop de demandes en attente." : r && r.raison === "refuse" ? "Tu ne peux pas ajouter ce joueur." : "Demande impossible.");
       } catch (e) { toastNav("Connexion impossible."); }
       vueCh = null; rafraichirSalonCh();
     }));
@@ -3328,7 +3397,7 @@
       salonCh.voirAttente = 0; vueCh = null; rafraichirSalonCh();
     });
     const za = $("ch-amis"); if (za) brancherAmisEnLigne(za);
-    brancherCopie(el);
+    brancherCopie(el); brancherOptions(zone);
   }
 
   // ---------- Partie rapide (solo, contre des robots) ----------
@@ -3394,8 +3463,8 @@
         <div class="ch-info"><p id="ch-msg" role="status" aria-live="polite"></p><div class="ch-temps hidden" id="ch-temps"><i id="ch-jauge"></i></div></div></div>
       <div class="ch-choix" id="ch-choix"></div>
       ${P.mode === "salon" && P.moi != null ? `<div class="ch-reactions" id="ch-reactions" role="group" aria-label="Envoyer une réaction aux autres joueurs">${REACTIONS_CH.slice(1).map((e, i) => `<button type="button" data-reaction="${i + 1}" aria-label="Réaction ${e}">${e}</button>`).join("")}</div>` : ""}
-      <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) : ""}`;
-    $("ch-quitter").addEventListener("click", quitterPartieCh); brancherTchatCh();
+      <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) + (P.moi != null ? htmlSignalerCh() : "") : ""}`;
+    $("ch-quitter").addEventListener("click", quitterPartieCh); brancherTchatCh(); if ($("ch-signaler")) $("ch-signaler").addEventListener("click", choisirJoueurCh);
     el.querySelectorAll("[data-reaction]").forEach(b => b.addEventListener("click", () => envoyerReactionCh(Number(b.dataset.reaction))));
     debloquerSonCh();
     $("ch-de").addEventListener("click", lancerDeCh);

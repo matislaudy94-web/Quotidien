@@ -327,7 +327,7 @@ const mesures = (page) => page.evaluate(() => ({
     // Parcourt les écrans principaux ; renvoie la liste des étapes qui n'ont pas abouti.
     const rates = [];
     const etape = async (nom, f) => { if (rates.length) return; try { await f(); } catch (e) { rates.push(nom); } };
-    const t = { timeout: 1500 };
+    const t = { timeout: 5000 }; // un geste attend la fin des animations d'entrée (environ 1,5 s) ; un vrai blocage, lui, ne finit jamais
     await etape("accueil", () => page.waitForSelector("#btn-jouer", { timeout: 4000 }));
     await etape("grille", async () => { await page.click("#btn-jouer", t); await page.waitForSelector("#plateau .tile, #fin:not(.hidden)", t); });
     await etape("toucher un mot", async () => { if (await page.locator("#jeu:not(.hidden)").count()) { await page.locator("#plateau .tile").first().click(t); await page.waitForSelector("#plateau .tile.sel", t); await page.click("#btn-quitter", t); await page.click("#quitter-oui", t); } else await page.click('#nav-bas [data-ecran="accueil"]', t); });

@@ -112,6 +112,12 @@
     </section>
 
     <section>
+      <h2>Signalements de joueurs</h2>
+      <p class="muted">Envoyés par les joueurs depuis les petits chevaux et la liste d'amis. Les messages sont ceux que la discussion a gardés (insultes déjà remplacées par des étoiles). « Joueur » : empreinte courte, la même pour tous les signalements d'une même personne, même si son pseudo change.</p>
+      <div class="scroll"><table id="tab-signalements"></table></div>
+    </section>
+
+    <section>
       <h2>Grilles servies par le serveur</h2>
       <p class="muted">Grilles gardées dans la base, jamais envoyées en entier au navigateur des joueurs (voir README, « Grille servie par le serveur »). Elles ne sont jouées que si le calendrier de la session les référence (« Modifier le calendrier ») <strong>et</strong> si <span class="k">grilleServeur</span> vaut <span class="k">true</span> dans config.js.</p>
       <div id="gs-liste" class="note"></div>
@@ -187,7 +193,7 @@
     try { const r = await API.rpc("a_grilles_serveur", { code: CODE }); GS = Array.isArray(r) ? r.filter(g => g && typeof g.id === "string" && Array.isArray(g.groupes)) : []; GS_OK = true; }
     catch (e) { GS = []; GS_OK = false; }
     $("nb-grilles").textContent = GRILLES.length + suiteServeur().length;
-    rendreGrillesServeur();
+    rendreGrillesServeur(); await chargerSignalements();
     const s = sessions.find(x => x.id === sessionId);
     if (!s) { $("info-session").textContent = "Créez une session pour commencer."; D = null; rendreTout(); return; }
     $("s-calendrier").value = JSON.stringify(s.calendrier);
@@ -207,6 +213,19 @@
       if (e.type === "fin" && e.donnees.groupes_trouves != null && !Array.isArray(e.donnees.groupes_trouves)) e.donnees.groupes_trouves = [];
     }
     rendreTout();
+  }
+
+  // Pseudos et messages viennent des joueurs : tout passe par esc().
+  const LIB_MOTIF = { insultes: "Insultes ou harcèlement", pseudo: "Pseudo choquant", autre: "Autre" };
+  async function chargerSignalements() {
+    const el = $("tab-signalements"); let l;
+    try { l = await API.rpc("a_signalements", { code: CODE }); } catch (e) { l = null; }
+    if (!Array.isArray(l)) { el.innerHTML = `<tr><td class="muted">Signalements indisponibles (fonction absente de la base ou connexion coupée).</td></tr>`; return; }
+    if (!l.length) { el.innerHTML = `<tr><td class="muted">Aucun signalement.</td></tr>`; return; }
+    el.innerHTML = `<tr><th>Date</th><th>Pseudo signalé</th><th>Joueur</th><th>Signalé par</th><th>Motif</th><th>Derniers messages</th><th></th></tr>` + l.map(x => `<tr${x.traite ? ' class="muted"' : ""}><td>${heure(x.le)}</td><td><strong>${esc(x.pseudo)}</strong></td><td>${esc(x.cible)}</td>
+      <td>${esc(x.de)}${x.par > 1 ? ` <span class="muted">(${Number(x.par)} joueurs en tout)</span>` : ""}</td><td>${esc(LIB_MOTIF[x.motif] || x.motif)}</td><td>${(Array.isArray(x.messages) ? x.messages : []).map(esc).join("<br>") || "–"}</td>
+      <td><button class="mini sec" data-traite="${Number(x.id)}" data-v="${x.traite ? "" : "1"}">${x.traite ? "Rouvrir" : "Traité"}</button></td></tr>`).join("");
+    el.querySelectorAll("[data-traite]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; try { await API.rpc("a_signalement_traite", { code: CODE, p_id: Number(b.dataset.traite), p_traite: b.dataset.v === "1" }); } catch (e) {} chargerSignalements(); }));
   }
 
   $("btn-copier-message").addEventListener("click", async (e) => {

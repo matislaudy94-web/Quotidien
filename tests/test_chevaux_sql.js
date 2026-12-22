@@ -168,6 +168,39 @@ const canon = (v) => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v &
   ok(droits.length === 3 && droits.find(x => x.proname === "c_dire").anon && droits.find(x => x.proname === "c_messages").anon && !droits.find(x => x.proname === "_tchat_masquer").anon
     && !(await db.query("select has_table_privilege('anon', 'public.chevaux_messages', 'select') as r")).rows[0].r, "avec la clé publique : c_dire et c_messages appelables, table des messages illisible");
 
+  // Bloquer et signaler : les vraies fonctions SQL, appelées avec la clé publique (rôle anon).
+  await db.exec(`create or replace function public._verifier_admin(code text) returns void language plpgsql security definer as $$ begin if code <> 'bon' then raise exception 'Code invalide'; end if; end $$; set role anon;`);
+  const [jA, jB, jM] = ["appareil-alice-1", "appareil-bob-22", "appareil-max-333"], cA = (await un("select public.am_profil($1, 'Alice') as r", [jA])).code;
+  for (const [j, n] of [[jB, "Bob"], [jM, "Max"]]) await un("select public.am_profil($1, $2) as r", [j, n]);
+  const sal = (await un("select public.c_creer($1, 'Alice', '') as r", [jA])).code;
+  for (const [j, n] of [[jB, "Bob"], [jM, "Max"]]) await un("select public.c_rejoindre($1, $2, $3) as r", [sal, j, n]);
+  await un("select public.am_demander($1, $2, 'Alice') as r", [jM, sal]);
+  const lien = (await un("select public.am_pouls($1, 'amis', true) as r", [jA])).demandes[0].lien;
+  const m1 = await un("select public.c_dire($1, $2, 'gros connard') as r", [sal, jM]);
+  const bloquer = (j, c) => un("select public.am_bloquer($1, $2::jsonb) as r", [j, JSON.stringify(c)]), signaler = (j, c, m, b) => un("select public.am_signaler($1, $2::jsonb, $3, $4) as r", [j, JSON.stringify(c), m, b]);
+  const etat = (j) => un("select public.c_etat($1, $2) as r", [sal, j]);
+  ok((await bloquer(jB, { salon: sal, pseudo: "Bob" })).ok === false && (await bloquer(jB, { salon: sal, pseudo: "Personne" })).ok === false && (await bloquer("appareil-inconnu", { salon: sal, pseudo: "Max" })).ok === false
+    && (await bloquer(jB, { lien })).ok === false && (await bloquer(jB, {})).ok === false && (await bloquer(jB, null)).ok === false, "bloquer : ni soi-même, ni un inconnu, ni depuis l'extérieur du salon, ni par le lien d'ami de quelqu'un d'autre");
+  ok((await bloquer(jB, { salon: sal, pseudo: "max" })).ok && (await un("select public.c_messages($1, $2, 0) as r", [sal, jB])).messages.length === 0 && (await un("select public.c_messages($1, $2, 0) as r", [sal, jA])).messages.length === 1, "Bob bloque Max : il ne reçoit plus ses messages, Alice si");
+  const vB = await etat(jB);
+  ok(vB.tchat === 0 && vB.membres.find(x => x.pseudo === "Max").bloque === true && (await etat(jM)).membres.every(x => x.bloque === false) && vB.membres.length === 3, "l'état du salon le dit à Bob seulement ; Max reste dans ce salon, qui n'est pas à Bob");
+  ok((await un("select public.am_demander($1, $2, 'Bob') as r", [jM, sal])).raison === "refuse" && (await un("select public.am_demander($1, $2, 'Max') as r", [jB, sal])).raison === "bloque", "plus de demande d'ami possible entre eux, dans les deux sens");
+  ok((await signaler(jA, { salon: sal, message: m1.id }, "nimporte", false)).raison === "motif", "motif inconnu refusé");
+  const s1 = await signaler(jA, { salon: sal, message: m1.id }, "insultes", true), s2 = await signaler(jB, { salon: sal, message: m1.id }, "autre", false), s3 = await signaler(jB, { salon: sal, message: m1.id }, "autre", false);
+  ok(s1.ok && !s1.deja && s2.ok && !s2.deja && s3.ok && s3.deja, "signaler par un message : possible même après le départ du joueur, une fois par jour et par joueur");
+  const vA = await etat(jA), pA = await un("select public.am_pouls($1, 'amis', true) as r", [jA]);
+  ok(vA.membres.length === 2 && pA.demandes.length === 0 && pA.bloques.length === 1 && pA.bloques[0].pseudo === "Max" && (await un("select public.c_rejoindre($1, $2, 'Autre') as r", [sal, jM])).raison === "refuse", "Alice, l'hôte, bloque : Max sort du salon, sa demande d'ami disparaît, il ne peut plus entrer");
+  ok((await un("select public.am_ajouter($1, $2) as r", [jM, cA])).raison === "refuse", "ni la redemander en ami par son code");
+  let refuse = false; try { await un("select public.a_signalements('faux') as r", []); } catch (e) { refuse = /invalide/.test(e.message); }
+  const lus = await un("select public.a_signalements('bon') as r", []);
+  ok(refuse && lus.length === 2 && lus.every(x => x.par === 2 && x.pseudo === "Max" && x.messages.join() === "gros *******") && !JSON.stringify(lus).includes("appareil-"), "tableau de bord : code exigé, messages masqués, aucun identifiant d'appareil");
+  await un("select public.a_signalement_traite('bon', $1, true) as r", [lus[0].id]);
+  ok((await un("select public.a_signalements('bon') as r", [])).map(x => x.traite).join() === "false,true", "un signalement traité passe après les autres");
+  ok((await un("select public.am_debloquer($1, $2) as r", [jB, pA.bloques[0].id])).ok === false && (await un("select public.am_debloquer($1, $2) as r", [jA, pA.bloques[0].id])).ok && (await un("select public.c_rejoindre($1, $2, 'Max') as r", [sal, jM])).ok, "on ne débloque que ses propres blocages ; débloqué, Max peut revenir");
+  await db.exec("reset role");
+  const fermes = (await db.query("select has_table_privilege('anon', 'public.amis_blocages', 'select') or has_table_privilege('anon', 'public.signalements', 'select') as t, bool_or(has_function_privilege('anon', p.oid, 'execute')) as f from pg_proc p where p.proname in ('_amis_bloque', '_amis_bloquer', '_amis_cible')")).rows[0];
+  ok(!fermes.t && !fermes.f, "tables et fonctions internes fermées à la clé publique");
+
   console.log(`\n${total - echecs}/${total} vérifications réussies`);
   await db.close();
   process.exit(echecs ? 1 : 0);

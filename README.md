@@ -105,7 +105,7 @@ Barre du bas : **Accueil · Quotidien · Jeux · Amis · Progression**. (Jusqu'a
 
 **Quitter une partie (depuis le 22/12/2026).** Tous les jeux ont un bouton « Quitter » rouge. Il demande « Êtes-vous sûr de quitter ? » (Oui / Non), comme le bouton retour du téléphone et la barre du bas (qui mène alors à l'onglet touché). Oui ramène à l'onglet **Jeux** ou, en jouant avec des amis, à la page du **groupe** ou du **salon** (petits chevaux et petit bac : « Reprendre la partie » tant qu'elle dure).
 - **Parties en cours** (onglet Jeux) : exercices, grille bonus du jour, Expression mystère, mot intrus et partie rapide de petits chevaux, avec « Reprendre » et « Supprimer ». Gardées sur l'appareil.
-- **24 heures** sans y toucher : la partie est abandonnée (effacée à l'ouverture suivante). Salon de petits chevaux : 24 heures sans aucun coup, et l'hôte peut « Supprimer la partie » (`sql/2026-12-22_parties_abandonnees.sql`, **pas encore appliqué à la base**).
+- **24 heures** sans y toucher : la partie est abandonnée (effacée à l'ouverture suivante). Salon de petits chevaux : 24 heures sans aucun coup, et l'hôte peut « Supprimer la partie » (`sql/2026-12-22_parties_abandonnees.sql`, appliqué le 22/12/2026, migration `amis_petits_chevaux_10_parties_abandonnees`).
 - **Grille du jour** : un seul essai, donc pas de suppression ; elle se reprend jusqu'à minuit. Défi et petit bac en solo : chronométrés, quitter les arrête.
 
 ## L'accueil (depuis le 22/12/2026)

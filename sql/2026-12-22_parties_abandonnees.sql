@@ -22,14 +22,14 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- c_etat et _conv_bilan : on complète la définition en place, sans la réécrire.
+-- c_etat et _conv_bilan : on complète la définition en place, sans la réécrire (la recherche ignore l'indentation, qui diffère en ligne).
 do $do$
 declare d text; n text;
 begin
   d := pg_get_functiondef('public.c_etat(text, text)'::regprocedure);
   if position('_ch_annuler' in d) = 0 then
-    n := replace(d, '  update public.chevaux_membres set vu_le = now() where salon = v_code and joueur = v_j;',
-$x$  -- tour_le : heure du dernier coup. Sans aucun coup depuis 24 heures, la partie est abandonnée.
+    n := replace(d, 'update public.chevaux_membres set vu_le = now() where salon = v_code and joueur = v_j;',
+$x$-- tour_le : heure du dernier coup. Sans aucun coup depuis 24 heures, la partie est abandonnée.
   if s.etat is not null and jsonb_typeof(s.etat -> 'gagnant') = 'null' and s.tour_le < now() - interval '24 hours' then
     select * into s from public.chevaux_salons where code = v_code for update;
     if s.etat is not null and jsonb_typeof(s.etat -> 'gagnant') = 'null' and s.tour_le < now() - interval '24 hours' then perform public._ch_annuler(v_code); end if;

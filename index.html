@@ -3421,7 +3421,7 @@
   const bilanP4 = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}${b.nuls ? ` · ${b.nuls} nulle${b.nuls > 1 ? "s" : ""}` : ""}` : "pas encore joué";
 
   function rendreP4Accueil() {
-    const ec = P4.memoire(profilDefi()), el = $("ecran-puissance"), desc = { facile: "Il joue vite et rate des coups.", intermediaire: "Il pare tes menaces, et attaque.", expert: "Il calcule loin. Bon courage." };
+    const ec = P4.memoire(profilDefi()), el = $("ecran-puissance"), desc = { facile: "Il se défend, mais fait des étourderies.", intermediaire: "Il pare tes menaces, et attaque.", expert: "Il calcule loin. Bon courage." };
     barreBac(false);
     el.innerHTML = `${mentionVisiteurP4()}
       <span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">Aligne quatre jetons</h2>

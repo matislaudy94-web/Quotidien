@@ -195,7 +195,7 @@ commit;
 -- choisie (réglage « heure », à Paris), n_a_envoyer ne renvoie personne : rien n'est envoyé, été comme hiver.
 -- À rejouer tel quel : cron.schedule remplace la tâche du même nom. Pour arrêter : select cron.unschedule('notif-quotidien');
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions; -- ses fonctions restent dans le schéma « net »
 select cron.schedule('notif-quotidien', '5 * * * *', $cron$
   select net.http_post(
     url := 'https://xxadgyslanxfzzszsbab.supabase.co/functions/v1/notif-quotidien',

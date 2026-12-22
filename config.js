@@ -14,10 +14,11 @@ window.QUOTIDIEN_CONFIG = {
   // « Oui, je veux jouer la prochaine » dans « Rendez-vous demain », sur les appareils qui le permettent. Il faut que
   // sql/2026-12-22_notifications.sql soit appliqué et que la fonction « notif-quotidien » soit en ligne AVANT d'ouvrir.
   // Une notification est un rappel : elle change le produit testé et la lecture des retours (voir README).
+  // 22/12/2026 : base et fonction en service ; "essai" = bouton visible sur les seuls appareils passés par ?essai=1.
   // « notificationCle » : clé publique d'envoi, donnée par la base une fois la fonction lancée
   // (select valeur from notif_reglages where cle = 'vapid_publique'). Vide : aucun bouton, quel que soit l'interrupteur.
-  notification: "aucun",
-  notificationCle: "",
+  notification: "essai",
+  notificationCle: "BEw3uWIQLFgIvvyoBtdiVCPcK-RxbXv_BUjIWCfRqsneLfUzCZCfObuG0gAb9HZnUVPdZ8JZoR3AKYbJqoqiU4s",
   // Défi express (jeu chronométré, groupes entre amis) : "tous", "demo" ou "aucun". Même remarque.
   defi: "tous",
   // Mini-jeu « Le mot intrus » : "tous", "demo" ou "aucun". Hors mesures du test (événements « minijeu » séparés).

@@ -1,5 +1,8 @@
 -- Quotidien — mini-jeu « Petit bac » à plusieurs téléphones (21/12/2026).
 --
+-- ATTENTION : sur la base en service, ne pas rejouer ce fichier seul. La migration personnage_joueurs a ajouté l'avatar et
+-- le temps des joueurs à b_etat et b_repondre ; ce fichier les retirerait. Voir aussi 2026-12-22_petit_bac_prets.sql.
+--
 -- Un salon (code de 6 caractères), 2 à 6 joueurs. Les joueurs choisissent ensemble les colonnes (3 à 8) ; l'hôte choisit
 -- le nombre de manches (3, 5, 7 ou 10) et la durée, puis lance la partie. Chaque manche : une lettre tirée au sort, les
 -- mêmes colonnes, un chrono. Le premier qui a tout rempli peut dire STOP (il reste alors 3 secondes à tout le monde).

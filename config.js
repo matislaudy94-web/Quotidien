@@ -41,6 +41,11 @@ window.QUOTIDIEN_CONFIG = {
   // AVANT de publier. Contre le robot, rien ne passe par le serveur. Le lien d'un duel (?puissance=CODE) reste jouable par
   // un visiteur qui ne participe pas au test.
   puissance: "tous",
+  // Mini-jeu « Dernière carte » (jeu de cartes à défausser : partie rapide contre 1 à 5 robots, tables de 1 à 6 joueurs
+  // complétées par des robots, règles au choix) : "tous", "essai", "demo" ou "aucun". Les tables vivent dans les fonctions
+  // dc_* : sql/2026-12-22_derniere_carte.sql (appliqué à la base le 22/12/2026) ; sans lui, seule la partie rapide marche.
+  // Le lien d'une table (?cartes=CODE) reste jouable par un visiteur qui ne participe pas au test.
+  cartes: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

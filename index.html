@@ -834,6 +834,10 @@
   .amis-liste .lien-texte { flex: none; min-height: 44px; padding: 8px 4px; font-size: 13px; text-decoration: underline; cursor: pointer; }
   .amis-liste .tag { flex: none; }
   .amis-liste li { flex-wrap: wrap; }
+  /* Personnage d'un ami ou d'un joueur du salon, avec sa pastille de présence */
+  .amis-av { position: relative; flex: none; width: 40px; height: 40px; } .amis-av .avatar-svg { display: block; border-radius: 50%; }
+  .amis-av .pastille { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border: 3px solid var(--cream); box-shadow: none; background: #b3aac9; } .amis-av .pastille.on { background: var(--ok); }
+  .amis-liste li.hors .amis-av > :first-child { opacity: .45; filter: grayscale(.7); }
   .amis-liste .btn-options { flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -4px; padding: 0; border: 0; border-radius: var(--pill); background: none; color: var(--ink-soft); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; }
   #dlg-joueur .btn { width: 100%; } #dlg-joueur .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   #dlg-joueur h2 { overflow-wrap: anywhere; } #dlg-joueur .choix-case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -877,7 +881,13 @@
   .ch-joueur b { display: block; font-size: 13px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ch-joueur small { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ch-joueur.actif { background: var(--coul); color: var(--ink); border-bottom-color: var(--coul-e); } .ch-joueur.actif small { color: var(--ink); }
-  .ch-joueur.absent b { opacity: .6; }
+  .ch-joueur.absent b { opacity: .6; } .ch-joueur.absent .ch-perso { opacity: .5; }
+  /* Personnage à gauche du nom ; à 4 joueurs les cases sont étroites : il passe au-dessus. */
+  .ch-joueur { display: flex; align-items: center; gap: 7px; } .ch-joueur .txt { min-width: 0; }
+  .ch-perso { flex: none; line-height: 0; border-radius: 50%; } .ch-perso .avatar-svg { display: block; border-radius: 50%; } .ch-perso .av-initiale { background: #fff; }
+  .ch-robot { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 17px; line-height: 1; } .ch-joueur.actif .ch-robot { background: rgba(255,255,255,.6); }
+  .ch-joueurs.serre .ch-joueur { flex-direction: column; gap: 3px; text-align: center; padding-top: 6px; } .ch-joueurs.serre .txt { width: 100%; }
+  @media (max-height: 600px) { .ch-joueurs.serre { margin: 0 0 5px; } .ch-joueurs.serre .ch-joueur { gap: 1px; padding: 3px 6px 4px; } .ch-joueurs.serre .ch-perso, .ch-joueurs.serre .ch-perso > * { width: 22px !important; height: 22px !important; } .ch-joueurs.serre .ch-perso > .av-initiale { font-size: 11px !important; } .ch-joueurs.serre .ch-robot { font-size: 13px; } } /* petit écran : le dé doit rester visible sans défiler */
   .ch-plateau { position: relative; width: 100%; aspect-ratio: 1; background: var(--plate); border-radius: var(--r-l); padding: 6px; box-shadow: inset 0 3px 10px rgba(0,0,0,.45), 0 5px 0 var(--plate-edge); }
   .ch-plateau svg { display: block; width: 100%; height: 100%; }
   .ch-plateau .fond { fill: var(--cream); } .ch-plateau .case { fill: #fff; stroke: #dccaa6; stroke-width: .05; }
@@ -915,6 +925,7 @@
   .ch-podium .marche.p0 { --coul: #ff8585; --coul-e: #c94a4a; } .ch-podium .marche.p1 { --coul: var(--c1); --coul-e: var(--c1e); } .ch-podium .marche.p2 { --coul: var(--c0); --coul-e: var(--c0e); } .ch-podium .marche.p3 { --coul: var(--c2); --coul-e: var(--c2e); }
   .ch-podium .marche.m1 { order: 2; } .ch-podium .marche.m2 { order: 1; } .ch-podium .marche.m3 { order: 3; }
   .ch-podium .marche .jeton { width: 46px; height: 46px; border-radius: 50%; background: var(--coul); border: 3px solid var(--ink); box-shadow: 0 0 0 3px #fff; color: var(--ink); font-size: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+  .ch-podium .marche .jeton.perso { padding: 0; font-size: 0; overflow: hidden; } .ch-podium .jeton.perso .avatar-svg, .ch-podium .jeton.perso .av-initiale { width: 100% !important; height: 100% !important; flex: 1; } .ch-podium .jeton.perso .av-initiale { background: #fff; }
   .ch-podium .marche.m1 .jeton { width: 62px; height: 62px; font-size: 36px; }
   .ch-podium .marche b { max-width: 100%; font-size: 14.5px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; } .ch-podium .marche small { font-size: 12px; font-weight: 700; color: #cfc8ee; margin-bottom: 6px; }
   .ch-podium .marche .bloc { width: 100%; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--coul); border-radius: var(--r-m) var(--r-m) 0 0; box-shadow: inset 0 -8px 0 var(--coul-e); transform-origin: bottom; animation: ch-monte .5s cubic-bezier(.2, 1.3, .4, 1) both; }
@@ -1152,7 +1163,7 @@
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon. Un signalement est effacé au bout de 180 jours.</p>
-  <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou un groupe du Défi, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon ou ce groupe, pour que ses joueurs voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
+  <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -2790,6 +2801,7 @@
       const r = await API.rpc("am_pouls", { p_joueur: joueurDefi(), p_activite: activiteAmis(), p_complet: complet });
       if (r && r.ok) {
         amis.profil = { code: r.code, pseudo: r.pseudo };
+        if ("avatar" in r) publierAvatarSiBesoin({ code: "amis", membre: true, membres: [{ moi: true, avatar: r.avatar }] });
         amis.invitations = r.invitations || []; amis.demandes = r.demandes || []; amis.enLigne = r.en_ligne | 0;
         if (r.amis) {
           // Une demande que j'avais envoyée vient d'être acceptée : je l'apprends ici.
@@ -2882,7 +2894,7 @@
       : !amis.liste ? `<p class="small" style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> Recherche de tes amis…</p>`
       : !amisOk().length ? `<p class="small" style="margin:0">Pas encore d'ami. Envoie ton lien d'ami : dès qu'il est ouvert, vous vous voyez en ligne.</p>`
       : !enLigne.length ? `<p class="small" style="margin:0">Aucun de tes ${pluriel(amisOk().length, "ami")} n'est en ligne pour l'instant.</p>`
-      : `<ul class="amis-liste">${enLigne.map(a => `<li><span class="pastille on" aria-hidden="true"></span><span class="nom"><b>${esc(a.pseudo)}</b><small>${LIB_ACTIVITE[a.activite] || "en ligne"}</small></span>
+      : `<ul class="amis-liste">${enLigne.map((a, i) => `<li>${htmlPersoListe(a, i, true)}<span class="nom"><b>${esc(a.pseudo)}</b><small>${LIB_ACTIVITE[a.activite] || "en ligne"}</small></span>
           ${amis.invites.has(codeSalon + ":" + a.lien) ? `<button class="btn" disabled>Invité ✓</button>` : `<button class="btn${codeSalon ? "" : " primary"}" data-inviter="${a.lien}">${codeSalon ? "Inviter" : "Jouer"}</button>`}</li>`).join("")}</ul>${hors ? `<p class="small" style="margin:6px 0 0">${pluriel(hors, "autre ami")} hors ligne${codeSalon ? ` : envoie-${hors > 1 ? "leur" : "lui"} le lien par message` : ""}.</p>` : ""}`;
     return `<h2>Amis en ligne</h2>${corps}<div class="actions" style="margin-top:10px"><button class="btn btn-large" data-ecran="amis">${amis.demandes.length ? `Mes amis · ${pluriel(amis.demandes.length, "demande")}` : "Mes amis"}</button></div>`;
   }
@@ -2991,11 +3003,11 @@
     // « Ajouter un ami » est ouvert tant qu'on n'a pas d'ami, replié ensuite ; un choix du joueur l'emporte.
     const ajoutOuvert = amis.ajoutOuvert === null ? !ok.length : amis.ajoutOuvert;
     el.innerHTML = `
-      ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map(d => `<li><span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
+      ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map((d, i) => `<li>${htmlPersoListe(d, i)}<span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
         <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button>${btnOptions({ lien: d.lien }, d.pseudo)}</li>`).join("")}</ul></div>` : ""}
       <div class="panel"><h2>${ok.length ? "Mes amis" : !amis.liste ? "Mes amis" : "Pas encore d'ami"}</h2>
         ${ok.length ? `<p class="small" id="amis-resume" style="margin:0">${enLigne.length ? `${enLigne.length} en ligne` : "Personne en ligne"} sur ${pluriel(ok.length, "ami")}.</p>` : ""}
-        ${ok.length ? `<ul class="amis-liste">${ok.map(a => `<li class="${a.en_ligne ? "" : "hors"}"><span class="pastille ${a.en_ligne ? "on" : ""}" aria-hidden="true"></span>
+        ${ok.length ? `<ul class="amis-liste">${ok.map((a, i) => `<li class="${a.en_ligne ? "" : "hors"}">${htmlPersoListe(a, i, a.en_ligne)}
           <span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : `hors ligne · vu ${depuisQuand(a.vu_le)}`}</small></span>
           ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}${btnOptions({ lien: a.lien, ami: true }, a.pseudo)}
           ${amis.choix === a.lien ? choixJeu(a.en_ligne ? `À quoi jouer avec ${esc(a.pseudo)} ?` : `${esc(a.pseudo)} est hors ligne : choisis le jeu, puis envoie-lui l'invitation par message.`) : ""}</li>`).join("")}</ul>
@@ -3268,7 +3280,7 @@
     }
     decalageCh = Date.parse(g.maintenant) - Date.now();
     if (g.membre) CHX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
-    etatSalonCh = g;
+    etatSalonCh = g; publierAvatarSiBesoin(g);
     if (g.membre && tchatCh && tchatActif()) { if (g.tchat > tchatCh.dernier) chargerTchatCh(g.tchat); else tchatCh.pret = true; }
     const p = g.partie;
     // Partie déjà finie que ce téléphone n'a pas vue se terminer (salon rouvert, joueur arrivé après) : salle d'attente.
@@ -3311,7 +3323,8 @@
     barreBac(false);
     if (!g.membre) {
       el.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
-        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs : ${g.membres.map(x => esc(x.pseudo)).join(", ")}. On joue aux petits chevaux, chacun sur son téléphone.</p>
+        <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue aux petits chevaux, chacun sur son téléphone.</p>
+        <div class="panel"><h2>${g.membres.length > 1 ? "Joueurs" : "Joueur"}</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
           : `<div class="panel"><h2>Rejoindre le salon</h2><form id="ch-form-rejoindre"><label class="small" for="ch-champ-pseudo">Ton pseudo (visible par les joueurs du salon)</label>
             <input class="champ" id="ch-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>
@@ -3335,7 +3348,7 @@
     if (p && p.finie) {
       const rangs = CHX.classement(p.etat);
       derniere = `<div class="panel"><h2>Partie ${p.numero} : ${esc(p.sieges[p.etat.gagnant].pseudo)} gagne</h2><table class="classement">${rangs.map((r, i) => { const s = p.sieges[r.j];
-        return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td><span class="ch-puce p${s.place}"></span> ${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${s.moi ? " (toi)" : ""}</td><td class="num">${r.rentres}/${p.etat.nb} à la maison</td></tr>`; }).join("")}</table>
+        return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${htmlNomSiegeCh(s, r.j, s.moi)}</td><td class="num">${r.rentres}/${p.etat.nb} à la maison</td></tr>`; }).join("")}</table>
         <div class="actions" style="margin-top:10px"><button class="btn btn-large" id="ch-revoir">Revoir le podium</button></div></div>`;
     }
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
@@ -3358,7 +3371,7 @@
       ${htmlAPrevenir(g.code)}${derniere}
       <div class="panel"><h2>${p ? "Nouvelle partie" : "La partie"}</h2>${lancement}</div>
       <div class="panel"><h2>Joueurs</h2>
-        <ul class="amis-liste">${g.membres.map(x => `<li class="${x.en_ligne ? "" : "hors"}"><span class="pastille ${x.en_ligne ? "on" : ""}" aria-hidden="true"></span>
+        <ul class="amis-liste">${g.membres.map((x, i) => `<li class="${x.en_ligne ? "" : "hors"}">${htmlPersoListe(x, i, x.en_ligne)}
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
           ${x.bloque ? `<span class="tag">Bloqué</span>` : x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
             : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}${x.moi ? "" : btnOptions({ salon: g.code, pseudo: x.pseudo, bloque: !!x.bloque }, x.pseudo)}</li>`).join("")}</ul>
@@ -3447,6 +3460,11 @@
   }
   const htmlDeCh = (v) => { const pts = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v] || [];
     return Array.from({ length: 9 }, (_, i) => `<i class="${pts.includes(i) ? "pt" : ""}"></i>`).join(""); };
+  // Personnage d'un siège : le mien, celui du membre du salon qui l'occupe (les pseudos d'un salon sont tous différents), ou un robot.
+  const persoSiegeCh = (s, taille, j) => { const m = !s.bot && etatSalonCh ? etatSalonCh.membres.find(x => x.pseudo === s.pseudo) : null;
+    return htmlAvatarJoueur({ pseudo: s.pseudo, moi: s.moi, avatar: m && m.avatar }, taille, j); };
+  // Ligne d'un classement : couleur du siège, personnage (pas pour un robot), nom.
+  const htmlNomSiegeCh = (s, j, toi) => `<span class="nom-av"><span class="ch-puce p${s.place}"></span>${s.bot ? "" : persoSiegeCh(s, 26, j)}<span>${esc(s.pseudo)}${s.bot ? " 🤖" : ""}${toi ? " (toi)" : ""}</span></span>`;
   const nomCh = (j) => { const s = partieCh.sieges[j]; return s.moi ? "Tu" : s.pseudo; };
 
   function monterPlateauCh(titre) {
@@ -3456,7 +3474,7 @@
     barreBac(true);
     el.innerHTML = `<div class="ch-entete"><span class="mode-badge chevaux">${esc(titre)}${P.mode === "salon" ? ` · partie ${P.numero}` : ""}</span>
         <span class="ch-entete-actions"><button class="lien-discret" id="ch-quitter">Quitter</button></span></div>
-      <div class="ch-joueurs" id="ch-joueurs"></div>
+      <div class="ch-joueurs${P.sieges.length > 3 ? " serre" : ""}" id="ch-joueurs"></div>
       <div class="ch-plateau" id="ch-plateau">${svgPlateauCh(P.quarts)}<div id="ch-pions">${P.etat.pions.map((liste, j) => liste.map((_, i) =>
         `<button type="button" class="ch-pion p${P.etat.places[j]}" id="ch-p-${j}-${i}" data-j="${j}" data-i="${i}" disabled aria-label="Cheval ${i + 1} de ${esc(P.sieges[j].pseudo)}"><span aria-hidden="true">♞\uFE0E</span></button>`).join("")).join("")}</div><p class="ch-dit hidden" id="ch-dit"></p></div>
       <div class="ch-zone"><button type="button" class="ch-de" id="ch-de" disabled aria-label="Lancer le dé"></button>
@@ -3513,8 +3531,8 @@
     P.jMontre = jActif != null ? jActif : null;
     const j0 = jActif != null ? jActif : P.cible.gagnant != null ? -1 : P.cible.tour, maintenant = Date.now();
     $("ch-joueurs").innerHTML = P.sieges.map((s, j) => { const rentres = P.etat.pions[j].filter(p => p === CHX.MAISON).length, r = P.reactions && P.reactions[j], bulle = r && maintenant < r.fin;
-      const html = `<div class="ch-joueur p${s.place}${j === j0 ? " actif" : ""}${s.en_ligne === false ? " absent" : ""}"><b>${esc(s.pseudo)}${s.bot ? ` <span title="Robot" aria-label="robot">🤖</span>` : ""}</b>
-        <small>${s.moi ? "toi · " : ""}${s.auto && !s.bot ? "pilote auto · " : ""}${rentres}/${P.etat.nb} 🏠</small>${bulle ? `<span class="ch-bulle${r.neuf ? " neuf" : ""}" data-j="${j}" role="img" aria-label="${esc(s.pseudo)} réagit : ${REACTIONS_CH[r.e]}">${REACTIONS_CH[r.e]}</span>` : ""}</div>`;
+      const html = `<div class="ch-joueur p${s.place}${j === j0 ? " actif" : ""}${s.en_ligne === false ? " absent" : ""}">${s.bot ? `<span class="ch-perso ch-robot" role="img" title="Robot" aria-label="robot">🤖</span>` : `<span class="ch-perso" aria-hidden="true">${persoSiegeCh(s, 30, j)}</span>`}<div class="txt"><b>${esc(s.pseudo)}</b>
+        <small>${s.moi ? "toi · " : ""}${s.auto && !s.bot ? "pilote auto · " : ""}${rentres}/${P.etat.nb} 🏠</small></div>${bulle ? `<span class="ch-bulle${r.neuf ? " neuf" : ""}" data-j="${j}" role="img" aria-label="${esc(s.pseudo)} réagit : ${REACTIONS_CH[r.e]}">${REACTIONS_CH[r.e]}</span>` : ""}</div>`;
       if (bulle) r.neuf = false; return html; }).join("");
   }
   // Affiche la réaction d'un joueur au-dessus de son nom pendant 2,6 secondes. t : date de la réaction (sert à ne la montrer qu'une fois).
@@ -3724,16 +3742,16 @@
     const P = partieCh, e = P.cible, solo = P.mode === "solo", gagnant = P.sieges[e.gagnant];
     const nom = (s) => `${esc(s.pseudo)}${s.bot ? " 🤖" : ""}`;
     const marche = (i) => { if (!rangs[i]) return ""; const s = P.sieges[rangs[i].j];
-      return `<li class="marche m${i + 1} p${s.place}" id="ch-marche-${i + 1}"><span class="jeton" aria-hidden="true">♞\uFE0E</span><b>${nom(s)}</b><small>${s.moi && s.pseudo !== "Toi" ? "toi · " : ""}${rangs[i].rentres}/${e.nb} 🏠</small><span class="bloc"><span aria-hidden="true">${["🥇", "🥈", "🥉"][i]}</span><span class="cache">${i + 1}${i ? "e" : "er"}</span></span></li>`; };
+      return `<li class="marche m${i + 1} p${s.place}" id="ch-marche-${i + 1}"><span class="jeton${s.bot ? "" : " perso"}" aria-hidden="true">${s.bot ? "♞\uFE0E" : persoSiegeCh(s, i ? 40 : 56, rangs[i].j)}</span><b>${nom(s)}</b><small>${s.moi && s.pseudo !== "Toi" ? "toi · " : ""}${rangs[i].rentres}/${e.nb} 🏠</small><span class="bloc"><span aria-hidden="true">${["🥇", "🥈", "🥉"][i]}</span><span class="cache">${i + 1}${i ? "e" : "er"}</span></span></li>`; };
     const membres = !solo && etatSalonCh && etatSalonCh.membres.filter(m => m.parties) || [], cumul = membres.slice().sort((x, y) => y.victoires - x.victoires || x.parties - y.parties);
     const bilan = solo ? CHX.lire(profilDefi()) : null;
     $("ch-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="ch-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
       <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
         : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div>
-      <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td><span class="ch-puce p${s.place}"></span> ${nom(s)}${s.moi && s.pseudo !== "Toi" ? " (toi)" : ""}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
+      <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${htmlNomSiegeCh(s, r.j, s.moi && s.pseudo !== "Toi")}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
         ${solo ? `<p class="small" style="margin:10px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>
-      ${cumul.length > 1 ? `<div class="panel"><h2>Victoires dans ce salon</h2><table class="classement" id="ch-cumul">${cumul.map(m => `<tr class="${m.moi ? "moi" : ""}"><td class="rang">${1 + cumul.filter(x => x.victoires > m.victoires).length}</td><td>${esc(m.pseudo)}${m.moi ? " (toi)" : ""}</td><td class="num">${m.victoires} sur ${pluriel(m.parties, "partie")}</td></tr>`).join("")}</table></div>` : ""}
+      ${cumul.length > 1 ? `<div class="panel"><h2>Victoires dans ce salon</h2><table class="classement" id="ch-cumul">${cumul.map(m => `<tr class="${m.moi ? "moi" : ""}"><td class="rang">${1 + cumul.filter(x => x.victoires > m.victoires).length}</td><td>${htmlNomJoueur(etatSalonCh, m)}</td><td class="num">${m.victoires} sur ${pluriel(m.parties, "partie")}</td></tr>`).join("")}</table></div>` : ""}
       <div class="actions"><button class="lien-discret" id="ch-voir-plateau">Voir le plateau</button></div>${solo && !visiteurChevaux ? retourOngletCh() : ""}</div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     const plateau = (visible) => ["ch-entete", "ch-joueurs", "ch-plateau", "ch-zone", "ch-choix", "ch-reactions"].forEach(c => { const z = document.querySelector(`#ecran-chevaux > .${c}`); if (z) z.classList.toggle("hidden", !visible); });
@@ -4574,13 +4592,13 @@
   const niveauJoueur = () => progression().niveau.n;
   const monAvatar = () => AV.lire(profil(), niveauJoueur());
   const htmlAvatar = (taille, a) => AV.svg(a || monAvatar(), { taille, niveau: niveauJoueur() });
-  // ---------- Personnage vu par les autres joueurs (salons du petit bac, groupes du Défi), depuis le 21/12/2026 ----------
+  // ---------- Personnage vu par les autres joueurs (salons du petit bac et des petits chevaux, groupes du Défi, liste d'amis), depuis le 21/12/2026 ----------
   // Le navigateur envoie les 11 choix de son personnage (jamais de texte libre) ; la base les recopie dans les salons et les
-  // groupes du joueur, et les renvoie avec le pseudo et la présence de chaque membre (b_etat, g_etat).
+  // groupes du joueur, et les renvoie avec le pseudo et la présence de chaque membre (b_etat, g_etat, c_etat, am_pouls).
   const personnagesMontres = () => !!AV && ((CFG.avatar || "tous") === "tous" || (CFG.avatar === "demo" && DEMO)); // même pour un visiteur invité
   const avatarPublic = () => { const a = monAvatar(), r = {}; AV.PARTIES.forEach(p => { r[p] = a[p]; }); return r; };
   const memeAvatar = (a, b) => AV.PARTIES.every(p => (a || {})[p] === (b || {})[p]);
-  let avatarEnvoi = { cle: "", le: 0, enCours: false };
+  const avatarEnvoi = { le: {}, enCours: false };   // le : dernier envoi par salon (« amis » pour la liste d'amis) et par personnage
   // Appelée à chaque état reçu d'un salon ou d'un groupe dont on est membre : si la base n'a pas (ou plus) le bon personnage,
   // on le lui envoie. Une base qui n'a pas encore la colonne « avatar » ne renvoie pas cette clé : on n'appelle alors rien.
   // Le même personnage n'est pas renvoyé pour le même salon avant une minute (15 s après un échec), pour ne jamais insister en boucle.
@@ -4590,10 +4608,10 @@
     if (!moi || !("avatar" in moi)) return;
     const mien = avatarPublic(), cle = g.code + "|" + JSON.stringify(mien);
     if (memeAvatar(moi.avatar, mien) || avatarEnvoi.enCours) return;
-    if (avatarEnvoi.cle === cle && Date.now() - avatarEnvoi.le < 60000) return;
-    avatarEnvoi = { cle, le: Date.now(), enCours: true };
+    if (Date.now() - (avatarEnvoi.le[cle] || 0) < 60000) return;
+    avatarEnvoi.le[cle] = Date.now(); avatarEnvoi.enCours = true;
     API.rpc("perso_avatar", { p_joueur: joueurDefi(), p_avatar: mien })
-      .catch(() => { avatarEnvoi.le = Date.now() - 45000; })
+      .catch(() => { avatarEnvoi.le[cle] = Date.now() - 45000; })
       .then(() => { avatarEnvoi.enCours = false; });
   }
   // Dessin d'un joueur : son personnage s'il en a envoyé un, sinon l'initiale de son pseudo sur une pastille de couleur.
@@ -4613,6 +4631,8 @@
       <b class="joueur-nom">${esc(x.pseudo)}</b>
       <span class="joueur-info">${x.en_ligne ? "Connecté" : "Absent"}${x.hote || x.moi ? `<small>${[x.hote ? "hôte" : "", x.moi ? "toi" : ""].filter(Boolean).join(" · ")}</small>` : ""}${avecPret && x.pret ? `<b class="joueur-pret">prêt ✓</b>` : ""}</span></li>`).join("")}</ul>`;
   }
+  // Dans une liste sur une ligne (amis, salle d'attente des petits chevaux) : personnage de 40 px et pastille de présence (enLigne non précisé : pas de pastille).
+  const htmlPersoListe = (x, i, enLigne) => `<span class="amis-av" aria-hidden="true">${htmlAvatarJoueur(x, 40, i)}${enLigne == null ? "" : `<span class="pastille ${enLigne ? "on" : ""}"></span>`}</span>`;
   // Dans un classement : petit personnage devant le pseudo (retrouvé parmi les membres : les pseudos d'un salon sont tous différents).
   function htmlNomJoueur(g, x) {
     const i = g.membres.findIndex(y => y.pseudo === x.pseudo), mb = i >= 0 ? g.membres[i] : {};

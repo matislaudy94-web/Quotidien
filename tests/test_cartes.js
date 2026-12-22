@@ -1,4 +1,4 @@
-// Tests du moteur de « DERNIÈRE CARTE » (cartes.js), sans navigateur : paquet, donne équilibrée, règles de base (famille
+// Tests du moteur de ULTIMO (cartes.js), sans navigateur : paquet, donne équilibrée, règles de base (famille
 // ou valeur, Blocage, Demi-tour, +2, jokers, pioche, annonce), variantes (cumul, pioche, sept), remélange, manche bloquée,
 // manches et partie, vues sans fuite, robot, équité entre les sièges, mémoire locale. Lancer : node tests/test_cartes.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -102,12 +102,31 @@ console.log("4. Piocher");
   ok(r.evt.tirees === 0 && r.etat.tour === 1 && !r.evt.fin && f.evt.bloque && f.evt.fin && f.etat.gagnant === 1 && f.etat.scores.join() === "0,1" && f.etat.points.join() === "3,1", "manche bloquée : elle va à la main qui vaut le moins de points");
 }
 
-console.log("5. « Dernière carte ! »");
+console.log("5. « Ultimo ! »");
 {
   const e = etat([[carte(1, 5), carte(1, 6)], [carte(3, 1), carte(3, 2)]], carte(1, 3));
   const dit = K.jouer(e, carte(1, 5), null, true), oubli = K.jouer(e, carte(1, 5), null, false);
   ok(dit.evt.derniere && !dit.evt.oubli && dit.etat.mains[0].length === 1, "annoncée en posant l'avant-dernière carte : rien à piocher");
-  ok(oubli.evt.oubli && !oubli.evt.derniere && oubli.etat.mains[0].length === 3 && oubli.etat.tour === 1, "oubliée : 2 cartes de pénalité");
+  ok(oubli.evt.oubli && !oubli.evt.derniere && oubli.etat.mains[0].length === 1 && oubli.etat.oubli === 0 && oubli.etat.tour === 1 && K.publique(oubli.etat).oubli === 0 && K.vue(oubli.etat, 1).oubli === 0 && dit.etat.oubli === null,
+    "oubliée : pas de pénalité d'office, mais tout le monde voit qu'elle n'est pas annoncée");
+  // « Ultimo ! » dite après coup, ou « Contre ! » : le premier qui parle l'emporte.
+  const tard = K.annoncer(oubli.etat, 0), contre = K.contrer(oubli.etat, 1);
+  ok(tard.evt.t === "annonce" && tard.evt.j === 0 && tard.etat.oubli === null && tard.etat.mains[0].length === 1 && tard.etat.tour === 1 && tard.etat.n === oubli.etat.n + 1 && K.contrer(tard.etat, 1) === null,
+    "dite après coup : plus personne ne peut contrer, le tour ne change pas");
+  ok(contre.evt.t === "contre" && contre.evt.j === 1 && contre.evt.cible === 0 && contre.evt.tirees === 2 && contre.etat.mains[0].length === 3 && contre.etat.oubli === null && contre.etat.tour === 1 && Object.keys(contre.evt.secret).join() === "0"
+    && K.annoncer(contre.etat, 0) === null && K.contrer(contre.etat, 1) === null && K.etatValide(contre.etat), "« Contre ! » : l'étourdi pioche 2 cartes, une seule fois, et le tour ne change pas");
+  ok(K.annoncer(oubli.etat, 1) === null && K.contrer(oubli.etat, 0) === null && K.contrer(oubli.etat, 2) === null && K.contrer(oubli.etat, null) === null && K.contrer(dit.etat, 1) === null && K.annoncer(dit.etat, 0) === null
+    && K.agir(oubli.etat, { a: "contrer", j: 1 }).evt.t === "contre" && K.agir(oubli.etat, { a: "annoncer", j: 0 }).evt.t === "annonce",
+    "personne ne se contre soi-même, n'annonce pour un autre, ni ne contre une carte annoncée");
+  const apres = K.piocher(Object.assign({}, oubli.etat, { pioche: oubli.etat.pioche.concat([carte(0, 4)]) }));
+  ok(apres.etat.oubli === null && K.contrer(apres.etat, 1) === null && K.annoncer(apres.etat, 0) === null && K.jouer(oubli.etat, carte(3, 1) + 0, null, false) === null,
+    "dès que le joueur suivant a joué, l'oubli est effacé : trop tard pour contrer");
+  // Au numéro d'événement 1 : graine 10 → ⌊17 / 8⌋ = 2, le robot contre ; graine 30 → ⌊37 / 8⌋ = 4, multiple de 4 : il laisse passer.
+  ok(oubli.etat.n === 1 && K.choisir(Object.assign({}, oubli.etat, { graine: 10 }), true).a === "contrer" && K.choisir(Object.assign({}, oubli.etat, { graine: 10 }), true).j === 1 && K.choisir(Object.assign({}, oubli.etat, { graine: 10 }), false).a !== "contrer"
+    && Array.from({ length: 32 }, (_, n) => n).filter(n => K.robotContre({ graine: 8, n })).length === 24 && K.choisir(Object.assign({}, oubli.etat, { graine: 30 }), true).a !== "contrer",
+    "un robot dont le tour arrive contre trois fois sur quatre ; le pilote automatique ne contre jamais");
+  ok(K.etatValide(oubli.etat) && !K.etatValide(Object.assign({}, oubli.etat, { oubli: 1 })) && !K.etatValide(Object.assign({}, oubli.etat, { oubli: 7 })) && K.etatValide((() => { const x = Object.assign({}, dit.etat); delete x.oubli; return x; })()),
+    "un état gardé avant cette règle (sans « oubli ») reste lisible ; un oubli impossible est refusé");
   const sans = K.jouer(Object.assign({}, e, { regles: regles({ annonce: false }) }), carte(1, 5), null, false);
   ok(!sans.evt.oubli && sans.etat.mains[0].length === 1, "variante sans annonce : aucun oubli possible");
   const fin = K.jouer(dit.etat.tour === 1 ? K.piocher(Object.assign({}, dit.etat, { pioche: dit.etat.pioche.concat([carte(0, 4)]) })).etat : dit.etat, carte(1, 6));
@@ -184,12 +203,14 @@ console.log("9. Le robot, et des parties entières");
       const v = K.vue(x, x.tour); memes = memes && K.coupsVue(v, x.tour).join() === K.coups(x).join() && K.coupsVue(K.vue(x, (x.tour + 1) % nb), (x.tour + 1) % nb).length === 0;
       const r = K.agir(x, K.choisir(x, true)); if (!r) { valides = false; break; }
       x = r.etat; n++; valides = valides && K.etatValide(x); const k = r.evt.effet || (r.evt.bloque ? "bloque" : r.evt.suite || r.evt.t); cas[k] = (cas[k] || 0) + 1; if (r.evt.oubli) cas.oubli = (cas.oubli || 0) + 1;
+      if (r.evt.oubli && x.gagnant == null && x.oubli !== r.evt.j) valides = false;
+      if (r.evt.t !== "contre" && r.evt.t !== "annonce" && !r.evt.oubli && x.oubli != null) valides = false;
     }
     if (x.champion != null) finies++; actions += n; longue = Math.max(longue, n);
   }
   ok(finies === 240 && valides, `240 parties entre robots vont au bout (${actions} actions, la plus longue : ${longue}), l'état reste complet à chaque coup`);
   ok(memes, "à chaque coup, un téléphone (qui ne connaît que sa vue) trouve les mêmes cartes posables que le serveur");
-  ok(["blocage", "demi", "plus2", "plus4", "joker", "echange", "ronde", "encaisse", "choix", "passe", "oubli"].every(k => cas[k] > 0), "tous les cas des règles sont rencontrés : " + Object.keys(cas).sort().map(k => k + " " + cas[k]).join(", "));
+  ok(["blocage", "demi", "plus2", "plus4", "joker", "echange", "ronde", "encaisse", "choix", "passe", "oubli", "contre"].every(k => cas[k] > 0) && cas.contre > cas.oubli * .6 && cas.contre < cas.oubli * .9, "tous les cas des règles sont rencontrés : " + Object.keys(cas).sort().map(k => k + " " + cas[k]).join(", "));
 }
 
 console.log("10. Équité : aucun siège n'est avantagé");
@@ -211,7 +232,8 @@ console.log("10. Équité : aucun siège n'est avantagé");
 console.log("11. Rythme et mémoire locale");
 {
   const R = K.RYTHME;
-  ok(K.duree([{ t: "donne" }]) === R.donne && K.duree([{ t: "pioche", tirees: 9 }, { t: "passe" }]) === R.pioche + 6 * R.carte + R.passe && K.duree([{ t: "pose", effet: "plus2", oubli: true, fin: true }]) === R.pose + R.effet + R.oubli + R.fin, "durée des animations : la somme des événements (le serveur attend aussi longtemps avant de faire jouer le suivant)");
+  ok(K.duree([{ t: "donne" }]) === R.donne && K.duree([{ t: "pioche", tirees: 9 }, { t: "passe" }]) === R.pioche + 6 * R.carte + R.passe && K.duree([{ t: "pose", effet: "plus2", oubli: true, fin: true }]) === R.pose + R.effet + R.oubli + R.fin
+    && K.duree([{ t: "annonce" }, { t: "contre", tirees: 2 }]) === R.annonce + R.contre && R.oubli >= 2000, "durée des animations : la somme des événements (le serveur attend aussi longtemps avant de faire jouer le suivant)");
   const d = K.lire("t");
   ok(d.adversaires === 3 && d.regles.but === 3 && d.parties === 0 && d.solo === null && d.salons.length === 0, "mémoire vide : 3 adversaires, règles de base");
   K.reglages("t", { adversaires: 5, regles: { but: 10, cumul: true } }); K.reglages("t", { adversaires: 9, regles: { sept: true } });

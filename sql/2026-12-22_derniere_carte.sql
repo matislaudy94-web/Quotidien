@@ -1,4 +1,4 @@
--- Quotidien — mini-jeu de cartes « Dernière carte » en salon (22/12/2026).
+-- Quotidien — mini-jeu de cartes « Ultimo » en salon (22/12/2026 ; nommé « Dernière carte » à sa sortie, d'où ce fichier et le préfixe dc_).
 --
 -- Un salon (code de 6 caractères), 1 à 6 joueurs, des robots pour compléter la table. L'hôte choisit les règles et
 -- lance la partie ; elle se joue en manches (1, 3, 5 ou 10 manches gagnées). Le serveur mélange, distribue et applique
@@ -168,7 +168,7 @@ language sql immutable set search_path to '' as $$
     'pioche', jsonb_array_length(e -> 'pioche'), 'dessus', e -> 'defausse' -> -1,
     'sous', case when jsonb_array_length(e -> 'defausse') > 1 then e -> 'defausse' -> -2 else 'null'::jsonb end,
     'famille', e -> 'famille', 'sens', e -> 'sens', 'tour', e -> 'tour', 'cumul', e -> 'cumul', 'piochee', jsonb_typeof(e -> 'piochee') <> 'null',
-    'gagnant', e -> 'gagnant', 'champion', e -> 'champion', 'manche', e -> 'manche', 'premier', e -> 'premier', 'scores', e -> 'scores', 'points', e -> 'points') $$;
+    'oubli', coalesce(e -> 'oubli', 'null'::jsonb), 'gagnant', e -> 'gagnant', 'champion', e -> 'champion', 'manche', e -> 'manche', 'premier', e -> 'premier', 'scores', e -> 'scores', 'points', e -> 'points') $$;
 -- Ce qu'un siège voit : la partie publique, sa main, la carte qu'il vient de piocher. p_moi null : spectateur.
 create or replace function public._dc_vue(e jsonb, p_moi int) returns jsonb
 language sql immutable set search_path to '' as $$
@@ -206,7 +206,7 @@ begin
   v_premiere := v_talon[i]; v_talon := v_talon[1 : i - 1] || v_talon[i + 1 :];
   v_premier := ((coalesce((o ->> 'premier')::int, 0) % v_nb) + v_nb) % v_nb;
   e := jsonb_build_object('nb', v_nb, 'regles', r, 'mains', v_mains, 'pioche', to_jsonb(v_talon), 'defausse', jsonb_build_array(v_premiere),
-    'famille', public._dc_famille(v_premiere), 'sens', 1, 'tour', v_premier, 'cumul', 0, 'piochee', null, 'passes', 0, 'gagnant', null, 'champion', null,
+    'famille', public._dc_famille(v_premiere), 'sens', 1, 'tour', v_premier, 'cumul', 0, 'piochee', null, 'passes', 0, 'oubli', null, 'gagnant', null, 'champion', null,
     'manche', coalesce((o ->> 'manche')::int, 1), 'premier', v_premier,
     'scores', coalesce(o -> 'scores', (select jsonb_agg(0) from generate_series(1, v_nb))), 'points', coalesce(o -> 'points', (select jsonb_agg(0) from generate_series(1, v_nb))),
     'graine', (o ->> 'graine')::bigint, 'n', 0);
@@ -263,7 +263,8 @@ begin
 end $$;
 
 -- Poser une carte. p_choix : la famille demandée (joker) ou le joueur avec qui échanger (7, variante « sept »).
--- Renvoie {etat, evt}, ou null si le coup n'est pas permis.
+-- p_annonce : « Ultimo ! » dite en posant l'avant-dernière ; sans elle, le joueur peut être contré (_dc_contrer)
+-- jusqu'au coup suivant. Renvoie {etat, evt}, ou null si le coup n'est pas permis.
 create or replace function public._dc_jouer(p_etat jsonb, p_carte int, p_choix int, p_annonce boolean) returns jsonb
 language plpgsql immutable set search_path to '' as $$
 declare e jsonb := p_etat; j int := (p_etat ->> 'tour')::int; v int; v_nb int := (p_etat ->> 'nb')::int; h int[]; v_reste int; v_echange boolean; v_ronde boolean;
@@ -278,7 +279,7 @@ begin
   if v_echange and (p_choix is null or p_choix < 0 or p_choix >= v_nb or p_choix = j) then return null; end if;
   evt := jsonb_build_object('t', 'pose', 'j', j, 'carte', p_carte, 'effet', null, 'cible', null);
   e := jsonb_set(e, array['mains', j::text], to_jsonb(array_remove(h, p_carte)));
-  e := e || jsonb_build_object('defausse', (e -> 'defausse') || to_jsonb(p_carte), 'famille', case when v >= 13 then p_choix else public._dc_famille(p_carte) end, 'piochee', null, 'passes', 0);
+  e := e || jsonb_build_object('defausse', (e -> 'defausse') || to_jsonb(p_carte), 'famille', case when v >= 13 then p_choix else public._dc_famille(p_carte) end, 'piochee', null, 'passes', 0, 'oubli', null);
   if v_reste = 0 then
     e := public._dc_finir(e, j);
     return public._dc_clore(p_etat, e, evt || jsonb_build_object('fin', true, 'mains', e -> 'mains'));
@@ -301,7 +302,7 @@ begin
     for k in 0 .. v_nb - 1 loop e := jsonb_set(e, array['mains', public._dc_suivant(e, k, 1)::text], v_mains -> k); end loop;
   end if;
   if v_reste = 1 and not v_echange and not v_ronde then
-    if (e -> 'regles' ->> 'annonce')::boolean and not coalesce(p_annonce, false) then r := public._dc_tirer(e, j, 2); e := r -> 'e'; evt := evt || jsonb_build_object('oubli', true);
+    if (e -> 'regles' ->> 'annonce')::boolean and not coalesce(p_annonce, false) then e := jsonb_set(e, '{oubli}', to_jsonb(j)); evt := evt || jsonb_build_object('oubli', true);
     else evt := evt || jsonb_build_object('derniere', true); end if;
   end if;
   e := jsonb_set(e, '{tour}', to_jsonb(public._dc_suivant(e, j, v_pas)));
@@ -312,7 +313,7 @@ end $$;
 -- qui se pose). suite : "encaisse", "choix" (la carte tirée se pose : le joueur décide) ou "passe".
 create or replace function public._dc_piocher(p_etat jsonb) returns jsonb
 language plpgsql immutable set search_path to '' as $$
-declare e jsonb := p_etat; j int := (p_etat ->> 'tour')::int; v_nb int := (p_etat ->> 'nb')::int; r jsonb; v_tirees int := 0; v_bonne int := null; c int; g int; k int; a int; b int; evt jsonb;
+declare e jsonb := p_etat || jsonb_build_object('oubli', null); j int := (p_etat ->> 'tour')::int; v_nb int := (p_etat ->> 'nb')::int; r jsonb; v_tirees int := 0; v_bonne int := null; c int; g int; k int; a int; b int; evt jsonb;
 begin
   if jsonb_typeof(e -> 'gagnant') <> 'null' or jsonb_typeof(e -> 'piochee') <> 'null' then return null; end if;
   if (e ->> 'cumul')::int > 0 then
@@ -346,7 +347,25 @@ language plpgsql immutable set search_path to '' as $$
 declare j int := (p_etat ->> 'tour')::int;
 begin
   if jsonb_typeof(p_etat -> 'gagnant') <> 'null' or jsonb_typeof(p_etat -> 'piochee') = 'null' then return null; end if;
-  return public._dc_clore(p_etat, p_etat || jsonb_build_object('piochee', null, 'tour', public._dc_suivant(p_etat, j, 1)), jsonb_build_object('t', 'passe', 'j', j));
+  return public._dc_clore(p_etat, p_etat || jsonb_build_object('piochee', null, 'oubli', null, 'tour', public._dc_suivant(p_etat, j, 1)), jsonb_build_object('t', 'passe', 'j', j));
+end $$;
+-- « Ultimo ! » dite après coup par le joueur p_j, qui l'avait oubliée : plus personne ne peut le contrer.
+create or replace function public._dc_annoncer(p_etat jsonb, p_j int) returns jsonb
+language plpgsql immutable set search_path to '' as $$
+begin
+  if p_j is null or jsonb_typeof(p_etat -> 'gagnant') <> 'null' or coalesce(jsonb_typeof(p_etat -> 'oubli'), 'null') <> 'number' or (p_etat ->> 'oubli')::int <> p_j then return null; end if;
+  return public._dc_clore(p_etat, p_etat || jsonb_build_object('oubli', null), jsonb_build_object('t', 'annonce', 'j', p_j));
+end $$;
+-- « Contre ! » dit par le joueur p_j : celui qui n'a pas annoncé sa dernière carte pioche 2 cartes. Le tour ne change pas.
+create or replace function public._dc_contrer(p_etat jsonb, p_j int) returns jsonb
+language plpgsql immutable set search_path to '' as $$
+declare v_cible int; r jsonb;
+begin
+  if p_j is null or p_j < 0 or p_j >= (p_etat ->> 'nb')::int or jsonb_typeof(p_etat -> 'gagnant') <> 'null' or coalesce(jsonb_typeof(p_etat -> 'oubli'), 'null') <> 'number' then return null; end if;
+  v_cible := (p_etat ->> 'oubli')::int;
+  if v_cible = p_j then return null; end if;
+  r := public._dc_tirer(p_etat || jsonb_build_object('oubli', null), v_cible, 2);
+  return public._dc_clore(p_etat, r -> 'e', jsonb_build_object('t', 'contre', 'j', p_j, 'cible', v_cible, 'tirees', r -> 't'));
 end $$;
 
 -- Note d'une carte posable pour un robot (mêmes nombres que cartes.js).
@@ -369,12 +388,17 @@ begin
 end $$;
 create or replace function public._dc_robot_annonce(e jsonb) returns boolean
 language sql immutable set search_path to '' as $$ select ((e ->> 'graine')::bigint + 13 * (e ->> 'n')::int) % 8 <> 0 $$;
--- L'action du joueur du tour : {a: "jouer", carte, choix, annonce}, {a: "piocher"} ou {a: "passer"}.
+-- Un robot dont le tour arrive contre trois fois sur quatre le joueur qui n'a pas annoncé sa dernière carte.
+create or replace function public._dc_robot_contre(e jsonb) returns boolean
+language sql immutable set search_path to '' as $$ select (((e ->> 'graine')::bigint + 7 * (e ->> 'n')::int) / 8) % 4 <> 0 $$;
+-- L'action du joueur du tour : {a: "jouer", carte, choix, annonce}, {a: "piocher"}, {a: "passer"} ou, pour un robot qui
+-- surprend un joueur sans annonce, {a: "contrer", j} (il jouera ensuite). Le pilote automatique ne contre jamais.
 create or replace function public._dc_choisir(e jsonb, p_bot boolean) returns jsonb
 language plpgsql immutable set search_path to '' as $$
 declare j int := (e ->> 'tour')::int; h int[]; v_possibles int[]; v_carte int; v_choix int := null; v int; f int; q int; v_mieux int := -1; v_mini int := 999; v_pas int; k int;
 begin
   if jsonb_typeof(e -> 'gagnant') <> 'null' then return null; end if;
+  if p_bot and coalesce(jsonb_typeof(e -> 'oubli'), 'null') = 'number' and (e ->> 'oubli')::int <> j and public._dc_robot_contre(e) then return jsonb_build_object('a', 'contrer', 'j', j); end if;
   h := public._dc_liste(e -> 'mains' -> j); v_possibles := public._dc_coups(e);
   if cardinality(v_possibles) = 0 then return jsonb_build_object('a', case when jsonb_typeof(e -> 'piochee') <> 'null' then 'passer' else 'piocher' end); end if;
   select x into v_carte from unnest(v_possibles) x order by public._dc_noter(e, x) desc, x limit 1;
@@ -398,14 +422,16 @@ language sql immutable set search_path to '' as $$
   select case p_action ->> 'a'
     when 'jouer' then public._dc_jouer(e, case when jsonb_typeof(p_action -> 'carte') = 'number' then (p_action ->> 'carte')::numeric::int end,
       case when jsonb_typeof(p_action -> 'choix') = 'number' then (p_action ->> 'choix')::numeric::int end, coalesce(jsonb_typeof(p_action -> 'annonce') = 'boolean' and (p_action ->> 'annonce')::boolean, false))
-    when 'piocher' then public._dc_piocher(e) when 'passer' then public._dc_passer(e) end $$;
+    when 'piocher' then public._dc_piocher(e) when 'passer' then public._dc_passer(e)
+    when 'annoncer' then public._dc_annoncer(e, case when jsonb_typeof(p_action -> 'j') = 'number' then (p_action ->> 'j')::numeric::int end)
+    when 'contrer' then public._dc_contrer(e, case when jsonb_typeof(p_action -> 'j') = 'number' then (p_action ->> 'j')::numeric::int end) end $$;
 
 -- Temps que mettent les téléphones à montrer des événements, en millisecondes (RYTHME et duree dans cartes.js).
 create or replace function public._dc_duree(p_evts jsonb) returns int
 language sql immutable set search_path to '' as $$
-  select coalesce(sum(case v ->> 't' when 'donne' then 1500 when 'passe' then 350
+  select coalesce(sum(case v ->> 't' when 'donne' then 1500 when 'passe' then 350 when 'annonce' then 700 when 'contre' then 1100
     when 'pioche' then 380 + 130 * least((v ->> 'tirees')::int, 6) + case when v ? 'fin' then 900 else 0 end
-    else 600 + case when jsonb_typeof(v -> 'effet') <> 'null' then 650 else 0 end + case when v ? 'oubli' then 900 else 0 end + case when v ? 'fin' then 900 else 0 end end), 0)::int
+    else 600 + case when jsonb_typeof(v -> 'effet') <> 'null' then 650 else 0 end + case when v ? 'oubli' then 2600 else 0 end + case when v ? 'fin' then 900 else 0 end end), 0)::int
   from jsonb_array_elements(p_evts) v $$;
 
 -- =====================================================================================================================
@@ -433,10 +459,11 @@ begin
   end if;
 end $$;
 -- Une action sur la manche en cours. p_auto (robot, joueur absent) : le serveur choisit ; s'il pioche une carte qui se
--- pose, il la joue dans la foulée. Renvoie false si l'action demandée n'est pas permise.
+-- pose, il la joue dans la foulée, et un robot qui vient de dire « Contre ! » joue ensuite. Renvoie false si l'action
+-- demandée n'est pas permise.
 create or replace function public._dc_appliquer(p_code text, p_action jsonb, p_auto boolean) returns boolean
 language plpgsql set search_path to '' as $$
-declare s public.cartes_salons; e jsonb; r jsonb; v_bot boolean; v_evts jsonb := '[]'::jsonb;
+declare s public.cartes_salons; e jsonb; r jsonb; v_bot boolean; v_evts jsonb := '[]'::jsonb; v_suites int := 0;
 begin
   select * into s from public.cartes_salons where code = p_code for update;
   if not found or s.etat is null or jsonb_typeof(s.etat -> 'gagnant') <> 'null' then return false; end if;
@@ -444,10 +471,12 @@ begin
   r := public._dc_agir(e, case when p_auto then public._dc_choisir(e, v_bot) else p_action end);
   if r is null then return false; end if;
   e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt');
-  if p_auto and r -> 'evt' ->> 't' = 'pioche' and r -> 'evt' ->> 'suite' = 'choix' then
+  while p_auto and v_suites < 2 and (r -> 'evt' ->> 't' = 'contre' or (r -> 'evt' ->> 't' = 'pioche' and r -> 'evt' ->> 'suite' = 'choix')) loop
+    v_suites := v_suites + 1;
     r := public._dc_agir(e, public._dc_choisir(e, v_bot));
-    if r is not null then e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt'); end if;
-  end if;
+    exit when r is null;
+    e := r -> 'etat'; v_evts := v_evts || jsonb_build_array(r -> 'evt');
+  end loop;
   perform public._dc_ranger(p_code, e, v_evts);
   return true;
 end $$;
@@ -581,18 +610,26 @@ begin
   return jsonb_build_object('ok', true, 'numero', s.partie + 1);
 end $$;
 
--- Le joueur du tour agit : {a: "jouer", carte, choix, annonce}, {a: "piocher"} ou {a: "passer"}. p_n : le numéro du
+-- Le joueur du tour agit : {a: "jouer", carte, choix, annonce}, {a: "piocher"} ou {a: "passer"}. Hors de son tour, un
+-- joueur assis à la table peut dire {a: "annoncer"} (sa dernière carte, oubliée) ou {a: "contrer"} (celui qui ne l'a
+-- pas annoncée) : son siège est retrouvé ici, jamais lu dans la demande. p_n : le numéro du
 -- dernier événement que le téléphone a sous les yeux (s'il est en retard, ou si l'action part deux fois, rien n'est joué).
 create or replace function public.dc_jouer(p_code text, p_joueur text, p_n int, p_action jsonb) returns jsonb
 language plpgsql security definer set search_path to '' as $$
 declare s public.cartes_salons; v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, ''))); v_raison text;
+  v_hors boolean := coalesce(jsonb_typeof(p_action) = 'object' and p_action ->> 'a' in ('annoncer', 'contrer'), false); v_siege int; v_action jsonb := p_action;
 begin
   select * into s from public.cartes_salons where code = v_code for update;
   if not found then return jsonb_build_object('ok', false, 'raison', 'inconnu'); end if;
+  if v_hors and jsonb_typeof(s.sieges) = 'array' then
+    select (t.o - 1)::int into v_siege from jsonb_array_elements(s.sieges) with ordinality as t(x, o) where t.x ->> 'joueur' = v_j order by t.o limit 1;
+    v_action := jsonb_build_object('a', p_action ->> 'a', 'j', v_siege);
+  end if;
   v_raison := case when s.etat is null or jsonb_typeof(s.etat -> 'gagnant') <> 'null' then 'pas_de_partie'
-    when s.sieges -> ((s.etat ->> 'tour')::int) ->> 'joueur' is distinct from v_j then 'pas_ton_tour'
+    when v_hors and v_siege is null then 'pas_ton_tour'
+    when not v_hors and s.sieges -> ((s.etat ->> 'tour')::int) ->> 'joueur' is distinct from v_j then 'pas_ton_tour'
     when p_n is distinct from (s.etat ->> 'n')::int then 'retard' end;
-  if v_raison is null and not public._dc_appliquer(v_code, p_action, false) then v_raison := 'coup'; end if;
+  if v_raison is null and not public._dc_appliquer(v_code, v_action, false) then v_raison := 'coup'; end if;
   if v_raison is not null then return jsonb_build_object('ok', false, 'raison', v_raison, 'salon', public._dc_vue_salon(v_code, v_j, p_n)); end if;
   update public.cartes_membres set vu_le = now(), retards = 0, auto = false where salon = v_code and joueur = v_j;
   return jsonb_build_object('ok', true, 'salon', public._dc_vue_salon(v_code, v_j, p_n));
@@ -739,7 +776,7 @@ begin
   end if;
   return coalesce(r, jsonb_build_object('ouvert', false, 'max', 0, 'nb', 0, 'membre', false));
 end $$;
--- Bilan d'un salon, pour la carte et le total de la conversation. Dernière carte : parties finies, gagnées par chacun.
+-- Bilan d'un salon, pour la carte et le total de la conversation. Ultimo : parties finies, gagnées par chacun.
 create or replace function public._conv_bilan(p_jeu text, p_code text) returns jsonb
 language plpgsql stable set search_path to '' as $$
 declare v_n int; v_scores jsonb;
@@ -914,7 +951,7 @@ revoke all on function public._dc_famille(int), public._dc_valeur(int), public._
   public._dc_melanger(int[], bigint), public._dc_equilibre(int[], int, int), public._dc_equilibrer(int[], int, int), public._dc_paquet(int, int), public._dc_publique(jsonb),
   public._dc_vue(jsonb, int), public._dc_vue_evt(jsonb, int), public._dc_clore(jsonb, jsonb, jsonb), public._dc_donner(jsonb), public._dc_jouable(jsonb, int), public._dc_coups(jsonb),
   public._dc_suivant(jsonb, int, int), public._dc_tirer(jsonb, int, int), public._dc_finir(jsonb, int), public._dc_jouer(jsonb, int, int, boolean), public._dc_piocher(jsonb),
-  public._dc_passer(jsonb), public._dc_noter(jsonb, int), public._dc_robot_annonce(jsonb), public._dc_choisir(jsonb, boolean), public._dc_agir(jsonb, jsonb), public._dc_duree(jsonb),
+  public._dc_passer(jsonb), public._dc_annoncer(jsonb, int), public._dc_contrer(jsonb, int), public._dc_noter(jsonb, int), public._dc_robot_annonce(jsonb), public._dc_robot_contre(jsonb), public._dc_choisir(jsonb, boolean), public._dc_agir(jsonb, jsonb), public._dc_duree(jsonb),
   public._dc_ranger(text, jsonb, jsonb), public._dc_appliquer(text, jsonb, boolean), public._dc_manche_suivante(text), public._dc_annuler(text), public._dc_vue_salon(text, text, int)
   from public, anon, authenticated;
 revoke all on function public.dc_creer(text, text, text), public.dc_rejoindre(text, text, text), public.dc_lancer(text, text, int, jsonb, jsonb), public.dc_jouer(text, text, int, jsonb),

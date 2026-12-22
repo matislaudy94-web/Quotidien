@@ -125,9 +125,11 @@ async function jouerIntrus(page, fautes = []) {
     await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-entr-btn"); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
     await page.click("#btn-entr-continuer"); await page.waitForSelector("#plateau .tile");
     await page.locator("#plateau .tile").first().click(); await page.waitForTimeout(200);
-    await page.goBack(); await page.waitForSelector("#ecran-entrainement:not(.hidden)");
+    await page.goBack(); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-jeux:not(.hidden)");
+    ok(/Exercice 1/.test(await page.locator("#parties-en-cours").innerText()), "l'exercice quitté est dans « Parties en cours »");
+    await page.click("#jeu-entr-btn");
     ok(/Reprendre l'exercice 1/.test(await page.locator("#btn-entr-continuer").innerText()), "retour pendant un exercice → parcours d'entraînement, exercice sauvegardé (« Reprendre »)");
-    await page.goBack(); await page.waitForSelector("#ecran-jeux:not(.hidden)");
+    await page.waitForTimeout(100); await page.goBack(); await page.waitForSelector("#ecran-jeux:not(.hidden)");
     await page.goBack(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     await page.goBack(); await page.waitForTimeout(500);
     ok(!page.url().includes("?p="), "retour depuis l'accueil → on quitte bien l'application (pas de piège)");
@@ -137,8 +139,8 @@ async function jouerIntrus(page, fautes = []) {
     await page.click('#nav-bas [data-ecran="jeux"]'); await page.click("#jeu-defi-btn"); await page.click("#defi-solo");
     await page.waitForSelector("#defi-plateau [data-mot]");
     await page.goBack(); await page.waitForTimeout(400);
-    ok(await page.locator("#ecran-defi-jeu:not(.hidden)").count() === 1, "retour pendant une partie de Défi : la partie continue (on quitte avec « Abandonner »)");
-    await page.click("#defi-abandon"); await page.click("#defi-abandon"); await page.waitForSelector("#fin-rejouer");
+    ok(await page.locator("#ecran-defi-jeu:not(.hidden)").count() === 1, "retour pendant une partie de Défi : la partie continue derrière la question"); await page.click("#quitter-non");
+    await page.waitForSelector("#fin-rejouer", { timeout: 40000 });
     ok(await page.locator("#fin-partager").isVisible() && await page.locator('#ecran-defi [data-ecran="jeux"]').isVisible(), "fin du Défi : « Partager mon score » et « Autres jeux »");
     await page.click("#fin-partager"); await page.waitForTimeout(300);
     ok(/Défi express : 0 palier/.test(await page.evaluate(() => navigator.clipboard.readText())), "partage du score du Défi (copie)");

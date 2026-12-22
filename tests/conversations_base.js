@@ -18,7 +18,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBl
   function bilan(jeu, code) {
     const tri = (l) => l.sort((a, b) => b.v - a.v || (a.p < b.p ? -1 : 1));
     if (jeu === "chevaux") { const s = db.chevaux_salons.find(x => x.code === code); if (!s) return null;
-      return { n: s.partie - (s.etat && !s.finie_le ? 1 : 0), scores: tri(db.chevaux_membres.filter(m => m.salon === code && m.parties > 0).map(m => ({ j: m.joueur, p: m.pseudo, v: m.victoires }))) }; }
+      return { n: s.partie - (s.annulees || 0) - (s.etat && !s.finie_le ? 1 : 0), scores: tri(db.chevaux_membres.filter(m => m.salon === code && m.parties > 0).map(m => ({ j: m.joueur, p: m.pseudo, v: m.victoires }))) }; }
     if (jeu === "bac") { if (!db.bac_salons.some(x => x.code === code)) return null; const ms = db.bac_manches.filter(m => m.salon === code && m.close_le), v = {};
       ms.forEach(m => { const r = db.bac_reponses.filter(x => x.manche === m.id), max = Math.max(...r.map(x => x.total || 0)); r.forEach(x => { v[x.joueur] = (v[x.joueur] || 0) + (x.total > 0 && x.total === max ? 1 : 0); }); });
       return { n: ms.length, scores: tri(db.bac_membres.filter(m => m.salon === code && m.joueur in v).map(m => ({ j: m.joueur, p: m.pseudo, v: v[m.joueur] }))) }; }

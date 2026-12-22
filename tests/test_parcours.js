@@ -85,8 +85,8 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await pa.click("#tuto-suiv"); await pa.click("#tuto-suiv"); await pa.click("#tuto-suiv");
     // Quitter une partie en cours et la reprendre
     await pa.locator(".tile").first().click();
-    ok(await pa.locator("#btn-quitter:not(.hidden)").count() === 1, "bouton « ← Accueil » visible pendant la partie");
-    await pa.click("#btn-quitter"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(await pa.locator("#btn-quitter:not(.hidden)").count() === 1, "bouton « Quitter » visible pendant la partie");
+    await pa.click("#btn-quitter"); await pa.click("#quitter-oui"); await pa.waitForSelector("#ecran-jeux:not(.hidden)"); await pa.click('#nav-bas [data-ecran="accueil"]');
     ok(/Reprendre la partie/.test(await pa.locator("#btn-jouer").innerText()) && /En cours/.test(await pa.locator("#carte-jour").innerText()), "après avoir quitté : carte « En cours », bouton « Reprendre la partie »");
     await pa.click("#btn-jouer"); await pa.waitForSelector(".tile");
     ok(await pa.locator(".tile.sel").count() === 1, "la sélection en cours est retrouvée");

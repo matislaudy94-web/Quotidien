@@ -46,6 +46,12 @@ window.QUOTIDIEN_CONFIG = {
   // dc_* : sql/2026-12-22_derniere_carte.sql (appliqué à la base le 22/12/2026) ; sans lui, seule la partie rapide marche.
   // Le lien d'une table (?cartes=CODE) reste jouable par un visiteur qui ne participe pas au test.
   cartes: "tous",
+  // Mini-jeu « Échecs » (seul contre 250 robots du plus faible au plus fort, duel contre un ami ou mini-tournoi de 3 à
+  // 8 joueurs, sans chrono ou de 1 à 20 minutes par joueur, discussion dans le salon) : "tous", "essai", "demo" ou "aucun".
+  // Les salons vivent dans les fonctions ec_* : sql/2026-12-22_echecs.sql doit être appliqué AVANT de publier ; sans lui,
+  // seules les parties contre les robots marchent. Le lien d'un salon (?echecs=CODE) reste jouable par un visiteur qui ne
+  // participe pas au test.
+  echecs: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

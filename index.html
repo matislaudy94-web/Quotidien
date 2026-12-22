@@ -870,6 +870,31 @@
   #dlg-joueur .btn { width: 100%; } #dlg-joueur .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
   #dlg-joueur h2 { overflow-wrap: anywhere; } #dlg-joueur .choix-case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 15px; cursor: pointer; }
   #dlg-joueur .choix-case input { width: 22px; height: 22px; flex: none; accent-color: var(--ok-edge); } #dlg-joueur .err { color: #c0392b; margin: 8px 0 0; }
+  .btn-ecrire { flex: none; width: 44px; height: 44px; margin: 0 -4px; padding: 0; border: 0; border-radius: var(--pill); background: none; font-size: 21px; line-height: 1; cursor: pointer; }
+  @media (max-width: 374px) { .btn-ecrire { display: none; } }   /* petit écran : « Écrire » est dans le menu ⋯ */
+  /* Conversations : la liste (onglet Amis), puis l'écran d'une conversation, qui occupe tout l'écran. */
+  .nav-bas button { position: relative; } .nav-pastille { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--life); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 18px; }
+  .conv-liste { list-style: none; margin: 2px 0 0; padding: 0; } .conv-liste li + li { border-top: 1px solid #e8e0d0; }
+  .conv-liste button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .conv-liste .nom { flex: 1; min-width: 0; } .conv-liste .nom b, .conv-liste .nom small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .conv-liste .nom b { font-size: 15px; } .conv-liste small { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+  .conv-liste .neuf .nom small { font-weight: 800; color: var(--ink); } .conv-liste .fin { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .conv-liste .nb { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--life); color: var(--ink); font-size: 12.5px; font-weight: 800; line-height: 22px; text-align: center; }
+  .conv-duo-av { position: relative; flex: none; display: block; width: 40px; height: 40px; } .conv-duo-av > * { position: absolute; top: 0; left: 0; border-radius: 50%; } .conv-duo-av > :nth-child(2) { top: 12px; left: 12px; box-shadow: 0 0 0 2px var(--cream); }
+  .conv-choix { max-height: 40vh; overflow-y: auto; } .conv-choix .choix-case { display: flex; align-items: center; gap: 10px; min-height: 52px; } #conv-nom { width: 100%; margin: 4px 0 8px; }
+  #ecran-conv { animation: none; position: fixed; top: 0; left: 0; right: 0; height: 100dvh; z-index: 7; margin: 0 auto; max-width: 480px; display: flex; flex-direction: column; background: var(--bg2); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .conv-tete { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--plate); color: #fff; box-shadow: 0 3px 0 var(--plate-edge); } .conv-tete .icon-btn { flex: none; width: 44px; height: 44px; }
+  .conv-tete h2 { flex: 1; min-width: 0; margin: 0; } .conv-tete h2 b, .conv-tete h2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .conv-tete h2 b { font-size: 17px; line-height: 1.2; } .conv-tete h2 small { font-family: var(--text); font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .conv-tete .btn-options { flex: none; width: 44px; height: 44px; border: 0; background: none; color: #fff; font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer; } .conv-tete .pastille { border-color: var(--plate); } .conv-tete .conv-duo-av > :nth-child(2) { box-shadow: 0 0 0 2px var(--plate); }
+  .conv-palmares { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 9px 10px 6px; } .conv-palmares span { flex: none; padding: 5px 10px; border-radius: var(--pill); background: #3a2f86; color: #fff; font-size: 12.5px; font-weight: 700; }
+  .conv-fil { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 10px; } .conv-fil:focus-visible { outline-offset: -3px; }
+  .conv-jour, .conv-info, .conv-vide { margin: 12px 0 8px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--muted); } .conv-vide { margin-top: 28px; font-size: 14px; line-height: 1.5; } .conv-jour::first-letter { text-transform: uppercase; } #conv-anciens { display: block; margin: 2px auto 10px; min-height: 44px; }
+  .conv-msg { display: flex; align-items: flex-end; gap: 6px; margin-top: 10px; } .conv-msg.suite { margin-top: 3px; } .conv-msg.moi { justify-content: flex-end; } .conv-msg .av { flex: none; width: 28px; align-self: flex-start; line-height: 0; } .conv-msg .av > * { border-radius: 50%; }
+  .bulle-conv { max-width: 78%; padding: 7px 11px 6px; border-radius: 16px 16px 16px 5px; background: var(--cream); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; } .conv-msg.moi .bulle-conv { border-radius: 16px 16px 5px 16px; background: #d9ccff; }
+  .bulle-conv b { display: block; font-size: 12.5px; color: #6a3fb5; } .bulle-conv time { float: right; margin: 5px 0 0 10px; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .conv-carte { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; padding: 10px 12px; border-radius: var(--r-m); background: var(--cream); color: var(--ink); border-left: 6px solid var(--c0); } .conv-carte .ico { flex: none; font-size: 28px; line-height: 1; } .conv-carte .txt { flex: 1; min-width: 130px; }
+  .conv-carte b { display: block; font-family: var(--title); font-size: 16px; } .conv-carte small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); } .conv-carte .bilan { margin-top: 3px; font-weight: 800; color: var(--ink); } .conv-carte .btn { flex: none; min-height: 44px; margin: 0; }
+  .conv-note { flex: none; margin: 0; padding: 6px 12px; font-size: 13px; font-weight: 700; color: #ffb3ab; } .conv-ecrire { flex: none; display: flex; gap: 6px; padding: 8px 10px 12px; background: var(--plate); }
+  .conv-ecrire .champ { flex: 1; min-width: 0; margin: 0; } .conv-ecrire .btn { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 12px; } @media (max-width: 374px) { #conv-jouer span { display: none; } }
   .amis-choix { flex: 1 1 100%; background: #f4efe2; border-radius: var(--r-s); padding: 10px; margin-top: 2px; }
   .amis-choix p { margin: 0 0 8px; font-weight: 800; color: var(--ink); }
   .amis-ajout summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; } .amis-ajout summary::-webkit-details-marker { display: none; }
@@ -1015,6 +1040,7 @@
   <section id="ecran-intrus" class="ecran hidden" aria-label="Le mot intrus"></section>
   <section id="ecran-expression" class="ecran hidden" aria-label="Expression mystère"></section>
   <section id="ecran-amis" class="ecran hidden" aria-label="Entre amis"></section>
+  <section id="ecran-conv" class="ecran hidden" aria-label="Conversation"></section>
   <div class="volets hidden" id="volets-profil" role="tablist" aria-label="Progression et statistiques">
     <button type="button" role="tab" data-ecran="progression">🏆 Progression</button><button type="button" role="tab" data-ecran="stats">📊 Statistiques</button>
   </div>
@@ -1107,7 +1133,7 @@
   <button data-ecran="accueil"><span class="ico">🏠</span>Accueil</button>
   <button data-ecran="jeu"><span class="ico">🧩</span>Quotidien</button>
   <button data-ecran="jeux"><span class="ico">🎮</span>Jeux</button>
-  <button data-ecran="amis"><span class="ico">👥</span>Amis</button>
+  <button data-ecran="amis"><span class="ico">👥</span>Amis<span class="nav-pastille hidden" id="nav-non-lus"></span></button>
   <button data-ecran="progression"><span class="ico">🏆</span>Progression</button>
 </nav>
 
@@ -1192,8 +1218,9 @@
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Ton pseudo apparaît à côté de tes réponses aux résultats. Quand tu contestes ou accordes une réponse, les autres joueurs voient seulement combien de joueurs l'ont fait, pas qui. N'écris rien de personnel dans tes réponses.</p>
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
+  <p><strong>Conversations :</strong> tes messages, tes invitations à jouer et les résultats de ces parties sont visibles par les joueurs de la conversation et gardés sans limite de durée (les 2 000 derniers messages de chaque conversation). Dans un groupe, des joueurs qui ne sont pas tes amis voient ton pseudo et ton personnage, mais pas si tu es en ligne. Les insultes sont remplacées par des étoiles. Les messages ne sont pas chiffrés de bout en bout : le responsable du jeu peut techniquement y accéder. N'écris rien de personnel. « Effacer la conversation » la vide chez toi seulement ; quitter un groupe n'efface pas ce que tu y as écrit.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
-  <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon. Un signalement est effacé au bout de 180 jours.</p>
+  <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
@@ -1543,11 +1570,12 @@
     if (nom !== "defi" && typeof arreterSondeGroupe === "function" && nom !== "defi-jeu") { arreterSondeGroupe(); groupeOuvert = null; }
     if (nom !== "bac" && typeof arreterBac === "function") { arreterBac(); salonOuvert = null; soloBac = null; }
     if (nom !== "chevaux" && typeof arreterChevaux === "function") arreterChevaux();
-    ["accueil", "jeu", "jeux", "amis", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
+    ["accueil", "jeu", "jeux", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé : les écrans des jeux en solo (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'onglet « Jeux », ceux
     // des jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis », et les statistiques à l'onglet « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "jeux";
-    const onglet = { defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "jeux", stats: "progression" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
+    const onglet = { defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "jeux", intrus: "jeux", expression: "jeux", bac: "amis", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "jeux", stats: "progression" }[nom] || (nom === "jeu" && mode === "entr" ? "jeux" : nom);
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : quatre onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -1557,7 +1585,7 @@
     synchroHistorique(nom);
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
-    $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || visiteurDefi);
+    $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || nom === "conv" || visiteurDefi);
     $("btn-quitter").classList.toggle("hidden", !partieEnCours);
     document.querySelector("header").classList.toggle("serre", partieEnCours);
     // Musique : plus rapide pendant une partie de Défi, calme partout ailleurs. Elle est préparée dès l'écran du Défi.
@@ -1582,7 +1610,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -1603,6 +1631,7 @@
     else if (!entreeHistorique) { history.pushState({ quotidien: 1 }, "", location.href); entreeHistorique = true; }
   }
   function parentDe(nom) {
+    if (nom === "conv") return "amis";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
@@ -2793,7 +2822,8 @@
   const amisActif = () => !!appareilId && interrupteur(CFG.amis);
   // choix : ami (numéro de lien) ou "tous" pour qui le choix du jeu est ouvert ; aPrevenir : amis hors ligne invités
   // dans le salon qu'on vient de créer (la salle d'attente propose de leur envoyer le lien par message).
-  const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0 };
+  const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0,
+    nonLus: null, conversations: null };   // conversations : null tant que la base ne les connaît pas
   let sondeAmis = null, poulsEnCours = false;
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
@@ -2842,8 +2872,9 @@
           if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); }); }
           amis.bloques = r.bloques || []; amis.liste = r.amis; amis.dernierComplet = Date.now();
         }
+        if ("non_lus" in r) recevoirNonLus(r.non_lus | 0, r.conversations);
         rendreInvitation(); majVuesAmis();
-      } else if (r && r.raison === "profil") { amis.profil = null; amis.liste = null; store.del(CLE_AMIS); rendreInvitation(); majVuesAmis(); } // profil effacé côté serveur
+      } else if (r && r.raison === "profil") { amis.profil = null; amis.liste = null; amis.nonLus = null; amis.conversations = null; majPastilleConv(); store.del(CLE_AMIS); rendreInvitation(); majVuesAmis(); } // profil effacé côté serveur
     } catch (e) { /* hors ligne : on réessaiera au prochain signe de vie */ }
     poulsEnCours = false;
   }
@@ -2865,7 +2896,7 @@
     document.querySelectorAll(".amis-resume").forEach(x => { x.textContent = resumeAmis(); });
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
-  const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null]);
+  const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null, amis.nonLus === null, amis.conversations]);
   const amisOk = () => (amis.liste || []).filter(a => !a.attente);
   const resumeAmis = () => !amis.profil ? "Retrouve tes amis et vois qui est en ligne." : !amisOk().length && amis.liste ? "Pas encore d'ami : envoie ton lien."
     : `${amis.enLigne ? `${amis.enLigne} en ligne` : "Personne en ligne"}${amis.liste ? ` · ${pluriel(amisOk().length, "ami")}` : ""}${amis.demandes.length ? ` · ${pluriel(amis.demandes.length, "demande")}` : ""}`;
@@ -2878,7 +2909,7 @@
   const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null)
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -2912,6 +2943,11 @@
     API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: inv.id, p_accepter: oui }).catch(() => {});
     if (!oui) return;
     journalAmis("invitation_acceptee", { jeu: inv.jeu });
+    return entrerPartie(inv.jeu, inv.code);
+  }
+  // Entrer dans le salon d'une invitation, reçue en bandeau ou posée dans une conversation.
+  async function entrerPartie(jeu, code) {
+    const inv = { jeu, code };
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
     const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
@@ -2963,7 +2999,8 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" }].filter(Boolean);
-  async function defierAmis(liens, jeu) {
+  // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
+  async function defierAmis(liens, jeu, conv) {
     if (!amis.profil) return ouvrirAmis();
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
@@ -2971,7 +3008,7 @@
       if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
       if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else journalDefi("groupe_cree", {});
-      await inviterAmis(liens, jeu, r.code);
+      if (conv) await poserPartie(conv, jeu, r.code); else await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
       if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
@@ -3040,11 +3077,12 @@
     el.innerHTML = `
       ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map((d, i) => `<li>${htmlPersoListe(d, i)}<span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
         <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button>${btnOptions({ lien: d.lien }, d.pseudo)}</li>`).join("")}</ul></div>` : ""}
+      ${htmlListeConv(ok.length)}
       <div class="panel"><h2>${ok.length ? "Mes amis" : !amis.liste ? "Mes amis" : "Pas encore d'ami"}</h2>
         ${ok.length ? `<p class="small" id="amis-resume" style="margin:0">${enLigne.length ? `${enLigne.length} en ligne` : "Personne en ligne"} sur ${pluriel(ok.length, "ami")}.</p>` : ""}
         ${ok.length ? `<ul class="amis-liste">${ok.map((a, i) => `<li class="${a.en_ligne ? "" : "hors"}">${htmlPersoListe(a, i, a.en_ligne)}
           <span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : `hors ligne · vu ${depuisQuand(a.vu_le)}`}</small></span>
-          ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}${btnOptions({ lien: a.lien, ami: true }, a.pseudo)}
+          ${jeux.length ? (a.en_ligne ? `<button class="btn primary" data-jouer="${a.lien}">Jouer</button>` : `<button class="btn" data-jouer="${a.lien}">Inviter</button>`) : ""}${convActif() ? `<button type="button" class="btn-ecrire" data-ecrire="${a.lien}" aria-label="Écrire à ${esc(a.pseudo)}">💬</button>` : ""}${btnOptions({ lien: a.lien, ami: true }, a.pseudo)}
           ${amis.choix === a.lien ? choixJeu(a.en_ligne ? `À quoi jouer avec ${esc(a.pseudo)} ?` : `${esc(a.pseudo)} est hors ligne : choisis le jeu, puis envoie-lui l'invitation par message.`) : ""}</li>`).join("")}</ul>
           ${enLigne.length > 1 && jeux.length ? `<div class="actions" style="margin-top:12px"><button class="btn primary btn-large" id="amis-tous">Partie avec les ${enLigne.length} amis en ligne</button></div>${amis.choix === "tous" ? choixJeu(`À quoi jouer à ${enLigne.length + 1} ?`) : ""}` : ""}
           <p class="small" style="margin:10px 0 0">« Jouer » crée un salon et invite ton ami : il reçoit l'invitation où qu'il soit dans Quotidien. Hors ligne ? « Inviter » prépare le salon et le message à lui envoyer.</p>`
@@ -3071,7 +3109,7 @@
     sur("[data-retirer]", async (b) => {
       b.disabled = true; try { await API.rpc("am_retirer", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.retirer) }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-debloquer]", async (b) => { b.disabled = true; try { await API.rpc("am_debloquer", { p_joueur: joueurDefi(), p_id: Number(b.dataset.debloquer) }); toastNav("Joueur débloqué."); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
-    brancherOptions(el);
+    brancherOptions(el); brancherListeConv(el);
     const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (jeux.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), jeux[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreListeAmis(); });
     $("amis-partager").addEventListener("click", async () => {
       const texte = `👋 ${amis.profil.pseudo} t'invite à devenir amis sur Quotidien : on se voit en ligne et on lance une partie en un geste.\n${lienAmi(amis.profil.code)}`;
@@ -3100,7 +3138,7 @@
   }
   const fermerJoueur = () => $("dlg-joueur").close();
   // Appelle le serveur ; en cas de refus, le dit dans la fenêtre et rend les boutons.
-  async function appelJoueur(nom, params) {
+  async function appelJoueur(nom, params, raisons) {
     const bts = $("joueur-corps").querySelectorAll("button"), dire = (t) => { const e = $("joueur-err"); if (e) { e.textContent = t; e.classList.remove("hidden"); } bts.forEach(b => { b.disabled = false; }); };
     bts.forEach(b => { b.disabled = true; });
     try { let r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params)); const c = params.p_cible;
@@ -3108,13 +3146,14 @@
       if (r && r.raison === "inconnu" && c && c.pseudo) { const m = (tchatCh && tchatCh.code === c.salon ? tchatCh.messages : []).filter(x => !x.moi && x.pseudo === c.pseudo).pop();
         if (m) r = await API.rpc(nom, Object.assign({ p_joueur: joueurDefi() }, params, { p_cible: { salon: c.salon, message: m.id } })); }
       if (r && r.ok) return r;
-      dire({ inconnu: "Ce joueur n'est plus là.", trop: "Tu as atteint la limite : réessaie demain." }[r && r.raison] || "Action impossible."); }
+      dire({ inconnu: "Ce joueur n'est plus là.", trop: "Tu as atteint la limite : réessaie demain.", ...raisons }[r && r.raison] || "Action impossible."); }
     catch (e) { dire("Connexion impossible. Vérifie ta connexion puis réessaie."); }
     return null;
   }
   function ouvrirJoueur(cible, pseudo) {
     const nom = esc(pseudo), c = { ...cible }; delete c.ami; delete c.bloque;
     const actions = [["Signaler", signaler]];
+    if (cible.ami && convActif()) actions.unshift(["Écrire", () => { fermerJoueur(); ecrireA(cible.lien); }, "primary"]);
     if (!cible.bloque) actions.unshift(["Bloquer", bloquer]);
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
@@ -3123,7 +3162,7 @@
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
-      vueJoueur(`Signaler ${nom}`, `<p>Que s'est-il passé ? Le responsable du jeu recevra vos deux pseudos, le motif${c.salon ? " et ses derniers messages dans ce salon" : ""}. ${nom} n'est pas prévenu.</p>${cible.bloque ? "" : `<label class="choix-case"><input type="checkbox" id="joueur-aussi" checked> Bloquer aussi ce joueur</label>`}`,
+      vueJoueur(`Signaler ${nom}`, `<p>Que s'est-il passé ? Le responsable du jeu recevra vos deux pseudos, le motif${c.salon ? " et ses derniers messages dans ce salon" : c.conversation ? " et ses derniers messages dans cette conversation" : ""}. ${nom} n'est pas prévenu.</p>${cible.bloque ? "" : `<label class="choix-case"><input type="checkbox" id="joueur-aussi" checked> Bloquer aussi ce joueur</label>`}`,
         MOTIFS_SIGNALEMENT.map(([m, lib]) => [lib, async () => { const aussi = !!($("joueur-aussi") && $("joueur-aussi").checked), r = await appelJoueur("am_signaler", { p_cible: c, p_motif: m, p_bloquer: aussi });
           if (!r) return; if (aussi) apresBlocage();
           vueJoueur("Merci", `<p>${r.deja ? `Tu as déjà signalé ${nom} aujourd'hui : c'est bien noté.` : "Ton signalement est envoyé."}${aussi ? ` ${nom} est maintenant bloqué.` : ""}</p>`, [["Fermer", fermerJoueur, "primary"]]); }]).concat([["Annuler", fermerJoueur]]));
@@ -3132,6 +3171,7 @@
     function apresBlocage() {
       if (salonCh && tchatCh) { tchatCh.messages = tchatCh.messages.filter(m => m.moi || m.pseudo !== pseudo); const d = $("ch-dit"); if (d) d.classList.add("hidden"); rendreTchatCh(true); }
       if (salonCh) { vueCh = null; rafraichirSalonCh(); }
+      if (convOuverte) { if (convOuverte.info && convOuverte.info.duo) ouvrirAmis(); else ouvrirConv(convOuverte.id); }
       pouls();
     }
   }
@@ -3148,6 +3188,205 @@
     vueJoueur(l.length ? "Quel joueur ?" : "Signaler ou bloquer", l.length ? "" : "<p>Il n'y a pas d'autre joueur dans ce salon. Les robots 🤖 ne se signalent pas.</p>", l.map(x => [esc(x.pseudo), () => ouvrirJoueur(x.cible, x.pseudo)]).concat([["Annuler", fermerJoueur]]));
   }
   const htmlSignalerCh = () => `<div class="actions" style="margin-top:10px"><button type="button" class="lien-discret" id="ch-signaler">Signaler ou bloquer un joueur</button></div>`;
+
+  // ---------- Conversations entre amis ----------
+  // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
+  // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
+  // amis.nonLus reste null devant une base sans sql/2026-12-22_conversations.sql : rien ne s'affiche alors.
+  const convActif = () => amisActif() && interrupteur(CFG.conversations) && !!amis.profil && amis.nonLus !== null;
+  // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
+  let convOuverte = null, sondeConv = null;
+  const brouillonsConv = {};
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche" };
+  const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
+    pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
+  const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
+  const titreConv = (c) => c.nom || c.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "Conversation";
+  function recevoirNonLus(n, liste) {
+    const avant = amis.nonLus; amis.nonLus = n; if (liste) amis.conversations = liste;
+    // Pas d'annonce au démarrage, ni pendant une partie, ni quand la liste ou la conversation est sous les yeux.
+    if (convActif() && avant !== null && n > avant && ecranCourant !== "amis" && ecranCourant !== "conv" && !occupePourInvitation()) toastNav("💬 Nouveau message dans l'onglet Amis.");
+    majPastilleConv();
+  }
+  function majPastilleConv() { const b = $("nav-non-lus"), n = convActif() ? amis.nonLus : 0; b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hidden", !n); b.setAttribute("aria-label", nonLusTxt(n)); }
+  // La partie d'une invitation est déjà sous les yeux dans la conversation ouverte : pas de bandeau en plus.
+  const carteAffichee = (inv) => ecranCourant === "conv" && !!convOuverte && convOuverte.messages.some(m => m.genre === "partie" && m.jeu === inv.jeu && m.code === inv.code);
+  function quandConv(ms) {
+    const d = new Date(ms), a = new Date(), jour = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), ecart = Math.round((jour(a) - jour(d)) / 86400000);
+    return ecart <= 0 ? "Aujourd'hui" : ecart === 1 ? "Hier" : d.toLocaleDateString("fr-FR", ecart < 7 ? { weekday: "long" } : d.getFullYear() === a.getFullYear() ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
+  }
+  const heureConv = (ms) => new Date(ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  // À deux : le personnage de l'autre et sa présence. En groupe : les deux premiers, l'un sur l'autre.
+  function htmlPersoConv(c) {
+    const l = c.membres.filter(m => !m.moi);
+    return c.duo ? htmlPersoListe(l[0] || { pseudo: "?" }, 0, l[0] ? l[0].en_ligne : null) : `<span class="conv-duo-av" aria-hidden="true">${l.slice(0, 2).map((m, i) => htmlAvatarJoueur(m, 28, i)).join("") || htmlAvatarJoueur({ pseudo: "?" }, 28, 0)}</span>`;
+  }
+
+  // Dans l'onglet Amis : la liste des conversations.
+  function htmlListeConv(nbAmis) {
+    if (!convActif()) return "";
+    const l = amis.conversations || [];
+    if (!l.length && !nbAmis) return "";
+    const apercu = (d) => !d ? "" : d.genre === "partie" ? `${ICO_JEU_AMIS[d.jeu]} ${d.moi ? "Tu proposes" : esc(d.pseudo) + " propose"} une partie` : d.genre === "info" ? `${d.moi ? "Tu" : esc(d.pseudo)} ${esc(d.moi ? d.texte.replace(/^a /, "as ") : d.texte)}` : `${d.moi ? "Toi : " : ""}${esc(d.texte)}`;
+    return `<div class="panel" id="conv-liste"><h2>Conversations</h2>
+      ${l.length ? `<ul class="conv-liste">${l.map(c => `<li><button type="button" data-conv="${c.id}" class="${c.non_lus ? "neuf" : ""}">${htmlPersoConv(c)}
+        <span class="nom"><b>${esc(titreConv(c))}</b><small>${apercu(c.dernier)}</small></span>
+        <span class="fin"><small>${c.dernier ? (quandConv(c.dernier.t) === "Aujourd'hui" ? heureConv(c.dernier.t) : quandConv(c.dernier.t)) : ""}</small>${c.non_lus ? `<span class="nb" aria-label="${nonLusTxt(c.non_lus)}">${c.non_lus > 9 ? "9+" : c.non_lus}</span>` : ""}</span></button></li>`).join("")}</ul>`
+      : `<p class="small" style="margin:0">Écris à un ami ou à plusieurs, et lancez vos parties d'ici. Vos messages et vos résultats sont gardés.</p>`}
+      ${nbAmis ? `<div class="actions" style="margin-top:12px"><button class="btn ${l.length ? "" : "primary "}btn-large" id="conv-nouvelle">Nouvelle conversation</button></div>` : ""}</div>`;
+  }
+  function brancherListeConv(el) {
+    el.querySelectorAll("[data-conv]").forEach(b => b.addEventListener("click", () => ouvrirConv(Number(b.dataset.conv))));
+    el.querySelectorAll("[data-ecrire]").forEach(b => b.addEventListener("click", () => { b.disabled = true; ecrireA(Number(b.dataset.ecrire)).finally(() => { b.disabled = false; }); }));
+    const n = $("conv-nouvelle"); if (n) n.addEventListener("click", () => choisirAmisConv(null));
+  }
+  async function ecrireA(lien) {
+    try { const r = await API.rpc("m_ouvrir", { p_joueur: joueurDefi(), p_liens: [lien], p_nom: "" }); if (r && r.ok) return ouvrirConv(r.id); toastNav(RAISONS_CONV[r && r.raison] || "Conversation impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+  }
+  // Choix des amis : nouvelle conversation (c = null) ou invitation dans celle qui est ouverte.
+  function choisirAmisConv(c) {
+    const pris = new Set(c ? c.membres.map(m => m.lien) : []), l = amisOk(), max = c ? c.max - c.membres.length : 7;
+    const libres = l.filter(a => !pris.has(a.lien));
+    if (c && (!libres.length || max < 1)) return vueJoueur("Inviter des amis", `<p>${max < 1 ? "La conversation est complète (8 joueurs)." : l.length ? "Tous tes amis sont déjà là." : "Tu n'as pas encore d'ami à inviter."}</p>`, [["Fermer", fermerJoueur]]);
+    vueJoueur(c ? "Inviter des amis" : "Nouvelle conversation", `<p>${c ? (c.duo ? `Cela crée un groupe avec ${esc(titreConv(c))}. Vos messages à deux restent entre vous.` : "Ils verront les messages à partir de maintenant.") : "Avec qui ? Choisis un ami, ou plusieurs pour un groupe."}</p>
+      <div class="conv-choix">${libres.map((a, i) => `<label class="choix-case"><input type="checkbox" value="${a.lien}">${htmlPersoListe(a, i, a.en_ligne)}<span>${esc(a.pseudo)}</span></label>`).join("")}</div>
+      ${c ? "" : `<div id="conv-nom-zone" class="hidden"><label class="small" for="conv-nom">Nom du groupe (facultatif)</label><input class="champ" id="conv-nom" maxlength="24" autocomplete="off" placeholder="Ex. Les champions"></div>`}`,
+      [[c ? "Inviter" : "Commencer", valider, "primary"], ["Annuler", fermerJoueur]]);
+    const z = $("joueur-corps"), coches = () => [...z.querySelectorAll(".conv-choix input:checked")].map(x => Number(x.value)), bouton = z.querySelector('[data-b="0"]');
+    const maj = () => { const n = coches().length; bouton.disabled = !n || n > max; z.querySelectorAll(".conv-choix input").forEach(x => { x.disabled = !x.checked && n >= max; }); const nz = $("conv-nom-zone"); if (nz) nz.classList.toggle("hidden", n < 2); };
+    z.querySelectorAll(".conv-choix input").forEach(x => x.addEventListener("change", maj)); maj();
+    async function valider() {
+      const liens = coches(), r = await appelJoueur(c ? "m_ajouter" : "m_ouvrir", c ? { p_conv: c.id, p_liens: liens } : { p_liens: liens, p_nom: liens.length > 1 ? $("conv-nom").value : "" }, RAISONS_CONV);
+      if (!r) return; fermerJoueur(); journalAmis(c ? "conversation_invites" : "conversation", { nombre: liens.length }); ouvrirConv(r.id);
+    }
+  }
+
+  function fermerConv() { clearTimeout(sondeConv); sondeConv = null; if (!convOuverte) return; convOuverte = null; $("ecran-conv").innerHTML = ""; }
+  async function ouvrirConv(id) {
+    quitterJeuPrincipal(); clearTimeout(sondeConv);
+    const C = convOuverte = { id, info: null, messages: [], dernier: 0, debut: false, charge: false, envoi: false, sig: "" };
+    if (ecranCourant !== "conv") afficherEcran("conv");
+    $("ecran-conv").innerHTML = `<div class="conv-tete"><button class="icon-btn icon-rond" id="conv-retour" aria-label="Retour à mes amis">←</button><span id="conv-perso"></span><h2 id="conv-titre">Conversation</h2><button type="button" class="btn-options" id="conv-options" aria-label="Joueurs et réglages de la conversation" disabled>⋯</button></div>
+      <div class="conv-palmares hidden" id="conv-palmares" role="group" aria-label="Vos résultats"></div>
+      <div class="conv-fil" id="conv-fil" role="log" aria-live="polite" aria-label="Messages" tabindex="0"><p class="conv-vide">Chargement…</p></div>
+      <p class="conv-note hidden" id="conv-note" role="status"></p>
+      <form class="conv-ecrire" id="conv-form"><button type="button" class="btn primary" id="conv-jouer" aria-label="Lancer une partie">🎮<span> Jouer</span></button><input class="champ" id="conv-champ" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ton message…" aria-label="Ton message"><button class="btn" id="conv-envoyer" type="submit" aria-label="Envoyer">➤</button></form>`;
+    $("conv-retour").addEventListener("click", () => ouvrirAmis());
+    $("conv-options").addEventListener("click", optionsConv);
+    $("conv-jouer").addEventListener("click", choisirJeuConv);
+    const champ = $("conv-champ"); champ.value = brouillonsConv[id] || ""; champ.addEventListener("input", () => { brouillonsConv[id] = champ.value; });
+    $("conv-form").addEventListener("submit", (ev) => { ev.preventDefault(); direConv(); });
+    $("conv-fil").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; if (b.id === "conv-anciens") anciensConv(); else if (b.dataset.partie) jouerCarte(Number(b.dataset.partie), b); });
+    caleConv(); await chargerConv(); if (convOuverte === C) planifierConv();
+  }
+  function planifierConv() { clearTimeout(sondeConv); sondeConv = setTimeout(async () => { const C = convOuverte; if (!C) return; if (!document.hidden) await chargerConv(); if (convOuverte === C) planifierConv(); }, 3000); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && convOuverte) chargerConv(); });
+  // Le clavier du téléphone réduit la partie visible : l'écran la suit, le champ reste au-dessus du clavier.
+  function caleConv() {
+    const el = $("ecran-conv"), v = window.visualViewport; if (!convOuverte || !v) return;
+    const f = $("conv-fil"), enBas = f && f.scrollHeight - f.scrollTop - f.clientHeight < 40;
+    el.style.top = Math.max(0, v.offsetTop) + "px"; el.style.height = v.height + "px"; if (enBas) f.scrollTop = f.scrollHeight;
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", caleConv); window.visualViewport.addEventListener("scroll", caleConv); }
+
+  async function chargerConv() {
+    const C = convOuverte; if (!C || C.charge) return; C.charge = true;
+    try {
+      const premiere = !C.info, r = await API.rpc("m_messages", { p_joueur: joueurDefi(), p_conv: C.id, p_apres: premiere ? null : C.dernier, p_avant: null });
+      if (convOuverte !== C) return;
+      if (!r || !r.ok) { toastNav(RAISONS_CONV[r && r.raison] || "Conversation indisponible."); ouvrirAmis(); return; }
+      const neufs = r.messages.filter(m => m.id > C.dernier);
+      C.messages = C.messages.concat(neufs); C.dernier = Math.max(C.dernier, r.dernier); if (premiere) C.debut = r.messages.length < 40;
+      r.parties.forEach(p => { const m = C.messages.find(x => x.id === p.id); if (m) { m.salon = p.salon; m.bilan = p.bilan; } });
+      C.info = { id: r.id, duo: r.duo, nom: r.nom, max: r.max, membres: r.membres, ouverte: r.ouverte, palmares: r.palmares };
+      if (premiere || neufs.length) { const c = (amis.conversations || []).find(x => x.id === C.id); if (c && c.non_lus) { amis.nonLus = Math.max(0, amis.nonLus - c.non_lus); c.non_lus = 0; majPastilleConv(); } }
+      if (!premiere && neufs.some(m => !m.moi && m.genre !== "info")) effetCh("reaction");
+      noteConv(""); rendreConv(premiere || neufs.some(m => m.moi)); rendreInvitation();
+    } catch (e) { if (convOuverte === C) { noteConv("Connexion impossible : nouvel essai dans un instant."); if (!C.info) $("conv-fil").innerHTML = `<p class="conv-vide">Tes messages s'afficheront dès le retour de la connexion.</p>`; } }
+    finally { C.charge = false; }
+  }
+  async function anciensConv() {
+    const C = convOuverte, b = $("conv-anciens"); if (!C || !C.messages.length || !b) return; b.disabled = true;
+    try {
+      const r = await API.rpc("m_messages", { p_joueur: joueurDefi(), p_conv: C.id, p_apres: null, p_avant: C.messages[0].id }); if (convOuverte !== C || !r || !r.ok) return;
+      const f = $("conv-fil"), reste = f.scrollHeight - f.scrollTop; C.messages = r.messages.concat(C.messages); C.debut = r.messages.length < 40; C.sig = ""; rendreConv(false); f.scrollTop = f.scrollHeight - reste;   // on reste sur le même message
+    } catch (e) { b.disabled = false; toastNav("Connexion impossible."); }
+  }
+  const htmlScores = (l) => l.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.v}`).join(" · ");
+  function htmlCarteConv(m) {
+    const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max;
+    const bouton = s.membre && s.ouvert ? `<button class="btn" data-partie="${m.id}">Ouvrir</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
+    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} une partie · ${!s.ouvert ? "terminée" : plein && !s.membre ? "complet" : `${s.nb}/${s.max} joueurs`}</small>
+      ${b && b.n ? `<small class="bilan">${pluriel(b.n, u)} : ${b.scores.length ? htmlScores(b.scores) : "aucun gagnant"}</small>` : ""}</div>${bouton}</div>`;
+  }
+  function rendreConv(enBas) {
+    const C = convOuverte, f = $("conv-fil"); if (!C || !C.info || !f) return;
+    const I = C.info, autres = I.membres.filter(m => !m.moi), en = autres.filter(m => m.en_ligne).length;
+    const sigTete = JSON.stringify([I.membres, I.nom, I.ouverte, I.palmares]);
+    if (C.sigTete !== sigTete) { C.sigTete = sigTete;
+      $("conv-perso").innerHTML = htmlPersoConv(I);
+      $("conv-titre").innerHTML = `<b>${esc(titreConv(I))}</b><small>${I.duo ? (autres[0] && autres[0].en_ligne ? "en ligne" : "hors ligne") : `${pluriel(I.membres.length, "joueur")}${en ? ` · ${pluriel(en, "ami")} en ligne` : ""}`}</small>`;
+      $("conv-options").disabled = false;
+      const p = $("conv-palmares"); p.classList.toggle("hidden", !I.palmares.length);
+      p.innerHTML = I.palmares.map(x => `<span>${ICO_JEU_AMIS[x.jeu]} ${pluriel(x.n, UNITE_JEU[x.jeu])}${x.scores.length ? ` : ${htmlScores(x.scores.slice(0, 3))}` : ""}</span>`).join("");
+      ["conv-champ", "conv-envoyer", "conv-jouer"].forEach(i => { $(i).disabled = !I.ouverte; }); $("conv-jouer").classList.toggle("hidden", !jeuxAmis().length);
+      $("conv-champ").placeholder = I.ouverte ? "Ton message…" : "Vous n'êtes plus amis";
+    }
+    const sig = JSON.stringify([C.messages.length, C.messages[0] && C.messages[0].id, C.dernier, C.debut, C.messages.filter(m => m.genre === "partie").map(m => [m.salon, m.bilan]), I.membres.map(m => [m.id, m.avatar])]);
+    if (C.sig === sig) return; C.sig = sig;
+    const colle = enBas || f.scrollHeight - f.scrollTop - f.clientHeight < 40; let jour = "", avant = null;
+    f.innerHTML = (C.debut ? "" : `<button type="button" class="btn" id="conv-anciens">Messages plus anciens</button>`) + (C.messages.map(m => {
+      const j = quandConv(m.t), sep = j !== jour ? `<p class="conv-jour">${j}</p>` : ""; if (sep) avant = null; jour = j;
+      const suite = avant && avant.genre === "texte" && m.genre === "texte" && avant.moi === m.moi && avant.pseudo === m.pseudo && m.t - avant.t < 300000; avant = m;
+      if (m.genre === "info") return `${sep}<p class="conv-info">${m.moi ? "Tu" : esc(m.pseudo)} ${esc(m.moi ? m.texte.replace(/^a /, "as ") : m.texte)}</p>`;
+      if (m.genre === "partie") return sep + htmlCarteConv(m);
+      const k = I.membres.findIndex(x => x.id === m.membre), au = k >= 0 ? I.membres[k] : { pseudo: m.pseudo };
+      return `${sep}<div class="conv-msg${m.moi ? " moi" : ""}${suite ? " suite" : ""}">${m.moi || I.duo ? "" : `<span class="av" aria-hidden="true">${suite ? "" : htmlAvatarJoueur(au, 28, Math.max(k, 0))}</span>`}<div class="bulle-conv">${m.moi || suite || I.duo ? "" : `<b>${esc(m.pseudo)}</b>`}<span class="texte">${esc(m.texte)}</span><time>${heureConv(m.t)}</time></div></div>`;
+    }).join("") || `<p class="conv-vide">Dites-vous bonjour, ou lancez une partie avec 🎮.<br>Vos messages et vos résultats restent ici.</p>`);
+    if (colle) f.scrollTop = f.scrollHeight;
+  }
+  function noteConv(t) { const n = $("conv-note"); if (!n) return; n.textContent = t; n.classList.toggle("hidden", !t); }
+  async function direConv() {
+    const C = convOuverte, champ = $("conv-champ"); if (!C || C.envoi) return;
+    const texte = champ.value.replace(/\s+/g, " ").trim(); if (!texte) return;
+    C.envoi = true; $("conv-envoyer").disabled = true; debloquerSonCh();
+    try {
+      const r = await API.rpc("m_dire", { p_joueur: joueurDefi(), p_conv: C.id, p_texte: texte });
+      if (r && r.ok) { brouillonsConv[C.id] = ""; if (convOuverte === C) { champ.value = ""; await chargerConv(); if (C.dernier < r.id) await chargerConv(); } }
+      else if (convOuverte === C) noteConv(RAISONS_CONV[r && r.raison] || "Message non envoyé.");
+    } catch (e) { if (convOuverte === C) noteConv("Connexion impossible : message non envoyé."); }
+    finally { C.envoi = false; if (convOuverte === C) $("conv-envoyer").disabled = !C.info || !C.info.ouverte; }
+  }
+  function choisirJeuConv() {
+    const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
+    vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
+      jeux.map(x => [x.lib, async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+  }
+  // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
+  async function poserPartie(conv, jeu, code) {
+    try { const r = await API.rpc("m_partie", { p_joueur: joueurDefi(), p_conv: conv, p_jeu: jeu, p_code: code }); if (r && r.ok) { journalAmis("conversation_partie", { jeu, nombre: r.envoyees }); return; } toastNav(`Partie créée, mais pas annoncée dans la conversation : donne le code ${code}.`); }
+    catch (e) { toastNav(`Partie créée, mais pas annoncée dans la conversation : donne le code ${code}.`); }
+  }
+  async function jouerCarte(id, b) {
+    const m = convOuverte && convOuverte.messages.find(x => x.id === id); if (!m) return; b.disabled = true;
+    amis.invitations.filter(i => i.jeu === m.jeu && i.code === m.code).forEach(i => { amis.ignorees.add(i.id); API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: i.id, p_accepter: true }).catch(() => {}); });
+    if (!m.salon.membre) journalAmis("invitation_acceptee", { jeu: m.jeu });
+    await entrerPartie(m.jeu, m.code); b.disabled = false;
+  }
+  // Les joueurs, les inviter, les signaler ou les bloquer ; effacer (à deux) ou quitter (groupe).
+  function optionsConv() {
+    const C = convOuverte; if (!C || !C.info) return; const I = C.info, vus = new Set(I.membres.map(m => m.pseudo)), partis = [];
+    C.messages.slice().reverse().forEach(m => { if (!m.moi && m.membre == null && !vus.has(m.pseudo)) { vus.add(m.pseudo); partis.push(m); } });
+    vueJoueur(esc(titreConv(I)), `<ul class="amis-liste">${I.membres.map((m, i) => `<li>${htmlPersoListe(m, i, m.moi ? null : m.en_ligne)}<span class="nom"><b>${esc(m.pseudo)}${m.moi ? " (toi)" : ""}</b></span>${m.moi ? "" : btnOptions({ conversation: C.id, membre: m.id, bloque: m.bloque }, m.pseudo)}</li>`).join("")}
+      ${partis.map((m, i) => `<li class="hors">${htmlPersoListe(m, i)}<span class="nom"><b>${esc(m.pseudo)}</b><small>a quitté</small></span>${btnOptions({ conversation: C.id, message: m.id }, m.pseudo)}</li>`).join("")}</ul>`,
+      (I.ouverte ? [["Inviter des amis", () => choisirAmisConv(I), "primary"]] : []).concat([[I.duo ? "Effacer la conversation" : "Quitter la conversation", confirmer], ["Fermer", fermerJoueur]]));
+    brancherOptions($("joueur-corps"));
+    function confirmer() {
+      vueJoueur(I.duo ? "Effacer la conversation ?" : "Quitter la conversation ?", `<p>${I.duo ? `Les messages et les résultats disparaissent chez toi, pas chez ${esc(titreConv(I))}. Tu ne pourras pas les retrouver.` : "Tu ne verras plus ses messages ni ses résultats. Pour revenir, un membre devra t'inviter."}</p>`,
+        [[I.duo ? "Effacer" : "Quitter", async () => { if (await appelJoueur("m_quitter", { p_conv: C.id })) { fermerJoueur(); ouvrirAmis(); } }, "primary"], ["Annuler", fermerJoueur]]);
+    }
+  }
 
   // ---------- Mini-jeu « Petits chevaux » ----------
   // Partie rapide : contre des robots, tout se passe dans ce navigateur (chevaux.js), rien n'est envoyé au serveur.

@@ -376,6 +376,7 @@ const amLien = (a, b) => db.amis_liens.find(l => (l.a === a && l.b === b) || (l.
 const amBloque = (qui, cible) => db.amis_blocages.some(x => x.qui === qui && x.cible === cible);
 // Comme _amis_cible : {lien}, {salon, pseudo} ou {salon, message} → le joueur visé, ou null.
 function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
+  if (typeof c.conversation === "number") return CONV.cible(j, c);
   if (typeof c.lien === "number") { const l = db.amis_liens.find(x => x.id === c.lien && (x.a === j || x.b === j)); o = l && amProfil(l.a === j ? l.b : l.a); moi = amProfil(j); }
   else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
     o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
@@ -430,7 +431,7 @@ Object.assign(F, {
     if (p_complet) amis = miens.filter(l => l.a === j || l.etat === "ok").map(l => { const o = autre(l), en = l.etat === "ok" && amEnLigne(o);
       return avecAvatar({ lien: l.id, pseudo: o.pseudo, attente: l.etat === "attente", en_ligne: en, activite: en ? o.activite : "", vu_le: l.etat === "ok" ? o.vu_le : null }, l.etat === "ok" ? o : {}); })
       .sort((a, b) => (a.attente - b.attente) || (b.en_ligne - a.en_ligne) || a.pseudo.toLowerCase().localeCompare(b.pseudo.toLowerCase()) || a.lien - b.lien);
-    return avecAvatar({ ok: true, code: p.code, pseudo: p.pseudo, maintenant: now.toISOString(),
+    return avecAvatar({ ok: true, ...(baseSansConversations ? {} : CONV.pouls(j, p_complet)), code: p.code, pseudo: p.pseudo, maintenant: now.toISOString(),
       invitations: db.amis_invitations.filter(i => i.vers === j && i.etat === "envoyee" && t(i.expire_le) > now.getTime()).sort((a, b) => t(b.cree_le) - t(a.cree_le) || b.id - a.id).map(i => ({ id: i.id, de: amProfil(i.de).pseudo, jeu: i.jeu, code: i.code })),
       demandes: miens.filter(l => l.b === j && l.etat === "attente").map(l => avecAvatar({ lien: l.id, pseudo: amProfil(l.a).pseudo }, amProfil(l.a))),
       en_ligne: miens.filter(l => l.etat === "ok" && amEnLigne(autre(l))).length, amis,
@@ -461,7 +462,7 @@ Object.assign(F, {
     if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
     const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
     if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
-      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
     if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
   a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
     cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
@@ -559,6 +560,9 @@ Object.assign(F, {
     if (moi) moi.vu_le = maintenant().toISOString();
     return chVue(s, j); },
 });
+// ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
+let baseSansConversations = false;
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -584,6 +588,9 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/chevaux_temps") { const sl = chSalon(url.searchParams.get("code")), ms = Number(url.searchParams.get("ms") || 0); if (sl && sl.tour_le) { sl.tour_le = new Date(t(sl.tour_le) - ms).toISOString(); sl.agir_le = new Date(t(sl.agir_le) - ms).toISOString(); } res.end(sl ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/interrupteurs") { interrupteurs = {}; url.searchParams.forEach((v, k) => { if (/^[a-z]+$/.test(k) && /^[a-z]+$/.test(v)) interrupteurs[k] = v; }); res.end("ok"); return; }
   if (url.pathname === "/__test/amis_absent") { const p = db.amis_profils.find(x => x.pseudo === url.searchParams.get("pseudo")); if (p) p.vu_le = new Date(maintenant().getTime() - Number(url.searchParams.get("ms") || 60000)).toISOString(); res.end(p ? "ok" : "inconnu"); return; }
+  // Base d'avant les conversations ; messages vieillis de « ms » (débit, dates).
+  if (url.pathname === "/__test/base_sans_conversations") { baseSansConversations = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
+  if (url.pathname === "/__test/conv_vieillir") { CONV.vieillir(Number(url.searchParams.get("ms") || 0)); res.end("ok"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let corps = ""; req.on("data", c => corps += c); req.on("end", () => {

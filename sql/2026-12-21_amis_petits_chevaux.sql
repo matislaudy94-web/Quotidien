@@ -21,6 +21,8 @@
 -- Retour arrière : supprimer les fonctions c_*, _ch_*, _tchat_masquer, am_*, _amis_*, puis les tables chevaux_* et amis_*.
 -- Reproduit par tests/serveur_test.js (qui réutilise chevaux.js pour les règles).
 
+-- am_pouls, _amis_cible et am_signaler lisent aussi les conversations : jouer ensuite sql/2026-12-22_conversations.sql.
+
 begin;
 
 -- =====================================================================================================================
@@ -215,7 +217,10 @@ begin
       where (l.a = v_j or l.b = v_j) and l.etat = 'ok' and public._amis_en_ligne(o.vu_le, o.parti_le)),
     'bloques', case when coalesce(p_complet, false) then (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'pseudo', x.pseudo) order by x.cree_le desc, x.id desc), '[]'::jsonb)
       from public.amis_blocages x where x.qui = v_j) end,
-    'amis', v_amis);
+    'amis', v_amis,
+    -- Conversations (sql/2026-12-22_conversations.sql) : messages non lus à chaque signe de vie, la liste sur l'écran des amis.
+    'non_lus', public._conv_non_lus(v_j),
+    'conversations', case when coalesce(p_complet, false) then public._conv_liste(v_j) end);
 end $$;
 
 -- Demander quelqu'un en ami par son code (lien ?ami=CODE ou code tapé). Rien n'est visible tant qu'il n'a pas accepté
@@ -327,7 +332,8 @@ end $$;
 
 -- ---------- Bloquer, signaler ----------
 -- Le navigateur ne connaît jamais l'identifiant d'un autre joueur. Il le désigne par ce qu'il voit : {lien} (ami ou
--- demande), {salon, pseudo} (joueur du salon) ou {salon, message} (auteur d'un message, même s'il est parti depuis).
+-- demande), {salon, pseudo} (joueur du salon), {salon, message} (auteur d'un message, même s'il est parti depuis), ou
+-- {conversation, membre} / {conversation, message} (sql/2026-12-22_conversations.sql).
 -- Renvoie {joueur, pseudo, salon, mon_pseudo}, ou null si la cible n'existe pas, est soi-même ou n'est pas à portée.
 create or replace function public._amis_cible(p_joueur text, p_cible jsonb) returns jsonb
 language plpgsql stable set search_path to '' as $$
@@ -338,6 +344,16 @@ begin
     select o.joueur, o.pseudo into v_cible, v_pseudo from public.amis_liens l join public.amis_profils o on o.joueur = case when l.a = p_joueur then l.b else l.a end
     where l.id = (p_cible ->> 'lien')::numeric::bigint and (l.a = p_joueur or l.b = p_joueur);
     select pseudo into v_moi from public.amis_profils where joueur = p_joueur;
+  elsif jsonb_typeof(p_cible -> 'conversation') = 'number' then
+    v_salon := null;
+    select p.pseudo into v_moi from public.conv_membres m join public.amis_profils p on p.joueur = m.joueur where m.conversation = (p_cible ->> 'conversation')::numeric::bigint and m.joueur = p_joueur;
+    if not found then return null; end if;
+    if jsonb_typeof(p_cible -> 'message') = 'number' then
+      select joueur, pseudo into v_cible, v_pseudo from public.conv_messages where conversation = (p_cible ->> 'conversation')::numeric::bigint and id = (p_cible ->> 'message')::numeric::bigint;
+    else
+      select m.joueur, p.pseudo into v_cible, v_pseudo from public.conv_membres m join public.amis_profils p on p.joueur = m.joueur
+      where m.conversation = (p_cible ->> 'conversation')::numeric::bigint and m.id = (p_cible ->> 'membre')::numeric::bigint;
+    end if;
   else
     select pseudo into v_moi from public.chevaux_membres where salon = v_salon and joueur = p_joueur;
     if not found then return null; end if;
@@ -395,7 +411,12 @@ begin
     insert into public.signalements (de, de_pseudo, cible, pseudo, motif, salon, messages)
     values (v_j, c ->> 'mon_pseudo', c ->> 'joueur', c ->> 'pseudo', p_motif, c ->> 'salon',
       (select coalesce(jsonb_agg(x.texte order by x.id), '[]'::jsonb)
-       from (select id, texte from public.chevaux_messages where salon = c ->> 'salon' and joueur = c ->> 'joueur' order by id desc limit 10) x));
+       from (select id, texte from (
+               select id, texte from public.chevaux_messages where salon = c ->> 'salon' and joueur = c ->> 'joueur'
+               union all   -- depuis une conversation : ses messages que celui qui signale a pu lire
+               select x.id, x.texte from public.conv_messages x join public.conv_membres m on m.conversation = x.conversation and m.joueur = v_j and x.id > m.depuis
+               where jsonb_typeof(p_cible -> 'conversation') = 'number' and x.conversation = (p_cible ->> 'conversation')::numeric::bigint and x.joueur = c ->> 'joueur' and x.genre = 'texte') y
+             order by id desc limit 10) x));
   end if;
   if coalesce(p_bloquer, false) then perform public._amis_bloquer(v_j, c ->> 'joueur', c ->> 'pseudo'); end if;
   return jsonb_build_object('ok', true, 'pseudo', c ->> 'pseudo', 'deja', v_deja);

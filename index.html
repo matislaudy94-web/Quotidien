@@ -5630,14 +5630,14 @@
     const P = partieDm, z = $("dm-fin"), solo = P.mode === "solo", a = autreDm(), gagne = P.gagnant === P.moi, nul = P.gagnant === 2, nom = solo ? "Le robot" : a.pseudo;
     const comment = P.fin === "temps" ? " au temps" : P.fin === "abandon" ? " par abandon" : "", titre = nul ? "Partie nulle" : gagne ? `🏆 Tu gagnes${comment} !` : `${esc(nom)} gagne${comment}`;
     const raison = nul ? LIB_NULLE_DM[P.fin] || "" : P.fin === "bloque" ? `${gagne ? esc(nom) + " ne peut" : "Tu ne peux"} plus bouger.` : P.fin === "prise" ? (gagne ? "Tu as pris toutes ses pièces." : "Toutes tes pièces sont prises.") : "";
-    const i = DMX.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo && gagne ? DMX.NIVEAUX[i + 1] : null;
+    const i = DMX.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo ? DMX.NIVEAUX[i + 1] : null;
     let sous = "";
     if (solo) sous = `Niveau ${nomNiveauDm(P.niveau).toLowerCase()} : ${bilanDm(DMX.memoire(profilDefi()).bilans[P.niveau])}`;
     else { const m = etatDuelDm.membres.find(x => x.moi), nulles = m.parties - m.victoires - (a.victoires | 0); sous = `Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}${nulles > 0 ? ` · ${nulles} nulle${nulles > 1 ? "s" : ""}` : ""}`; }
     const html = `<div class="panel p4-resultat"><h2 id="dm-titre-fin" tabindex="-1">${titre}</h2><p>${raison ? raison + "<br>" : ""}${sous}</p>
-      <div class="actions-fin">${solo ? `${suivant ? `<button class="btn primary btn-large" data-niveau="${suivant.id}">Passer au niveau ${suivant.nom.toLowerCase()}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-niveau="${P.niveau}">Rejouer</button><button class="btn btn-large" id="dm-accueil">Changer de niveau ou défier un ami</button>`
-        : `${P.ouvert ? `<button class="btn primary btn-large" id="dm-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="dm-accueil">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button>`}</div></div>`;
-    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+      <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("dm-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="dm-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="dm-accueil">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button>${boutonAutresJeux()}`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloDm(b.dataset.niveau)));
     $("dm-accueil").addEventListener("click", () => solo ? ouvrirDames() : quitterDuelDm());
     const rv = $("dm-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelDm("dm_rejouer", rv); });

@@ -10,7 +10,8 @@
 // puis en retournent une autre : la plus forte ramasse tout, cartes cachées comprises. Nouvelle égalité : on recommence.
 // Un joueur qui n'a plus de cartes est éliminé ; le dernier qui en a gagne la partie.
 //
-// CINQ POINTS QUE LA TRADITION NE FIXE PAS, réglés ici de façon provisoire et signalés au fondateur (voir README) :
+// CINQ POINTS QUE LA TRADITION NE FIXE PAS, validés par le fondateur le 23/12/2026 (voir README) : ils ne se modifient
+// pas sans son accord.
 //  1. Dans quel ordre les cartes gagnées retournent sous le tas : mélangées. Rangées toujours de la même façon, une
 //     partie peut tourner en rond sans jamais finir ; mélangées, elle finit toujours.
 //  2. Un joueur en bataille à qui il ne reste qu'une carte la retourne directement (sans carte cachée). S'il ne lui en

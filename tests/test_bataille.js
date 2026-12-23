@@ -1,6 +1,6 @@
 // BATAILLE (le jeu de cartes) : le moteur (bataille.js) sans navigateur. La force des cartes, la distribution, un pli,
 // la bataille (simple, double, à trois), les joueurs à court de cartes, l'élimination, la fin de partie, les cinq
-// points réglés de façon provisoire, des milliers de parties entières à 2, 3 et 4 joueurs (aucune carte perdue, toutes
+// points que la tradition ne fixe pas, des milliers de parties entières à 2, 3 et 4 joueurs (aucune carte perdue, toutes
 // finies, hasard équitable) et la mémoire de l'appareil.
 // Lancer : node tests/test_bataille.js
 const fs = require("fs"), path = require("path"), vm = require("vm");

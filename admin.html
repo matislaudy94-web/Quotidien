@@ -298,6 +298,7 @@
     { nom: "Bataille navale", ouvert: mini("navale", "ouverture"), joue: mini("navale", "partie_finie", "solo_fin") },
     { nom: "Dames", ouvert: mini("dames", "ouverture"), joue: mini("dames", "partie_finie", "solo_fin") },
     { nom: "Passe-couleur", ouvert: mini("couleur", "ouverture"), joue: mini("couleur", "partie_finie") },
+    { nom: "Yams", ouvert: mini("yams", "ouverture"), joue: mini("yams", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -470,6 +471,11 @@
       ["Passe-couleur : a fini une partie (niveau, défi ou course)", x => x.ev.some(mini("couleur", "partie_finie"))],
       ["Passe-couleur : a créé une course", x => x.ev.some(mini("couleur", "salon_cree"))],
       ["Passe-couleur : a rejoint la course d'un ami", x => x.ev.some(mini("couleur", "salon_rejoint"))],
+      ["Yams : a ouvert le jeu", x => x.ev.some(mini("yams", "ouverture"))],
+      ["Yams : a fini une partie contre le robot", x => x.ev.some(mini("yams", "solo_fin"))],
+      ["Yams : a créé une table", x => x.ev.some(mini("yams", "salon_cree"))],
+      ["Yams : a rejoint la table d'un ami", x => x.ev.some(mini("yams", "salon_rejoint"))],
+      ["Yams : a fini une partie entre amis", x => x.ev.some(mini("yams", "partie_finie"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

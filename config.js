@@ -70,6 +70,11 @@ window.QUOTIDIEN_CONFIG = {
   // doit être appliqué AVANT de publier ; sans lui, seuls les niveaux et les défis en solo marchent. Le lien d'une course
   // (?couleur=CODE) reste jouable par un visiteur qui ne participe pas au test.
   couleur: "tous",
+  // Mini-jeu « Yams » (cinq dés, trois lancers, treize cases : contre un robot à trois niveaux, ou à une table de 2 à 4
+  // amis où le serveur lance les dés). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Les tables entre amis vivent
+  // dans les fonctions ym_* : sql/2026-12-23_yams.sql doit être appliqué avant. Fermé, le lien d'une table
+  // (?yams=CODE) reste jouable par un visiteur qui ne participe pas au test.
+  yams: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

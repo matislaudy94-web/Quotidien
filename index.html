@@ -712,9 +712,9 @@
   .btn-rouge:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
   /* « Quitter » se fait petit (retour du fondateur, 22/12/2026 : « le but, ce n'est pas que les gens quittent »). Il reste
      rouge, sans relief ; sa zone de toucher garde 44 px de haut (::after). « Oui » de la question et « Supprimer » ne changent pas. */
-  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #ec-quitter.btn-rouge, #bn-quitter.btn-rouge, #dm-quitter.btn-rouge, #pc-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
-  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #ec-quitter.btn-rouge::after, #bn-quitter.btn-rouge::after, #dm-quitter.btn-rouge::after, #pc-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
-  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #ec-quitter.btn-rouge:active, #bn-quitter.btn-rouge:active, #dm-quitter.btn-rouge:active, #pc-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
+  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #ec-quitter.btn-rouge, #bn-quitter.btn-rouge, #dm-quitter.btn-rouge, #pc-quitter.btn-rouge, #ym-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
+  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #ec-quitter.btn-rouge::after, #bn-quitter.btn-rouge::after, #dm-quitter.btn-rouge::after, #pc-quitter.btn-rouge::after, #ym-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
+  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #ec-quitter.btn-rouge:active, #bn-quitter.btn-rouge:active, #dm-quitter.btn-rouge:active, #pc-quitter.btn-rouge:active, #ym-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
   #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
   .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
   .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
@@ -1215,6 +1215,61 @@
   @media (max-width: 350px) { .ec-horloge { font-size: 17px; min-width: 56px; } .ec-robots button { min-height: 50px; } .ec-outil { padding: 0 11px; font-size: 12.5px; } .ec-defi { gap: 8px; padding: 8px; } }
   @media (max-height: 640px) { .ec-joueur { min-height: 42px; padding: 3px 9px; } .ec-joueur .ch-perso, .ec-joueur .ch-perso > * { width: 28px !important; height: 28px !important; } .ec-plateau { margin: 4px 0; } .ec-msg { margin-top: 5px; } }
   @media (prefers-reduced-motion: reduce) { .ec-p, .ec-inter, .ec-inter::after { transition: none !important; } .ec-dit.neuf { animation: none; } }
+  /* ---------- Yams ---------- */
+  .mode-badge.yams { background: #c9e879; box-shadow: 0 2px 0 #86a83a; }
+  .mini-jeu.tilleul { background: #c9e879; box-shadow: 0 5px 0 #86a83a; animation-delay: .26s; }
+  /* Les joueurs et leur total ; celui dont c'est le tour est allumé. */
+  .ym-joueurs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 6px 0 8px; } .ym-joueurs.n3 { grid-template-columns: repeat(3, 1fr); } .ym-joueurs.n4 { grid-template-columns: repeat(4, 1fr); }
+  .ym-joueur { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 46px; padding: 5px 10px; border-radius: var(--r-m); background: var(--plate); color: #fff; border: 2px solid transparent; transition: background-color .15s, border-color .15s; }
+  .ym-joueur.actif { border-color: var(--c0); background: #2a2070; } .ym-joueur.gagnant { border-color: var(--ok); } .ym-joueur.parti { opacity: .6; }
+  .ym-joueur .ym-av { flex: none; display: flex; } .ym-joueur .ch-robot { width: 26px; height: 26px; font-size: 15px; }
+  .ym-joueur .ym-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 13.5px; }
+  .ym-joueur .ym-total { flex: none; font-family: var(--title); font-weight: 700; font-size: 21px; font-variant-numeric: tabular-nums; }
+  .ym-joueurs.n3 .ym-joueur, .ym-joueurs.n4 .ym-joueur { flex-direction: column; gap: 0; padding: 5px 4px 3px; text-align: center; } .ym-joueurs.n3 .ym-nom, .ym-joueurs.n4 .ym-nom { flex: none; max-width: 100%; font-size: 12px; } .ym-joueurs.n3 .ym-total, .ym-joueurs.n4 .ym-total { font-size: 18px; line-height: 1.1; }
+  /* La feuille de marque : à deux, deux moitiés côte à côte (tout tient à l'écran) ; à trois ou quatre, un seul tableau. */
+  .ym-feuilles { display: grid; gap: 8px; align-items: start; } .ym-feuilles.duo { grid-template-columns: 1fr 1fr; }
+  .ym-feuille { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--cream); color: var(--ink); border-radius: var(--r-m); box-shadow: 0 4px 0 var(--cream-edge); overflow: hidden; }
+  .ym-feuille th, .ym-feuille td { padding: 0; height: 38px; border-top: 1.5px solid #efe3c8; text-align: center; }
+  .ym-feuille thead td { height: 24px; border: 0; } .ym-feuille thead th { height: 24px; border-top: 0; padding: 0 2px; font-size: 11px; font-weight: 800; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ym-feuille thead th { width: 44px; border-left: 1.5px solid #efe3c8; } .ym-feuilles:not(.duo) thead th { width: 56px; }
+  .ym-feuille thead th.actif { background: var(--c0); color: var(--ink); }
+  .ym-feuilles.duo .ym-feuille thead th { width: 42px; } .ym-feuilles.duo .ym-feuille tbody th { padding-left: 7px; font-size: 13px; }
+  /* À trois ou quatre, un seul tableau : le rappel se met à droite du nom, pour que les 13 cases tiennent sans trop faire défiler. */
+  .ym-feuilles:not(.duo) .ym-feuille tbody th small { display: inline; margin-left: 7px; } .ym-feuilles:not(.duo) .ym-feuille th, .ym-feuilles:not(.duo) .ym-feuille td { height: 34px; } .ym-feuilles:not(.duo) .ym-feuille tbody th { white-space: nowrap; text-overflow: ellipsis; }
+  .ym-feuille tbody th { text-align: left; padding-left: 9px; font-size: 13.5px; line-height: 1.1; overflow: hidden; } .ym-feuille tbody th b { font-weight: 800; white-space: nowrap; }
+  .ym-feuille tbody th small { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .ym-feuille td { border-left: 1.5px solid #efe3c8; font-family: var(--title); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .ym-feuille td.ym-barre { color: var(--ink-soft); font-weight: 600; font-size: 14px; text-decoration: line-through; }
+  .ym-feuille td.ym-vient { background: #ffe9a3; animation: ym-neuf .7s ease-out; } @keyframes ym-neuf { from { background: var(--c0); } to { background: #ffe9a3; } }
+  .ym-feuille .ym-bonus td { font-size: 14px; color: var(--ink-soft); } .ym-feuille .ym-bonus td small { font: 700 10.5px var(--text); } .ym-feuille .ym-bonus td.acquis { color: #1f7a3d; font-size: 17px; }
+  /* Une case vide de ma grille, à mon tour : ce que les dés y vaudraient. On la touche pour la choisir. */
+  .ym-case { display: block; width: 100%; height: 38px; margin: 0; padding: 0; border: 0; background: #e6f4c8; color: #36600e; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px #b4d874; -webkit-tap-highlight-color: transparent; }
+  .ym-case.zero { background: #f4efe1; color: var(--ink-soft); box-shadow: inset 0 0 0 2px #e4d9bf; font-weight: 600; }
+  .ym-case.choisie { background: var(--c0); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--ink); }
+  .ym-case:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  /* Les dés et les boutons restent sous le pouce, collés en bas de l'écran. */
+  .ym-main { position: sticky; bottom: 0; z-index: 3; margin: 6px -14px 0; padding: 12px 14px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(20,15,58,0) 0, var(--bg2) 12px); }
+  .ym-ligne { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .ym-msg { flex: 1; margin: 0; color: #fff; font-weight: 800; font-size: 14.5px; line-height: 1.3; text-align: center; }
+  .ym-chrono { flex: none; min-width: 58px; text-align: center; font-family: var(--title); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; background: var(--c0); color: var(--ink); border-radius: 10px; padding: 2px 8px 3px; } .ym-chrono.urgent { background: #f0364f; color: #fff; }
+  .ym-des { display: flex; justify-content: center; gap: clamp(6px, 2.4vw, 12px); margin: 10px 0 20px; }
+  .ym-de { position: relative; flex: none; width: clamp(46px, 15vw, 60px); aspect-ratio: 1; padding: 0; border: 0; background: none; border-radius: 22%; cursor: pointer; transition: transform .12s; -webkit-tap-highlight-color: transparent; }
+  .ym-de svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(0,0,0,.4)); }
+  .ym-de .f { fill: var(--cream); } .ym-de circle { fill: var(--ink); } .ym-de text { font: 700 54px var(--title); fill: rgba(255,255,255,.4); }
+  .ym-de.ym-vide .f { fill: rgba(255,255,255,.1); } .ym-de.ym-vide svg { filter: none; } .ym-de:disabled { cursor: default; }
+  .ym-de.garde { transform: translateY(-7px); } .ym-de.garde .f { fill: var(--c0); }
+  .ym-de.garde::after { content: "gardé"; position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); font: 800 10px var(--text); letter-spacing: .05em; text-transform: uppercase; color: var(--c0); }
+  .ym-de.roule svg { animation: ym-roule .5s cubic-bezier(.3,.7,.3,1.2); } @keyframes ym-roule { 0% { transform: rotate(-200deg) scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
+  .ym-de:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .ym-actions { min-height: 54px; } .ym-actions .rang { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ym-actions .btn { width: 100%; min-height: 50px; padding: 6px 10px; font-size: 15.5px; line-height: 1.15; } .ym-actions .btn small { font: inherit; font-size: 12px; opacity: .85; white-space: nowrap; }
+  @media (max-width: 360px) { .ym-main { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; } }
+  /* Écran étroit : à deux, les deux moitiés restent côte à côte, sans le rappel écrit sous le nom de la case. */
+  @media (max-width: 359px) { .ym-feuilles { gap: 6px; } .ym-feuilles.duo .ym-feuille tbody th small { display: none; } .ym-feuilles.duo .ym-feuille tbody th { padding-left: 6px; font-size: 11.5px; letter-spacing: -.01em; } .ym-feuilles.duo .ym-feuille thead th { width: 34px; padding: 0; font-size: 10px; } .ym-feuilles.duo .ym-feuille td { font-size: 15.5px; }
+    .ym-feuilles:not(.duo) thead th { width: 48px; } .ym-joueur { padding: 4px 7px; gap: 5px; } .ym-actions .btn { font-size: 14.5px; } }
+  @media (max-height: 700px) { .ym-feuille th, .ym-feuille td { height: 34px; } .ym-case { height: 34px; } .ym-joueur { min-height: 40px; } .ym-des { margin: 6px 0 18px; } }
+  @media (max-height: 600px) { .ym-feuille th, .ym-feuille td { height: 31px; } .ym-case { height: 31px; } .ym-feuille thead th, .ym-feuille thead td { height: 22px; } .ym-main { padding-top: 8px; } .ym-ligne { min-height: 30px; } .ym-msg { font-size: 13.5px; } .ym-actions .btn { min-height: 46px; } }
+  @media (prefers-reduced-motion: reduce) { .ym-de.roule svg, .ym-feuille td.ym-vient { animation: none; } .ym-de, .ym-joueur { transition: none; } }
   /* ---------- Passe-couleur ---------- */
   .mode-badge.couleur { background: #ffb3d1; box-shadow: 0 2px 0 #d66a9c; }
   .mini-jeu.berlingot { background: #ffb3d1; box-shadow: 0 5px 0 #d66a9c; animation-delay: .24s; }
@@ -1363,6 +1418,7 @@
         <div class="mini-jeu lagon hidden" id="carte-navale"></div>
         <div class="mini-jeu caramel hidden" id="carte-dames"></div>
         <div class="mini-jeu berlingot hidden" id="carte-couleur"></div>
+        <div class="mini-jeu tilleul hidden" id="carte-yams"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
@@ -1389,6 +1445,7 @@
   <section id="ecran-navale" class="ecran hidden" aria-label="Bataille navale"></section>
   <section id="ecran-dames" class="ecran hidden" aria-label="Dames"></section>
   <section id="ecran-couleur" class="ecran hidden" aria-label="Passe-couleur"></section>
+  <section id="ecran-yams" class="ecran hidden" aria-label="Yams"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -1580,6 +1637,7 @@
   <p><strong>Duels de bataille navale :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos tirs et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier tir. Il ne voit ta flotte qu'une fois la partie finie. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Duels de dames :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Courses de Passe-couleur :</strong> ton pseudo, ton personnage, ta présence sur la course, ta hauteur, ton temps et vos résultats sont visibles par ton adversaire, pendant 30 jours après la dernière course. Seul (niveaux, défis express), tout reste dans ton navigateur.</p>
+  <p><strong>Tables de yams :</strong> ton pseudo, ton personnage, ta présence à la table, tes dés, ta grille et vos résultats sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les dés sont lancés par le serveur. Contre le robot, tout reste dans ton navigateur : rien n'est envoyé.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -1609,6 +1667,7 @@
 <script src="navale.js"></script>
 <script src="dames.js"></script>
 <script src="couleur.js"></script>
+<script src="yams.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -1657,12 +1716,13 @@
   const navaleParam = (params.get("navale") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const damesParam = (params.get("dames") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const couleurParam = (params.get("couleur") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const yamsParam = (params.get("yams") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
-  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de cartes ou un lien d'ami (les invités du testeur).
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
-  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam) store.set("quotidien_essai", 1);
   // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
   // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
   if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
@@ -1831,6 +1891,15 @@
       demarrerAmis(); ouvrirDuelPc(couleurParam);
       return;
     }
+    // Lien d'une table de yams : même règle.
+    if (yamsParam && window.QuotidienYams && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurYams = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Yams et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ta table et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirTableYm(yamsParam);
+      return;
+    }
     // Lien d'une table de « Ultimo » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
@@ -1863,7 +1932,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
@@ -1871,7 +1940,7 @@
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -1920,7 +1989,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -2012,13 +2081,14 @@
     if (nom !== "navale" && typeof arreterBn === "function") arreterBn();
     if (nom !== "dames" && typeof arreterDm === "function") arreterDm();
     if (nom !== "couleur" && typeof arreterPc === "function") arreterPc();
+    if (nom !== "yams" && typeof arreterYm === "function") arreterYm();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2051,13 +2121,13 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
     const grilleEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     const racine = ["accueil", "amis", "progression", "stats"].includes(nom);
-    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, #ec-quitter, #bn-quitter, #dm-quitter, #pc-quitter, [data-ecran])`);
+    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, #ec-quitter, #bn-quitter, #dm-quitter, #pc-quitter, #ym-quitter, [data-ecran])`);
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
@@ -2072,7 +2142,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -2100,10 +2170,11 @@
     if (visiteurNavale) return "navale";
     if (visiteurDames) return "dames";
     if (visiteurCouleur) return "couleur";
+    if (visiteurYams) return "yams";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -2139,6 +2210,9 @@
     if (ecranCourant === "couleur" && duelPc) { quitterDuelPc(); return; } // salle d'attente ou course finie : retour à la conversation, sinon à l'accueil du jeu
     if (ecranCourant === "couleur" && jeuPc) { ouvrirCouleur(); return; }
     if (ecranCourant === "couleur" && visiteurCouleur) { synchroHistorique("couleur"); return; }
+    if (ecranCourant === "yams" && tableYm) { quitterTableYm(); return; } // salle d'attente ou partie finie : retour à la conversation, sinon à l'accueil du yams
+    if (ecranCourant === "yams" && partieYm) { ouvrirYams(); return; }
+    if (ecranCourant === "yams" && visiteurYams) { synchroHistorique("yams"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -2192,6 +2266,10 @@
       return { texte: "Quitter maintenant, c'est abandonner la course : ton adversaire la gagne.", quitter: abandonnerCoursePc };
     if (ecranCourant === "couleur" && jeuPc && jeuPc.mode !== "duel" && jeuPc.phase === "jeu")
       return { texte: "Cette partie ne se garde pas : elle sera perdue.", quitter: () => ouvrirCouleur() };
+    if (ecranCourant === "yams" && partieYm && partieYm.mode === "solo" && partieYm.gagnant == null)
+      return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirYams() : sortirDuJeu() };
+    if (ecranCourant === "yams" && tableYmEnCours() && partieYm.ouvert && partieYm.moi >= 0 && !partieYm.joueurs[partieYm.moi].abandon)
+      return { texte: partieYm.delai > 3600 ? "La partie t'attend : tu as 3 jours pour jouer chacun de tes tours." : "La partie continue sans toi : si tu ne reviens pas à temps, le serveur joue ton tour à ta place.", quitter: quitterTableYm };
     return null;
   }
   let suiteConfirmation = null;
@@ -2234,6 +2312,8 @@
   const ICO_COULEUR = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="11" fill="none" stroke="#22184f" stroke-width="7.4"/>
     <path d="M22 4a11 11 0 0 1 11 11" fill="none" stroke="#ffd23f" stroke-width="4.6"/><path d="M33 15a11 11 0 0 1-11 11" fill="none" stroke="#6fd96b" stroke-width="4.6"/><path d="M22 26a11 11 0 0 1-11-11" fill="none" stroke="#5cb6f7" stroke-width="4.6"/><path d="M11 15a11 11 0 0 1 11-11" fill="none" stroke="#d08af5" stroke-width="4.6"/>
     <circle cx="22" cy="15" r="4.2" fill="#ffd23f" stroke="#22184f" stroke-width="2"/></svg>`;
+  const ICO_YAMS = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><g transform="rotate(-9 13 17)"><rect x="3" y="7" width="20" height="20" rx="5" fill="#fff8ea" stroke="#22184f" stroke-width="2.2"/><circle cx="8.5" cy="12.5" r="2" fill="#22184f"/><circle cx="13" cy="17" r="2" fill="#22184f"/><circle cx="17.5" cy="21.5" r="2" fill="#22184f"/></g>
+    <g transform="rotate(11 32 13)"><rect x="22" y="3" width="20" height="20" rx="5" fill="#ffd23f" stroke="#22184f" stroke-width="2.2"/><circle cx="27.5" cy="8.5" r="2" fill="#22184f"/><circle cx="36.5" cy="8.5" r="2" fill="#22184f"/><circle cx="32" cy="13" r="2" fill="#22184f"/><circle cx="27.5" cy="17.5" r="2" fill="#22184f"/><circle cx="36.5" cy="17.5" r="2" fill="#22184f"/></g></svg>`;
   const oublierMini = (jeu) => store.del(cleMini(jeu));
   function miniEnCours(jeu) {
     const s = store.get(cleMini(jeu)); if (!s) return null;
@@ -2284,6 +2364,8 @@
     if (bn) l.push({ id: "navale", ico: "🚢", nom: "Bataille navale", detail: `robot, niveau ${nomNiveauBn(bn.niveau).toLowerCase()}`, reprendre: () => { ouvrirNavale(false); lancerSoloBn(null); }, supprimer: () => BN.garderSolo(profilDefi(), null) });
     const dm = damesActif() ? DMX.memoire(profilDefi()).solo : null;
     if (dm) l.push({ id: "dames", ico: ICO_DAMES, nom: "Dames", detail: `robot, niveau ${nomNiveauDm(dm.niveau).toLowerCase()}`, reprendre: () => { ouvrirDames(false); lancerSoloDm(null); }, supprimer: () => DMX.garderSolo(profilDefi(), null) });
+    const ym = yamsActif() ? YMX.memoire(profilDefi()).solo : null;
+    if (ym) l.push({ id: "yams", ico: ICO_YAMS, nom: "Yams", detail: `robot, niveau ${nomNiveauYm(ym.niveau).toLowerCase()}`, reprendre: () => { ouvrirYams(false); lancerSoloYm(null); }, supprimer: () => YMX.garderSolo(profilDefi(), null) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
     if (d) l.push({ id: "cartes", ico: ICO_ULTIMO, nom: "Ultimo", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
     const se = echecsActif() ? ECX.memoire(profilDefi()).solo : null;
@@ -2314,6 +2396,7 @@
   let bnDepuisAmis = false;          // et pour la bataille navale : pareil
   let dmDepuisAmis = false;          // et pour les dames : pareil
   let pcDepuisAmis = false;          // et pour Passe-couleur : pareil
+  let ymDepuisAmis = false;          // et pour le yams : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -3510,11 +3593,11 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR };
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS };
   // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
   const JEU_DUEL = { puissance: true, navale: true, dames: true, couleur: true };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -3534,7 +3617,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -3575,7 +3658,7 @@
     const zl = $("amis-zone"), actif = document.activeElement, saisie = !!(zl && actif && actif.tagName === "INPUT" && zl.contains(actif));
     const sig = sigAmis();
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
-    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dm-amis" || z.id === "pc-amis" || z.id === "dc-amis" || z.id === "ec-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
+    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dm-amis" || z.id === "pc-amis" || z.id === "ym-amis" || z.id === "dc-amis" || z.id === "ec-amis" ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
   const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null, amis.nonLus === null, amis.conversations]);
@@ -3586,10 +3669,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -3597,7 +3680,7 @@
     if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
     el.dataset.id = cle;
     if (inv) {
-      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] || inv.jeu === "yams" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
         <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
       el.classList.remove("hidden");
       $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
@@ -3633,6 +3716,7 @@
     if (jeu === "navale") return rejoindreDuelBn(code, conv);
     if (jeu === "dames") return rejoindreDuelDm(code, conv);
     if (jeu === "couleur") return rejoindreDuelPc(code, conv);
+    if (jeu === "yams") return rejoindreTableYm(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     if (inv.jeu === "cartes") return rejoindreSalonDc(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
@@ -3669,7 +3753,7 @@
     const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
     zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
       b.disabled = true;
-      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
+      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs" || jeu === "yams") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
       const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
       b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
     }));
@@ -3685,9 +3769,9 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }].filter(Boolean);
+    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
-  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur ; demandée d'abord si elle manque.
+  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams ; demandée d'abord si elle manque.
   // Aux échecs, duree est { genre, duree } : duel ou tournoi, et le temps par joueur ; demandés d'abord eux aussi.
   async function defierAmis(liens, jeu, conv, duree) {
     if (!amis.profil) return ouvrirAmis();
@@ -3696,15 +3780,16 @@
     if (jeu === "navale" && duree === undefined) return choisirTempsBn(d => defierAmis(liens, jeu, conv, d));
     if (jeu === "dames" && duree === undefined) return choisirTempsDm(d => defierAmis(liens, jeu, conv, d));
     if (jeu === "couleur" && duree === undefined) return choisirFormatPc(f => defierAmis(liens, jeu, conv, f));
+    if (jeu === "yams" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableYm(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -3798,7 +3883,7 @@
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
-    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs" && jeux[0].id !== "yams"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
@@ -3853,7 +3938,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames et vos courses de Passe-couleur se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur et vos tables de yams se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -6170,6 +6255,409 @@
     setTimeout(() => { if (jeuPc !== J) return; const t = $("pc-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 600);
   }
 
+  // ---------- Mini-jeu « Yams » ----------
+  // Cinq dés, treize tours, une grille à remplir. Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur
+  // (yams.js), rien n'est envoyé. Entre amis : une table de 2 à 4 (code, lien ou carte dans une conversation). Le serveur
+  // lance les dés, compte les points et tient les tours (fonctions ym_*, voir README) : on peut fermer Quotidien et
+  // reprendre plus tard. Aucune XP, seulement des traces « minijeu ».
+  const YMX = window.QuotidienYams;
+  // tableYm : { code, conv (conversation d'où vient la table), vientDeCreer } ; partieYm : la partie affichée, contre le
+  // robot ou à une table. Dans une partie, un joueur est désigné par son rang dans partieYm.joueurs (pas par son siège).
+  let visiteurYams = false, ymOuvertTrace = false, tableYm = null, etatTableYm = null, sondeYm = null, vueYm = null, partieYm = null, ticYm = null;
+  const yamsActif = () => !!YMX && (interrupteur(CFG.yams) || visiteurYams);
+  const journalYm = (action, donnees) => journalMini("yams", action, donnees);
+  const lienTableYm = (code) => location.origin + location.pathname + "?yams=" + code;
+  const RAISONS_YM = { refuse: "Tu ne peux pas rejoindre cette table.", complet: "Cette table est complète.", en_cours: "Une partie est en cours à cette table : tu pourras t'asseoir dès qu'elle sera finie.", ferme: "Cette table est fermée.",
+    pseudo_pris: "Un joueur de la table a déjà ce pseudo : choisis-en un autre.", inconnu: "Code de table introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de tables créées aujourd'hui sur cet appareil.",
+    seul: "Il faut être au moins deux pour jouer.", hote: "C'est à l'hôte de lancer la partie.", pas_ton_tour: "Ce n'est plus ton tour.", lancers: "Tu as déjà lancé trois fois.", case: "Cette case est déjà remplie." };
+  // Secondes pour jouer un tour.
+  const RYTHMES_YM = [[259200, "Tranquille", "chacun joue quand il veut"], [60, "En direct", "60 secondes par tour"], [30, "Éclair", "30 secondes par tour"]];
+  const libRythmeYm = (d) => d > 3600 ? "partie tranquille" : `${d} secondes par tour`;
+  const mentionVisiteurYm = () => visiteurYams ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au yams.</p>` : "";
+  const nomNiveauYm = (id) => (YMX.NIVEAUX.find(x => x.id === id) || {}).nom || "";
+  // Les tests posent window.QuotidienYamsAlea pour choisir les dés des parties contre le robot (et les jouer sans pauses).
+  const aleaYm = () => (window.QuotidienYamsAlea || Math.random)();
+  const pauseYm = (ms) => pauseCh(window.QuotidienYamsAlea && window.QuotidienYamsAlea.vite ? 15 : ms);
+  const aucunYm = () => [false, false, false, false, false];
+  const tableYmEnCours = () => !!(partieYm && partieYm.mode === "table" && partieYm.gagnant == null);
+  // Une partie en direct où je joue encore : mon tour peut arriver d'un instant à l'autre.
+  const tableYmDirect = () => tableYmEnCours() && partieYm.delai <= 3600 && partieYm.moi >= 0 && !partieYm.joueurs[partieYm.moi].abandon;
+  function arreterYm() { clearTimeout(sondeYm); sondeYm = null; clearInterval(ticYm); ticYm = null; tableYm = null; etatTableYm = null; vueYm = null; partieYm = null; }
+
+  // depuisAmis : même règle que pour le puissance 4 (onglet allumé).
+  function ouvrirYams(depuisAmis) {
+    if (typeof depuisAmis === "boolean") ymDepuisAmis = depuisAmis;
+    quitterJeuPrincipal(); arreterYm();
+    if (!ymOuvertTrace) { ymOuvertTrace = true; journalYm("ouverture", {}); }
+    afficherEcran("yams"); rendreYmAccueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
+  }
+  const bilanYm = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}${b.nuls ? ` · ${b.nuls} égalité${b.nuls > 1 ? "s" : ""}` : ""}` : "pas encore joué";
+
+  function rendreYmAccueil() {
+    const ec = YMX.memoire(profilDefi()), el = $("ecran-yams"), desc = { facile: "Il relance peu et note au plus simple.", moyen: "Il vise les belles combinaisons, sans voir loin.", difficile: "Il calcule ses chances à chaque lancer. Bon courage." };
+    barreBac(false);
+    el.innerHTML = `${mentionVisiteurYm()}
+      <span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">Cinq dés, treize cases à remplir</h2>
+      <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>
+      <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
+        <ul class="bn-regles"><li>À ton tour, lance les cinq dés. Tu peux <strong>relancer deux fois</strong> ceux que tu veux : touche un dé pour le garder.</li>
+          <li>Note ensuite tes dés dans <strong>une case vide</strong> de ta grille. S'ils n'y correspondent pas, la case vaut 0 : elle est barrée.</li>
+          <li><strong>As à Six</strong> : la somme des dés de cette valeur. Avec 63 points ou plus sur ces six cases, bonus de 35.</li>
+          <li><strong>Brelan</strong> (3 dés identiques) et <strong>Carré</strong> (4) : le total des cinq dés. <strong>Full</strong> (3 identiques + 2 identiques) : 25. <strong>Petite suite</strong> (4 dés qui se suivent) : 30. <strong>Grande suite</strong> (5) : 40. <strong>Yams</strong> (5 identiques) : 50. <strong>Chance</strong> : le total des dés.</li>
+          <li>Après treize tours, le plus grand total gagne.</li></ul></details></div>
+      <div class="panel"><h2>Seul, contre le robot</h2>
+        ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="ym-reprendre">Reprendre ma partie · ${nomNiveauYm(ec.solo.niveau)}</button></div>` : ""}
+        <div class="p4-niveaux">${YMX.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanYm(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
+      <div class="panel"><h2>Entre amis</h2>
+        <p class="small" style="margin:0">De 2 à 4 joueurs, chacun sur son téléphone : c'est le serveur qui lance les dés. Partie tranquille (chacun joue quand il veut) ou en direct, 60 ou 30 secondes par tour.</p>
+        <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="ym-creer">Créer une table</button><button class="btn" id="ym-rejoindre">J'ai un code</button></div></div></div>
+      <div id="ym-form"></div>
+      ${amisActif() ? `<div class="panel" id="ym-amis" data-jeu="yams" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}`;
+    const rep = $("ym-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloYm(null));
+    el.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloYm(b.dataset.niveau)));
+    $("ym-creer").addEventListener("click", () => amis.profil ? choisirTableYm(o => defierAmis([], "yams", null, o)) : formulaireYm("creer"));
+    $("ym-rejoindre").addEventListener("click", () => formulaireYm("rejoindre"));
+    el.querySelectorAll("[data-table]").forEach(b => b.addEventListener("click", () => ouvrirTableYm(b.dataset.table)));
+    const za = $("ym-amis"); if (za) brancherAmisEnLigne(za);
+    brancherNav(el);
+  }
+
+  // Le nombre de joueurs et le rythme d'une table, choisis en deux gestes avant de la créer. « suite » reçoit
+  // { delai, places }. places connu (les amis sont déjà choisis) : on ne demande que le rythme.
+  function choisirTableYm(suite, places) {
+    const annuler = ["Annuler", () => { fermerJoueur(); if (amis.choix !== null) { amis.choix = null; majVuesAmis(); } }];
+    const rythme = (n) => vueJoueur("À quel rythme ?", `<p>Passé le délai d'un tour (3 jours en partie tranquille), le serveur le joue à la place du joueur : personne ne bloque la table.</p>`,
+      RYTHMES_YM.map(([d, lib, detail], i) => [`${lib} · ${detail}`, async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await suite({ delai: d, places: n }); fermerJoueur(); }, i ? "" : "primary"]).concat([annuler]));
+    if (places) return rythme(places);
+    vueJoueur("Combien de joueurs ?", `<p>La partie commence dès que la table est pleine. Tu pourras aussi la lancer avant, dès que vous êtes deux.</p>`,
+      [2, 3, 4].map((n, i) => [`${n} joueurs`, () => rythme(n), i ? "" : "primary"]).concat([annuler]));
+  }
+
+  const champPseudoYm = () => `<label class="small" for="ym-champ-pseudo">Ton pseudo (visible par les autres joueurs)</label>
+    <input class="champ" id="ym-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>`;
+  function formulaireYm(type) {
+    const zone = $("ym-form"), creer = type === "creer"; let delai = RYTHMES_YM[0][0], places = 2;
+    const choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
+    zone.innerHTML = `<div class="panel"><h2>${creer ? "Créer une table" : "Rejoindre une table"}</h2><form id="ym-form-table">
+        ${creer ? `<p class="small" style="margin:0">Nombre de joueurs</p>${choix("ym-places", [[2, "2 joueurs"], [3, "3 joueurs"], [4, "4 joueurs"]], places)}<p class="small" style="margin:8px 0 0">Rythme</p>${choix("ym-rythme", RYTHMES_YM, delai)}`
+          : `<label class="small" for="ym-champ-code">Code de la table (6 caractères)</label><input class="champ" id="ym-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        ${champPseudoYm()}
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${creer ? "Créer la table" : "Rejoindre"}</button></div><p class="small" id="ym-err" role="alert" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    const brancher = (id, f) => zone.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(Number(b.dataset.v)); zone.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    brancher("ym-places", v => { places = v; }); brancher("ym-rythme", v => { delai = v; });
+    $("ym-form-table").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const pseudo = pseudoPropre($("ym-champ-pseudo").value); if (!pseudo) { $("ym-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo); const bt = ev.target.querySelector("[type=submit]"), lib = bt.textContent; bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        const code = creer ? "" : $("ym-champ-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = creer ? await API.rpc("ym_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_delai: delai, p_places: places }) : await API.rpc("ym_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_YM[r && r.raison] || (creer ? "Création impossible." : "Impossible de rejoindre cette table."));
+        if (creer) journalYm("salon_cree", { places, rythme: delai }); else if (!r.deja) journalYm("salon_rejoint", {});
+        assurerProfilAmis(pseudo); ouvrirTableYm(creer ? r.code : code, creer);
+      } catch (e) { $("ym-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = lib; }
+    });
+  }
+
+  // ---------- Table : salle d'attente et mises à jour ----------
+  // Invitation acceptée, en bandeau ou dans une conversation : on entre avec le pseudo du profil, sans formulaire.
+  async function rejoindreTableYm(code, conv) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("ym_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalYm("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    return ouvrirTableYm(code, false, conv);
+  }
+  async function ouvrirTableYm(code, vientDeCreer, conv) {
+    ymDepuisAmis = true; quitterJeuPrincipal(); arreterYm();
+    const D = tableYm = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, conv: conv || null };
+    afficherEcran("yams"); barreBac(false);
+    $("ecran-yams").innerHTML = `<span class="mode-badge yams">Yams</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement de la table…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirTableYm(); if (tableYm === D) planifierSondeYm();
+  }
+  // De retour d'une table : la conversation d'où elle vient, sinon l'accueil du yams.
+  const quitterTableYm = () => { const c = tableYm && tableYm.conv; if (c && convActif()) ouvrirConv(c); else ouvrirYams(); };
+  function planifierSondeYm() {
+    clearTimeout(sondeYm); if (!tableYm) return; const D = tableYm;
+    sondeYm = setTimeout(async () => { if (ecranCourant === "yams" && !document.hidden) await rafraichirTableYm(); if (tableYm === D) planifierSondeYm(); }, tableYmEnCours() ? 1100 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && tableYm && ecranCourant === "yams") rafraichirTableYm(); });
+  async function rafraichirTableYm() {
+    const D = tableYm; if (!D || D.charge) return; D.charge = true; let g;
+    try { g = await API.rpc("ym_etat", { p_code: D.code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (tableYm !== D) return;
+      if (!etatTableYm) { $("ecran-yams").innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="ym-reessayer">Réessayer</button></div></div>`; $("ym-reessayer").addEventListener("click", () => ouvrirTableYm(D.code, D.vientDeCreer, D.conv)); }
+      return;
+    } finally { D.charge = false; }
+    if (tableYm === D && ecranCourant === "yams") recevoirTableYm(g);
+  }
+  // sur : réponse à un lancer, à une case notée, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
+  function recevoirTableYm(g, sur) {
+    const el = $("ecran-yams");
+    if (!g || !g.existe) {
+      YMX.oublierSalon(profilDefi(), tableYm.code); arreterYm(); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="ym-retour">Retour au yams</button></div></div>`;
+      $("ym-retour").addEventListener("click", () => ouvrirYams()); return;
+    }
+    const p = g.partie;
+    if (!p) {   // salle d'attente, ou table dont on n'est pas joueur
+      etatTableYm = g; if (g.membre) { YMX.memoriserSalon(profilDefi(), { code: g.code, titre: "Table en attente" }); publierAvatarSiBesoin(g); }
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres.map(m => [m.pseudo, m.en_ligne]), g.membre, g.ouvert, g.en_cours]);
+      if (sig !== vueYm && !saisie) { vueYm = sig; partieYm = null; clearInterval(ticYm); ticYm = null; rendreAttenteYm(g); }
+      return;
+    }
+    const P = partieYm, meme = P && P.mode === "table" && P.numero === p.numero;
+    // Réponse partie avant ma dernière action, ou action encore en route : on garde ce qui est à l'écran.
+    if (!sur && P && P.mode === "table" && (P.envoi || p.numero < P.numero || (meme && p.coup < P.coup))) return;
+    etatTableYm = g; vueYm = null; publierAvatarSiBesoin(g);
+    const J = g.membres.filter(m => m.joue), rang = (siege) => siege == null ? null : J.findIndex(m => m.siege === siege);
+    const suivi = { numero: p.numero, coup: p.coup, joueurs: J, tour: p.tour == null || rang(p.tour) < 0 ? null : rang(p.tour), moi: J.findIndex(m => m.moi), des: p.des, lancers: p.lancers,
+      gagnant: p.gagnant == null ? null : p.gagnant < 0 ? -1 : rang(p.gagnant), fin: p.fin, delai: g.delai, reste: p.reste_ms || 0, recu: performance.now(), ouvert: g.ouvert, attente: g.membres.filter(m => !m.joue).map(m => m.pseudo) };
+    if (!meme) {
+      YMX.memoriserSalon(profilDefi(), { code: g.code, titre: "Avec " + (g.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "des amis") });
+      partieYm = Object.assign({ mode: "table", envoi: false, direct: p.gagnant == null, garde: aucunYm(), choix: null, dernier: null, relance: null }, suivi);
+      monterYm(); if (P && P.mode === "table") effetCh("tour");
+      return;
+    }
+    const av = { coup: P.coup, tour: P.tour, des: P.des, lancers: P.lancers, grilles: P.joueurs.map(x => x.grille) };
+    Object.assign(P, suivi);
+    if (P.coup !== av.coup) {
+      P.choix = null;
+      // Une case vient d'être remplie : on la montre. Des dés viennent d'être lancés : ceux qui ont roulé s'animent.
+      J.forEach((x, i) => { const k = av.grilles[i] ? x.grille.findIndex((v, n) => v >= 0 && av.grilles[i][n] < 0) : -1; if (k >= 0) P.dernier = { j: i, k }; });
+      if (P.tour !== av.tour || !P.lancers) P.garde = aucunYm();
+      if (P.lancers && (P.lancers !== av.lancers || P.tour !== av.tour)) { roulerYm(P.relance || (P.lancers === 1 ? [true, true, true, true, true] : P.des.map((d, i) => d !== av.des[i]))); effetCh("jeton"); }
+      else if (P.gagnant == null && P.tour === P.moi && av.tour !== P.moi) effetCh("tour", 25);
+    }
+    P.relance = null; rendreYm();
+  }
+
+  function rendreAttenteYm(g) {
+    const el = $("ecran-yams"), hote = g.membres.find(m => m.hote) || g.membres[0], nb = g.membres.length, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ym-retour">${tableYm.conv ? "Retour à la conversation" : "Retour au yams"}</button></div>`;
+    barreBac(false);
+    if (!g.membre) {
+      const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
+      el.innerHTML = `${mentionVisiteurYm()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+        <p class="sous-ecran">Une partie de yams à ${g.max_membres} · ${libRythmeYm(g.delai)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
+        ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_YM[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="ym-form-rejoindre">${champPseudoYm()}
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="ym-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
+      const f = $("ym-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("ym-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("ym_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("ym-err").textContent = RAISONS_YM[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalYm("salon_rejoint", {}); assurerProfilAmis(pseudo); vueYm = null; if (document.activeElement) document.activeElement.blur(); rafraichirTableYm();
+        } catch (e) { $("ym-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("ym-retour", quitterTableYm); return;
+    }
+    el.innerHTML = `${mentionVisiteurYm()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+      <p class="sous-ecran">Code <strong id="ym-code">${esc(g.code)}</strong> · ${libRythmeYm(g.delai)}</p>
+      <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="ym-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableYm.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
+        <p class="small" style="margin:6px 0 0">${g.delai > 3600 ? "Tu peux quitter cet écran : la table t'attend." : "Reste sur cet écran : en direct, la partie démarre dès que la table est pleine."}</p>
+        <details ${tableYm.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableYm(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ym-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="ym-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
+      ${amisActif() && !tableYm.conv ? `<div class="panel" id="ym-amis" data-jeu="yams" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
+    const partager = async () => {
+      const texte = `🎲 YAMS — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, ${libRythmeYm(g.delai)}).\nCode : ${g.code}\n${lienTableYm(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("ym-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("ym-partager", partager); brancherAPrevenir(partager); on("ym-retour", quitterTableYm);
+    on("ym-demarrer", () => { debloquerSonCh(); appelTableYm("ym_demarrer", $("ym-demarrer")); });
+    const za = $("ym-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+
+  // ---------- Seul, contre le robot ----------
+  // niveau null : reprendre la partie gardée sur l'appareil. Joueur 0 : moi ; joueur 1 : le robot. On commence une partie sur deux.
+  function lancerSoloYm(niveau) {
+    arreterYm(); debloquerSonCh();
+    const ec = YMX.memoire(profilDefi()); let solo = ec.solo;
+    if (niveau) { const E = YMX.nouvelle(2, ec.bilans[niveau].parties % 2); solo = { niveau, grilles: E.grilles, tour: E.tour, des: E.des, lancers: E.lancers }; journalYm("solo_debut", { niveau }); }
+    if (!solo) return rendreYmAccueil();
+    partieYm = { mode: "solo", niveau: solo.niveau, E: { grilles: solo.grilles, tour: solo.tour, des: solo.des, lancers: solo.lancers }, moi: 0, gagnant: null, fin: null, direct: true, envoi: false, garde: aucunYm(), choix: null, dernier: null };
+    suivreSoloYm(); garderSoloYm(); monterYm(); tourRobotYm();
+  }
+  // L'état du moteur, recopié sous la forme que l'écran dessine (la même que pour une table).
+  function suivreSoloYm() {
+    const P = partieYm, E = P.E;
+    P.joueurs = [{ pseudo: "Toi", moi: true, en_ligne: true, grille: E.grilles[0] }, { pseudo: "Le robot", robot: true, en_ligne: true, grille: E.grilles[1], abandon: false }];
+    P.tour = P.gagnant != null ? null : E.tour; P.des = E.des; P.lancers = E.lancers;
+  }
+  const garderSoloYm = () => { const P = partieYm, E = P.E; YMX.garderSolo(profilDefi(), { niveau: P.niveau, grilles: E.grilles, tour: E.tour, des: E.des, lancers: E.lancers }); };
+  function apresLancerSoloYm(relance) { const P = partieYm; suivreSoloYm(); garderSoloYm(); effetCh("jeton"); roulerYm(relance); rendreYm(); }
+  function apresCaseSoloYm() {
+    const P = partieYm; P.garde = aucunYm(); P.choix = null;
+    if (YMX.finie(P.E)) finirSoloYm(false); else { garderSoloYm(); effetCh("tour"); }
+    suivreSoloYm(); rendreYm();
+  }
+  // Le robot joue son tour à vue : il lance, montre les dés qu'il garde, relance, puis note.
+  async function tourRobotYm() {
+    const P = partieYm; if (!P || P.mode !== "solo" || P.robot) return; P.robot = true;
+    while (partieYm === P && P.gagnant == null && P.E.tour === 1) {
+      await pauseYm(P.E.lancers ? 950 : 700); if (partieYm !== P || P.gagnant != null) return;
+      if (!P.E.lancers) { P.garde = aucunYm(); YMX.lancer(P.E, null, aleaYm); apresLancerSoloYm([true, true, true, true, true]); continue; }
+      const c = YMX.conseil(P.E.grilles[1], P.E.des, P.E.lancers, P.niveau);
+      if (c && c.garder) {
+        P.garde = c.garder.slice(); rendreYm(); await pauseYm(850); if (partieYm !== P || P.gagnant != null) return;
+        YMX.lancer(P.E, c.garder, aleaYm); apresLancerSoloYm(c.garder.map(x => !x)); continue;
+      }
+      const k = c ? c.noter : P.E.grilles[1].findIndex(x => x < 0);
+      P.dernier = { j: 1, k }; YMX.noter(P.E, k); apresCaseSoloYm();
+    }
+    P.robot = false;
+  }
+  // abandon : j'abandonne, le robot gagne. Sinon la partie est allée au bout : le plus grand total gagne.
+  function finirSoloYm(abandon) {
+    const P = partieYm, t = P.E.grilles.map(YMX.total), g = abandon ? 1 : YMX.gagnant(P.E), r = g < 0 ? "nul" : g === 0 ? "gagne" : "perdu";
+    P.gagnant = g; P.fin = abandon ? "abandon" : "grille"; P.recordBattu = !abandon && t[0] > YMX.memoire(profilDefi()).record;
+    YMX.enregistrerPartie(profilDefi(), P.niveau, r, abandon ? 0 : t[0]);
+    journalYm("solo_fin", { niveau: P.niveau, gagne: r === "gagne", nul: r === "nul", score: t[0], adverse: t[1], fin: P.fin });
+  }
+
+  // ---------- La partie à l'écran ----------
+  const PIPS_YM = [[], [[50, 50]], [[30, 30], [70, 70]], [[30, 30], [50, 50], [70, 70]], [[30, 30], [70, 30], [30, 70], [70, 70]], [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]], [[30, 27], [70, 27], [30, 50], [70, 50], [30, 73], [70, 73]]];
+  const svgDeYm = (v) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect class="f" x="5" y="5" width="90" height="90" rx="20"/>${v ? PIPS_YM[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5"/>`).join("") : `<text x="50" y="68" text-anchor="middle">?</text>`}</svg>`;
+  // Ce que la feuille écrit sous le nom d'une case.
+  const COURT_YM = ["les 1", "les 2", "les 3", "les 4", "les 5", "les 6", "3 identiques", "4 identiques", "3 + 2 · 25", "4 à la suite · 30", "5 à la suite · 40", "5 identiques · 50", "total des dés"];
+  const monTourYm = () => { const P = partieYm; return !!P && P.gagnant == null && P.tour != null && P.tour === P.moi && !P.envoi && (P.mode === "solo" || P.ouvert); };
+  // Les dés qui viennent de rouler s'animent un instant.
+  function roulerYm(masque) { const P = partieYm; P.roule = masque; P.nRoule = (P.nRoule | 0) + 1; const n = P.nRoule; setTimeout(() => { if (partieYm === P && P.nRoule === n) { P.roule = null; rendreYm(); } }, 520); }
+  function monterYm() {
+    const P = partieYm, el = $("ecran-yams"), solo = P.mode === "solo"; barreBac(true);
+    Object.assign(P, { clos: false, sig: {}, roule: null });
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge yams">${solo ? `Robot · ${nomNiveauYm(P.niveau)}` : `Table · partie ${P.numero}`}</span><span class="ch-entete-actions"><button class="btn-rouge" id="ym-quitter">Quitter</button></span></div>
+      <div id="ym-fin"></div>
+      <div class="ym-joueurs n${P.joueurs.length}" id="ym-joueurs"></div>
+      <div class="ym-feuilles${P.joueurs.length <= 2 ? " duo" : ""}" id="ym-feuille"></div>
+      <div class="ym-main" id="ym-main"><div class="ym-ligne"><p class="ym-msg" id="ym-msg" role="status" aria-live="polite"></p><span class="ym-chrono hidden" id="ym-chrono" aria-label="Temps restant pour ce tour"></span></div>
+        <div class="ym-des" id="ym-des"></div><div class="ym-actions" id="ym-actions"></div></div>
+      <div class="ec-outils" id="ym-outils"></div>`;
+    $("ym-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieYm.mode === "table" ? quitterTableYm : () => ouvrirYams()));
+    $("ym-des").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-i]"); if (b) toucherDeYm(Number(b.dataset.i)); });
+    $("ym-feuille").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-k]"); if (b) choisirCaseYm(Number(b.dataset.k)); });
+    $("ym-actions").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b || b.disabled) return; if (b.id === "ym-lancer") lancerDesYm(); else if (b.id === "ym-noter") noterCaseYm(); });
+    clearInterval(ticYm); ticYm = !solo && P.delai <= 3600 ? setInterval(chronoYm, 250) : null;
+    rendreYm(); window.scrollTo(0, 0);
+  }
+  // Temps qu'il reste à celui qui joue : celui de la dernière réponse du serveur, moins ce qui s'est écoulé depuis.
+  const resteYm = () => { const P = partieYm; return Math.max(0, P.reste - (performance.now() - P.recu)); };
+  function chronoYm() {
+    const P = partieYm, z = $("ym-chrono"); if (!P || P.mode !== "table" || !z) return;
+    const montre = P.delai <= 3600 && P.gagnant == null && P.tour != null && P.ouvert; z.classList.toggle("hidden", !montre); if (!montre) return;
+    const r = resteYm(), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 10000);
+    // À zéro, c'est le serveur qui joue le tour : on lui demande tout de suite.
+    if (!r && !P.envoi && Date.now() - (P.verifie || 0) > 900) { P.verifie = Date.now(); rafraichirTableYm(); }
+  }
+  // Change le contenu d'une zone seulement s'il a changé (l'écran est redessiné à chaque réponse du serveur).
+  function majZoneYm(id, html) { const P = partieYm, z = $(id); if (!z || P.sig[id] === html) return false; P.sig[id] = html; z.innerHTML = html; return true; }
+  function rendreYm() {
+    const P = partieYm; if (!P || !$("ym-feuille")) return;
+    const solo = P.mode === "solo", fini = P.gagnant != null, aMoi = monTourYm(), J = P.joueurs, actif = fini || P.tour == null ? null : J[P.tour], lance = P.lancers > 0 && P.des.length === 5, peutGarder = aMoi && lance && P.lancers < YMX.LANCERS;
+    // Les joueurs, avec leur total : celui dont c'est le tour est allumé.
+    majZoneYm("ym-joueurs", J.map((x, i) => `<div class="ym-joueur${i === P.tour && !fini ? " actif" : ""}${x.abandon ? " parti" : ""}${fini && P.gagnant === i ? " gagnant" : ""}" data-joueur="${i}"><span class="ym-av">${x.robot ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur(x, 26, i)}</span><span class="ym-nom">${x.moi ? "Toi" : esc(x.robot ? "Robot" : x.pseudo)}${x.abandon ? " 🏳" : ""}</span><b class="ym-total" data-total="${i}" aria-label="${pluriel(YMX.total(x.grille), "point")}">${YMX.total(x.grille)}</b></div>`).join(""));
+    // La feuille de marque : une colonne par joueur ; dans la mienne, à mon tour, chaque case vide montre ce que valent les dés.
+    // À deux, elle tient en deux moitiés côte à côte (As à Six et bonus ; Brelan à Chance) : tout se voit sans défiler.
+    const tete = `<thead><tr><td></td>${J.map((x, i) => `<th scope="col" class="${i === P.tour && !fini ? "actif" : ""}">${x.moi ? "Toi" : esc(x.robot ? "Robot" : x.pseudo)}</th>`).join("")}</tr></thead>`;
+    const ligne = (k) => `<tr><th scope="row"><b>${YMX.CASES[k].nom}</b><small>${COURT_YM[k]}</small></th>${J.map((x, i) => {
+      const v = x.grille[k];
+      if (v >= 0) return `<td class="${v ? "rempli" : "ym-barre"}${P.dernier && P.dernier.j === i && P.dernier.k === k ? " ym-vient" : ""}" data-case="${i}-${k}">${v}</td>`;
+      if (i === P.moi && aMoi && lance) { const pts = YMX.points(P.des, k); return `<td><button type="button" class="ym-case${P.choix === k ? " choisie" : ""}${pts ? "" : " zero"}" data-k="${k}" aria-pressed="${P.choix === k}" aria-label="${YMX.CASES[k].nom} : ${pluriel(pts, "point")}">${pts}</button></td>`; }
+      return `<td data-case="${i}-${k}"></td>`; }).join("")}</tr>`;
+    const bonus = `<tr class="ym-bonus"><th scope="row"><b>Bonus</b><small>63 ou plus : +35</small></th>${J.map((x, i) => { const st = YMX.sousTotal(x.grille); return `<td data-bonus="${i}"${st >= YMX.SEUIL ? ` class="acquis"` : ""}>${st >= YMX.SEUIL ? "+35" : `${st}<small>/63</small>`}</td>`; }).join("")}</tr>`;
+    const table = (lignes) => `<table class="ym-feuille">${tete}<tbody>${lignes}</tbody></table>`, haut = [0, 1, 2, 3, 4, 5].map(ligne).join("") + bonus, bas = [6, 7, 8, 9, 10, 11, 12].map(ligne).join("");
+    majZoneYm("ym-feuille", J.length <= 2 ? table(haut) + table(bas) : table(haut + bas));
+    // Les dés : à mon tour, après un lancer, on les touche pour les garder.
+    const des = lance ? P.des : [0, 0, 0, 0, 0];
+    majZoneYm("ym-des", des.map((v, i) => { const g = lance && P.garde[i];
+      return `<button type="button" class="ym-de${g ? " garde" : ""}${P.roule && P.roule[i] && v ? " roule" : ""}${v ? "" : " ym-vide"}" data-i="${i}" ${peutGarder ? `aria-pressed="${!!g}"` : "disabled"} aria-label="${v ? `Dé ${i + 1} : ${v}${g ? ", gardé" : ""}` : `Dé ${i + 1}, pas encore lancé`}">${svgDeYm(v)}</button>`; }).join(""));
+    let actions = "";
+    if (!fini && aMoi) {
+      const reste = YMX.LANCERS - P.lancers, nb = P.garde.filter(x => !x).length;
+      const bLancer = !lance ? `<button class="btn primary btn-large" id="ym-lancer">🎲 Lancer les dés</button>`
+        : reste > 0 ? `<button class="btn${P.choix == null ? " primary" : ""}" id="ym-lancer"${nb ? "" : " disabled"}>${nb === 5 ? "Tout relancer" : nb ? `Relancer ${pluriel(nb, "dé")}` : "Tout est gardé"} <small>· encore ${reste}</small></button>` : "";
+      const bNoter = !lance ? "" : P.choix != null ? `<button class="btn primary" id="ym-noter">Noter ${YMX.points(P.des, P.choix)} · ${YMX.CASES[P.choix].nom}</button>` : `<button class="btn" id="ym-noter" disabled>Choisis une case</button>`;
+      actions = lance ? `<div class="rang">${bLancer}${bNoter}</div>` : bLancer;
+    }
+    majZoneYm("ym-actions", actions);
+    const nom = actif ? (actif.robot ? "Le robot" : actif.pseudo) : "";
+    const msg = fini ? "" : !solo && !P.ouvert ? "Cette table est fermée." : P.envoi ? "Un instant…"
+      : aMoi ? (!lance ? "À toi ! Lance les dés." : P.lancers >= YMX.LANCERS ? "Plus de lancer : choisis une case de ta grille." : P.choix != null ? "Valide ta case, ou relance encore." : "Touche les dés à garder, puis relance. Ou note tes dés dans une case.")
+      : !actif ? "" : actif.robot ? (lance ? "Le robot réfléchit…" : "Au robot de jouer…")
+      : P.moi >= 0 && J[P.moi].abandon ? `Tu as abandonné cette partie. À ${nom} de jouer.` : actif.en_ligne ? `À ${nom} de jouer…` : P.delai > 3600 ? `À ${nom} de jouer. Tu peux quitter : la partie t'attend.` : `${nom} est absent : à la fin du délai, le serveur joue son tour.`;
+    const zm = $("ym-msg"); if (zm.textContent !== msg) zm.textContent = msg;
+    chronoYm();
+    // Abandonner : tant que je joue cette partie.
+    const peutAbandonner = !fini && P.moi >= 0 && !J[P.moi].abandon && (solo || P.ouvert);
+    if (majZoneYm("ym-outils", peutAbandonner ? `<button type="button" class="ec-outil" id="ym-abandon">🏳 Abandonner</button>` : "")) {
+      const ab = $("ym-abandon");
+      if (ab) ab.addEventListener("click", () => { const reste = partieYm.joueurs.filter((x, i) => i !== partieYm.moi && !x.abandon);
+        confirmerDlg("Abandonner la partie ?", solo ? "Le robot la gagne." : reste.length > 1 ? "Elle continue sans toi, entre les autres joueurs." : `${reste[0] ? reste[0].pseudo : "Ton ami"} la gagne.`,
+          () => { if (partieYm !== P || P.gagnant != null) return; if (solo) { finirSoloYm(true); suivreSoloYm(); rendreYm(); } else appelTableYm("ym_abandonner", $("ym-abandon")); }); });
+    }
+    $("ym-main").classList.toggle("hidden", fini);
+    if (fini) finYm();
+  }
+  // Toucher un dé : le garder, ou le remettre en jeu.
+  function toucherDeYm(i) { const P = partieYm; if (!monTourYm() || !P.lancers || P.lancers >= YMX.LANCERS) return; debloquerSonCh(); P.garde[i] = !P.garde[i]; rendreYm(); }
+  // Toucher une case vide de ma grille : la choisir ; la toucher encore (ou le bouton « Noter ») : la valider.
+  function choisirCaseYm(k) { const P = partieYm; if (!monTourYm() || !P.lancers || P.joueurs[P.moi].grille[k] >= 0) return; debloquerSonCh(); if (P.choix === k) return noterCaseYm(); P.choix = k; rendreYm(); }
+  async function lancerDesYm() {
+    const P = partieYm; if (!monTourYm() || P.lancers >= YMX.LANCERS || (P.lancers && P.garde.every(Boolean))) return; debloquerSonCh();
+    const relance = P.lancers ? P.garde.map(x => !x) : [true, true, true, true, true]; P.choix = null;
+    if (P.mode === "solo") { YMX.lancer(P.E, P.garde, aleaYm); apresLancerSoloYm(relance); return; }
+    P.relance = relance; await envoyerYm("ym_lancer", { p_coup: P.coup, p_garder: P.lancers ? P.garde.map(x => x ? "1" : "0").join("") : "" });
+  }
+  async function noterCaseYm() {
+    const P = partieYm, k = P && P.choix; if (!monTourYm() || k == null) return; debloquerSonCh();
+    const pts = YMX.points(P.des, k); if (pts === 50 && k === 11) confettis();
+    if (P.mode === "solo") { P.dernier = { j: 0, k }; YMX.noter(P.E, k); apresCaseSoloYm(); tourRobotYm(); return; }
+    await envoyerYm("ym_noter", { p_coup: P.coup, p_case: k });
+  }
+  // Un lancer ou une case, envoyés au serveur (trois essais si la connexion flanche). Sa réponse fait foi.
+  async function envoyerYm(nom, plus) {
+    const P = partieYm; P.envoi = true; rendreYm(); let r = null;
+    for (let essai = 0; essai < 3 && !r && partieYm === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc(nom, Object.assign({ p_code: tableYm.code, p_joueur: joueurDefi(), p_partie: P.numero }, plus)); } catch (e) {} }
+    if (partieYm !== P) return; P.envoi = false;
+    // « retard » après un nouvel essai : le premier envoi était bien arrivé.
+    if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav(RAISONS_YM[r.raison] || "Action refusée."); return recevoirTableYm(r.salon, true); }
+    P.relance = null; rendreYm(); toastNav("Connexion impossible : rien n'est parti."); rafraichirTableYm();
+  }
+  // Lancer la partie, la revanche, abandonner.
+  async function appelTableYm(nom, b) {
+    const P = partieYm, D = tableYm; if (b) b.disabled = true;
+    try { const r = await API.rpc(nom, { p_code: D.code, p_joueur: joueurDefi(), p_partie: P ? P.numero : 0 }); if (tableYm !== D) return; if (r && r.salon) recevoirTableYm(r.salon, true); if (!r || !r.ok) toastNav(RAISONS_YM[r && r.raison] || "Action impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+    if (b) b.disabled = false;
+  }
+
+  // Fin de partie : la feuille reste affichée ; le résultat vient au-dessus.
+  function finYm() {
+    const P = partieYm, z = $("ym-fin"), solo = P.mode === "solo", J = P.joueurs, nul = P.gagnant < 0, gagne = !nul && P.gagnant === P.moi, G = nul ? null : J[P.gagnant];
+    const comment = P.fin === "abandon" ? " par abandon" : "", titre = nul ? "Égalité !" : gagne ? `🏆 Tu gagnes${comment} !` : `${esc(G.robot ? "Le robot" : G.pseudo)} gagne${comment}`;
+    const scores = J.map(x => ({ x, t: YMX.total(x.grille) })).sort((a, b) => b.t - a.t).map(r => `${r.x.moi ? "Toi" : esc(r.x.robot ? "Robot" : r.x.pseudo)} ${r.t}${r.x.abandon ? " (abandon)" : ""}`).join(" · ");
+    const i = YMX.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo ? YMX.NIVEAUX[i + 1] : null;
+    let sous = "";
+    if (solo) { const m = YMX.memoire(profilDefi()); sous = `${P.recordBattu ? `Nouveau record : ${m.record} points ! ` : m.record ? `Ton record : ${m.record} points. ` : ""}Niveau ${nomNiveauYm(P.niveau).toLowerCase()} : ${bilanYm(m.bilans[P.niveau])}`; }
+    else sous = `Victoires : ${etatTableYm.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}`;
+    const html = `<div class="panel p4-resultat"><h2 id="ym-titre-fin" tabindex="-1">${titre}</h2><p>${scores}<br>${sous}</p>
+      <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("ym-accueil", visiteurDefi ? "Changer de niveau ou inviter des amis" : "Niveaux et amis")}`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="ym-revanche">${P.moi >= 0 ? "Revanche" : "Nouvelle partie"}</button>` : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="ym-accueil">${tableYm.conv ? "Retour à la conversation" : "Retour au yams"}</button>${boutonAutresJeux()}`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
+    z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloYm(b.dataset.niveau)));
+    $("ym-accueil").addEventListener("click", () => solo ? ouvrirYams() : quitterTableYm());
+    const rv = $("ym-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelTableYm("ym_demarrer", rv); });
+    if (P.clos) return; P.clos = true; fermerConfirmation(); barreBac(false); clearInterval(ticYm); ticYm = null;
+    if (!P.direct) return;   // table rouverte après la fin : ni bruit ni trace
+    if (!solo && P.moi >= 0) journalYm("partie_finie", { gagne, nul, joueurs: J.length, rythme: P.delai, fin: P.fin || "grille" });
+    effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
+    setTimeout(() => { if (partieYm !== P) return; const t = $("ym-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); } }, 700);
+  }
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -6178,7 +6666,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -6298,7 +6786,7 @@
   function htmlCarteConv(m) {
     const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max, ec = m.jeu === "echecs", p4 = !!JEU_DUEL[m.jeu] || (ec && !s.tournoi);   // p4 : une carte de duel
     const bouton = s.membre && s.ouvert ? `<button class="btn${s.a_moi ? " primary" : ""}" data-partie="${m.id}">${s.a_moi ? "Jouer" : "Ouvrir"}</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
-    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} ${ec && s.tournoi ? "un mini-tournoi" : m.jeu === "couleur" ? "une course" : "une partie"} · ${!s.ouvert ? "terminée" : s.a_moi ? (m.jeu === "couleur" ? "on t'attend au départ" : "à toi de jouer") : plein && !s.membre ? "complet" : p4 ? (plein ? (m.jeu === "couleur" ? "course ouverte" : "duel ouvert") : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${(p4 || ec) && s.ouvert ? ` · ${m.jeu === "couleur" ? ((PCX.FORMATS[s.format] || {}).nom || "").toLowerCase() : libTempsP4(s.duree)}` : ""}</small>
+    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} ${ec && s.tournoi ? "un mini-tournoi" : m.jeu === "couleur" ? "une course" : "une partie"} · ${!s.ouvert ? "terminée" : s.a_moi ? (m.jeu === "couleur" ? "on t'attend au départ" : "à toi de jouer") : plein && !s.membre ? "complet" : p4 ? (plein ? (m.jeu === "couleur" ? "course ouverte" : "duel ouvert") : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${(p4 || ec) && s.ouvert ? ` · ${m.jeu === "couleur" ? ((PCX.FORMATS[s.format] || {}).nom || "").toLowerCase() : libTempsP4(s.duree)}` : ""}${m.jeu === "yams" && s.ouvert && s.duree ? ` · ${libRythmeYm(s.duree)}` : ""}</small>
       ${b && b.n ? `<small class="bilan">${pluriel(b.n, u)} : ${b.scores.length ? htmlScores(b.scores) : "aucun gagnant"}</small>` : ""}</div>${bouton}</div>`;
   }
   function rendreConv(enBas) {
@@ -6342,7 +6830,7 @@
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
     vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -7991,6 +8479,10 @@
     if (e9) l.push({ id: "couleur", couleur: "berlingot", ico: ICO_COULEUR, nom: "Passe-couleur", neuf: true,
       accroche: "Fais bondir ta bille et ne traverse que ta couleur : 12 niveaux, des défis express, ou une course contre un ami.",
       court: `Niveau ${PCX.niveauOuvert(e9)} · défis express`, bouton: "Jouer à Passe-couleur", action: () => ouvrirCouleur(false) });
+    const e10 = yamsActif() ? YMX.memoire(profilDefi()) : null;
+    if (e10) l.push({ id: "yams", couleur: "tilleul", ico: ICO_YAMS, nom: "Yams", neuf: !e10.record && !e10.salons.length,
+      accroche: "Cinq dés, trois lancers, treize cases à remplir : contre le robot, ou à une table de 2 à 4 amis.",
+      court: e10.solo ? "Partie en cours" : e10.record ? `Record : ${e10.record} points` : "Robot ou amis", bouton: "Jouer au yams", action: () => ouvrirYams(false) });
     // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
     const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
     const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
@@ -8016,15 +8508,15 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null;
-    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null;
+    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
     const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
@@ -8035,10 +8527,11 @@
       .concat(e6 ? e6.salons.slice(0, 4).map(x => ({ jeu: "echecs", code: x.code, titre: x.titre || x.code })) : [])
       .concat(e7 ? e7.salons.slice(0, 4).map(x => ({ jeu: "navale", code: x.code, titre: x.titre })) : [])
       .concat(e8 ? e8.salons.slice(0, 4).map(x => ({ jeu: "dames", code: x.code, titre: x.titre })) : [])
-      .concat(e9 ? e9.salons.slice(0, 4).map(x => ({ jeu: "couleur", code: x.code, titre: x.titre })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur" };
+      .concat(e9 ? e9.salons.slice(0, 4).map(x => ({ jeu: "couleur", code: x.code, titre: x.titre })) : [])
+      .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
@@ -8050,6 +8543,7 @@
     if (e7) cartes.push({ id: "navale-duel", nom: "🚢 Bataille navale", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirNavale(true); $("bn-creer").click(); } });
     if (e8) cartes.push({ id: "dames-duel", nom: "⚪⚫ Dames", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirDames(true); $("dm-creer").click(); } });
     if (e9) cartes.push({ id: "couleur-duel", nom: "🔵🟡 Passe-couleur", info: "2 joueurs, course en direct", action: () => { ouvrirCouleur(true); $("pc-creer").click(); } });
+    if (e10) cartes.push({ id: "yams-table", nom: "🎲 Yams", info: "2 à 4 joueurs, tranquille ou en direct", action: () => { ouvrirYams(true); $("ym-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
@@ -8068,7 +8562,7 @@
     rendreListeAmis();
     cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -8079,7 +8573,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -8124,6 +8618,11 @@
           const r = await API.rpc("pc_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalPc("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirDuelPc(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_PC[r.raison] || "Impossible de rejoindre cette course.");
+        }
+        if (e10) {
+          const r = await API.rpc("ym_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalYm("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTableYm(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_YM[r.raison] || "Impossible de rejoindre cette table.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
@@ -8578,7 +9077,7 @@
       $("btn-" + id).addEventListener("click", action); return 1;
     };
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, exA = exprActif() ? EX.lire(profilDefi()) : null;
-    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null, e6A = echecsActif() ? ECX.memoire(profilDefi()) : null, e7A = navaleActif() ? BN.memoire(profilDefi()) : null, e8A = damesActif() ? DMX.memoire(profilDefi()) : null, e9A = couleurActif() ? PCX.memoire(profilDefi()) : null;
+    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null, e6A = echecsActif() ? ECX.memoire(profilDefi()) : null, e7A = navaleActif() ? BN.memoire(profilDefi()) : null, e8A = damesActif() ? DMX.memoire(profilDefi()) : null, e9A = couleurActif() ? PCX.memoire(profilDefi()) : null, e10A = yamsActif() ? YMX.memoire(profilDefi()) : null;
     const stE = entrainementActif() && ENTR.grilles.length ? statutsEntr() : [];
     // Entraînement : un exercice laissé en cours se reprend d'un seul geste ; sinon la tuile ouvre le parcours.
     const iE = stE.length ? prochainEntr(stE) : -1, entrEnCours = iE >= 0 && stE[iE] === "en_cours";
@@ -8594,7 +9093,8 @@
       + tuile("echecs", "♟️", "Échecs", e6A && e6A.solo ? "Partie en cours" : e6A && e6A.battus ? `${e6A.battus}/${ECX.NB_ROBOTS} robots battus` : "250 robots, ou tes amis", () => ouvrirEchecs(false), !!e6A)
       + tuile("navale", "🚢", "Bataille navale", e7A && e7A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirNavale(false), !!e7A)
       + tuile("dames", ICO_DAMES, "Dames", e8A && e8A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirDames(false), !!e8A)
-      + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A);
+      + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
+      + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
     const faite = !DEMO && !!grille && terminee;
@@ -8910,6 +9410,7 @@
     if (nom === "navale") { ouvrirNavale(); return; }
     if (nom === "dames") { ouvrirDames(); return; }
     if (nom === "couleur") { ouvrirCouleur(); return; }
+    if (nom === "yams") { ouvrirYams(); return; }
     if (nom === "amis") { ouvrirAmis(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }

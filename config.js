@@ -75,6 +75,15 @@ window.QUOTIDIEN_CONFIG = {
   // dans les fonctions ym_* : sql/2026-12-23_yams.sql doit être appliqué avant. Fermé, le lien d'une table
   // (?yams=CODE) reste jouable par un visiteur qui ne participe pas au test.
   yams: "tous",
+  // Mini-jeu « Le mot mystère » (un mot de 5 à 7 lettres à deviner en 6 essais : le mot du jour, le même pour tout le
+  // monde, puis des mots libres). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
+  // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP. C'est un rendez-vous quotidien de
+  // plus : changer cette valeur change le produit testé, le noter dans le journal du README.
+  mystere: "tous",
+  // Mini-jeu « Mots cachés » (un mot court caché dans un mot plus long : un animal, une couleur, une ville… ; 6 mots par
+  // série, un seul essai par mot). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
+  // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
+  caches: "tous",
   // Mini-jeu « Szpaki » (le jeu du 11 : on joue une carte qui fait 11 avec des cartes du centre pour les ramasser,
   // premier à 21 points ; contre 1 à 3 robots à trois niveaux). Mêmes valeurs : "tous", "essai", "demo" ou "aucun".
   // Tout se joue sur l'appareil : rien n'est envoyé au serveur, aucun fichier SQL. Pas de partie entre amis pour l'instant.

@@ -369,6 +369,38 @@
   .carte-jour.compacte .cj-prochaine { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
   .carte-jour.compacte .compte { margin: 10px 0 0; }
   .continuer { margin-top: 18px; }
+  /* Toutes les grilles du jour faites (grille du jour et grilles bonus, 23/12/2026) : la carte du jour et « Continue à
+     jouer » quittent l'accueil ; il reste une ligne discrète en bas de page (compte à rebours, « Mon résultat »). */
+  .jour-fini { margin: 18px 0 4px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+  .jour-fini b { color: #fff; }
+  .jour-fini .cj-prochaine { margin: 0; }
+  .jour-fini .compte { margin: 10px 0 0; }
+  .jour-fini .lien-texte { color: #fff; margin: 0; padding: 8px 10px; }
+  /* Règles détaillées d'un jeu (23/12/2026) : un bouton sur l'accueil de chaque jeu, une fenêtre qui défile. */
+  .btn-regles-jeu { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin: 2px 0 12px; border: 2px solid rgba(255,255,255,.55); border-radius: var(--pill);
+    background: rgba(255,255,255,.1); color: #fff; font: inherit; font-family: var(--title); font-weight: 700; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btn-regles-jeu:active { background: rgba(255,255,255,.22); }
+  .btn-regles-jeu small { font-family: var(--text); font-weight: 700; font-size: 12.5px; color: var(--muted); }
+  #dlg-regles-jeu { overflow: hidden; max-width: 480px; }
+  .regles-jeu { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 18px 16px 16px; }
+  .rj-tete { display: flex; align-items: center; gap: 12px; flex: none; padding-bottom: 12px; border-bottom: 2px solid var(--cream-edge); }
+  .rj-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--c3); box-shadow: 0 3px 0 var(--c3e); display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; }
+  .rj-ico .ico-jeu { width: 36px; height: auto; }
+  .regles-jeu .rj-sur { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .regles-jeu h2 { margin: 0; font-size: 23px; line-height: 1.15; }
+  .rj-corps { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 2px 22px; margin-bottom: 10px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); } /* le bas s'estompe : le texte continue */
+  .rj-corps:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 8px; }
+  .regles-jeu .rj-but { margin: 0 0 4px; padding: 10px 12px; border-radius: var(--r-s); background: #fbe9b7; font-size: 15.5px; font-weight: 800; line-height: 1.4; }
+  .rj-corps h3 { font-family: var(--title); font-weight: 700; font-size: 17px; margin: 16px 0 6px; color: var(--ink); }
+  .rj-corps ul, .rj-corps ol { margin: 0; padding-left: 22px; }
+  .rj-corps li { font-size: 15px; line-height: 1.45; font-weight: 600; margin-bottom: 6px; }
+  .rj-corps li b { font-weight: 800; }
+  .rj-corps .rj-ex { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .regles-jeu .actions .btn { width: 100%; }
+  .rj-corps .my-case { --c: 30px; font-size: 16px; flex: none; }
+  .rj-corps .my-case.rj-case { display: inline-flex; vertical-align: middle; margin-right: 4px; }
+  .rj-corps .rj-cases { display: flex; gap: 5px; margin: 8px 0 6px; }
   .continuer .carte-jeu { margin-top: 0; }
   .continuer-autres { margin-top: 14px; }
   .mini-jeu.corail { background: #ff9d7a; box-shadow: 0 5px 0 #c9603f; animation-delay: .12s; }
@@ -1215,6 +1247,123 @@
   @media (max-width: 350px) { .ec-horloge { font-size: 17px; min-width: 56px; } .ec-robots button { min-height: 50px; } .ec-outil { padding: 0 11px; font-size: 12.5px; } .ec-defi { gap: 8px; padding: 8px; } }
   @media (max-height: 640px) { .ec-joueur { min-height: 42px; padding: 3px 9px; } .ec-joueur .ch-perso, .ec-joueur .ch-perso > * { width: 28px !important; height: 28px !important; } .ec-plateau { margin: 4px 0; } .ec-msg { margin-top: 5px; } }
   @media (prefers-reduced-motion: reduce) { .ec-p, .ec-inter, .ec-inter::after { transition: none !important; } .ec-dit.neuf { animation: none; } }
+  /* ---------- Mots cachés ---------- */
+  .mode-badge.caches { background: #dcb0f2; box-shadow: 0 2px 0 #a56cc4; }
+  .mini-jeu.mauve { background: #dcb0f2; box-shadow: 0 5px 0 #a56cc4; animation-delay: .3s; }
+  .carte-jeu.mauve { --accent: #dcb0f2; --accent-e: #a56cc4; }
+  /* Le mot : une seule rangée de lettres, jamais coupée. Les cases rétrécissent avec la longueur du mot (12 lettres au plus),
+     mais restent hautes de 50 px : on touche une lettre, ou on fait glisser le doigt de la première à la dernière. */
+  .mc-mot { --n: 8; --e: 4px; --c: min(46px, calc((min(100vw, 480px) - 28px - (var(--n) - 1) * var(--e)) / var(--n)));
+    display: grid; grid-template-columns: repeat(var(--n), var(--c)); gap: var(--e); justify-content: center; margin: 4px 0 12px; padding-top: 5px;
+    touch-action: none; user-select: none; -webkit-user-select: none; }
+  .mc-mot.long { --e: 3px; }
+  .mc-l { width: var(--c); height: 50px; box-sizing: border-box; border: 0; padding: 0; border-radius: 9px; background: var(--cream); color: var(--ink);
+    box-shadow: 0 4px 0 var(--cream-edge); font-family: var(--title); font-weight: 700; font-size: min(27px, calc(var(--c) * .68)); line-height: 1;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .1s, background .1s; }
+  .mc-l.sel { background: var(--c0); box-shadow: 0 4px 0 var(--c0e); transform: translateY(-5px); }
+  /* Après la réponse : la forme change avec la couleur (lettres du mot caché relevées, mauvaise sélection en pointillés), pour qui distingue mal les couleurs. */
+  .mc-l.juste { background: var(--c1); box-shadow: 0 4px 0 var(--c1e); transform: translateY(-5px); }
+  .mc-l.faux { background: #ff8a8a; box-shadow: 0 4px 0 #c94b4b; outline: 2px dashed #7a1f1f; outline-offset: -5px; }
+  .mc-l.eteint { opacity: .62; }
+  .mc-l:disabled { cursor: default; }
+  /* L'exemple des règles : le même mot en petit, posé sur une plaque sombre pour que les cases claires ressortent du panneau. */
+  .mc-mot.mc-ex { --c: 28px; margin: 4px 0 8px; padding: 12px 8px 12px; touch-action: auto; background: var(--plate); border-radius: var(--r-m); box-shadow: inset 0 3px 8px rgba(0,0,0,.4); }
+  .mc-mot.mc-ex .mc-l { height: 34px; font-size: 19px; cursor: default; box-shadow: 0 3px 0 var(--cream-edge); }
+  .mc-mot.mc-ex .mc-l.sel { box-shadow: 0 3px 0 var(--c0e); transform: translateY(-3px); }
+  .mc-choix { color: #fff; text-align: center; min-height: 26px; margin: 0 4px 10px; font-weight: 700; }
+  .mc-choix b { font-family: var(--title); font-size: 20px; letter-spacing: .06em; color: var(--c0); }
+  .mc-boutons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+  .mc-indice { text-align: center; margin: 12px 0 0; }
+  .mc-indice button { border: 0; background: none; color: #fff; font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 10px; cursor: pointer; }
+  .mc-indice .dit { color: #fff; font-weight: 800; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+  .mc-ecrit { font-family: var(--title); font-weight: 700; font-size: 21px; letter-spacing: .08em; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .mc-ecrit b { background: var(--c1); border-radius: 5px; padding: 0 2px 0 3px; margin: 0 1px; box-shadow: 0 2px 0 var(--c1e); }
+  .expl-intrus.mc .t b { padding: 0 2px; margin: 0 1px; }
+  @media (prefers-reduced-motion: reduce) { .mc-l { transition: none; } }
+  /* Mode « La grille » : 8 × 8 lettres sur une plaque sombre, cases aussi grandes que la largeur le permet (42 px au plus, 32 px sur un écran de 320 px). */
+  .mg-grille { --n: 8; --e: 3px; --c: min(42px, calc((min(100vw, 480px) - 44px - (var(--n) - 1) * var(--e)) / var(--n)));
+    display: grid; grid-template-columns: repeat(var(--n), var(--c)); gap: var(--e); justify-content: center; width: fit-content; margin: 8px auto; padding: 8px;
+    background: var(--plate); border-radius: var(--r-m); box-shadow: inset 0 3px 8px rgba(0,0,0,.4); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .mg-c { width: var(--c); height: var(--c); box-sizing: border-box; border: 0; padding: 0; border-radius: 8px; background: var(--cream); color: var(--ink);
+    font-family: var(--title); font-weight: 700; font-size: calc(var(--c) * .56); line-height: 1; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* Un mot entouré garde sa couleur, la même que dans la liste (où il est aussi coché et barré : la couleur n'est jamais le seul signe). Le jaune est réservé au trait en cours. */
+  .mg-c.trouve { box-shadow: inset 0 0 0 2px rgba(34,24,79,.28); }
+  .mg-c.t0, .mg-liste li.t0 { background: #6fd96b; } .mg-c.t1, .mg-liste li.t1 { background: #5cb6f7; } .mg-c.t2, .mg-liste li.t2 { background: #d9a3f7; }
+  .mg-c.t3, .mg-liste li.t3 { background: #ff9d7a; } .mg-c.t4, .mg-liste li.t4 { background: #7fe0c8; } .mg-c.t5, .mg-liste li.t5 { background: #ffb3d1; }
+  .mg-c.mg-c.sel { background: var(--c0); box-shadow: inset 0 0 0 3px var(--c0e); }
+  .mg-c.mg-c.rate { background: #ff8a8a; animation: secoue .35s; }
+  .mg-grille.mini { --c: 24px; --e: 2px; padding: 6px; margin: 14px auto 4px; touch-action: auto; }
+  .mg-grille.mini .mg-c { border-radius: 5px; cursor: default; }
+  .mg-grille.mini .mg-c:not(.trouve) { opacity: .5; }
+  .mg-liste { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 0; margin: 6px 0 2px; }
+  .mg-liste li { background: rgba(255,255,255,.14); color: #fff; border-radius: var(--pill); padding: 4px 11px; font-family: var(--title); font-weight: 600; font-size: 14.5px; letter-spacing: .04em; }
+  .mg-liste li.trouve { color: var(--ink); text-decoration: line-through; text-decoration-thickness: 2px; }
+  #mg-choix { margin: 4px 0 0; min-height: 1.3em; }
+  @media (max-width: 350px) { .mg-liste li { font-size: 13px; padding: 3px 9px; } #mg-choix { font-size: 13.5px; } }
+  @media (prefers-reduced-motion: reduce) { .mg-c.rate { animation: none; } }
+  /* ---------- Le mot mystère ---------- */
+  .mode-badge.mystere { background: #a5e6a0; box-shadow: 0 2px 0 #53a85c; }
+  .mini-jeu.amande { background: #a5e6a0; box-shadow: 0 5px 0 #53a85c; animation-delay: .28s; }
+  .carte-jeu.amande { --accent: #a5e6a0; --accent-e: #53a85c; }
+  /* La grille : 6 lignes de 5 à 7 cases carrées, aussi grandes que l'écran le permet (largeur et hauteur), 48 px au plus. */
+  .my-grille { --n: 5; --e: 5px; --c: max(26px, min(48px, calc((min(100vw, 480px) - 28px - (var(--n) - 1) * var(--e)) / var(--n)), calc((100dvh - 344px) / 6 - var(--e))));
+    display: grid; gap: var(--e); justify-content: center; margin: 8px 0 4px; }
+  .my-grille.mini { --e: 4px; --c: min(32px, calc((min(100vw, 480px) - 76px - (var(--n) - 1) * var(--e)) / var(--n))); margin: 12px 0 2px; }
+  .my-rang { display: grid; grid-template-columns: repeat(var(--n), var(--c)); gap: var(--e); }
+  .my-case { width: var(--c); height: var(--c); box-sizing: border-box; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--title); font-weight: 700; font-size: calc(var(--c) * .54); line-height: 1; text-transform: uppercase; color: #fff;
+    background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+  .my-rang.courant .my-case { box-shadow: inset 0 0 0 2px rgba(255,255,255,.42); }
+  .my-rang.courant .my-case.saisie { background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--cream-edge); }
+  /* Les trois marques : la forme change avec la couleur (carré plein, rond cerclé, case éteinte), pour qui distingue mal les couleurs. */
+  .my-case.my-b { background: var(--c1); color: var(--ink); box-shadow: 0 3px 0 var(--c1e); }
+  .my-case.my-m { background: var(--cream); color: var(--ink); border-radius: 50%; box-shadow: inset 0 0 0 4px var(--sel), 0 3px 0 var(--sel-edge); }
+  .my-case.my-a { background: var(--plate); color: var(--muted); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+  .my-grille.mini .my-case { border-radius: 8px; } .my-grille.mini .my-case.my-m { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sel), 0 2px 0 var(--sel-edge); }
+  .my-grille.mini .my-case.my-b { box-shadow: 0 2px 0 var(--c1e); }
+  .my-rang.revele .my-case { animation: my-revele .34s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes my-revele { from { transform: scale(.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .my-rang.refus { animation: secoue .4s; }
+  .my-compte { font-family: var(--title); font-weight: 700; font-size: 17px; white-space: nowrap; } .my-compte small { font-size: 13px; color: var(--muted); }
+  .my-message { min-height: 21px; margin: 6px 0 2px; text-align: center; font-weight: 800; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .my-message.alerte { color: var(--c0); }
+  .my-indice { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .my-indice .btn { min-height: 44px; padding: 6px 18px; font-size: 15px; margin: 0; }
+  .my-indice-texte { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; color: #fff; } .my-indice-texte b { color: var(--c0); }
+  .my-indice-attente { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+  /* Le clavier reste au bas de l'écran : sur un petit téléphone, la page défile dessous sans le cacher. */
+  .my-clavier { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 6px; margin: 4px -8px 0; padding: 10px 2px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(20,15,58,0), var(--bg2) 12px); touch-action: manipulation; }
+  .my-touches { display: flex; gap: 4px; justify-content: center; }
+  .my-touche { flex: 1 1 0; min-width: 0; max-width: 44px; height: 48px; padding: 0; border: 0; border-radius: 9px; background: var(--light); color: var(--ink);
+    font-family: var(--title); font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 #a99fd6; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+  .my-touche.large { flex: 1.7 1 0; max-width: 72px; font-size: 16px; }
+  .my-touche.valider { background: var(--ok); box-shadow: 0 3px 0 var(--ok-edge); }
+  .my-touche:active { transform: translateY(2px); box-shadow: 0 1px 0 #a99fd6; }
+  .my-touche:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .my-touche.my-b { background: var(--c1); box-shadow: 0 3px 0 var(--c1e); }
+  .my-touche.my-m { background: var(--cream); border-radius: 24px; box-shadow: inset 0 0 0 3px var(--sel), 0 3px 0 var(--sel-edge); }
+  .my-touche.my-a { background: var(--plate); color: #8f86c9; box-shadow: inset 0 0 0 2px #3a2f86; }
+  .my-legende { list-style: none; padding: 0; margin: 2px 0 10px; display: grid; gap: 8px; }
+  .my-legende li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .my-legende .my-case { --c: 34px; flex: none; font-size: 18px; }
+  .my-regles summary { font-family: var(--title); font-weight: 700; font-size: 17px; cursor: pointer; min-height: 28px; }
+  .my-regles[open] summary { margin-bottom: 8px; }
+  .panel p.my-sur { margin: 6px 0 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .panel p.my-mot { margin: 0 0 4px; font-family: var(--title); font-weight: 700; font-size: 32px; letter-spacing: .12em; text-indent: .12em; line-height: 1.15; }
+  .panel p.my-serie { margin: 10px 0 0; font-weight: 800; }
+  .my-trophees { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-weight: 700; }
+  .my-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin: 8px 0 12px; }
+  .my-chiffres b { display: block; font-family: var(--title); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .my-chiffres span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+  .my-repartition { display: grid; gap: 5px; }
+  .my-barre { display: flex; align-items: center; gap: 8px; font-family: var(--title); font-weight: 700; font-size: 14px; }
+  .my-barre span { width: 12px; text-align: center; }
+  .my-barre i { font-style: normal; box-sizing: border-box; min-width: 28px; padding: 2px 8px; border-radius: 8px; background: #ddd3f7; text-align: right; }
+  .my-barre.ici i { background: var(--c1); box-shadow: 0 2px 0 var(--c1e); }
+  @media (max-width: 360px) { .my-grille { --c: max(26px, min(48px, calc((100vw - 20px - (var(--n) - 1) * var(--e)) / var(--n)), calc((100dvh - 344px) / 6 - var(--e)))); } .my-touche { font-size: 16px; } .my-touches { gap: 3px; } }
+  @media (prefers-reduced-motion: reduce) { .my-rang.revele .my-case, .my-rang.refus { animation: none; } }
   /* ---------- Yams ---------- */
   .mode-badge.yams { background: #c9e879; box-shadow: 0 2px 0 #86a83a; }
   .mini-jeu.tilleul { background: #c9e879; box-shadow: 0 5px 0 #86a83a; animation-delay: .26s; }
@@ -1494,12 +1643,15 @@
         <div class="mini-jeu caramel hidden" id="carte-dames"></div>
         <div class="mini-jeu berlingot hidden" id="carte-couleur"></div>
         <div class="mini-jeu tilleul hidden" id="carte-yams"></div>
+        <div class="mini-jeu amande hidden" id="carte-mystere"></div>
+        <div class="mini-jeu mauve hidden" id="carte-caches"></div>
         <div class="mini-jeu framboise hidden" id="carte-szpaki"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
     <div class="panel" id="accueil-objectifs"></div>
+    <div class="jour-fini hidden" id="accueil-jour-fini"></div>
   </section>
 
   <section id="ecran-intrus" class="ecran hidden" aria-label="Le mot intrus"></section>
@@ -1522,6 +1674,8 @@
   <section id="ecran-dames" class="ecran hidden" aria-label="Dames"></section>
   <section id="ecran-couleur" class="ecran hidden" aria-label="Passe-couleur"></section>
   <section id="ecran-yams" class="ecran hidden" aria-label="Yams"></section>
+  <section id="ecran-mystere" class="ecran hidden" aria-label="Le mot mystère"></section>
+  <section id="ecran-caches" class="ecran hidden" aria-label="Mots cachés"></section>
   <section id="ecran-szpaki" class="ecran hidden" aria-label="Szpaki"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
@@ -1647,6 +1801,12 @@
   </div>
 </div></dialog>
 
+<dialog id="dlg-regles-jeu" aria-labelledby="rj-titre"><div class="dlg regles-jeu">
+  <div class="rj-tete"><span class="rj-ico" id="rj-ico" aria-hidden="true"></span><div><p class="rj-sur">Règles du jeu</p><h2 id="rj-titre"></h2></div></div>
+  <div class="rj-corps" id="rj-corps" tabindex="0"></div>
+  <div class="actions"><button type="button" class="btn primary" data-close>J'ai compris</button></div>
+</div></dialog>
+
 <dialog id="dlg-avatar" aria-labelledby="av-titre"><div class="dlg av-editeur">
   <h2 id="av-titre">Ton personnage</h2>
   <div class="av-tete">
@@ -1745,6 +1905,10 @@
 <script src="dames.js"></script>
 <script src="couleur.js"></script>
 <script src="yams.js"></script>
+<script src="mystere_banque.js"></script>
+<script src="mystere.js"></script>
+<script src="caches_banque.js"></script>
+<script src="caches.js"></script>
 <script src="szpaki.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
@@ -1766,6 +1930,8 @@
   const LIB_NIV = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
+  // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -2162,12 +2328,12 @@
     if (nom !== "yams" && typeof arreterYm === "function") arreterYm();
     if (nom !== "szpaki" && typeof arreterSz === "function") arreterSz();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
-    // (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
+    // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2178,9 +2344,7 @@
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || nom === "conv" || visiteurDefi);
-    majRetour();
-    // « ? » ouvre les règles de la grille : il n'a sa place que sur l'accueil et pendant une grille.
-    $("btn-regles").classList.toggle("hidden", !(nom === "accueil" || partieEnCours || visiteurDefi));
+    majRetour();   // règle aussi le « ? » des règles
     document.querySelector("header").classList.toggle("serre", partieEnCours);
     // Musique : plus rapide pendant une partie de Défi, calme partout ailleurs. Elle est préparée dès l'écran du Défi.
     SON.ambiance(nom === "defi-jeu" && partieDefi && !partieDefi.fin ? "express" : "calme");
@@ -2200,7 +2364,7 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
@@ -2210,6 +2374,12 @@
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
+    // « ? » : les règles de la grille sur l'accueil et pendant une grille ; les règles du jeu affiché (23/12/2026) sur
+    // l'écran d'un jeu, tant que la flèche « ← » n'y est pas (pendant une partie, donc) : jamais plus de trois boutons
+    // en haut, le logo reste entier. Sur l'accueil d'un jeu, c'est le bouton « Règles du jeu » de la page qui les ouvre.
+    const r = $("btn-regles"), jeuAffiche = ECRAN_REGLES[nom], voir = nom === "accueil" || grilleEnCours || visiteurDefi || (!!jeuAffiche && b.classList.contains("hidden"));
+    if (r.classList.contains("hidden") === voir) r.classList.toggle("hidden", !voir);
+    const libR = jeuAffiche && !grilleEnCours ? "Règles du jeu" : "Règles"; if (r.title !== libR) { r.title = libR; r.setAttribute("aria-label", libR); }
   }
   // Les écrans des jeux se redessinent sans changer d'écran (question suivante, manche lancée…) : le bouton suit.
   new MutationObserver(majRetour).observe(document.querySelector("main"), { childList: true, subtree: true });
@@ -2221,7 +2391,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -2316,6 +2486,9 @@
       return { texte: "Le chrono continue de tourner. Si tu quittes, ta partie s'arrête à ce palier.", quitter: () => finDefi("abandon") };
     if (ecranCourant === "intrus" && partieIntrus && !partieIntrus.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "expression" && partieExpr && !partieExpr.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "caches" && ((partieCaches && !partieCaches.fini) || (grilleMc && !grilleMc.fini))) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "mystere" && partieMy && !partieMy.fini)
+      return { texte: !partieMy.essais.length ? "Tu n'as encore rien proposé : rien n'est perdu." : partieMy.type === "jour" ? "Tes essais sont gardés : tu peux reprendre le mot du jour jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "bac" && soloBac && !soloBac.final) return { texte: "Cet entraînement de 60 secondes sera abandonné.", quitter: () => visiteurDefi ? ouvrirBac() : sortirDuJeu() };
     if (ecranCourant === "bac" && mancheBacEnCours()) return { texte: "Les autres continuent sans toi. Les réponses déjà écrites sont envoyées, et tu peux revenir tant que la partie n'est pas finie.", quitter: quitterMancheBac };
     if (ecranCourant === "chevaux" && partieCh && partieCh.cible.gagnant == null) {
@@ -2378,7 +2551,7 @@
   // Contre un robot : « Rejouer » et le niveau au-dessus (suivant : le bouton du niveau au-dessus, ou "" au plus haut niveau).
   const boutonsNiveauFin = (gagne, rejouer, suivant) => gagne && suivant ? suivant.replace('class="btn ', 'class="btn primary ') + rejouer : rejouer.replace('class="btn ', 'class="btn primary ') + suivant;
 
-  // Mot intrus et Expression mystère : la partie en cours est gardée après chaque réponse.
+  // Mot intrus, Expression mystère et Mots cachés : la partie en cours est gardée après chaque réponse.
   const cleMini = (jeu) => "quotidien_encours_" + jeu + "_" + profilDefi();
   const garderMini = (jeu, partie) => store.set(cleMini(jeu), { partie, maj: Date.now() });
   // Images de deux jeux, dessinées (pas d'émoji) : trois cartes en éventail pour Ultimo ; les deux jetons, rouge et
@@ -2400,7 +2573,7 @@
   const oublierMini = (jeu) => store.del(cleMini(jeu));
   function miniEnCours(jeu) {
     const s = store.get(cleMini(jeu)); if (!s) return null;
-    const p = s.partie, liste = p && (jeu === "intrus" ? p.serie : p.q);
+    const p = s.partie, liste = p && (jeu === "expression" ? p.q : p.serie);
     if (perimee(s.maj) || !Array.isArray(liste) || !Array.isArray(p.reponses) || !liste[p.i]) { oublierMini(jeu); return null; }
     return { partie: p, maj: s.maj, total: liste.length, rang: Math.min(liste.length, p.reponses.length + 1) };
   }
@@ -2409,12 +2582,12 @@
     const s = miniEnCours(jeu); if (!s) { naviguer(jeu); return; }
     const p = s.partie; p.debut += Date.now() - s.maj;
     quitterJeuPrincipal(); revenirJour();
-    if (jeu === "intrus") partieIntrus = p; else partieExpr = p;
+    if (jeu === "intrus") partieIntrus = p; else if (jeu === "caches") partieCaches = p; else partieExpr = p;
     afficherEcran(jeu);
     const repondue = !!p.reponses[p.i], fin = repondue && p.i === s.total - 1;
     if (repondue && !fin) p.i++;
     garderMini(jeu, p);
-    if (jeu === "intrus") fin ? finIntrus() : rendreIntrusQuestion(); else fin ? finExpression() : rendreExprQuestion();
+    if (jeu === "intrus") fin ? finIntrus() : rendreIntrusQuestion(); else if (jeu === "caches") fin ? finCaches() : rendreCachesQuestion(); else fin ? finExpression() : rendreExprQuestion();
   }
 
   // Grilles d'entraînement et bonus gardées sur l'appareil. Au-delà de 24 heures sans y toucher, la sauvegarde est effacée.
@@ -2440,6 +2613,10 @@
     const x = exprActif() && miniEnCours("expression"), i = intrusActif() && miniEnCours("intrus"), c = chevauxActif() ? CHX.lire(profilDefi()).solo : null;
     if (x) l.push({ id: "expression", ico: "💬", nom: "Expression mystère", detail: `expression ${x.rang}/${x.total}`, reprendre: () => reprendreMini("expression"), supprimer: () => oublierMini("expression") });
     if (i) l.push({ id: "intrus", ico: "🔎", nom: "Le mot intrus", detail: `question ${i.rang}/${i.total}`, reprendre: () => reprendreMini("intrus"), supprimer: () => oublierMini("intrus") });
+    const mc = cachesActif() && miniEnCours("caches");
+    if (mc) l.push({ id: "caches", ico: ICO_CACHES, nom: "Mots cachés", detail: `mot ${mc.rang}/${mc.total}`, reprendre: () => reprendreMini("caches"), supprimer: () => oublierMini("caches") });
+    const mg = cachesActif() && miniEnCours("cachesgrille");
+    if (mg) l.push({ id: "cachesgrille", ico: ICO_CACHES, nom: "Mots cachés · la grille", detail: `${mg.partie.reponses.length}/${mg.total} mots trouvés`, reprendre: reprendreGrilleMc, supprimer: () => oublierMini("cachesgrille") });
     if (c) l.push({ id: "chevaux", ico: "🐴", nom: "Petits chevaux", detail: `contre ${pluriel(c.sieges.length - 1, "robot")}`, reprendre: () => { ouvrirChevaux(false); lancerSoloCh(true); }, supprimer: () => CHX.garderSolo(profilDefi(), null) });
     const q = puissanceActif() ? P4.memoire(profilDefi()).solo : null;
     if (q) l.push({ id: "puissance", ico: ICO_P4, nom: "Puissance 4", detail: `robot, niveau ${nomNiveauP4(q.niveau).toLowerCase()}`, reprendre: () => { ouvrirPuissance(false); lancerSoloP4(null); }, supprimer: () => P4.garderSolo(profilDefi(), null) });
@@ -2449,6 +2626,8 @@
     if (dm) l.push({ id: "dames", ico: ICO_DAMES, nom: "Dames", detail: `robot, niveau ${nomNiveauDm(dm.niveau).toLowerCase()}`, reprendre: () => { ouvrirDames(false); lancerSoloDm(null); }, supprimer: () => DMX.garderSolo(profilDefi(), null) });
     const ym = yamsActif() ? YMX.memoire(profilDefi()).solo : null;
     if (ym) l.push({ id: "yams", ico: ICO_YAMS, nom: "Yams", detail: `robot, niveau ${nomNiveauYm(ym.niveau).toLowerCase()}`, reprendre: () => { ouvrirYams(false); lancerSoloYm(null); }, supprimer: () => YMX.garderSolo(profilDefi(), null) });
+    const my = mystereActif() ? MY.libreEnCours(profilDefi()) : null; // le mot du jour en cours, lui, se lit sur sa tuile : il ne se supprime pas
+    if (my && my.essais.length) l.push({ id: "mystere", ico: ICO_MYSTERE, nom: "Le mot mystère", detail: `mot libre · essai ${my.essais.length + 1}/${MY.ESSAIS}`, reprendre: () => { ouvrirMystere(); lancerMy("libre"); }, supprimer: () => MY.oublierLibre(profilDefi()) });
     const sz = szpakiActif() ? SZX.memoire(profilDefi()).solo : null;
     if (sz) l.push({ id: "szpaki", ico: ICO_SZPAKI, nom: "Szpaki", detail: `contre ${pluriel(sz.E.nb - 1, "robot")} · manche ${sz.E.manche}`, reprendre: () => { ouvrirSzpaki(); lancerSoloSz(true); }, supprimer: () => SZX.garderSolo(profilDefi(), null) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
@@ -2504,7 +2683,7 @@
   function rendreDefiAccueil() {
     const ed = DF.lire(profilDefi()), el = $("ecran-defi");
     el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
-      <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>
+      <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>${boutonRegles("defi")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Tu démarres avec <strong>30 secondes pour toute la partie</strong>.</li>
         <li>Chaque groupe trouvé <strong>rajoute 2 secondes</strong>, chaque erreur <strong>en retire 2</strong>. La partie s'arrête quand le chrono tombe à zéro.</li>
@@ -2929,7 +3108,7 @@
   // Traces des mini-jeux : type d'événement « minijeu » (champ « jeu » : intrus…), jamais compté dans les indicateurs du test.
   function journalMini(jeu, action, donnees) { if (DEMO || !participant) return; envoyer("minijeu", null, Object.assign({ jeu, action }, donnees || {})); }
 
-  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus), du plus récent au plus ancien.
+  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus, mot mystère, mots cachés), du plus récent au plus ancien.
   function derniersResultats() {
     const r = [];
     PROG.lireJournal(profil()).forEach(e => { if (!e.t || /^expression/.test(e.mode || "")) return;
@@ -2940,6 +3119,8 @@
     if (defiActif()) DF.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "⚡", titre: "Défi express", detail: ` · ${d.paliers} palier${d.paliers > 1 ? "s" : ""}` }));
     if (intrusActif()) IN.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "🔎", titre: "Le mot intrus", detail: ` · ${d.score}/${d.total}` }));
     if (exprActif()) EX.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "💬", titre: "Expression mystère", detail: ` · ${d.score}/${d.total}` }));
+    if (mystereActif()) MY.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_MYSTERE, titre: d.type === "jour" ? "Mot mystère du jour" : "Mot mystère libre", detail: d.gagne ? ` · trouvé en ${pluriel(d.essais, "essai")}` : " · raté" }));
+    if (cachesActif()) MC.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_CACHES, titre: "Mots cachés", detail: d.grille ? ` · grille finie en ${MC.duree(d.duree_s)}` : ` · ${d.score}/${d.total}` }));
     return r.filter(x => x.t).sort((a, b) => b.t - a.t);
   }
   function quand(t) {
@@ -2988,7 +3169,7 @@
     const eb = BAC.lire(profilDefi()), el = $("ecran-bac"), B = BAC.BANQUE;
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBac()}
-      <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>
+      <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>${boutonRegles("bac")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>. La partie démarre quand <strong>tout le monde est prêt</strong>.</li>
         <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre (une lettre seule ne compte pas). Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
@@ -4094,7 +4275,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurP4()}
       <span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">Aligne quatre jetons</h2>
-      <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>
+      <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>${boutonRegles("puissance")}
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="p4-reprendre">Reprendre ma partie · ${nomNiveauP4(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${P4.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanP4(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -4430,7 +4611,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurEc()}
       <span class="mode-badge echecs">Échecs</span><h2 class="titre-ecran" style="margin-top:4px">Échec et mat !</h2>
-      <p class="sous-ecran">250 robots à battre, du débutant à la légende. Ou tes amis, en duel ou en mini-tournoi.</p>
+      <p class="sous-ecran">250 robots à battre, du débutant à la légende. Ou tes amis, en duel ou en mini-tournoi.</p>${boutonRegles("echecs")}
       <div class="panel"><h2>Seul, contre les robots</h2>
         <div class="ec-progres" role="img" aria-label="${m.battus} robots battus sur ${ECX.NB_ROBOTS}"><i style="width:${m.battus * 100 / ECX.NB_ROBOTS}%"></i></div>
         <p class="small" style="margin:0"><strong>${m.battus}</strong> / ${ECX.NB_ROBOTS} robots battus${m.record ? ` · ton record : ${esc(ECX.robot(m.record).nom)}, n° ${m.record}` : ""}</p>
@@ -5032,7 +5213,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBn()}
       <span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">Coule la flotte adverse</h2>
-      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>
+      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>${boutonRegles("navale")}
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bn-reprendre">Reprendre ma partie · ${nomNiveauBn(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${BN.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanBn(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -5526,7 +5707,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurDm()}
       <span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">Prends tous les pions adverses</h2>
-      <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>
+      <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>${boutonRegles("dames")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>Un pion avance d'une case en diagonale. Les blancs commencent.</li><li><strong>Prendre est obligatoire</strong> : on saute par-dessus la pièce adverse, en avant comme en arrière, et on continue tant qu'on peut prendre. S'il y a le choix, il faut prendre le plus de pièces possible.</li>
           <li>Un pion qui finit son coup sur la dernière rangée devient <strong>dame</strong> : elle glisse aussi loin qu'elle veut, et prend de loin.</li><li>Tu gagnes quand ton adversaire n'a plus de pièce, ou ne peut plus bouger.</li></ul></details></div>
@@ -5918,7 +6099,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurPc()}
       <span class="mode-badge couleur">Passe-couleur</span><h2 class="titre-ecran" style="margin-top:4px">Monte, mais seulement par ta couleur</h2>
-      <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>
+      <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>${boutonRegles("couleur")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>Chaque toucher fait <strong>bondir</strong> la bille ; sinon, elle retombe. À toi de doser.</li><li>Les obstacles tournent ou défilent. La bille ne passe que par la partie de <strong>sa couleur</strong> (et de son signe : ●, ▬, ○ ou ••).</li>
           <li>Une <strong>pastille</strong> lui donne une autre couleur.</li><li>Tu touches une autre couleur ? Retour au dernier <strong>palier</strong> franchi.</li></ul></details></div>
@@ -6384,7 +6565,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurYm()}
       <span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">Cinq dés, treize cases à remplir</h2>
-      <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>
+      <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>${boutonRegles("yams")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>À ton tour, lance les cinq dés. Tu peux <strong>relancer deux fois</strong> ceux que tu veux : touche un dé pour le garder.</li>
           <li>Note ensuite tes dés dans <strong>une case vide</strong> de ta grille. S'ils n'y correspondent pas, la case vaut 0 : elle est barrée.</li>
@@ -6820,14 +7001,14 @@
     el.innerHTML = `
       <span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">Fais 11, ramasse les cartes</h2>
       <div class="sz-apercu" aria-hidden="true">${[[18, -2], [4, -1], [10, 0], [1, 1], [35, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteSz(c)}</span>`).join("")}</div>
-      <p class="sous-ecran">Joue une carte qui fait 11 avec celles du centre pour les ramasser. Les figures ont leurs règles. Le premier à ${SZX.CIBLE} points gagne.</p>
+      <p class="sous-ecran">Joue une carte qui fait 11 avec celles du centre pour les ramasser. Les figures ont leurs règles. Le premier à ${SZX.CIBLE} points gagne.</p>${boutonRegles("szpaki")}
       <div class="panel"><h2>${ec.solo ? "Ta partie t'attend" : "Nouvelle partie"}</h2>
         ${ec.solo ? `<p class="small" style="margin:0 0 4px">Manche ${ec.solo.E.manche} · ${ec.solo.noms.map((n, j) => `${j ? esc(n) : "toi"} ${ptSz(ec.solo.E.scores[j])}`).join(" · ")}</p><div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="sz-reprendre">Reprendre ma partie</button></div>` : ""}
         <p class="small" style="margin:0">Nombre de joueurs (toi et des robots 🤖)</p>${choix("sz-nb", [[1, "2 joueurs"], [2, "3 joueurs"], [3, "4 joueurs"]], r.adversaires)}
         <p class="small" style="margin:8px 0 0">Niveau des robots</p>${choix("sz-niveau", SZX.NIVEAUX.map(n => [n.id, n.nom]), r.niveau)}
         <p class="small" id="sz-desc" style="margin:4px 0 0">${desc[r.niveau]} <span id="sz-bilan">Niveau ${nomNiveauSz(r.niveau).toLowerCase()} : ${bilanSz(ec.bilans[r.niveau])}.</span></p>
         <div class="actions-fin"><button class="btn ${ec.solo ? "" : "primary "}btn-large" id="sz-nouvelle">Nouvelle partie</button></div></div>
-      <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Règles du jeu</summary>${htmlReglesSz()}</details></div>
+      <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesSz()}</details></div>
       ${ec.historique.length ? `<div class="panel"><details id="sz-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${SZX.NIVEAUX.map(n => `${n.nom} : ${bilanSz(ec.bilans[n.id])}`).join(" · ")}</p>
         ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${nomNiveauSz(h.niveau).toLowerCase()} · ${pluriel(h.manches, "manche")}<br><span class="small">${h.noms.map((n, j) => `${j ? esc(n) : "Toi"} ${ptSz(h.scores[j])}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
@@ -6879,14 +7060,13 @@
           <div class="sz-options" id="sz-options"></div>
           <div class="sz-main" id="sz-main" role="group" aria-label="Ta main"></div>
           <div class="sz-actions" id="sz-actions"></div></div>
-        <div class="ec-outils"><button type="button" class="ec-outil" id="sz-voir-regles">📖 Règles</button><button type="button" class="ec-outil" id="sz-abandon">🏳 Abandonner</button></div>
+        <div class="ec-outils"><button type="button" class="ec-outil" id="sz-voir-regles" data-regles="szpaki" aria-haspopup="dialog">📖 Règles</button><button type="button" class="ec-outil" id="sz-abandon">🏳 Abandonner</button></div>
       </div>`;
     $("sz-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : () => ouvrirSzpaki()));
     $("sz-main").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-c]"); if (b) toucherMainSz(Number(b.dataset.c)); });
     $("sz-centre").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-c]"); if (b) toucherCentreSz(Number(b.dataset.c)); });
     $("sz-options").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-o]"); if (b) choisirOptionSz(Number(b.dataset.o)); });
     $("sz-actions").addEventListener("click", (ev) => { const b = ev.target.closest("#sz-jouer"); if (b && !b.disabled) validerSz(); });
-    $("sz-voir-regles").addEventListener("click", () => vueJoueur("Règles de Szpaki", htmlReglesSz(), [["Fermer", fermerJoueur, "primary"]]));
     $("sz-abandon").addEventListener("click", () => confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieSz !== P || P.fini) return; finirSoloSz(true); montrerDecompteSz(true); }));
     window.scrollTo(0, 0);
   }
@@ -7346,7 +7526,7 @@
     barreBac(false);
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     el.innerHTML = `${mentionVisiteurCh()}
-      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>
+      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>${boutonRegles("chevaux")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
         <li>Tu <strong>touches le cheval</strong> que tu veux avancer. S'il n'y en a qu'un qui peut bouger, il avance tout seul.</li>
@@ -8070,7 +8250,7 @@
     const ec = DCX.lire(profilDefi()), el = $("ecran-cartes"), r = ec.regles;
     barreBac(false);
     el.innerHTML = `${mentionVisiteurDc()}
-      <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>
+      <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>${boutonRegles("cartes")}
       <div class="dc-apercu" aria-hidden="true">${[[7, -2], [45, -1], [104, 0], [71, 1], [84, 2]].map(([c, i]) => `<span class="dc-carte" style="--i:${i}">${svgCarteDc(c)}</span>`).join("")}</div>
       <div class="panel"><ul class="regles-defi">
         <li>À ton tour, pose une carte de la <strong>même famille</strong> (Soleil, Vague, Trèfle, Lune) ou de la <strong>même valeur</strong> que celle du dessus. Un joker se pose toujours.</li>
@@ -8856,6 +9036,425 @@
     }, () => toastNav("Impossible de charger la grille bonus. Vérifie ta connexion et réessaie."));
   }
 
+  // ---------- Règles détaillées de chaque jeu (23/12/2026, retour du fondateur) ----------
+  // « Expliquer les règles de tous les jeux, même pour les personnes qui ne connaissent pas. » L'accueil de chaque jeu
+  // garde ses quelques lignes ; un bouton « Règles du jeu » y ouvre une fenêtre qui reprend tout depuis le début : le but,
+  // le déroulement pas à pas, les points, comment on gagne, des astuces pour débuter. Le « ? » de l'en-tête ouvre la même
+  // fenêtre pendant une partie. Les textes décrivent les règles réellement jouées ici (voir le README de chaque jeu) :
+  // toute règle modifiée dans un jeu est à reporter dans ce bloc. Rien n'est enregistré (aucun événement).
+  // Un bloc = [titre, lignes, numéroté ?]. Les chiffres qui existent ailleurs dans le code sont lus, pas recopiés.
+  const rjEx = (t) => `<span class="rj-ex">Exemple : ${t}</span>`;
+  const REGLES_JEUX = {
+    defi: () => ({ ico: "⚡", nom: "Défi express",
+      but: "Aller le plus loin possible, palier après palier, avant que le chrono tombe à zéro.",
+      blocs: [
+        ["Comment on joue", [
+          `Des mots sont mélangés à l'écran. Ils appartiennent à <b>2, 3 ou 4 catégories</b>.${rjEx("POMME, POIRE, ROUGE, VERT : deux fruits et deux couleurs.")}`,
+          "<b>Touche, l'un après l'autre, les mots d'une même catégorie.</b> Il n'y a rien à valider : dès que le groupe est complet, le jeu vérifie tout seul.",
+          "Quand tous les groupes sont trouvés, le <b>palier</b> est réussi : de nouveaux mots arrivent."], true],
+        ["Le chrono", [
+          "Tu as <b>30 secondes pour toute la partie</b>, pas 30 secondes par palier.",
+          "Chaque groupe trouvé te <b>rend 2 secondes</b>. Chaque erreur t'en <b>retire 2</b>.",
+          "Le chrono ne s'arrête pas si tu quittes l'écran. À zéro, la partie est finie."]],
+        ["Les paliers", [
+          "Ils grandissent : 2 groupes de 2 mots au début, jusqu'à 4 groupes de 3 mots. Il y a 30 paliers.",
+          "Ton score, c'est le <b>nombre de paliers réussis</b>. À égalité, le plus rapide passe devant.",
+          "Les mots sont tirés au hasard : chaque partie est différente."]],
+        ["Avec des amis", [
+          "« Créer un groupe » donne un code à envoyer à tes amis (2 à 6 joueurs).",
+          "À chaque manche, tout le monde joue <b>les mêmes mots, en même temps</b>. Le meilleur marque le plus de points."]],
+        ["Astuces pour débuter", [
+          "Commence par la catégorie que tu reconnais tout de suite : les mots qui restent forment les autres groupes.",
+          "Ne touche pas au hasard : une erreur te coûte autant qu'un groupe te rapporte."]]] }),
+
+    expression: () => ({ ico: "💬", nom: "Expression mystère",
+      but: "Retrouver le mot qui manque dans des expressions françaises.",
+      blocs: [
+        ["Comment on joue", [
+          "Une expression s'affiche avec un <b>trou</b>, par exemple « Avoir la tête dans les ______ ».",
+          "Un <b>indice</b> t'explique ce que l'expression veut dire, et <b>4 mots</b> te sont proposés.",
+          "Touche le mot qui te semble bon : il s'inscrit dans le trou. Tu peux <b>changer d'avis</b> autant que tu veux.",
+          "Touche <b>Valider</b>. Le jeu te dit si c'est juste, te montre l'expression complète, son sens et un exemple."], true],
+        ["Une partie", [
+          `<b>${EX.TAILLE} expressions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : prends ton temps. Une partie dure 2 à 4 minutes.",
+          "Une seule réponse par expression : une fois validée, on ne revient pas en arrière."]],
+        ["Les points", [
+          `Ton score est sur ${EX.TAILLE}, et ton meilleur score est gardé.`,
+          `<b>+${PROG.BAREME.expression} XP</b> pour chaque expression trouvée pour la première fois. La retrouver plus tard ne rapporte plus d'XP.`]],
+        ["Astuces pour débuter", [
+          "Lis bien l'indice : il donne le sens de l'expression, pas le mot.",
+          "Dis l'expression dans ta tête avec chaque proposition : la bonne « sonne » souvent juste."]]] }),
+
+    intrus: () => ({ ico: "🔎", nom: "Le mot intrus",
+      but: "Parmi quatre mots, trouver celui qui ne va pas avec les trois autres.",
+      blocs: [
+        ["Comment on joue", [
+          `<b>4 mots</b> s'affichent. Trois ont un point commun, le quatrième est l'<b>intrus</b>.${rjEx("CHAT, CHIEN, LAPIN, TULIPE. L'intrus est TULIPE : ce n'est pas un animal.")}`,
+          "<b>Touche l'intrus.</b> Attention, la réponse est prise tout de suite : il n'y a pas de deuxième essai.",
+          "Le jeu te dit si c'est juste et t'explique le point commun des trois autres.",
+          "Touche « Question suivante » quand tu es prêt."], true],
+        ["Une série", [
+          `<b>${IN.TAILLE_SERIE} questions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : tu as tout ton temps pour réfléchir."]],
+        ["Les points", [
+          `Un score sur ${IN.TAILLE_SERIE}, ton record, et des trophées à gagner (par exemple en réussissant un sans-faute).`,
+          "Ce jeu ne donne pas d'XP."]],
+        ["Astuces pour débuter", [
+          "Cherche d'abord ce que <b>trois</b> mots ont en commun : l'intrus se montre tout seul.",
+          "Lis la consigne au-dessus des mots. Le point commun n'est pas toujours le sens : c'est parfois la <b>forme</b> du mot (un mot caché dedans, les mêmes lettres dans un autre ordre…)."]]] }),
+
+    bac: () => ({ ico: "🔤", nom: "Petit bac",
+      but: "Trouver, pour chaque colonne, un mot qui commence par la lettre tirée au sort, et marquer plus de points que les autres.",
+      blocs: [
+        ["Avant de jouer", [
+          "Le petit bac se joue <b>à plusieurs, de 2 à 6</b>, chacun sur son téléphone, dans la même pièce ou à distance.",
+          "« Créer un salon » donne un <b>code</b> : envoie-le à tes amis, ils le tapent dans « Rejoindre un salon ».",
+          "Vous choisissez ensemble les <b>colonnes</b> (Prénom, Animal, Métier, Pays, Ville… de 3 à 8). L'hôte choisit le nombre de manches et leur durée.",
+          "La partie démarre quand <b>tout le monde est prêt</b>."], true],
+        ["Une manche", [
+          "Une <b>lettre</b> est tirée au sort : elle s'affiche chez tout le monde en même temps.",
+          `Écris dans chaque colonne <b>un mot qui commence par cette lettre</b>.${rjEx("lettre B. Prénom : Bruno. Animal : Baleine. Pays : Belgique.")}`,
+          "Le premier qui a tout rempli peut dire <b>STOP</b> : il reste alors 3 secondes aux autres. Sinon, la manche s'arrête à la fin du chrono."], true],
+        ["Les points", [
+          "<b>2 points</b> si tu es le seul à avoir écrit ce mot.",
+          "<b>1 point</b> si un autre joueur a écrit le même.",
+          "<b>0 point</b> pour une case vide, une lettre toute seule, ou un mot qui ne commence pas par la lettre.",
+          "Les points se comptent tout seuls. Une réponse te paraît fausse ? Aux résultats, <b>touche-la</b> : elle est annulée si plus de la moitié des autres joueurs la touchent aussi."]],
+        ["Comment on gagne", [
+          "On additionne les points de toutes les manches. À égalité, le plus rapide à écrire passe devant.",
+          "Pas d'amis sous la main ? « S'entraîner seul » te fait jouer contre le chrono."]],
+        ["Astuces pour débuter", [
+          "Cherche des mots <b>originaux</b> : un mot que personne d'autre n'a trouvé vaut le double.",
+          "Remplis d'abord les colonnes faciles, puis reviens sur les autres."]]] }),
+
+    chevaux: () => ({ ico: "🐴", nom: "Petits chevaux",
+      but: "Faire faire le tour du plateau à tous tes chevaux et les rentrer à la maison, au centre, avant les autres joueurs.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun son tour, on <b>lance le dé</b> : touche-le.",
+          "Tes chevaux attendent à l'<b>écurie</b>. Pour en sortir un, il faut faire <b>1 ou 6</b> : il se pose sur ta case de départ.",
+          "Ensuite, un cheval <b>avance du nombre de cases</b> indiqué par le dé, dans le sens du parcours.",
+          "Si plusieurs de tes chevaux peuvent bouger, <b>touche celui que tu veux</b>. S'il n'y en a qu'un, il avance tout seul. Si aucun ne peut bouger, c'est au joueur suivant."], true],
+        ["Rejouer", [
+          "Un <b>6</b> te fait rejouer. Mais trois 6 de suite, et tu passes ton tour.",
+          "Tu rejoues aussi quand tu prends un cheval adverse, et quand un de tes chevaux arrive à la maison."]],
+        ["Prendre un cheval", [
+          "Si ton cheval s'arrête sur la case d'un cheval adverse, celui-ci <b>retourne à son écurie</b> : il lui faudra de nouveau un 1 ou un 6 pour sortir.",
+          "Les cases de départ et les cases à <b>étoile</b> sont des abris : personne n'y est pris."]],
+        ["Rentrer à la maison", [
+          "Après un tour complet du plateau, ton cheval monte dans le <b>couloir de ta couleur</b>. Là, plus personne ne peut le prendre.",
+          "Pour entrer à la maison, il faut faire le <b>nombre exact</b>."]],
+        ["Comment on gagne", [
+          "Le premier qui rentre <b>tous ses chevaux</b> a gagné (2 ou 4 chevaux chacun, selon la partie choisie)."]],
+        ["Avec qui", [
+          "« Partie rapide » : seul contre 1 à 3 robots.",
+          "« Créer un salon » : de 2 à 4 joueurs, chacun sur son téléphone. Les places vides sont tenues par des robots."]],
+        ["Astuces pour débuter", [
+          "Sors plusieurs chevaux : tu auras plus de choix à chaque lancer.",
+          "Un adversaire juste derrière toi ? Arrête-toi sur une case à étoile.",
+          "Un cheval adverse à 6 cases ou moins devant le tien : tu as une chance de le prendre."]]] }),
+
+    puissance: () => ({ ico: ICO_P4, nom: "Puissance 4",
+      but: "Être le premier à aligner 4 jetons de ta couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "Le plateau est debout : <b>7 colonnes</b> et 6 rangées. Tu as une couleur, ton adversaire l'autre.",
+          "Chacun son tour, on lâche <b>un jeton</b> dans une colonne : touche la colonne.",
+          "Le jeton <b>tombe tout en bas</b>, ou se pose sur le dernier jeton de la colonne. On ne choisit pas la hauteur.",
+          "Une colonne pleine ne reçoit plus de jeton."], true],
+        ["Comment on gagne", [
+          "Avec <b>4 jetons de ta couleur alignés</b>, sans trou entre eux : à l'horizontale, à la verticale ou en diagonale.",
+          "Si le plateau est plein sans alignement, c'est un match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux : facile, intermédiaire, expert. Vous commencez chacun une partie sur deux.",
+          "Contre un <b>ami</b>, chacun sur son téléphone : sans chrono (vous jouez quand vous voulez), ou avec 1 à 10 minutes par joueur. Au chrono, celui qui n'a plus de temps a perdu."]],
+        ["Astuces pour débuter", [
+          "Joue plutôt <b>au centre</b> : les colonnes du milieu permettent plus d'alignements.",
+          "Avant chaque coup, regarde si l'adversaire a déjà 3 jetons alignés : si oui, <b>bloque-le</b>.",
+          "Essaie de créer <b>deux menaces à la fois</b> : il ne pourra en parer qu'une.",
+          "Méfie-toi du jeton qui « fait la marche » : ne joue pas sous une case où l'adversaire gagnerait en posant le sien juste au-dessus."]]] }),
+
+    cartes: () => ({ ico: ICO_ULTIMO, nom: "Ultimo",
+      but: "Être le premier à poser toutes ses cartes.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun reçoit <b>7 cartes</b> (5 ou 9 si on change le réglage). Une carte est retournée au milieu de la table.",
+          "À ton tour, pose une carte de la <b>même famille</b> (Soleil, Vague, Trèfle ou Lune) ou de la <b>même valeur</b> que la carte du dessus : touche-la.",
+          "Tu ne peux rien poser ? <b>Pioche</b> une carte. Si elle peut se poser, tu choisis de la jouer ou de la garder. Puis c'est au joueur suivant."], true],
+        ["Les cartes spéciales", [
+          "<b>Blocage</b> : le joueur suivant passe son tour.",
+          "<b>Demi-tour</b> : le jeu change de sens. À deux joueurs, tu rejoues.",
+          "<b>+2</b> : le joueur suivant pioche 2 cartes et passe son tour.",
+          "<b>Joker</b> : il se pose sur n'importe quelle carte, et tu choisis la famille à suivre.",
+          "<b>Joker +4</b> : pareil, et le joueur suivant pioche 4 cartes et passe son tour."]],
+        ["« Ultimo ! » et « Contre ! »", [
+          "Quand il ne va te rester <b>qu'une seule carte</b>, tu dois l'annoncer : touche « Annoncer « Ultimo ! » » avant de poser ton avant-dernière carte.",
+          "Tu as oublié ? Dis-le vite. Si un autre joueur dit <b>« Contre ! »</b> avant toi, tu pioches 2 cartes.",
+          "Toi aussi, tu peux dire « Contre ! » à un joueur qui a oublié d'annoncer."]],
+        ["Comment on gagne", [
+          "Le premier qui n'a plus de carte gagne la <b>manche</b>.",
+          "Le premier à 3 manches gagne la <b>partie</b> (1, 3, 5 ou 10 manches, au choix)."]],
+        ["Les variantes, au choix avant la partie", [
+          "<b>Cumul</b> : sur un +2 on peut poser un +2 (sur un +4, un +4). Le suivant pioche le total.",
+          "<b>Pioche jusqu'à pouvoir jouer</b>, au lieu d'une seule carte.",
+          "<b>7 et 0</b> : un 7 échange ta main avec le joueur de ton choix ; un 0 fait tourner toutes les mains.",
+          "<b>Sans annonce</b> : pas de « Ultimo ! » à dire."]],
+        ["Avec qui", [
+          "« Partie rapide » : contre 1 à 5 robots.",
+          "« Créer une table » : de 2 à 6 joueurs, chacun sur son téléphone. Personne ne voit les cartes des autres."]],
+        ["Astuces pour débuter", [
+          "Garde tes <b>jokers</b> pour la fin : ils te sortent de n'importe quelle situation.",
+          "Ton voisin n'a plus qu'une ou deux cartes ? Fais-le piocher (+2) ou passer son tour (Blocage)."]]] }),
+
+    echecs: () => ({ ico: "♟️", nom: "Échecs",
+      but: "Mettre le roi adverse « échec et mat » : il est attaqué et n'a plus aucun moyen de s'échapper.",
+      blocs: [
+        ["Le plateau", [
+          "64 cases. Chaque joueur a <b>16 pièces</b> : 1 roi, 1 dame, 2 tours, 2 fous, 2 cavaliers et 8 pions.",
+          "Les <b>blancs commencent</b>. Ensuite, chacun joue un coup à tour de rôle : on ne passe jamais son tour."]],
+        ["Comment bouge chaque pièce", [
+          "<b>Le roi</b> : une seule case, dans toutes les directions.",
+          "<b>La dame</b> : autant de cases qu'elle veut, en ligne droite ou en diagonale. C'est la pièce la plus forte.",
+          "<b>La tour</b> : autant de cases qu'elle veut, tout droit (vers l'avant, l'arrière ou les côtés).",
+          "<b>Le fou</b> : autant de cases qu'il veut, en diagonale. Il reste toute la partie sur la même couleur de case.",
+          "<b>Le cavalier</b> : en « L », deux cases dans un sens puis une sur le côté. C'est la seule pièce qui saute par-dessus les autres.",
+          "<b>Le pion</b> : il avance d'une case, droit devant lui (de deux cases, s'il veut, à son tout premier coup). Il ne recule jamais, et il prend autrement qu'il n'avance : <b>en diagonale</b>, une case devant lui.",
+          "Sauf le cavalier, aucune pièce ne passe par-dessus une autre."]],
+        ["Prendre", [
+          "Une pièce prend en <b>s'arrêtant sur la case</b> d'une pièce adverse : celle-ci quitte le plateau.",
+          "Prendre n'est jamais obligatoire."]],
+        ["Échec, mat et pat", [
+          "<b>Échec</b> : ton roi est attaqué (sa case devient rouge). Tu dois le sauver tout de suite : déplacer le roi, prendre la pièce qui l'attaque, ou placer une pièce entre les deux.",
+          "<b>Échec et mat</b> : le roi est en échec et rien ne peut le sauver. La partie est finie.",
+          "Tu n'as jamais le droit de jouer un coup qui laisse ton propre roi en échec.",
+          "<b>Pat</b> : le joueur qui doit jouer n'est pas en échec, mais n'a plus aucun coup permis. C'est une partie nulle."]],
+        ["Trois coups spéciaux", [
+          "<b>La promotion</b> : un pion qui arrive sur la dernière rangée devient la pièce que tu choisis (presque toujours une dame).",
+          "<b>Le roque</b> : une fois par partie, pour mettre ton roi à l'abri. Le roi fait deux cases vers une tour, et la tour passe de l'autre côté de lui. Il faut que ni le roi ni cette tour n'aient déjà bougé, que les cases entre eux soient vides, et que le roi ne soit pas en échec ni ne traverse une case attaquée. Pour roquer : touche ton roi, puis la case située deux cases à côté.",
+          "<b>La prise en passant</b> : si un pion adverse avance de deux cases et se retrouve juste à côté de ton pion, tu peux le prendre au coup suivant, comme s'il n'avait avancé que d'une case."]],
+        ["Les parties nulles", [
+          "Le pat, plus assez de pièces pour faire mat, la même position trois fois, ou 50 coups de suite sans prise ni coup de pion.",
+          "Contre un ami, on peut aussi proposer la nulle : il accepte ou il refuse."]],
+        ["Dans Quotidien", [
+          "Touche une pièce, puis sa case d'arrivée (ou fais-la glisser).",
+          "Avec « <b>Coups possibles</b> » allumé, toucher une pièce montre où elle peut aller : un point sur les cases libres, un anneau rouge autour des pièces qu'elle peut prendre. C'est le meilleur moyen d'apprendre.",
+          `Seul : <b>${ECX.NB_ROBOTS} robots</b>, du n° 1 (le plus faible, parfait pour débuter) au n° ${ECX.NB_ROBOTS}.`,
+          "Entre amis : un duel à deux, ou un mini-tournoi de 3 à 8 joueurs."]],
+        ["Astuces pour débuter", [
+          "La valeur des pièces : pion 1, cavalier 3, fou 3, tour 5, dame 9. Évite d'échanger une pièce forte contre une plus faible.",
+          "Avant chaque coup, vérifie que la pièce que tu déplaces ne peut pas être prise.",
+          "Au début : avance un pion du centre, sors tes cavaliers et tes fous, puis mets ton roi à l'abri avec le roque."]]] }),
+
+    navale: () => ({ ico: "🚢", nom: "Bataille navale",
+      but: "Couler tous les navires de l'adversaire avant qu'il ne coule les tiens.",
+      blocs: [
+        ["Placer sa flotte", [
+          "Chacun a une <b>grille de 10 cases sur 10</b>, que l'autre ne voit pas.",
+          "Tu y places <b>5 navires</b> : un porte-avions (5 cases), un croiseur (4 cases), deux contre-torpilleurs (3 cases chacun) et un torpilleur (2 cases).",
+          "Un navire se pose à l'horizontale ou à la verticale, jamais en diagonale.",
+          "Deux navires <b>ne se touchent jamais</b>, même par un coin.",
+          "Ici, une flotte est déjà placée au hasard : tu peux jouer tout de suite, déplacer un navire (fais-le glisser, ou touche-le puis touche la case où le mettre ; touche-le encore pour le tourner) ou toucher « Mélanger ». Puis « Flotte prête »."], true],
+        ["Tirer", [
+          "Chacun son tour, on tire sur <b>une case</b> de la grille adverse. Un seul tir par tour, touché ou non.",
+          "Touche une case pour la viser, puis touche-la une seconde fois (ou le bouton « Tirer ») pour tirer : pas de tir parti par erreur.",
+          "<b>« À l'eau »</b> : il n'y a rien sur cette case.",
+          "<b>« Touché »</b> : tu as atteint un morceau de navire.",
+          "<b>« Touché-coulé »</b> : toutes les cases de ce navire sont touchées, il coule.",
+          "Autour d'un navire coulé, les cases s'éteignent toutes seules : il ne peut rien y avoir."]],
+        ["Comment on gagne", [
+          "Le premier qui coule <b>les 5 navires</b> adverses a gagné. Il n'y a pas de match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux. Il ne voit jamais ta flotte : il cherche comme toi.",
+          "Contre un <b>ami</b>, chacun sur son téléphone, sans chrono ou avec 3 à 10 minutes par joueur."]],
+        ["Astuces pour débuter", [
+          "Après un « touché », tire sur les cases voisines (au-dessus, en dessous, à gauche, à droite) pour trouver le sens du navire.",
+          "Pour chercher, tire <b>une case sur deux</b>, comme sur un damier : aucun navire ne peut se cacher entre tes tirs.",
+          "Ne range pas toute ta flotte au même endroit."]]] }),
+
+    dames: () => ({ ico: ICO_DAMES, nom: "Dames",
+      but: "Prendre toutes les pièces de l'adversaire, ou le bloquer pour qu'il ne puisse plus jouer.",
+      blocs: [
+        ["Le damier", [
+          "<b>10 cases sur 10</b>. On ne joue que sur les cases foncées.",
+          "Chacun a <b>20 pions</b>. Les blancs commencent, puis on joue chacun son tour.",
+          "Ton camp est toujours en bas de l'écran."]],
+        ["Avancer", [
+          "Un pion avance d'<b>une case en diagonale</b>, vers l'avant, sur une case libre. Il ne recule pas."]],
+        ["Prendre", [
+          "Une pièce adverse est juste à côté de ton pion, en diagonale, et la case derrière elle est libre ? Ton pion <b>saute par-dessus</b> : elle est prise.",
+          "<b>Prendre est obligatoire.</b> Et pour prendre, un pion peut sauter en avant comme en arrière.",
+          "Si, après une prise, ta pièce peut encore prendre, elle <b>continue dans le même coup</b> : c'est une rafle.",
+          "S'il y a plusieurs prises possibles, tu dois choisir celle qui prend <b>le plus de pièces</b>."]],
+        ["La dame", [
+          "Un pion qui termine son coup sur la <b>dernière rangée</b>, tout en haut, devient une dame : elle porte une couronne.",
+          "La dame glisse d'<b>autant de cases qu'elle veut</b> en diagonale, en avant comme en arrière, et elle prend de loin."]],
+        ["Comment on gagne", [
+          "Quand ton adversaire n'a <b>plus de pièce</b>, ou qu'il ne peut <b>plus bouger</b>.",
+          "La partie est nulle si la même position revient trois fois, ou après 25 coups chacun sans prise ni coup de pion. Contre un ami, on peut aussi proposer la nulle."]],
+        ["Dans Quotidien", [
+          "Les pièces qui peuvent jouer sont <b>entourées de jaune</b>. Quand une prise est possible, ce sont les seules.",
+          "Touche une pièce, puis la case où elle va. Pour une rafle, touche les cases l'une après l'autre.",
+          "Contre le robot (trois niveaux), ou contre un ami, chacun sur son téléphone."]],
+        ["Astuces pour débuter", [
+          "Garde tes pions <b>groupés</b> : un pion isolé se fait prendre.",
+          "Ne vide pas trop vite ta dernière rangée : elle empêche l'adversaire de faire une dame.",
+          "Avant de jouer, vérifie que ton coup n'offre pas une prise… ou une rafle."]]] }),
+
+    couleur: () => ({ ico: ICO_COULEUR, nom: "Passe-couleur",
+      but: "Faire monter la bille jusqu'en haut du parcours, en ne traversant que sa couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "<b>Touche l'écran</b> : la bille fait un bond vers le haut. Si tu ne touches pas, elle retombe. À toi de doser.",
+          "Sur sa route, des <b>obstacles à quatre couleurs</b> tournent ou défilent. La bille ne traverse que la partie <b>de sa couleur</b>.",
+          "Attends que la bonne couleur soit devant la bille, puis passe.",
+          "Une <b>pastille</b> (un losange) donne à la bille une autre couleur : regarde bien laquelle avant l'obstacle suivant.",
+          "La bille touche une autre couleur ? Elle éclate et repart du dernier <b>palier</b> franchi (il y en a un tous les trois obstacles)."], true],
+        ["Si tu distingues mal les couleurs", [
+          "Chaque couleur a aussi son <b>signe</b> (●, ▬, ○ ou ••), dessiné sur la bille, sur les obstacles et sur les pastilles."]],
+        ["Les façons de jouer", [
+          `<b>Les ${PCX.NIVEAUX.length} niveaux</b> : arrive en haut avant la fin du chrono. Une étoile si tu arrives à temps, deux sous le temps cible, trois sous le temps cible et sans aucun choc. Un niveau réussi ouvre le suivant.`,
+          "<b>Les défis express</b> : monte le plus haut possible en 30 ou 60 secondes. « Sans filet » : pas de chrono, mais un seul choc et c'est fini.",
+          "<b>La course contre un ami</b> : le même parcours, en même temps, chacun sur son téléphone. Le premier arrivé gagne, ou le plus haut à la fin du temps."]],
+        ["Astuces pour débuter", [
+          "Rien ne presse : reste sous l'obstacle avec de <b>petits touchers réguliers</b>, et passe quand ta couleur arrive.",
+          "Un seul toucher bien placé vaut mieux que plusieurs coups précipités."]]] }),
+
+    yams: () => ({ ico: ICO_YAMS, nom: "Yams",
+      but: "Faire le plus de points avec cinq dés, en remplissant les 13 cases de ta feuille.",
+      blocs: [
+        ["Un tour", [
+          "Touche « <b>Lancer les dés</b> » : les cinq dés roulent.",
+          "Touche les dés que tu veux <b>garder</b>, puis relance les autres. Tu as droit à <b>deux relances</b> (trois lancers en tout). Tu peux t'arrêter avant.",
+          "Choisis une <b>case libre</b> de ta feuille pour y noter tes dés. Chaque case libre affiche ce que tes dés y vaudraient : touche-la, puis « Noter ».",
+          "Chaque case ne sert <b>qu'une fois</b>. Si tes dés ne vont nulle part, il faut quand même en remplir une : elle vaut 0, elle est barrée."], true],
+        ["Les six cases du haut", [
+          `<b>As, Deux, Trois, Quatre, Cinq, Six</b> : on additionne seulement les dés de cette valeur.${rjEx("avec 4, 4, 4, 2 et 1, la case « Quatre » vaut 12.")}`,
+          "<b>Bonus</b> : avec 63 points ou plus sur ces six cases, tu gagnes 35 points de plus. 63, c'est trois dés de chaque valeur."]],
+        ["Les combinaisons", [
+          "<b>Brelan</b> : 3 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Carré</b> : 4 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Full</b> : 3 dés identiques et 2 autres identiques (5, 5, 5, 2, 2). Il vaut 25.",
+          "<b>Petite suite</b> : 4 dés qui se suivent (2, 3, 4, 5). Elle vaut 30.",
+          "<b>Grande suite</b> : 5 dés qui se suivent (1 à 5, ou 2 à 6). Elle vaut 40.",
+          "<b>Yams</b> : 5 dés identiques. Il vaut 50.",
+          "<b>Chance</b> : n'importe quels dés. Elle vaut leur total."]],
+        ["Comment on gagne", [
+          "Après <b>13 tours</b>, toutes les cases sont remplies : le plus grand total gagne. À égalité, match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux.",
+          "Entre <b>amis</b>, à une table de 2 à 4 joueurs, chacun sur son téléphone. C'est le serveur qui lance les dés : personne ne peut tricher."]],
+        ["Astuces pour débuter", [
+          "Vise le <b>bonus</b> : essaie d'avoir trois dés de chaque valeur dans les cases du haut.",
+          "Garde la <b>Chance</b> pour un tour raté.",
+          "Quand rien ne va, barre une case qui rapporte peu (l'As) ou très difficile (le Yams)."]]] }),
+
+    mystere: () => ({ ico: ICO_MYSTERE, nom: "Le mot mystère",
+      but: `Deviner un mot français de 5, 6 ou 7 lettres en ${MY.ESSAIS} essais au plus.`,
+      blocs: [
+        ["Comment on joue", [
+          "Le nombre de cases te donne la <b>longueur du mot</b> à trouver.",
+          "Écris un mot de cette longueur avec le clavier, puis valide. Ce doit être un <b>vrai mot</b> français.",
+          "Chaque lettre de ton essai reçoit une <b>marque</b>. Sers-toi de ces marques pour ton essai suivant.",
+          `Tu as <b>${MY.ESSAIS} essais</b>. Si tu ne trouves pas, le mot t'est donné à la fin.`], true],
+        ["Les trois marques", [
+          `${htmlCaseMy("A", "b", "rj-case")} <b>Bien placée</b> (carré vert) : la lettre est dans le mot, à cette place.`,
+          `${htmlCaseMy("B", "m", "rj-case")} <b>Ailleurs</b> (rond cerclé d'orange) : la lettre est dans le mot, mais à une autre place.`,
+          `${htmlCaseMy("C", "a", "rj-case")} <b>Absente</b> (carré sombre) : la lettre n'est pas dans le mot.`,
+          `Exemple : le mot à trouver est POIRE, et tu écris PRUNE.<span class="rj-cases">${[["P", "b"], ["R", "m"], ["U", "a"], ["N", "a"], ["E", "b"]].map(([c, m]) => htmlCaseMy(c, m)).join("")}</span><span class="rj-ex">P et E sont à leur place. R est dans le mot, mais pas en deuxième. U et N n'y sont pas.</span>`,
+          "Le clavier garde la marque de chaque lettre déjà essayée.",
+          "Une lettre peut figurer deux fois dans un mot. Elle n'est marquée qu'autant de fois qu'elle s'y trouve."]],
+        ["Les accents", [
+          "Ils ne comptent pas : É vaut E, Ç vaut C. Le mot est rendu avec ses accents à la fin."]],
+        ["L'indice", [
+          `Bloqué ? Après ton ${MY.ESSAIS_AVANT_INDICE}e essai, tu peux toucher « Voir l'indice » : une phrase sur le sens du mot.`,
+          "Ce n'est pas obligatoire, et le résultat dit si tu t'en es servi."]],
+        ["Mot du jour et mots libres", [
+          "<b>Le mot du jour</b> est le même pour tout le monde. Il ne se joue qu'<b>une fois</b> ; un nouveau mot arrive chaque jour à minuit. Quitté en route, il se reprend jusqu'à minuit.",
+          "<b>La série</b> compte les jours de suite où tu as trouvé le mot du jour.",
+          "<b>Les mots libres</b> : autant que tu veux, pour t'entraîner. Ils ne comptent pas pour la série."]],
+        ["Astuces pour débuter", [
+          "Commence par un mot qui contient plusieurs voyelles et des lettres courantes (E, A, I, R, S, T, N).",
+          "Ne rejoue pas une lettre marquée absente.",
+          "Une lettre « ailleurs » ? Garde-la, mais essaie-la à une autre place."]]] }),
+    caches: () => ({ ico: ICO_CACHES, nom: "Mots cachés",
+      but: "Débusquer des mots cachés : un mot court dans un mot plus long, ou des mots dans une grille de lettres mélangées.",
+      blocs: [
+        ["Le mot dans le mot : comment on joue", [
+          "Un mot s'affiche, et une question te dit quoi chercher : un animal, une couleur, une ville…",
+          `Le mot cherché se lit <b>lettre par lettre, d'un seul tenant</b>, à l'intérieur du mot affiché. ${rjEx("dans CHÂTAIGNE se cache un animal, le CHAT. Dans VAGABOND se cache un pays, le GABON.")}`,
+          "Touche sa <b>première lettre</b>, puis sa <b>dernière</b>. Ou glisse le doigt de l'une à l'autre. Ton choix s'écrit sous le mot.",
+          `Touche « Valider ». Attention : tu n'as qu'<b>un seul essai</b> par mot. Le bouton reste éteint tant que tu as choisi moins de ${MC.MIN_LETTRES} lettres.`,
+          "La correction te montre où le mot se cachait, que tu l'aies trouvé ou non."], true],
+        ["Une série", [
+          `<b>${MC.TAILLE_SERIE} mots</b>, de plus en plus difficiles : d'abord cachés au début ou à la fin du mot, puis en plein milieu.`,
+          "Chaque mot de la série a un thème différent.",
+          `Pas de chrono, pas d'XP : un score sur ${MC.TAILLE_SERIE}, et ton record.`]],
+        ["Les accents", [
+          "Ils ne comptent pas : É vaut E, Ç vaut C. Les cases sont écrites sans accent ; la correction rend le mot avec ses accents."]],
+        ["L'indice", [
+          "Bloqué ? « Combien de lettres ? » te donne la longueur du mot caché. Un indice par mot, jamais obligatoire.",
+          "Il ne retire rien à ton score. Il est seulement signalé par une ampoule (💡) dans ton résultat."]],
+        ["La grille de lettres : l'autre façon de jouer", [
+          `Un carré de lettres bien mélangées, où se cachent <b>${MC.MOTS_GRILLE} mots d'un même thème</b>. Leur liste est écrite au-dessus.`,
+          "Les mots se lisent de gauche à droite, de haut en bas ou en diagonale, <b>jamais à l'envers</b>. Deux mots peuvent se croiser.",
+          "Pour entourer un mot : touche sa première lettre puis sa dernière, ou glisse le doigt dessus.",
+          "Le mot trouvé prend une couleur et se coche dans la liste. Un trait qui n'est pas un mot s'efface, sans rien te coûter.",
+          "Aucun essai n'est compté : seul ton <b>temps</b> est donné à la fin, avec ton record."], true],
+        ["Astuces pour débuter", [
+          "Lis le mot lentement, syllabe par syllabe : le mot caché s'entend souvent avant de se voir.",
+          "Regarde d'abord le début et la fin du mot : c'est là que se cachent les plus faciles.",
+          "Dans la grille, cherche une lettre rare du mot (K, Z, X, Q, Y), puis regarde autour d'elle."]]] }),
+    szpaki: () => ({ ico: ICO_SZPAKI, nom: "Szpaki",
+      but: `Ramasser des cartes en faisant 11, pour marquer des points manche après manche : le premier à ${SZX.CIBLE} points gagne.`,
+      blocs: [
+        ["Une manche", [
+          "On joue avec un jeu de <b>52 cartes</b>, de 2 à 4 joueurs. Au début : <b>4 cartes au centre</b>, face visible, et <b>4 cartes par joueur</b>.",
+          "Chacun son tour, on joue <b>une carte</b> de sa main : soit elle ramasse des cartes du centre, soit elle y reste.",
+          "Quand tout le monde a joué ses 4 cartes, chacun en reçoit <b>4 nouvelles</b>. Rien n'est ajouté au centre.",
+          "On continue jusqu'à la fin de la pioche. Le <b>dernier joueur à avoir fait une prise</b> ramasse alors ce qui reste au centre.",
+          "Celui qui commence <b>change à chaque manche</b>."], true],
+        ["Faire 11", [
+          "L'<b>As vaut 1</b>, les cartes de 2 à 10 valent leur nombre.",
+          `Ta carte ramasse une ou plusieurs cartes du centre si, avec elle, elles font <b>exactement 11</b>.${rjEx("un 6 prend un 5. Un 3 prend un 8, ou un 5 et un 3, ou un 2 et deux 3.")}`,
+          "S'il y a <b>plusieurs façons</b> de faire 11, tu en choisis <b>une seule</b> : touche une étiquette, ou les cartes du centre une à une.",
+          "Si rien ne fait 11, ta carte est <b>posée au centre</b>. Une carte qui peut prendre prend toujours.",
+          "Dans l'appli : touche une carte de ta main. Ce qu'elle peut prendre s'allume, et le bouton dit ce qui va se passer."]],
+        ["Les figures", [
+          "<b>Valet</b> : il ramasse <b>toutes les cartes de l'As au 10</b> du centre, d'un coup. Mais s'il y a déjà un Valet au centre, il ne prend que le ou les Valets.",
+          "<b>Dame</b> : elle ne prend que les Dames du centre.",
+          "<b>Roi</b> : il ne prend que les Rois du centre.",
+          "Une figure qui n'a rien à prendre est posée. Les figures ne comptent jamais dans une somme de 11."]],
+        ["Les points d'une manche", [
+          "Le <b>plus de cartes</b> ramassées : 2 points.",
+          "Le <b>plus de trèfles</b> : 1 point.",
+          "Le <b>2 de pique</b> : 1 point. Le <b>10 de carreau</b> : 1 point. Ces deux cartes ont un liseré doré.",
+          "Soit <b>5 points par manche</b>, jamais plus.",
+          `<b>À égalité</b>, les premiers se partagent les points.${rjEx("26 cartes chacun à deux joueurs : 1 point chacun au lieu de 2. Autant de trèfles à deux : un demi-point chacun.")}`]],
+        ["Comment on gagne", [
+          `Les points s'ajoutent de manche en manche. Le premier qui atteint ou dépasse <b>${SZX.CIBLE} points</b> gagne la partie.`]],
+        ["Avec qui", [
+          "Contre <b>1 à 3 robots</b>, à trois niveaux. Ils ne voient jamais tes cartes.",
+          "Ta partie est gardée 24 heures : tu peux la quitter et la reprendre."]],
+        ["Astuces pour débuter", [
+          "Garde ton Valet pour un centre bien garni : il ramasse tout.",
+          "Surveille le 2 de pique et le 10 de carreau : un point chacun, sans partage possible.",
+          "Avant de poser une carte, regarde ce qu'elle laisse au joueur suivant : un 5 au centre attend un 6.",
+          "En fin de manche, la dernière prise ramasse tout le centre : essaie de la faire."]]] })
+  };
+  const boutonRegles = (id) => `<button type="button" class="btn-regles-jeu" data-regles="${id}" aria-haspopup="dialog"><span aria-hidden="true">📖</span> Règles du jeu</button>`;
+  // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
+  function ouvrirReglesJeu(id) {
+    if (document.querySelector("dialog[open]")) return;
+    if (id === "grille") { $("dlg-regles").showModal(); return; }
+    if (!REGLES_JEUX[id]) return;
+    const r = REGLES_JEUX[id]();
+    $("rj-ico").innerHTML = r.ico; $("rj-titre").textContent = r.nom;
+    $("rj-corps").innerHTML = `<p class="rj-but">🎯 ${r.but}</p>` + r.blocs.map(([titre, lignes, num]) => `<h3>${titre}</h3><${num ? "ol" : "ul"}>${lignes.map(l => `<li>${l}</li>`).join("")}</${num ? "ol" : "ul"}>`).join("");
+    $("dlg-regles-jeu").showModal(); $("rj-corps").scrollTop = 0;
+  }
+  document.addEventListener("click", (e) => { const b = e.target && e.target.closest ? e.target.closest("[data-regles]") : null; if (b) ouvrirReglesJeu(b.dataset.regles); });
+
   // ---------- « Continue à jouer » ----------
   // Ce qu'on propose quand la grille du jour est finie (écran de fin, accueil) : jouer tout de suite, sans chercher.
   // Le premier jeu est mis en avant : une autre grille de l'entraînement s'il en reste (même jeu que la grille du jour),
@@ -8913,6 +9512,16 @@
     if (e10) l.push({ id: "yams", couleur: "tilleul", ico: ICO_YAMS, nom: "Yams", neuf: !e10.record && !e10.salons.length,
       accroche: "Cinq dés, trois lancers, treize cases à remplir : contre le robot, ou à une table de 2 à 4 amis.",
       court: e10.solo ? "Partie en cours" : e10.record ? `Record : ${e10.record} points` : "Robot ou amis", bouton: "Jouer au yams", action: () => ouvrirYams(false) });
+    if (mystereActif()) { const e11 = MY.lire(profilDefi()), pj = MY.partieDuJour(profilDefi(), jourParis());
+      l.push({ id: "mystere", couleur: "amande", ico: ICO_MYSTERE, nom: "Le mot mystère", neuf: !e11.joues && !e11.libresJoues && !(pj && pj.essais.length),
+        accroche: `Un mot à deviner en ${MY.ESSAIS} essais, le même pour tout le monde. Un nouveau chaque jour, puis des mots libres.`,
+        court: resumeMy(), bouton: pj && pj.fini ? "Jouer un mot libre" : pj && pj.essais.length ? "Reprendre le mot du jour" : "Trouver le mot du jour", action: ouvrirMystere }); }
+    if (cachesActif()) { const e12 = MC.lire(profilDefi());
+      l.push({ id: "caches", couleur: "mauve", ico: ICO_CACHES, nom: "Mots cachés", neuf: !e12.series && !e12.grilles,
+        accroche: `Un animal, une couleur, une ville… cachés dans un mot plus long, ou dans une grille de lettres mélangées. 2 minutes.`,
+        court: e12.meilleur != null ? `Meilleur : ${e12.meilleur}/${MC.TAILLE_SERIE}` : "2 min",
+        bouton: miniEnCours("caches") ? "Reprendre ma série" : miniEnCours("cachesgrille") ? "Reprendre ma grille" : e12.series || e12.grilles ? "Rejouer" : "Essayer Mots cachés",
+        action: () => miniEnCours("caches") ? reprendreMini("caches") : miniEnCours("cachesgrille") ? reprendreGrilleMc() : ouvrirCaches() }); }
     const e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null, joueesSz = e11 ? SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].parties, 0) : 0;
     if (e11) l.push({ id: "szpaki", couleur: "framboise", ico: ICO_SZPAKI, nom: "Szpaki", neuf: !joueesSz && !e11.solo,
       accroche: "Le jeu du 11 : fais 11 avec les cartes du centre pour les ramasser. Contre 1 à 3 robots, en 21 points.",
@@ -9079,7 +9688,7 @@
   function rendreExprAccueil() {
     const ex = EX.lire(profilDefi()), el = $("ecran-expression");
     if (!EX.partiePossible()) { el.innerHTML = `<div class="vide"><div class="ico">💬</div>Pas assez d'expressions vérifiées pour composer une partie.</div>`; return; }
-    el.innerHTML = `<span class="mode-badge expr">Expression mystère</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve le mot qui manque</h2>
+    el.innerHTML = `<span class="mode-badge expr">Expression mystère</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve le mot qui manque</h2>${boutonRegles("expression")}
       <div class="panel" style="margin-top:8px">
         <p class="expr-demo">« Avoir la tête dans les <span class="trou">______</span> »</p>
         <ul class="regles-defi">
@@ -9195,6 +9804,213 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- Mini-jeu « Le mot mystère » (23/12/2026) ----------
+  // Un mot de 5 à 7 lettres à deviner en 6 essais (moteur : mystere.js). Le mot du jour est le même pour tout le monde
+  // et ne se joue qu'une fois ; ensuite, des mots libres, autant qu'on veut. Après chaque essai, chaque lettre est
+  // marquée : bien placée (carré vert), ailleurs dans le mot (rond cerclé d'orange) ou absente (case sombre). Un indice
+  // se débloque après le 2e essai. Tout reste sur l'appareil : aucune XP, aucun événement du test, seulement des traces
+  // « minijeu » (jeu = mystere) pour les participants. Le dictionnaire des propositions (mystere_mots.js, environ
+  // 290 Ko) n'est téléchargé qu'à l'ouverture du jeu.
+  const MY = window.QuotidienMystere;
+  const mystereActif = () => !!MY && MY.BANQUE.jour.length > 0 && interrupteur(CFG.mystere);
+  let partieMy = null, saisieMy = "", myOuvertTrace = false, myVerrou = false, chargementMotsMy = null;
+  const ICO_MYSTERE = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><rect x="1.2" y="7.5" width="13" height="15" rx="3.4" fill="#6fd96b" stroke="#22184f" stroke-width="2"/>
+    <circle cx="22" cy="15" r="7.4" fill="#fff8ea" stroke="#ff8a1f" stroke-width="2.6"/><rect x="29.8" y="7.5" width="13" height="15" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/>
+    <g font-family="Fredoka, Arial Rounded MT Bold, Trebuchet MS, sans-serif" font-weight="700" font-size="10.5" text-anchor="middle" fill="#22184f"><text x="7.7" y="18.8">M</text><text x="22" y="18.8">O</text><text x="36.3" y="18.8">?</text></g></svg>`;
+  const LIB_MARQUE_MY = { b: "bien placée", m: "dans le mot, mais ailleurs", a: "absente du mot" };
+  const RANGS_MY = ["AZERTYUIOP", "QSDFGHJKLM", "↵WXCVBN⌫"];
+  const BRAVO_MY = ["Incroyable !", "Magnifique !", "Bravo !", "Bien joué !", "Trouvé !", "De justesse !"];
+  // Les tests posent window.QuotidienMystereGraine pour choisir le mot libre tiré.
+  const graineMy = () => typeof window.QuotidienMystereGraine === "number" ? window.QuotidienMystereGraine : null;
+  function chargerMotsMy() {
+    if (MY.dicoPret()) return Promise.resolve(true);
+    if (!chargementMotsMy) chargementMotsMy = new Promise((ok, ko) => {
+      const sc = document.createElement("script"); sc.src = "mystere_mots.js";
+      const rate = (m) => { chargementMotsMy = null; sc.remove(); ko(new Error(m)); };
+      sc.onload = () => MY.dicoPret() ? ok(true) : rate("dictionnaire vide");
+      sc.onerror = () => rate("mystere_mots.js injoignable");
+      document.head.appendChild(sc);
+    });
+    return chargementMotsMy;
+  }
+  function ouvrirMystere() {
+    if (!mystereActif()) { ouvrirAccueil(); return; }
+    quitterJeuPrincipal(); revenirJour();
+    if (!myOuvertTrace) { myOuvertTrace = true; journalMini("mystere", "ouverture"); }
+    partieMy = null; saisieMy = ""; myVerrou = false;
+    chargerMotsMy().catch(() => {}); // s'il manque encore à la première proposition, elle l'attendra
+    afficherEcran("mystere"); rendreMyAccueil();
+  }
+  // Ce que disent la tuile de l'accueil et « Continue à jouer » : seulement du vrai.
+  function resumeMy() {
+    const prof = profilDefi(), iso = jourParis(), pj = MY.partieDuJour(prof, iso), s = MY.serieActuelle(MY.lire(prof), iso);
+    if (pj && pj.fini) return pj.gagne ? `Trouvé en ${pluriel(pj.essais.length, "essai")}${s > 1 ? ` · série de ${s} jours` : ""}` : "Raté aujourd'hui · nouveau mot demain";
+    if (pj && pj.essais.length) return `Mot du jour en cours · essai ${pj.essais.length + 1}/${MY.ESSAIS}`;
+    return s ? `Mot du jour à trouver · série de ${pluriel(s, "jour")}` : "Un mot à deviner chaque jour";
+  }
+  const htmlCaseMy = (c, marque, classe, i) => `<span class="my-case${marque ? " my-" + marque : ""}${classe ? " " + classe : ""}"${i != null ? ` style="--i:${i}"` : ""}${marque ? ` role="img" aria-label="${c} : ${LIB_MARQUE_MY[marque]}"` : ""}>${c || ""}</span>`;
+  // Une ligne de la grille : un essai jugé, la ligne en cours de saisie, ou une ligne vide.
+  function htmlRangMy(P, k, revele) {
+    const essai = P.essais[k];
+    if (essai) { const n = MY.noter(essai, P.mot); return `<div class="my-rang${revele ? " revele" : ""}" role="listitem" data-essai="${essai}" data-note="${n}">${[...essai].map((c, i) => htmlCaseMy(c, n[i], "", i)).join("")}</div>`; }
+    const courant = !P.fini && k === P.essais.length;
+    return `<div class="my-rang${courant ? " courant" : ""}" role="listitem"${courant ? ' id="my-courant"' : ""}>${Array.from({ length: P.mot.length }, (_, i) => htmlCaseMy(courant ? saisieMy[i] || "" : "", "", courant && saisieMy[i] ? "saisie" : "")).join("")}</div>`;
+  }
+  // mini : seulement les essais joués, en petit (résultat du jour, écran de fin). revele : rang de l'essai qui vient d'être jugé.
+  const htmlGrilleMy = (P, mini, revele) => `<div class="my-grille${mini ? " mini" : ""}" style="--n:${P.mot.length}" role="list" aria-label="${mini ? "Tes essais" : `Grille : ${MY.ESSAIS} essais de ${P.mot.length} lettres`}">${Array.from({ length: mini ? P.essais.length : MY.ESSAIS }, (_, k) => htmlRangMy(P, k, revele === k)).join("")}</div>`;
+  const htmlReglesMy = (M) => `<ul class="regles-defi">
+      <li>Chaque jour, <strong>un mot à deviner en ${MY.ESSAIS} essais</strong>, le même pour tout le monde. Aujourd'hui : <strong>${M.longueur} lettres</strong>.</li>
+      <li>Chaque essai est un vrai mot, de la bonne longueur. Les accents ne comptent pas (É = E).</li>
+      <li>Après chaque essai, chaque lettre reçoit une marque :</li></ul>
+    <ul class="my-legende" aria-label="Les trois marques">
+      <li>${htmlCaseMy("A", "b")}<span><strong>Bien placée</strong> : la lettre est à sa place.</span></li>
+      <li>${htmlCaseMy("B", "m")}<span><strong>Ailleurs</strong> : elle est dans le mot, à une autre place.</span></li>
+      <li>${htmlCaseMy("C", "a")}<span><strong>Absente</strong> : elle n'est pas dans le mot.</span></li></ul>
+    <ul class="regles-defi"><li>Bloqué ? Un <strong>indice</strong> se débloque après ton ${MY.ESSAIS_AVANT_INDICE}e essai.</li>
+      <li>Une fois le mot du jour joué, des <strong>mots libres</strong> t'attendent, autant que tu veux.</li>
+      <li>Pas d'XP : une série de jours et des trophées.</li></ul>`;
+  function rendreMyAccueil() {
+    const el = $("ecran-mystere"), prof = profilDefi(), iso = jourParis(), M = MY.motDuJour(iso), pj = MY.partieDuJour(prof, iso), e = MY.lire(prof), libre = MY.libreEnCours(prof);
+    const serie = MY.serieActuelle(e, iso), fait = !!(pj && pj.fini), libLibre = libre && libre.essais.length ? "Reprendre mon mot libre" : "Jouer un mot libre";
+    partieMy = null; barreBac(false);
+    el.innerHTML = `<span class="mode-badge mystere">Le mot mystère</span><h2 class="titre-ecran" style="margin-top:4px">${fait ? "Le mot du jour est joué" : "Un mot à deviner chaque jour"}</h2>${boutonRegles("mystere")}
+      ${fait ? `<div class="panel" style="margin-top:8px;text-align:center" id="my-jour-fait"><p class="my-sur">Mot du jour n° ${pj.numero}</p><p class="my-mot">${esc(MY.fiche(pj).affiche)}</p>
+          <p style="margin:2px 0 0">${pj.gagne ? `Trouvé en <strong>${pluriel(pj.essais.length, "essai")}</strong>${pj.indiceVu ? ", avec l'indice" : ", sans indice"}.` : "Pas trouvé cette fois."}</p>
+          ${htmlGrilleMy(pj, true)}
+          <p class="small" style="margin:10px 0 0">Prochain mot du jour : demain, dès minuit.</p>
+          <div class="actions-fin"><button class="btn primary btn-large" id="my-libre">${libLibre}</button><button class="btn btn-large" id="my-partager">Partager mon résultat</button></div>
+          <p class="small lien-partage hidden" id="my-partage-ok"></p></div>
+        <details class="panel my-regles"><summary>Les règles du jeu</summary>${htmlReglesMy(M)}</details>`
+      : `<div class="panel" style="margin-top:8px">${htmlReglesMy(M)}
+          <div class="actions-fin"><button class="btn primary btn-large" id="my-jour">${pj && pj.essais.length ? `Reprendre le mot du jour (essai ${pj.essais.length + 1}/${MY.ESSAIS})` : "Trouver le mot du jour"}</button>
+            <button class="btn btn-large" id="my-libre">${libLibre}</button></div></div>`}
+      <div class="carte-xp" id="my-bilan"><div class="ligne"><div class="niv">${serie ? `${serie} <small>jour${serie > 1 ? "s" : ""} de suite</small>` : "– <small>pas de série en cours</small>"}</div><div class="xp-txt">Série</div></div>
+        <div class="sous">${e.joues ? `${e.trouves}/${e.joues} mot${e.joues > 1 ? "s" : ""} du jour trouvé${e.trouves > 1 ? "s" : ""} · record : ${pluriel(e.record, "jour")} de suite` : "Aucun mot du jour joué pour l'instant"}${e.libresJoues ? ` · mots libres : ${e.libresTrouves}/${e.libresJoues}` : ""}</div></div>`;
+    if ($("my-jour")) $("my-jour").addEventListener("click", () => lancerMy("jour"));
+    $("my-libre").addEventListener("click", () => lancerMy("libre"));
+    if ($("my-partager")) $("my-partager").addEventListener("click", () => partagerMy(pj));
+    brancherNav(el);
+  }
+  async function partagerMy(P) {
+    const m = await partagerScore(MY.textePartage(P), $("my-partage-ok"));
+    journalMini("mystere", "partage", { methode: m, type: P.type });
+  }
+  // Lance ou reprend une partie. Rien n'est gardé ni tracé avant le premier essai accepté.
+  function lancerMy(type) {
+    if (!mystereActif()) return;
+    const prof = profilDefi(), iso = jourParis();
+    let P = type === "jour" ? MY.partieDuJour(prof, iso) : MY.libreEnCours(prof);
+    if (P && P.fini) { rendreMyAccueil(); return; }
+    if (P) P.debut += Math.max(0, Date.now() - (P.maj || Date.now())); // la pause ne compte pas dans le temps de jeu
+    else { const m = type === "jour" ? MY.motDuJour(iso) : MY.tirerLibre(MY.lire(prof).vus, graineMy()); if (!m) { rendreMyAccueil(); return; } P = MY.nouvellePartie(type, m, type === "jour" ? iso : null); }
+    partieMy = P; saisieMy = ""; myVerrou = false;
+    if (ecranCourant !== "mystere") afficherEcran("mystere");
+    rendreMyPartie();
+    chargerMotsMy().catch(() => { if (partieMy === P) messageMy("Dictionnaire injoignable : vérifie ta connexion.", true); });
+    window.scrollTo(0, 0);
+  }
+  function rendreMyPartie(revele) {
+    const P = partieMy, el = $("ecran-mystere"), etats = MY.clavier(P.essais, P.mot); barreBac(true);
+    const touche = (c) => c === "↵" ? `<button type="button" class="my-touche large valider" data-touche="entree" aria-label="Valider le mot">OK</button>`
+      : c === "⌫" ? `<button type="button" class="my-touche large" data-touche="efface" aria-label="Effacer la dernière lettre">⌫</button>`
+      : `<button type="button" class="my-touche${etats[c] ? " my-" + etats[c] : ""}" data-touche="${c}"${etats[c] ? ` aria-label="${c} : ${LIB_MARQUE_MY[etats[c]]}"` : ""}>${c}</button>`;
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge mystere">${P.type === "jour" ? `Mot du jour · n° ${P.numero}` : "Mot libre"}</span>
+        <span class="ch-entete-actions"><span class="my-compte" id="my-compte">Essai ${Math.min(P.essais.length + 1, MY.ESSAIS)}<small>/${MY.ESSAIS}</small></span><button class="btn-rouge" data-ecran="accueil">Quitter</button></span></div>
+      ${htmlGrilleMy(P, false, revele)}
+      <p class="my-message" id="my-message" role="status" aria-live="polite"></p>
+      <div class="my-indice" id="my-indice"></div>
+      <div class="my-clavier" id="my-clavier" role="group" aria-label="Clavier">${RANGS_MY.map(r => `<div class="my-touches">${[...r].map(touche).join("")}</div>`).join("")}</div>`;
+    el.querySelectorAll("[data-touche]").forEach(b => b.addEventListener("click", () => { toucheMy(b.dataset.touche); b.blur(); }));
+    majIndiceMy(); brancherNav(el);
+  }
+  function messageMy(texte, alerte) { const m = $("my-message"); if (!m) return; m.textContent = texte || ""; m.classList.toggle("alerte", !!alerte); }
+  function majIndiceMy() {
+    const P = partieMy, z = $("my-indice"); if (!z || !P) return;
+    const f = MY.fiche(P);
+    if (!f.indice || P.fini) { z.innerHTML = ""; return; }
+    if (P.indiceVu) { z.innerHTML = `<p class="my-indice-texte" id="my-indice-texte"><span aria-hidden="true">💡</span> <b>Indice :</b> ${esc(f.indice)}</p>`; return; }
+    if (!MY.indiceOuvert(P)) { z.innerHTML = `<p class="my-indice-attente">💡 Un indice se débloque après ${MY.ESSAIS_AVANT_INDICE} essais</p>`; return; }
+    z.innerHTML = `<button type="button" class="btn" id="my-voir-indice">💡 Voir l'indice</button>`;
+    $("my-voir-indice").addEventListener("click", () => {
+      if (partieMy !== P || P.fini) return;
+      P.indiceVu = true; MY.garder(profilDefi(), P);
+      journalMini("mystere", "indice", { type: P.type, numero: P.numero, essais: P.essais.length });
+      majIndiceMy();
+    });
+  }
+  // Une touche du clavier à l'écran ou du vrai clavier : une lettre, « efface » ou « entree ».
+  function toucheMy(t) {
+    const P = partieMy; if (!P || P.fini || myVerrou || ecranCourant !== "mystere") return;
+    if (t === "entree") { validerMy(); return; }
+    if (t === "efface") { if (!saisieMy) return; saisieMy = saisieMy.slice(0, -1); }
+    else if (/^[A-Z]$/.test(t)) { if (saisieMy.length >= P.mot.length) return; saisieMy += t; vibrer(6); }
+    else return;
+    messageMy("");
+    const r = $("my-courant"); if (r) [...r.children].forEach((c, i) => { c.textContent = saisieMy[i] || ""; c.classList.toggle("saisie", !!saisieMy[i]); });
+  }
+  function validerMy() {
+    const P = partieMy, prof = profilDefi(); if (!P || P.fini || myVerrou) return;
+    const r = MY.proposer(P, saisieMy);
+    if (!r.ok && r.raison === "dico") { // dictionnaire pas encore arrivé : on l'attend, puis on juge
+      myVerrou = true; messageMy("Chargement du dictionnaire…");
+      chargerMotsMy().then(() => { myVerrou = false; if (partieMy === P && ecranCourant === "mystere") { messageMy(""); validerMy(); } },
+        () => { myVerrou = false; if (partieMy === P) messageMy("Dictionnaire injoignable : vérifie ta connexion, puis réessaie.", true); });
+      return;
+    }
+    if (!r.ok) {
+      messageMy({ court: `Il faut ${P.mot.length} lettres.`, long: `Il faut ${P.mot.length} lettres.`, inconnu: "Ce mot n'est pas dans notre dictionnaire.", deja: "Tu as déjà proposé ce mot." }[r.raison] || "", true);
+      const rg = $("my-courant"); if (rg) { rg.classList.remove("refus"); void rg.offsetWidth; rg.classList.add("refus"); }
+      vibrer([40, 30, 40]); SON.jouer("faux"); return;
+    }
+    const k = P.essais.length - 1; saisieMy = "";
+    if (k === 0) journalMini("mystere", "debut", { type: P.type, numero: P.numero, lettres: P.mot.length });
+    if (!r.fini) {
+      MY.garder(prof, P); vibrer(10); rendreMyPartie(k);
+      if (P.essais.length === MY.ESSAIS_AVANT_INDICE && MY.fiche(P).indice) messageMy("Un indice est disponible, si tu en as besoin.");
+      else if (P.essais.length === MY.ESSAIS - 1) messageMy("Dernier essai !");
+      return;
+    }
+    // Partie finie : le résultat est enregistré tout de suite (quitter pendant l'animation ne perd rien), l'écran de fin suit.
+    const res = MY.terminer(prof, P);
+    journalMini("mystere", "fin", { type: P.type, numero: P.numero, lettres: P.mot.length, gagne: P.gagne, essais: P.essais.length, indice: !!P.indiceVu, duree_s: P.duree_s, serie: P.type === "jour" ? res.serie : null });
+    vibrer(P.gagne ? 25 : [40, 30, 40]); SON.jouer(P.gagne ? "victoire" : "defaite");
+    myVerrou = true; rendreMyPartie(k);
+    setTimeout(() => { myVerrou = false; if (partieMy === P && ecranCourant === "mystere") rendreMyFin(P, res); }, 500 + 90 * P.mot.length);
+  }
+  function rendreMyFin(P, res) {
+    const el = $("ecran-mystere"), f = MY.fiche(P), jour = P.type === "jour", e = res.etat, n = P.essais.length, serie = jour ? MY.serieActuelle(e, P.iso) : 0, max = Math.max(1, ...e.repartition);
+    barreBac(false);
+    el.innerHTML = `<span class="mode-badge mystere">${jour ? `Mot du jour · n° ${P.numero}` : "Mot libre"}</span>
+      <div class="panel" style="text-align:center" id="my-fin"><h2 class="titre-victoire ${P.gagne ? "gagne" : ""}" style="margin:4px 0">${P.gagne ? BRAVO_MY[n - 1] : "Raté !"}</h2>
+        <p class="my-sur">Le mot ${jour ? "du jour " : ""}était</p><p class="my-mot" id="my-mot">${esc(f.affiche)}</p>
+        <p style="margin:2px 0">${P.gagne ? `Trouvé en <strong>${pluriel(n, "essai")}</strong> sur ${MY.ESSAIS}${P.indiceVu ? ", avec l'indice" : ", sans indice"}.` : `${MY.ESSAIS} essais n'ont pas suffi. ${jour ? "Un nouveau mot t'attend demain." : "Le prochain sera le bon !"}`}</p>
+        ${f.indice ? `<p class="small" style="margin:6px 0 0"><span aria-hidden="true">💡</span> ${esc(f.indice)}</p>` : ""}
+        ${htmlGrilleMy(P, true)}
+        ${jour && P.gagne && serie > 1 ? `<p class="my-serie">Série : <strong>${serie} jours de suite</strong>${serie === e.record ? " · ton record" : ""}</p>` : ""}
+        ${res.badges.length ? `<ul class="my-trophees">${res.badges.map(b => `<li><span aria-hidden="true">${b.icone}</span> Trophée : <strong>${esc(b.nom)}</strong></li>`).join("")}</ul>` : ""}
+        ${jour ? `<p class="small" style="margin:10px 0 0">Prochain mot du jour : demain, dès minuit.</p>` : ""}
+        <div class="actions-fin"><button class="btn primary btn-large" id="my-libre">${jour ? "Jouer un mot libre" : "Mot libre suivant"}</button>${rangFin("my-partager", "Partager")}</div>
+        <p class="small lien-partage hidden" id="my-partage-ok"></p></div>
+      ${jour ? `<div class="panel" id="my-stats"><h2>Tes mots du jour</h2>
+        <div class="my-chiffres"><div><b>${e.joues}</b><span>joué${e.joues > 1 ? "s" : ""}</span></div><div><b>${Math.round(100 * e.trouves / Math.max(1, e.joues))} %</b><span>trouvés</span></div><div><b>${serie}</b><span>série</span></div><div><b>${e.record}</b><span>record</span></div></div>
+        <div class="my-repartition" role="img" aria-label="Mots trouvés selon le nombre d'essais : ${e.repartition.map((v, i) => `${i + 1} : ${v}`).join(", ")}">${e.repartition.map((v, i) => `<div class="my-barre${P.gagne && i === n - 1 ? " ici" : ""}"><span>${i + 1}</span><i style="width:${Math.max(9, Math.round(100 * v / max))}%">${v}</i></div>`).join("")}</div></div>` : ""}`;
+    if (P.gagne) confettis();
+    $("my-libre").addEventListener("click", () => lancerMy("libre"));
+    $("my-partager").addEventListener("click", () => partagerMy(P));
+    brancherNav(el);
+    window.scrollTo(0, 0);
+  }
+  // Vrai clavier (ordinateur) : lettres, Retour arrière, Entrée. É compte pour E.
+  document.addEventListener("keydown", (ev) => {
+    if (ecranCourant !== "mystere" || !partieMy || partieMy.fini || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector("dialog[open]")) return;
+    const c = ev.target; if (c && /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) return;
+    const l = ev.key.length === 1 ? MY.normaliser(ev.key) : "";
+    const t = ev.key === "Enter" ? "entree" : ev.key === "Backspace" ? "efface" : l.length === 1 ? l : null;
+    if (!t) return;
+    if (t === "entree" && c && c.tagName === "BUTTON" && !c.classList.contains("my-touche")) return; // Entrée sur « Quitter » ou « Voir l'indice » : le bouton fait son travail
+    ev.preventDefault(); toucheMy(t);
+  });
+
   // ---------- Mini-jeu « Le mot intrus » ----------
   const IN = window.QuotidienIntrus;
   const intrusActif = () => !!IN && IN.BANQUE.questions.length >= IN.TAILLE_SERIE && ((CFG.intrus || "tous") === "tous" || (CFG.intrus === "demo" && DEMO));
@@ -9207,7 +10023,7 @@
   }
   function rendreIntrusAccueil() {
     const ei = IN.lire(profilDefi());
-    $("ecran-intrus").innerHTML = `<span class="mode-badge intrus">Le mot intrus</span><h2 class="titre-ecran" style="margin-top:4px">Trouve le mot qui ne va pas</h2>
+    $("ecran-intrus").innerHTML = `<span class="mode-badge intrus">Le mot intrus</span><h2 class="titre-ecran" style="margin-top:4px">Trouve le mot qui ne va pas</h2>${boutonRegles("intrus")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Chaque question montre <strong>4 mots</strong> : trois partagent un point commun, le quatrième est l'<strong>intrus</strong>.</li>
         <li>Touche l'intrus. Tu vois tout de suite si c'est juste, avec l'explication.</li>
@@ -9289,6 +10105,269 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- Mini-jeu « Mots cachés » (23/12/2026) ----------
+  // Deux façons de jouer. « Le mot dans le mot » : un mot court (un animal, une couleur, une ville…) se cache dans un mot
+  // plus long ; on touche sa première lettre puis sa dernière (ou on glisse le doigt de l'une à l'autre) et on valide : un
+  // seul essai par mot. « La grille » (plus bas) : 6 mots d'un thème cachés dans un carré de lettres. Les accents ne comptent pas.
+  // Tout reste dans le navigateur ; hors mesures du test (événements « minijeu »), rien ne passe par le serveur. Aucune XP.
+  const MC = window.QuotidienCaches;
+  const cachesActif = () => !!MC && MC.BANQUE.questions.length >= MC.TAILLE_SERIE && interrupteur(CFG.caches);
+  const ICO_CACHES = "👀";
+  let partieCaches = null, cachesOuvertTrace = false, glisseMc = null;
+  const resumeMc = () => { const e = MC.lire(profilDefi()); return miniEnCours("caches") ? "Série en cours" : miniEnCours("cachesgrille") ? "Grille en cours" : e.meilleur != null ? `Meilleur : ${e.meilleur}/${MC.TAILLE_SERIE}` : `${MC.TAILLE_SERIE} mots à débusquer`; };
+  const rangMc = (n) => n === 1 ? "1<sup>re</sup>" : `${n}<sup>e</sup>`;
+  function ouvrirCaches() {
+    if (!cachesActif()) { ouvrirAccueil(); return; }
+    quitterJeuPrincipal(); revenirJour();
+    if (!cachesOuvertTrace) { cachesOuvertTrace = true; journalMini("caches", "ouverture"); }
+    partieCaches = null; grilleMc = null; rendreCachesAccueil(); afficherEcran("caches");
+  }
+  function rendreCachesAccueil() {
+    const e = MC.lire(profilDefi()), T = MC.TAILLE_SERIE;
+    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span><h2 class="titre-ecran" style="margin-top:4px">Débusque le mot caché</h2>${boutonRegles("caches")}
+      <div class="panel" style="margin-top:8px"><h2 style="margin-top:0">Le mot dans le mot</h2>
+        <div class="mc-mot mc-ex" style="--n:9" aria-hidden="true">${"CHATAIGNE".split("").map((l, k) => `<span class="mc-l ${k < 4 ? "sel" : ""}">${l}</span>`).join("")}</div>
+        <p class="small" style="text-align:center;margin:0 0 12px">Dans CHÂTAIGNE se cache un animal : le <strong>CHAT</strong>.</p>
+        <ul class="regles-defi">
+        <li>Un mot court se cache dans un mot plus long : un <strong>animal</strong>, une <strong>couleur</strong>, une <strong>ville</strong>… La question te dit quoi chercher.</li>
+        <li>Touche sa <strong>première lettre</strong>, puis sa <strong>dernière</strong> (ou glisse le doigt de l'une à l'autre), et valide. <strong>Un seul essai</strong> par mot.</li>
+        <li>Le mot caché se lit lettre par lettre, d'un seul tenant. <strong>Les accents ne comptent pas</strong> : É = E, Ç = C.</li>
+        <li>Une série = <strong>${T} mots</strong>, de plus en plus difficiles. Pas de chrono, pas d'XP : un score sur ${T}, ton record et des trophées.</li></ul>
+        <div class="actions-fin">${miniEnCours("caches") ? `<button class="btn primary btn-large" id="mc-reprendre">Reprendre ma série</button><button class="btn btn-large" id="mc-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="mc-go">Commencer la série</button>`}</div></div>
+      <div class="panel"><h2 style="margin-top:0">La grille</h2>
+        <ul class="regles-defi">
+        <li>Un carré de lettres <strong>bien mélangées</strong> : <strong>${MC.MOTS_GRILLE} mots d'un même thème</strong> s'y cachent. Leur liste est donnée.</li>
+        <li>Ils se lisent de gauche à droite, de haut en bas ou en diagonale, <strong>jamais à l'envers</strong>.</li>
+        <li>Entoure-les un par un : touche la première et la dernière lettre, ou glisse le doigt. Aucun essai n'est compté ; ton <strong>temps</strong> est donné à la fin.</li></ul>
+        <div class="actions-fin">${miniEnCours("cachesgrille") ? `<button class="btn primary btn-large" id="mg-reprendre">Reprendre ma grille</button><button class="btn btn-large" id="mg-go">Nouvelle grille</button>` : `<button class="btn primary btn-large" id="mg-go">Jouer une grille</button>`}</div></div>
+      <div class="carte-xp"><div class="ligne"><div class="niv">${e.meilleur != null ? `${e.meilleur}<small>/${T}</small>` : "– <small>pas encore de score</small>"}</div><div class="xp-txt">Meilleur score</div></div>
+        <div class="sous">${e.series} série${e.series > 1 ? "s" : ""} jouée${e.series > 1 ? "s" : ""}${e.repondues ? ` · ${Math.round(100 * e.bonnes / e.repondues)} % de mots trouvés` : ""} · ${MC.BANQUE.questions.length} mots dans la banque<br>${e.grilles ? `${e.grilles} grille${e.grilles > 1 ? "s" : ""} finie${e.grilles > 1 ? "s" : ""} · record : ${MC.duree(e.meilleurTemps)}` : "Aucune grille finie pour l'instant"}</div></div>`;
+    $("mc-go").addEventListener("click", lancerCaches); if ($("mc-reprendre")) $("mc-reprendre").addEventListener("click", () => reprendreMini("caches"));
+    $("mg-go").addEventListener("click", lancerGrilleMc); if ($("mg-reprendre")) $("mg-reprendre").addEventListener("click", reprendreGrilleMc);
+    brancherNav($("ecran-caches"));
+  }
+  function lancerCaches() {
+    const e = MC.lire(profilDefi());
+    partieCaches = { serie: MC.tirerSerie(e.vues), i: 0, reponses: [], indices: [], debut: Date.now() };
+    garderMini("caches", partieCaches);
+    journalMini("caches", "debut", { questions: partieCaches.serie.map(q => q.id) });
+    rendreCachesQuestion();
+  }
+  function rendreCachesQuestion() {
+    const P = partieCaches, q = P.serie[P.i]; P.sel = null; glisseMc = null; grilleMc = null;
+    if (!Array.isArray(P.indices)) P.indices = [];
+    $("ecran-caches").innerHTML = `<div class="defi-tete"><div><span class="mode-badge caches">Mots cachés</span><div class="palier">Mot ${P.i + 1} <small>/ ${P.serie.length}</small></div></div>
+        <span class="tag ${q.difficulte === "facile" ? "facile" : q.difficulte === "moyen" ? "intermediaire" : "difficile"}">${LIB_NIV_INTRUS[q.difficulte]}</span></div>
+      ${pastillesIntrus(P)}
+      <p class="intrus-consigne"><span aria-hidden="true">${q.icone}</span> ${esc(q.question)}</p>
+      <div class="mc-mot ${q.lettres.length > 9 ? "long" : ""}" id="mc-mot" style="--n:${q.lettres.length}" role="group" aria-label="Les ${q.lettres.length} lettres du mot">${q.lettres.split("").map((l, k) => `<button class="mc-l" data-k="${k}" aria-label="Lettre ${k + 1} : ${l}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <p class="mc-choix" id="mc-choix" aria-live="polite"></p>
+      <div class="mc-boutons" id="mc-boutons"><button class="btn" id="mc-effacer">Effacer</button><button class="btn primary" id="mc-valider">Valider</button></div>
+      <div class="mc-indice" id="mc-indice"></div>
+      <div id="mc-retour" aria-live="polite"></div>
+      <div class="actions" style="margin-top:14px"><button class="btn-rouge" data-ecran="accueil">Quitter</button></div>`;
+    // Un toucher choisit une lettre ; un glissé du doigt (ou de la souris, bouton enfoncé) étend la sélection de la lettre de départ à celle survolée.
+    const zone = $("mc-mot");
+    const rang = (el) => { const b = el && el.closest ? el.closest(".mc-l") : null; return b && zone.contains(b) ? +b.dataset.k : -1; };
+    zone.addEventListener("pointerdown", (e) => { const k = rang(e.target); glisseMc = k < 0 ? null : { depart: k, bouge: false }; });
+    zone.addEventListener("pointermove", (e) => {
+      if (!glisseMc || P.reponses[P.i]) return;
+      if (e.pointerType === "mouse" && !e.buttons) { glisseMc = null; return; }
+      const k = rang(document.elementFromPoint(e.clientX, e.clientY));
+      if (k < 0 || (k === glisseMc.depart && !glisseMc.bouge)) return;
+      glisseMc.bouge = true; choisirMc({ a: glisseMc.depart, b: k });
+    });
+    const finGlisse = () => setTimeout(() => { glisseMc = null; }, 0); // après le « click » qui suit le lever du doigt
+    zone.addEventListener("pointerup", finGlisse); zone.addEventListener("pointercancel", finGlisse);
+    zone.addEventListener("click", (e) => { const k = rang(e.target); if (k < 0 || (glisseMc && glisseMc.bouge)) return; toucherMc(k); });
+    $("mc-effacer").addEventListener("click", () => choisirMc(null));
+    $("mc-valider").addEventListener("click", validerMc);
+    choisirMc(null); rendreIndiceMc();
+    brancherNav($("ecran-caches"));
+    window.scrollTo(0, 0);
+  }
+  // Première lettre touchée : le début. Deuxième : la fin (dans un sens ou dans l'autre). Troisième : on recommence à cette lettre.
+  function toucherMc(k) {
+    const P = partieCaches; if (!P || P.reponses[P.i]) return;
+    const s = P.sel;
+    choisirMc(!s ? { a: k, b: k } : s.a === s.b ? (k === s.a ? null : { a: s.a, b: k }) : { a: k, b: k });
+    vibrer(8);
+  }
+  function choisirMc(sel) {
+    const P = partieCaches, q = P.serie[P.i]; if (P.reponses[P.i]) return;
+    P.sel = sel;
+    const d = sel ? Math.min(sel.a, sel.b) : -1, f = sel ? Math.max(sel.a, sel.b) : -1, n = sel ? f - d + 1 : 0, lu = sel ? q.lettres.slice(d, f + 1) : "";
+    document.querySelectorAll("#mc-mot .mc-l").forEach((b, k) => { const on = k >= d && k <= f; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", String(on)); });
+    const entier = n === q.lettres.length;
+    $("mc-choix").innerHTML = !sel ? "Touche la première lettre du mot caché, puis la dernière."
+      : n === 1 ? `<b>${lu}</b>… touche maintenant sa dernière lettre.`
+      : n < MC.MIN_LETTRES ? `<b>${lu}</b> · trop court : au moins ${MC.MIN_LETTRES} lettres.`
+      : entier ? `C'est le mot entier : le mot caché est plus court.`
+      : `<b>${lu}</b> · ${n} lettres`;
+    $("mc-valider").disabled = n < MC.MIN_LETTRES || entier; $("mc-effacer").disabled = !sel;
+  }
+  // L'indice (facultatif, sans pénalité sur le score) : le nombre de lettres du mot caché. Il compte pour le trophée « Sans filet ».
+  function rendreIndiceMc() {
+    const P = partieCaches, q = P.serie[P.i], n = q.fin - q.debut + 1;
+    $("mc-indice").innerHTML = P.indices[P.i] ? `<p class="dit">💡 Le mot caché fait ${n} lettres.</p>` : `<button id="mc-indice-btn">💡 Un indice : combien de lettres ?</button>`;
+    if ($("mc-indice-btn")) $("mc-indice-btn").addEventListener("click", () => {
+      if (P.reponses[P.i] || P.indices[P.i]) return;
+      P.indices[P.i] = true; garderMini("caches", P); journalMini("caches", "indice", { question: q.id }); rendreIndiceMc(); });
+  }
+  function validerMc() {
+    const P = partieCaches; if (!P || P.reponses[P.i] || !P.sel) return;
+    const q = P.serie[P.i], r = MC.juger(q, P.sel.a, P.sel.b);
+    P.reponses[P.i] = { id: q.id, choix: r.choix, juste: r.juste, indice: !!P.indices[P.i] }; P.sel = null; garderMini("caches", P);
+    vibrer(r.juste ? 25 : [40, 30, 40]); SON.jouer(r.juste ? "bon" : "faux");
+    // Les lettres du mot caché se relèvent en vert ; une mauvaise sélection reste marquée en rouge pointillé.
+    document.querySelectorAll("#mc-mot .mc-l").forEach((b, k) => {
+      b.disabled = true; b.classList.remove("sel"); b.removeAttribute("aria-pressed");
+      b.classList.add(k >= q.debut && k <= q.fin ? "juste" : k >= r.debut && k <= r.fin ? "faux" : "eteint");
+    });
+    $("mc-choix").remove(); $("mc-boutons").remove(); $("mc-indice").remove();
+    const d = MC.decouper(q), derniere = P.i === P.serie.length - 1;
+    $("mc-retour").innerHTML = `<div class="panel retour-intrus ${r.juste ? "bon" : "rate"}">
+      <p class="verdict">${r.juste ? `✅ Bien vu : <b>${esc(q.cache)}</b> !` : `❌ Raté : c'était <b>${esc(q.cache)}</b>.`}</p>
+      <p class="mc-ecrit">${esc(d.avant)}<b>${esc(d.dedans)}</b>${esc(d.apres)}</p>
+      <p class="small" style="margin:0">De la ${rangMc(q.debut + 1)} à la ${rangMc(q.fin + 1)} lettre.${d.dedans !== q.cache ? " Les accents ne comptent pas." : ""}${r.juste ? "" : ` Ta sélection : ${esc(r.choix)}.`}</p>
+      ${q.note ? `<p class="small" style="margin:6px 0 0">${esc(q.note)}</p>` : ""}
+      <button class="btn primary btn-large" id="mc-suite" style="margin-top:12px">${derniere ? "Voir mon résultat" : "Mot suivant →"}</button></div>`;
+    document.querySelector("#ecran-caches .pastilles").outerHTML = pastillesIntrus(P);
+    const bs = $("mc-suite"); bs.addEventListener("click", () => { if (derniere) finCaches(); else { P.i++; garderMini("caches", P); rendreCachesQuestion(); } });
+    setTimeout(() => { bs.scrollIntoView({ behavior: "smooth", block: "nearest" }); bs.focus({ preventScroll: true }); }, 120);
+  }
+  function finCaches() {
+    const P = partieCaches; if (!P || P.fini) return; P.fini = true; grilleMc = null; oublierMini("caches");
+    const score = P.reponses.filter(r => r.juste).length, total = P.serie.length, indices = (P.indices || []).filter(Boolean).length;
+    const res = MC.enregistrerSerie(profilDefi(), { score, total, indices, ids: P.serie.map(q => q.id) });
+    journalMini("caches", "fin", { score, total, indices, questions: P.reponses.map(r => ({ id: r.id, juste: r.juste, indice: r.indice })), duree_s: Math.round((Date.now() - P.debut) / 1000) });
+    const msg = score === total ? "Parfait, aucun mot ne t'a échappé !" : score >= total - 1 ? "Très bien joué !" : score >= Math.ceil(total / 2) ? "Pas mal ! Regarde où se cachaient les autres." : "Pas facile ! Regarde où ils se cachaient : la prochaine série sera différente.";
+    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span>
+      <div class="panel" style="text-align:center"><h2 class="titre-victoire ${score >= Math.ceil(total / 2) ? "gagne" : ""}" style="margin:4px 0">${score}/${total}</h2>
+        <p>${msg}</p>${pastillesIntrus(P)}
+        ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
+        ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
+        <div class="actions-fin"><button class="btn primary btn-large" id="mc-rejouer">Rejouer (${total} nouveaux mots)</button>
+          <div class="rang"><button class="btn" id="mc-partager">Partager mon score</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
+        <p class="small lien-partage hidden" id="mc-partage-ok"></p></div>
+      <div class="panel"><h2>Où ils se cachaient</h2>${P.serie.map((q, k) => { const r = P.reponses[k], d = MC.decouper(q);
+        return `<div class="expl-intrus mc ${r.juste ? "juste" : "faux"}"><p class="t">${r.juste ? "✓" : "✗"} ${esc(d.avant)}<b>${esc(d.dedans)}</b>${esc(d.apres)} → ${esc(q.cache)}${r.indice ? " 💡" : ""}</p>
+          <p class="small" style="margin:2px 0">${esc(q.themeNom)}${r.juste ? "" : ` · ta sélection : ${esc(r.choix)}`}</p>${q.note ? `<p class="small" style="margin:2px 0">${esc(q.note)}</p>` : ""}</div>`; }).join("")}</div>`;
+    if (score === total) confettis();
+    $("mc-rejouer").addEventListener("click", lancerCaches);
+    $("mc-partager").addEventListener("click", async () => {
+      const m = await partagerScore(MC.textePartage(P.reponses, total), $("mc-partage-ok"));
+      journalMini("caches", "partage", { methode: m }); });
+    brancherNav($("ecran-caches"));
+    window.scrollTo(0, 0);
+  }
+
+  // ----- Mots cachés, mode « La grille » : un carré de lettres mélangées, 6 mots d'un thème à entourer -----
+  // La grille est fabriquée par caches.js au moment de jouer. On entoure un mot en touchant sa première puis sa dernière
+  // lettre, ou en glissant le doigt ; le trait est jugé tout de suite, sans bouton. Aucun essai n'est compté : seul le temps l'est.
+  let grilleMc = null, glisseMg = null;
+  function lancerGrilleMc() {
+    const e = MC.lire(profilDefi()), theme = MC.choisirTheme(e.themesGrille), G = theme && MC.creerGrille(theme);
+    if (!G) { rendreCachesAccueil(); return; }
+    grilleMc = { grille: G, serie: G.mots, i: 0, reponses: [], debut: Date.now() };
+    garderMini("cachesgrille", grilleMc);
+    journalMini("caches", "grille_debut", { theme: G.theme });
+    rendreGrilleMc();
+  }
+  // Remet la grille gardée en route ; la pause ne compte pas dans le temps.
+  function reprendreGrilleMc() {
+    const s = miniEnCours("cachesgrille"), p = s && s.partie;
+    if (!p || !p.grille || !Array.isArray(p.grille.mots) || String(p.grille.lettres).length !== MC.COTE * MC.COTE) { oublierMini("cachesgrille"); naviguer("caches"); return; }
+    p.debut += Date.now() - s.maj; p.i = p.reponses.length;
+    quitterJeuPrincipal(); revenirJour();
+    grilleMc = p; afficherEcran("caches"); garderMini("cachesgrille", p); rendreGrilleMc();
+  }
+  const htmlCasesMg = (P, balise) => { const G = P.grille, teinte = {};
+    P.reponses.forEach(k => MC.casesDuMot(G.mots[k]).forEach(c => { if (teinte[c] == null) teinte[c] = k; }));
+    return G.lettres.split("").map((l, k) => balise === "span" ? `<span class="mg-c ${teinte[k] != null ? "trouve t" + teinte[k] : ""}">${l}</span>`
+      : `<button class="mg-c ${teinte[k] != null ? "trouve t" + teinte[k] : ""}" data-k="${k}" aria-label="Ligne ${Math.floor(k / G.cote) + 1}, colonne ${k % G.cote + 1} : ${l}${teinte[k] != null ? ", déjà entourée" : ""}">${l}</button>`).join(""); };
+  function rendreGrilleMc() {
+    const P = grilleMc, G = P.grille; partieCaches = null; glisseMg = null; P.sel = null;
+    $("ecran-caches").innerHTML = `<div class="defi-tete"><div><span class="mode-badge caches">Mots cachés · la grille</span><div class="palier"><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} <small id="mg-compte"></small></div></div></div>
+      <ul class="mg-liste" id="mg-liste" aria-label="Les mots à trouver"></ul>
+      <div class="mg-grille" id="mg-grille" role="group" aria-label="Grille de ${G.cote} lettres sur ${G.cote}">${htmlCasesMg(P)}</div>
+      <p class="mc-choix" id="mg-choix" aria-live="polite">Touche la première lettre d'un mot, puis la dernière. Ou glisse le doigt dessus.</p>
+      <div class="actions" style="margin-top:6px"><button class="btn-rouge" data-ecran="accueil">Quitter</button></div>`;
+    const zone = $("mg-grille");
+    const rang = (el) => { const b = el && el.closest ? el.closest(".mg-c") : null; return b && zone.contains(b) ? +b.dataset.k : -1; };
+    const lever = () => {
+      if (glisseMg && glisseMg.bouge && P.sel && !P.fini) { const { a, b } = P.sel; if (a !== b) tenterMg(a, b); }
+      setTimeout(() => { glisseMg = null; }, 0); // après le « click » qui suit le lever du doigt
+    };
+    zone.addEventListener("pointerdown", (e) => { const k = rang(e.target); glisseMg = k < 0 ? null : { depart: k, bouge: false };
+      if (glisseMg) { window.addEventListener("pointerup", lever, { once: true }); window.addEventListener("pointercancel", lever, { once: true }); } });
+    zone.addEventListener("pointermove", (e) => {
+      if (!glisseMg || P.fini) return;
+      if (e.pointerType === "mouse" && !e.buttons) { glisseMg = null; return; }
+      const k = rang(document.elementFromPoint(e.clientX, e.clientY));
+      if (k < 0 || (k === glisseMg.depart && !glisseMg.bouge)) return;
+      glisseMg.bouge = true; P.sel = { a: glisseMg.depart, b: MC.aimanter(glisseMg.depart, k) }; peindreGrilleMc();
+    });
+    zone.addEventListener("click", (e) => { const k = rang(e.target); if (k < 0 || (glisseMg && glisseMg.bouge)) return; toucherMg(k); });
+    peindreGrilleMc();
+    brancherNav($("ecran-caches"));
+    window.scrollTo(0, 0);
+  }
+  // Met à jour les couleurs sans reconstruire la grille : mots entourés (une couleur par mot, la même dans la liste), sélection en cours.
+  function peindreGrilleMc() {
+    const P = grilleMc, G = P.grille, teinte = {}, sel = new Set(P.sel ? MC.chemin(P.sel.a, P.sel.b) || [P.sel.a] : []);
+    P.reponses.forEach(k => MC.casesDuMot(G.mots[k]).forEach(c => { if (teinte[c] == null) teinte[c] = k; }));
+    document.querySelectorAll("#mg-grille .mg-c").forEach((b, k) => { b.className = "mg-c" + (teinte[k] != null ? " trouve t" + teinte[k] : "") + (sel.has(k) ? " sel" : ""); });
+    $("mg-liste").innerHTML = G.mots.map((m, k) => P.reponses.includes(k) ? `<li class="trouve t${k}" aria-label="${esc(m.mot)}, trouvé"><span aria-hidden="true">✓ </span>${esc(m.mot)}</li>` : `<li>${esc(m.mot)}</li>`).join("");
+    $("mg-compte").textContent = `${P.reponses.length} / ${G.mots.length}`;
+  }
+  // Première case touchée : le début. Deuxième, si elle est alignée avec la première : le trait est jugé. Sinon on repart de cette case.
+  function toucherMg(k) {
+    const P = grilleMc; if (!P || P.fini) return;
+    const s = P.sel;
+    if (s && s.a !== k && MC.chemin(s.a, k)) { tenterMg(s.a, k); return; }
+    P.sel = s && s.a === k ? null : { a: k, b: k }; vibrer(8); peindreGrilleMc();
+    $("mg-choix").textContent = P.sel ? "Touche maintenant la dernière lettre du mot." : "Touche la première lettre d'un mot, puis la dernière. Ou glisse le doigt dessus.";
+  }
+  function tenterMg(a, b) {
+    const P = grilleMc, G = P.grille, r = MC.jugerGrille(G, a, b), deja = r.mot >= 0 && P.reponses.includes(r.mot);
+    P.sel = null;
+    if (r.mot >= 0 && !deja) {
+      P.reponses.push(r.mot); P.i = P.reponses.length;
+      vibrer(25); SON.jouer("bon"); peindreGrilleMc();
+      const reste = G.mots.length - P.reponses.length;
+      $("mg-choix").innerHTML = `✅ <b>${esc(G.mots[r.mot].mot)}</b> ! ${reste ? `Encore ${reste} mot${reste > 1 ? "s" : ""}.` : "C'était le dernier."}`;
+      if (reste) garderMini("cachesgrille", P); else { P.termine = Date.now(); setTimeout(() => finGrilleMc(P), 700); }
+      return;
+    }
+    vibrer([30, 30, 30]); SON.jouer("faux"); peindreGrilleMc();
+    r.cases.forEach(c => { const el = document.querySelector(`#mg-grille [data-k="${c}"]`); if (el) { el.classList.add("rate"); setTimeout(() => el.classList.remove("rate"), 420); } });
+    $("mg-choix").textContent = deja ? "Ce mot est déjà entouré." : "Ce n'est pas un mot de la liste.";
+  }
+  function finGrilleMc(P) {
+    if (!P || P.fini) return; P.fini = true; oublierMini("cachesgrille");
+    const G = P.grille, duree_s = Math.max(1, Math.round(((P.termine || Date.now()) - P.debut) / 1000));
+    const res = MC.enregistrerGrille(profilDefi(), { theme: G.theme, duree_s });
+    journalMini("caches", "grille_fin", { theme: G.theme, mots: G.mots.length, duree_s });
+    if (ecranCourant !== "caches" || grilleMc !== P) return; // quittée pendant la courte attente : le résultat est enregistré, l'écran n'est pas repris
+    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés · la grille</span>
+      <div class="panel" style="text-align:center"><h2 class="titre-victoire gagne" style="margin:4px 0">Grille finie !</h2>
+        <p><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} : ${G.mots.length} mots débusqués en <strong>${MC.duree(duree_s)}</strong>.</p>
+        ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : `<p class="small" style="margin:6px 0 0">Ton record : ${MC.duree(res.etat.meilleurTemps)}</p>`}
+        ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
+        <div class="mg-grille mini" aria-hidden="true">${htmlCasesMg(P, "span")}</div>
+        <div class="actions-fin"><button class="btn primary btn-large" id="mg-rejouer">Nouvelle grille</button>
+          <div class="rang"><button class="btn" id="mg-partager">Partager mon temps</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
+        <p class="small lien-partage hidden" id="mg-partage-ok"></p></div>`;
+    confettis(); SON.jouer("victoire");
+    $("mg-rejouer").addEventListener("click", lancerGrilleMc);
+    $("mg-partager").addEventListener("click", async () => {
+      const m = await partagerScore(MC.textePartageGrille(G.themeNom, G.mots.length, duree_s), $("mg-partage-ok"));
+      journalMini("caches", "grille_partage", { methode: m }); });
+    brancherNav($("ecran-caches"));
+    window.scrollTo(0, 0);
+  }
+
   // ---------- Mode entraînement ----------
   const entrainementActif = () => (CFG.entrainement || "tous") === "tous" || (CFG.entrainement === "demo" && DEMO);
   const cleMetaEntr = () => "quotidien_entr_meta_" + profil();
@@ -9356,7 +10435,7 @@
     const lib = { reussi: "réussi", passe: "passé", en_cours: "en cours", a_faire: "", verrouille: "🔒" };
     const pct = Math.round(100 * reussis / G.length);
     el.innerHTML = `<span class="mode-badge">Mode entraînement</span><h2 class="titre-ecran" style="margin-top:4px">Enchaîne les exercices à ton rythme</h2>
-      <p class="sous-ecran">${G.length} exercices en ${ENTR.chapitres.length} chapitres, du plus simple au plus rusé. L'XP n'est gagnée qu'à la première réussite d'un exercice ; rejouer est toujours possible, sans XP.</p>
+      <p class="sous-ecran">${G.length} exercices en ${ENTR.chapitres.length} chapitres, du plus simple au plus rusé. L'XP n'est gagnée qu'à la première réussite d'un exercice ; rejouer est toujours possible, sans XP.</p>${boutonRegles("grille")}
       <div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">${reussis} / ${G.length} <small>réussis</small></div><div class="xp-txt">${pct} %</div></div>
         <div class="barre"><i style="width:${pct}%"></i></div>
         ${passes ? `<div class="sous">${passes} exercice${passes > 1 ? "s" : ""} passé${passes > 1 ? "s" : ""}, à reprendre quand tu veux.</div>` : ""}</div>
@@ -9468,7 +10547,19 @@
     // (les règles complètes restent derrière le « ? » en haut) : la place gagnée remonte les jeux sur le premier écran.
     const connaitLaGrille = !DEMO && PROG.lireJournal(profil()).some(e => !e.mode);
     const partieOuverte = !!((etatLocal && etatLocal.debut) || (DEMO && etat && grille && etat.grilleId === grille.id && etat.debut && !etat.fin));
-    if (!grille) {
+    // Toutes les grilles du jour sont faites (retour du fondateur, 23/12/2026) : la grille du jour, et les grilles bonus
+    // quand elles sont ouvertes. La carte du jour et « Continue à jouer » quittent alors l'accueil, qui commence par les
+    // jeux ; une ligne en bas de page garde le compte à rebours et « Mon résultat » (mêmes identifiants qu'avant).
+    const toutFini = !DEMO && !!grille && terminee && !(bonusActif() && prochainBonus());
+    const piedJour = $("accueil-jour-fini"); piedJour.classList.toggle("hidden", !toutFini); piedJour.innerHTML = "";
+    cj.classList.toggle("hidden", toutFini);
+    if (toutFini) {
+      cj.innerHTML = "";
+      piedJour.innerHTML = `<div><b>✓ ${bonusActif() ? "Grilles du jour terminées" : "Grille du jour terminée"}</b></div>
+        ${prochaine ? `<p class="cj-prochaine" id="compte-accueil"></p>` : ""}<button class="lien-texte" id="btn-jouer" type="button">Mon résultat</button>`;
+      $("btn-jouer").addEventListener("click", () => { if (!verifierJour()) allerJouer(); });
+      if (prochaine) compteCourt($("compte-accueil"), prochaine);
+    } else if (!grille) {
       cj.innerHTML = `<span class="etiquette">La grille du jour</span><h2>Pas de grille aujourd'hui</h2>
         ${prochaine ? `<p>La prochaine grille arrive le <strong>${formatDate(prochaine)}</strong>.</p><div class="compte" id="compte-a-rebours"></div>` : `<p>Le test est terminé. Merci d'avoir joué !</p>`}`;
       if (prochaine) compteARebours($("compte-a-rebours"), prochaine);
@@ -9529,12 +10620,15 @@
       + tuile("dames", ICO_DAMES, "Dames", e8A && e8A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirDames(false), !!e8A)
       + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
       + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A)
+      + tuile("mystere", ICO_MYSTERE, "Le mot mystère", mystereActif() ? resumeMy() : "", ouvrirMystere, mystereActif())
+      + tuile("caches", ICO_CACHES, "Mots cachés", cachesActif() ? resumeMc() : "", ouvrirCaches, cachesActif())
       + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · contre 1 à 3 robots") : "", () => ouvrirSzpaki(), !!e11A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
-    // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
+    // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient). Depuis le
+    // 23/12/2026, ce bloc ne sert qu'à la grille bonus : une fois toutes les grilles faites, il disparaît (« toutFini »).
     const faite = !DEMO && !!grille && terminee;
-    cj.classList.toggle("compacte", faite);
-    if (faite) blocContinuer($("accueil-continuer"), "Continue à jouer", "", true); else $("accueil-continuer").classList.add("hidden");
+    cj.classList.toggle("compacte", faite && !toutFini);
+    if (faite && !toutFini) blocContinuer($("accueil-continuer"), "Continue à jouer", "", true); else { $("accueil-continuer").classList.add("hidden"); $("accueil-continuer").innerHTML = ""; }
     $("mini-jeux").classList.toggle("hidden", !nbMini);
     // Parties en cours (à reprendre ou à supprimer) : elles étaient dans l'onglet Jeux, retiré ; l'accueil les montre.
     const enCours = partiesEnCours(); $("accueil-en-cours").innerHTML = htmlPartiesEnCours(enCours); brancherPartiesEnCours($("accueil-en-cours"), enCours);
@@ -9569,9 +10663,9 @@
     const p = progression(), b = barreXp(p);
     const lib = { termine: "Terminé", en_cours: "En cours", accessible: "Prochain", verrouille: "Verrouillé" };
     const obtenus = p.badges.filter(x => x.obtenu).length, faits = p.objectifs.filter(o => o.termine).length;
-    const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
-    const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0);
-    const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0);
+    const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, em = mystereActif() ? MY.lire(profilDefi()) : null, ek = cachesActif() ? MC.lire(profilDefi()) : null;
+    const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0) + (em ? MY.BADGES.filter(x => em.badges[x.id]).length : 0) + (ek ? MC.BADGES.filter(x => ek.badges[x.id]).length : 0);
+    const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0) + (em ? MY.BADGES.length : 0) + (ek ? MC.BADGES.length : 0);
     const pseudoAv = store.get("quotidien_pseudo"), objetSuivant = avatarActif() ? AV.prochainObjet(p.niveau.n) : null;
     const el = $("ecran-progression");
     el.innerHTML = `<h2 class="titre-ecran">Progression</h2>
@@ -9594,9 +10688,11 @@
       <div class="panel" style="margin-top:0" id="objectifs">${p.objectifs.map(htmlObjectif).join("")}</div>
       <h2 class="titre-ecran" id="prog-badges">Badges</h2><p class="sous-ecran">${obtenus} sur ${p.badges.length} obtenus, avec la grille ${DEMO ? "de démo" : "du jour"} et l'entraînement (+${PROG.BAREME.badge} XP chacun).</p>
       <div class="grille-badges">${p.badges.map(x => htmlBadge(x, x.obtenu)).join("")}</div>
-      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express et le mot intrus. Ils ne rapportent pas d'XP.</p>
+      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express, le mot intrus et le mot mystère, ainsi que dans Mots cachés. Ils ne rapportent pas d'XP.</p>
         ${ed ? `<h3 class="titre-stats"><span class="mode-badge defi">Défi express</span></h3><div class="grille-badges">${DF.BADGES.map(x => htmlBadge(x, ed.badges[x.id])).join("")}</div>` : ""}
-        ${ei ? `<h3 class="titre-stats"><span class="mode-badge intrus">Le mot intrus</span></h3><div class="grille-badges">${IN.BADGES.map(x => htmlBadge(x, ei.badges[x.id])).join("")}</div>` : ""}` : ""}
+        ${ei ? `<h3 class="titre-stats"><span class="mode-badge intrus">Le mot intrus</span></h3><div class="grille-badges">${IN.BADGES.map(x => htmlBadge(x, ei.badges[x.id])).join("")}</div>` : ""}
+        ${em ? `<h3 class="titre-stats"><span class="mode-badge mystere">Le mot mystère</span></h3><div class="grille-badges">${MY.BADGES.map(x => htmlBadge(x, em.badges[x.id])).join("")}</div>` : ""}
+        ${ek ? `<h3 class="titre-stats"><span class="mode-badge caches">Mots cachés</span></h3><div class="grille-badges">${MC.BADGES.map(x => htmlBadge(x, ek.badges[x.id])).join("")}</div>` : ""}` : ""}
       <h2 class="titre-ecran" id="prog-niveaux">Niveaux</h2>
       <p class="sous-ecran">Les niveaux se débloquent avec l'XP, sans condition de jours consécutifs. La grille du jour reste toujours accessible.</p>
       <div class="parcours">${p.niveaux.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
@@ -9610,7 +10706,7 @@
         <p class="small">Chaque grille ne compte qu'une fois, à la première partie terminée. Rejouer une grille ne rapporte rien.</p>
         <p class="small"><strong>Entraînement :</strong> même barème, mais seulement à la première réussite d'un exercice. Un échec ou un exercice passé ne rapportent rien. Réussir après un échec ne donne pas le bonus sans erreur.</p>
         <p class="small"><strong>Expression mystère :</strong> +${PROG.BAREME.expression} XP par expression trouvée pour la première fois (une expression ne rapporte qu'une fois, rejouer ne rapporte rien de plus), et 4 objectifs dédiés. Ces parties ne comptent ni comme des grilles, ni dans le taux de réussite, ni dans la série.</p>
-        <p class="small"><strong>Défi express et mot intrus :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
+        <p class="small"><strong>Défi express, mot intrus, mot mystère et mots cachés :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
     el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     if ($("btn-avatar-prog")) $("btn-avatar-prog").addEventListener("click", ouvrirEditeurAvatar);
     if ($("av-nouveau")) {
@@ -9774,7 +10870,7 @@
   function rendreStats() {
     const p = progression(), s = p.stats;
     const el = $("ecran-stats");
-    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties)) {
+    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties) && !(mystereActif() && (MY.lire(profilDefi()).joues || MY.lire(profilDefi()).libresJoues)) && !(cachesActif() && (MC.lire(profilDefi()).series || MC.lire(profilDefi()).grilles))) {
       el.innerHTML = `<h2 class="titre-ecran">Mes statistiques</h2><div class="vide"><div class="ico">📊</div>Tes statistiques apparaîtront après ta première partie.</div>${DEMO ? boutonReinit() : ""}`;
       brancherReinit(); return;
     }
@@ -9812,6 +10908,19 @@
         <div class="stat-c"><div class="v">${ei.meilleur != null ? ei.meilleur + "/" + IN.TAILLE_SERIE : "–"}</div><div class="l">Meilleur score</div><div class="note">${ei.parfaites} série${ei.parfaites > 1 ? "s" : ""} parfaite${ei.parfaites > 1 ? "s" : ""}</div></div>
         <div class="stat-c"><div class="v">${ei.repondues ? Math.round(100 * ei.bonnes / ei.repondues) + " %" : "–"}</div><div class="l">Bonnes réponses</div><div class="note">${ei.series} série${ei.series > 1 ? "s" : ""} · ${ei.bonnes}/${ei.repondues} questions</div></div>
       </div>`; })() : ""}
+      ${mystereActif() ? (() => { const em = MY.lire(profilDefi()), tot = em.repartition.reduce((a, v, i) => a + v * (i + 1), 0); return `<h3 class="titre-stats"><span class="mode-badge mystere">Le mot mystère</span></h3>
+      ${em.joues || em.libresJoues ? `<div class="stats-grille">
+        <div class="stat-c"><div class="v">${em.trouves}/${em.joues}</div><div class="l">Mots du jour trouvés</div><div class="note">${em.joues ? Math.round(100 * em.trouves / em.joues) + " % de réussite" : "aucun mot du jour joué"}</div></div>
+        <div class="stat-c"><div class="v">${em.trouves ? (tot / em.trouves).toFixed(1).replace(".", ",") : "–"}</div><div class="l">Essais en moyenne</div><div class="note">${em.sansIndice} trouvé${em.sansIndice > 1 ? "s" : ""} sans indice</div></div>
+        <div class="stat-c"><div class="v">${MY.serieActuelle(em, jourParis())}</div><div class="l">Série actuelle</div><div class="note">jours de suite avec le mot du jour trouvé</div></div>
+        <div class="stat-c"><div class="v">${em.record}</div><div class="l">Record de série</div><div class="note">mots libres : ${em.libresTrouves}/${em.libresJoues} trouvés</div></div>
+      </div>` : `<div class="vide" style="padding:14px"><div class="ico" style="font-size:26px">${ICO_MYSTERE}</div>Joue ton premier mot mystère pour voir tes statistiques ici.</div>`}`; })() : ""}
+      ${cachesActif() ? (() => { const ek = MC.lire(profilDefi()); return `<h3 class="titre-stats"><span class="mode-badge caches">Mots cachés</span></h3>
+      ${ek.series || ek.grilles ? `<div class="stats-grille">
+        <div class="stat-c"><div class="v">${ek.meilleur != null ? ek.meilleur + "/" + MC.TAILLE_SERIE : "–"}</div><div class="l">Meilleur score</div><div class="note">${ek.parfaites} série${ek.parfaites > 1 ? "s" : ""} parfaite${ek.parfaites > 1 ? "s" : ""}</div></div>
+        <div class="stat-c"><div class="v">${ek.repondues ? Math.round(100 * ek.bonnes / ek.repondues) + " %" : "–"}</div><div class="l">Mots trouvés</div><div class="note">${pluriel(ek.series, "série")} · ${ek.bonnes}/${ek.repondues} mots · ${pluriel(ek.indices, "indice")}</div></div>
+        <div class="stat-c"><div class="v">${ek.grilles}</div><div class="l">Grilles finies</div><div class="note">${ek.meilleurTemps ? "record : " + MC.duree(ek.meilleurTemps) : "aucune grille finie"}</div></div>
+      </div>` : `<div class="vide" style="padding:14px"><div class="ico" style="font-size:26px">${ICO_CACHES}</div>Joue ta première partie de Mots cachés pour voir tes statistiques ici.</div>`}`; })() : ""}
       <h3 class="titre-stats"><span class="mode-badge" style="background:var(--c3);box-shadow:0 2px 0 var(--c3e)">Progression</span></h3>
       <div class="stats-grille">
         <div class="stat-c"><div class="v">${p.xp}</div><div class="l">XP</div><div class="note">Niveau ${p.niveau.n} — ${p.niveau.nom}</div></div>
@@ -9837,6 +10946,8 @@
     if (nom === "defi") { ouvrirDefi(); return; }
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
+    if (nom === "mystere") { ouvrirMystere(); return; }
+    if (nom === "caches") { ouvrirCaches(); return; }
     if (nom === "bac") { ouvrirBac(); return; }
     if (nom === "chevaux") { ouvrirChevaux(); return; }
     if (nom === "puissance") { ouvrirPuissance(); return; }
@@ -10759,7 +11870,7 @@
   $("btn-quitter").addEventListener("click", reculer);
   $("quitter-oui").addEventListener("click", () => { const f = suiteConfirmation; fermerConfirmation(); if (f) f(); });
   $("btn-indice").addEventListener("click", donnerIndice);
-  $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
+  $("btn-regles").addEventListener("click", () => { const j = ECRAN_REGLES[ecranCourant]; if (j) return ouvrirReglesJeu(j); $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());
   // Son : le bouton de l'en-tête ouvre les deux réglages (musique, bruitages), modifiables à tout moment.
   function rendreSon() {

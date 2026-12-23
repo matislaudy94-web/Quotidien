@@ -93,6 +93,13 @@ const finirManche = async (page) => {
     ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && /5 points par manche, jamais plus/.test(acc) && /se partagent les points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5 && await pa.locator("#ecran-szpaki .btn-regles-jeu").count() === 1, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");
     ok((await pa.locator("#sz-nb button").allInnerTexts()).join("|") === "2 joueurs|3 joueurs|4 joueurs" && (await pa.locator("#sz-niveau button").allInnerTexts()).join("|") === "Facile|Moyen|Difficile", "on choisit 2, 3 ou 4 joueurs (jamais plus) et le niveau des robots");
     ok(await pa.locator("#sz-reprendre").count() === 0 && await pa.locator("#sz-historique").count() === 0 && await sansDebord(pa), "pas de partie à reprendre ni d'historique au début ; rien ne dépasse", await hors(pa));
+    ok((await pa.locator("#sz-cible button").allTextContents()).join("|") === "11 points|15 points|21 points|25 points" && (await pa.locator("#sz-cible button").evaluateAll(l => new Set(l.map(b => Math.round(b.getBoundingClientRect().top))).size)) === 1 && await pa.locator('#sz-cible [data-v="21"]').getAttribute("aria-pressed") === "true" && await pa.locator('#sz-cible [aria-pressed="true"]').count() === 1 && /21 points : le jeu de base/.test(await pa.locator("#sz-desc-cible").innerText())
+      && (await pa.locator("#sz-cible button").evaluateAll(l => l.every(b => b.offsetHeight >= 44))), "on choisit en combien de points se joue la partie : 11, 15, 21 (proposé d'abord, le jeu de base) ou 25, quatre boutons sur une ligne");
+    await pa.click('#sz-cible [data-v="15"]');
+    ok(await pa.locator("#sz-but").innerText() === "15" && /15 points : une partie courte/.test(await pa.locator("#sz-desc-cible").innerText()) && await pa.locator('#sz-cible [data-v="15"]').getAttribute("aria-pressed") === "true" && await pa.locator('#sz-cible [aria-pressed="true"]').count() === 1 && (await memoire(pa)).reglages.cible === 15,
+      "15 points choisis : la phrase du haut le dit (« Le premier à 15 points gagne »), le choix est gardé sur l'appareil");
+    await pa.click('#sz-cible [data-v="25"]'); ok(/25 points : une partie longue/.test(await pa.locator("#sz-desc-cible").innerText()) && await sansDebord(pa), "25 points : une partie longue ; rien ne dépasse", await hors(pa));
+    await pa.click('#sz-cible [data-v="21"]'); ok(await pa.locator("#sz-but").innerText() === "21" && (await memoire(pa)).reglages.cible === 21, "retour à 21 points");
     await pa.click('#sz-niveau [data-v="facile"]'); ok(/un peu au hasard[\s\S]*Niveau facile : pas encore joué/.test(await pa.locator("#sz-desc").innerText()) && await pa.locator('#sz-niveau [data-v="facile"]').getAttribute("aria-pressed") === "true", "le niveau choisi est expliqué, avec son bilan");
 
     console.log("2. Une manche à 2 joueurs, au doigt");
@@ -146,7 +153,7 @@ const finirManche = async (page) => {
     ok(/Szpaki[\s\S]*contre 1 robot · manche 1/.test(await pa.locator('[data-partie="szpaki"]').innerText()) && /Partie en cours/.test(await pa.locator("#carte-szpaki").innerText()), "« Oui » : accueil, « Parties en cours », et la tuile le dit", await pa.locator('[data-partie="szpaki"]').innerText());
     await pa.click('[data-partie="szpaki"] [data-reprendre]'); await pa.waitForSelector("#sz-centre"); await aMoi(pa);
     ok([await centre(pa), await main(pa), await tas(pa, 0), await tas(pa, 1)].join("/") === avant, "« Reprendre » : la table est telle que je l'ai laissée", avant);
-    await pa.reload(); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); ok(new RegExp("Ta partie t'attend[\\s\\S]*Manche 1 · toi 0 · " + robot + " 0").test(await pa.locator("#ecran-szpaki").innerText()) && await pa.locator("#sz-regles[open]").count() === 0, "page rechargée : l'accueil du jeu propose de reprendre");
+    await pa.reload(); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); ok(new RegExp("Ta partie t'attend[\\s\\S]*Manche 1 · en 21 points · toi 0 · " + robot + " 0").test(await pa.locator("#ecran-szpaki").innerText()) && await pa.locator("#sz-regles[open]").count() === 0, "page rechargée : l'accueil du jeu propose de reprendre");
     await pa.click("#sz-reprendre"); await pa.waitForSelector("#sz-centre"); await aMoi(pa); ok([await centre(pa), await main(pa), await tas(pa, 0), await tas(pa, 1)].join("/") === avant, "même après un rechargement, la partie est intacte");
     // Pendant la partie : un seul bouton pour sortir (« Quitter », petit et rouge), la flèche « ← » s'efface, le « ? » ouvre les règles du jeu.
     ok(await pa.locator("#btn-quitter").isHidden() && await pa.locator("#btn-regles").isVisible() && await pa.locator("#sz-quitter").evaluate(b => b.offsetHeight) === 30, "en partie : pas de flèche « ← » en plus du « Quitter » rouge (30 px, comme dans les autres jeux), et le « ? » est en haut");
@@ -251,10 +258,39 @@ const finirManche = async (page) => {
     await aMoi(pb); await pb.locator("#sz-main button.sz-carte").first().click(); ok(/Poser le Roi de pique/.test(await bouton(pb)), "Roi sans Roi au centre : posé", await bouton(pb)); await pb.click("#sz-jouer");
     ok(await attendre(async () => /Fin de la manche 2/.test(await titreFin(pb))) && /Personne n'a fait de prise : les cartes du centre ne vont à personne/.test(await texteFin(pb)) && (await memoire(pb)).solo.E.prises.reduce((n, x) => n + x.length, 0) === 48, "aucune prise de toute la manche : personne ne ramasse le centre (règle provisoire)", await texteFin(pb).catch(() => ""));
 
-    console.log("8. Les traces");
-    const l = (await attendre(async () => { const x = (await db()).evenements.filter(e => e.type === "minijeu" && e.donnees && e.donnees.jeu === "szpaki"); return x.some(e => e.donnees.action === "solo_fin") ? x : null; })) || [], a = new Set(l.map(e => e.donnees.action));
+    console.log("8. Le nombre de points de la partie");
+    const but = (page) => page.locator("#sz-j-0 .sz-score small").innerText(), avecBut = (solo, cible) => { solo.E.cible = cible; return solo; };
+    const grosTas = "2p 10k At 2t 3t 4t 5t 7t 8t 9t 10t Vt Dt Rt Ac 2c 3c 4c 5c 6c 7c 8c 9c 10c Vc Dc Ak 2k 3k 4k";
+    // En 15 points : je suis à 11, je marque les 5 points de la manche, 16 suffit.
+    await reprendre(pa, avecBut(finA2([11, 4], grosTas), 15)); await aMoi(pa);
+    ok(await but(pa) === "/15" && await score(pa, 0) === 11, "partie en 15 points : le but est écrit à côté de chaque score (« 11/15 »)", await but(pa));
+    await toucher(pa, "6t"); await pa.click("#sz-jouer");
+    ok(await attendre(async () => /Tu gagnes la partie/.test(await titreFin(pa))) && await dec(pa, "sz-total", 0) === "16" && /but : 15/.test(await texteFin(pa)), "à 16 points, une partie en 15 points est gagnée ; le décompte rappelle « but : 15 »", await texteFin(pa));
+    m = await memoire(pa); ok(m.historique[0].cible === 15 && m.historique[0].scores.join() === "16,4" && !m.solo, "elle est rangée dans l'historique avec son but", m.historique[0]);
+    // En 25 points : les mêmes cartes à partir de 17 font 22, la partie continue.
+    await pa.click("#sz-accueil"); await pa.waitForSelector("#sz-nouvelle"); await pa.locator("#sz-historique summary").click();
+    ok(/Victoire[^\n]*en 15 points[\s\S]*Toi 16 · Merle 4/.test(await pa.locator("#sz-historique").innerText()) && /en 21 points/.test(await pa.locator("#sz-historique").innerText()) && await sansDebord(pa), "l'historique dit en combien de points chaque partie s'est jouée (21 pour les parties d'avant)", await pa.locator("#sz-historique").innerText());
+    await reprendre(pa, avecBut(finA2([17, 9], grosTas), 25)); await aMoi(pa);
+    ok(await but(pa) === "/25", "partie en 25 points : « 17/25 »", await but(pa));
+    await toucher(pa, "6t"); await pa.click("#sz-jouer");
+    ok(await attendre(async () => /Fin de la manche 3/.test(await titreFin(pa))) && await dec(pa, "sz-total", 0) === "22" && /but : 25/.test(await texteFin(pa)) && await pa.locator("#sz-suivante").count() === 1, "à 22 points, une partie en 25 points continue : « Fin de la manche 3 », manche suivante", await texteFin(pa));
+    m = await memoire(pa); ok(m.solo && m.solo.E.cible === 25 && m.solo.E.phase === "decompte", "la partie est gardée avec son but", m.solo && m.solo.E.cible);
+    await pa.click("#sz-suivante"); await pa.waitForSelector("#sz-main .sz-carte"); ok(await but(pa) === "/25" && await score(pa, 0) === 22, "manche suivante : toujours en 25 points, 22 au compteur");
+    await quitter(pa); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-reprendre");
+    ok(/Manche 4 · en 25 points/.test(await pa.locator("#ecran-szpaki").innerText()), "accueil du jeu : « Manche 4 · en 25 points » sur la partie qui attend", (await pa.locator("#ecran-szpaki .panel").first().innerText()).slice(0, 120));
+    // Depuis l'accueil du jeu : 11 points choisis, partie neuve.
+    await pa.click('#sz-cible [data-v="11"]'); await pa.click('#sz-nb [data-v="1"]'); await pa.click("#sz-nouvelle"); await pa.click("#quitter-oui"); await pa.waitForSelector("#sz-main .sz-carte");
+    m = await memoire(pa); ok(await but(pa) === "/11" && m.solo.E.cible === 11 && m.reglages.cible === 11 && await score(pa, 0) === 0, "« 11 points » choisi sur l'accueil du jeu : la partie neuve se joue en 11 points (« 0/11 »)", await but(pa));
+    await photo(pa, "sz_14_partie_en_11");
+    await quitter(pa); await pa.goto(pa.url()); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-nouvelle");
+    ok(await pa.locator('#sz-cible [data-v="11"]').getAttribute("aria-pressed") === "true" && await pa.locator("#sz-but").innerText() === "11", "le choix est retrouvé à la visite suivante"); await photo(pa, "sz_15_choix_points", { fullPage: true });
+
+    console.log("9. Les traces");
+    const l = (await attendre(async () => { const x = (await db()).evenements.filter(e => e.type === "minijeu" && e.donnees && e.donnees.jeu === "szpaki"); return x.some(e => e.donnees.action === "solo_fin") && x.some(e => e.donnees.action === "solo_debut" && e.donnees.cible === 11) ? x : null; })) || [], a = new Set(l.map(e => e.donnees.action));
     ok(["ouverture", "solo_debut", "solo_fin"].every(x => a.has(x)), "traces « minijeu » envoyées", [...a]);
     const f = l.find(e => e.donnees.action === "solo_fin" && e.donnees.gagne); ok(f && f.donnees.niveau === "facile" && f.donnees.score === 22 && f.donnees.joueurs === 2, "la fin de partie gagnée est tracée avec son niveau et son score", f && f.donnees);
+    const d11 = l.find(e => e.donnees.action === "solo_debut" && e.donnees.cible === 11), f15 = l.find(e => e.donnees.action === "solo_fin" && e.donnees.cible === 15);
+    ok(d11 && f15 && f15.donnees.gagne && f15.donnees.score === 16 && l.filter(e => /^solo_/.test(e.donnees.action)).every(e => [11, 15, 21, 25].includes(e.donnees.cible)), "le début et la fin d'une partie disent en combien de points elle se joue", [d11 && d11.donnees, f15 && f15.donnees]);
     ok(erreurs.length === 0, "aucune erreur dans la console", erreurs.slice(0, 5));
   } catch (e) { console.log("  ÉCHEC (exception) " + (e.stack || e)); echecs++; }
   finally { await browser.close(); srv.kill(); }

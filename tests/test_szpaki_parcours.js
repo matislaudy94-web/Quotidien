@@ -90,7 +90,7 @@ const finirManche = async (page) => {
     ok(/Szpaki[\s\S]*Fais 11/.test(await pa.locator("#carte-szpaki").innerText()), "l'accueil a sa tuile « Szpaki »", await pa.locator("#carte-szpaki").innerText());
     await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-nouvelle"); await pa.waitForTimeout(300); await photo(pa, "sz_1_accueil", { fullPage: true });
     const acc = await pa.locator("#ecran-szpaki").innerText();
-    ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && /5 points par manche, jamais plus/.test(acc) && /se partagent les points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");
+    ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && /5 points par manche, jamais plus/.test(acc) && /se partagent les points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5 && await pa.locator("#ecran-szpaki .btn-regles-jeu").count() === 1, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");
     ok((await pa.locator("#sz-nb button").allInnerTexts()).join("|") === "2 joueurs|3 joueurs|4 joueurs" && (await pa.locator("#sz-niveau button").allInnerTexts()).join("|") === "Facile|Moyen|Difficile", "on choisit 2, 3 ou 4 joueurs (jamais plus) et le niveau des robots");
     ok(await pa.locator("#sz-reprendre").count() === 0 && await pa.locator("#sz-historique").count() === 0 && await sansDebord(pa), "pas de partie à reprendre ni d'historique au début ; rien ne dépasse", await hors(pa));
     await pa.click('#sz-niveau [data-v="facile"]'); ok(/un peu au hasard[\s\S]*Niveau facile : pas encore joué/.test(await pa.locator("#sz-desc").innerText()) && await pa.locator('#sz-niveau [data-v="facile"]').getAttribute("aria-pressed") === "true", "le niveau choisi est expliqué, avec son bilan");
@@ -148,7 +148,13 @@ const finirManche = async (page) => {
     ok([await centre(pa), await main(pa), await tas(pa, 0), await tas(pa, 1)].join("/") === avant, "« Reprendre » : la table est telle que je l'ai laissée", avant);
     await pa.reload(); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); ok(new RegExp("Ta partie t'attend[\\s\\S]*Manche 1 · toi 0 · " + robot + " 0").test(await pa.locator("#ecran-szpaki").innerText()) && await pa.locator("#sz-regles[open]").count() === 0, "page rechargée : l'accueil du jeu propose de reprendre");
     await pa.click("#sz-reprendre"); await pa.waitForSelector("#sz-centre"); await aMoi(pa); ok([await centre(pa), await main(pa), await tas(pa, 0), await tas(pa, 1)].join("/") === avant, "même après un rechargement, la partie est intacte");
-    await pa.click("#btn-quitter"); ok(/gardée 24 heures/.test(await pa.locator("#dlg-quitter").innerText()), "la flèche de retour, en pleine partie, demande aussi confirmation"); await pa.click("#quitter-non");
+    // Pendant la partie : un seul bouton pour sortir (« Quitter », petit et rouge), la flèche « ← » s'efface, le « ? » ouvre les règles du jeu.
+    ok(await pa.locator("#btn-quitter").isHidden() && await pa.locator("#btn-regles").isVisible() && await pa.locator("#sz-quitter").evaluate(b => b.offsetHeight) === 30, "en partie : pas de flèche « ← » en plus du « Quitter » rouge (30 px, comme dans les autres jeux), et le « ? » est en haut");
+    await pa.click("#btn-regles"); await pa.waitForSelector("#dlg-regles-jeu[open]"); const regles = (await pa.locator("#rj-corps").innerText()).replace(/\s+/g, " ");
+    ok(await pa.locator("#rj-titre").innerText() === "Szpaki" && /exactement 11/.test(regles) && /5 points par manche, jamais plus/.test(regles) && /se partagent les points/.test(regles) && /un demi-point chacun/.test(regles), "le « ? » ouvre les règles détaillées de Szpaki (faire 11, 5 points par manche, partage à égalité)");
+    await pa.click("#dlg-regles-jeu [data-close]"); await pa.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
+    await pa.click("#sz-voir-regles"); await pa.waitForSelector("#dlg-regles-jeu[open]"); ok(await pa.locator("#rj-titre").innerText() === "Szpaki", "le bouton « Règles » sous la table ouvre la même fenêtre"); await pa.click("#dlg-regles-jeu [data-close]"); await pa.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
+    await pa.goBack(); ok(await attendre(async () => /gardée 24 heures/.test(await pa.locator("#dlg-quitter[open]").innerText())), "le bouton retour du téléphone, en pleine partie, demande confirmation"); await pa.click("#quitter-non"); ok(await pa.locator("#sz-centre").count() === 1, "« Non » : la partie est toujours là");
 
     console.log("4. La fin de la manche et le décompte");
     await pa.evaluate(() => { window.__hasard = null; });
@@ -236,7 +242,7 @@ const finirManche = async (page) => {
       ok(tot === 52 && mm.solo.E.nb === adv + 1 && mm.solo.E.decompte.points.every(x => x >= 0 && x <= 5) && await pb.locator(".sz-feuille thead th").count() === adv + 1 && await sansDebord(pb), `${nom} : décompte à ${adv + 1} colonnes, 52 cartes ramassées, rien ne dépasse`, [tot, await hors(pb)]); await photo(pb, `sz_13_decompte_${adv + 1}_320`, { fullPage: true });
       const idx = (mm.solo.E.premier0 + mm.solo.E.manche) % mm.solo.E.nb;
       ok((await texteFin(pb)).includes(idx ? mm.solo.noms[idx] + " commencera" : "Tu commenceras") && idx === 1, `${nom} : le premier joueur de la manche suivante est annoncé`, await texteFin(pb));
-      await pb.click("#btn-quitter"); await pb.click("#quitter-oui"); await pb.waitForSelector("#btn-szpaki"); await pb.click("#btn-szpaki"); await pb.waitForSelector("#sz-nouvelle");
+      await quitter(pb); await pb.waitForSelector("#btn-szpaki"); await pb.click("#btn-szpaki"); await pb.waitForSelector("#sz-nouvelle");
     }
     // Aucune prise de toute la manche : en vrai, c'est presque impossible ; le test fabrique donc un état où personne n'a
     // pris (dernier : null) et où les deux dernières cartes ne prennent rien. Les cartes du centre ne vont à personne (règle provisoire).

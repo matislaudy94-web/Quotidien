@@ -104,6 +104,28 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     ok(await bas(page, "#carte-jour") <= await haut(page, "#accueil-continuer") && await bas(page, "#accueil-continuer") <= await haut(page, "#mini-jeux"), "ordre de la page : carte du jour, jeu mis en avant, tous les jeux");
     await page.screenshot({ path: path.join(CAPT, "accueil_3_grille_faite.png"), fullPage: true });
 
+    console.log("6 bis. Toutes les grilles du jour faites (grille du jour et 3 grilles bonus) : elles quittent l'accueil");
+    await page.evaluate(() => window.scrollTo(0, 0)); const hautTuilesAvant = await haut(page, "#mini-jeux");
+    await page.evaluate((pid) => localStorage.setItem("quotidien_bonus_" + pid, JSON.stringify({ jour: new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), faites: [1, 2] })), A);
+    await page.click('#nav-bas [data-ecran="amis"]'); await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-continuer:not(.hidden)");
+    ok(/Grille bonus 3\/3/.test(await page.locator("#accueil-continuer .continuer-vedette").innerText()) && await page.locator("#carte-jour.compacte").isVisible() && await page.locator("#accueil-jour-fini").isHidden(),
+      "il reste une grille bonus : la carte du jour et « Grille bonus 3/3 » sont toujours là");
+    await page.evaluate((pid) => localStorage.setItem("quotidien_bonus_" + pid, JSON.stringify({ jour: new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), faites: [1, 2, 3] })), A);
+    await page.click('#nav-bas [data-ecran="amis"]'); await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-jour-fini:not(.hidden)"); await page.waitForTimeout(400); await page.evaluate(() => window.scrollTo(0, 0));
+    ok(await page.locator("#carte-jour").isHidden() && await page.locator("#accueil-continuer").isHidden() && await page.locator("#accueil-continuer [data-continuer]").count() === 0,
+      "les 3 grilles bonus faites : plus de carte « Grille du jour terminée » ni de « Continue à jouer » sur l'accueil");
+    ok((await tuiles(page)).join() === ORDRE.join() && await haut(page, "#mini-jeux") < hautTuilesAvant && await bas(page, "#carte-xp") <= await haut(page, "#mini-jeux"),
+      "les treize tuiles remontent sous la bande du niveau (haut des jeux : " + hautTuilesAvant + " px avant, " + await haut(page, "#mini-jeux") + " px après)");
+    const pied = (await page.locator("#accueil-jour-fini").innerText()).replace(/\s+/g, " ");
+    ok(/Grilles du jour terminées/.test(pied) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(pied) && /Mon résultat/.test(pied) && await haut(page, "#accueil-jour-fini") >= await bas(page, "#accueil-objectifs"),
+      "tout en bas de la page, une ligne : « " + pied + " »");
+    ok(await page.locator("#btn-jouer").count() === 1 && await page.locator("#compte-accueil").count() === 1 && (await page.locator("#btn-jouer").boundingBox()).height >= 44, "un seul bouton « Mon résultat » et un seul compte à rebours dans la page, zone tactile de 44 px");
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "pas de défilement horizontal");
+    await page.screenshot({ path: path.join(CAPT, "accueil_3b_grilles_finies.png"), fullPage: true });
+    await page.click("#btn-jouer"); await page.waitForSelector("#fin:not(.hidden)");
+    ok(await page.locator("#solution .group").count() === 4, "« Mon résultat » rouvre le résultat de la grille du jour");
+    await page.click("#btn-quitter"); await page.waitForSelector("#accueil-jour-fini:not(.hidden)");
+
     console.log("7. Le lendemain : le joueur connaît la grille, les jeux remontent");
     const hautAvant = 480; // haut de la première tuile pour un nouveau joueur (mesuré à l'étape 1, rappelé ici pour le message)
     await fetch(BASE + "/__test/decaler?jours=1");

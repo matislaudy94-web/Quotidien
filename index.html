@@ -369,6 +369,35 @@
   .carte-jour.compacte .cj-prochaine { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
   .carte-jour.compacte .compte { margin: 10px 0 0; }
   .continuer { margin-top: 18px; }
+  /* Toutes les grilles du jour faites (grille du jour et grilles bonus, 23/12/2026) : la carte du jour et « Continue à
+     jouer » quittent l'accueil ; il reste une ligne discrète en bas de page (compte à rebours, « Mon résultat »). */
+  .jour-fini { margin: 18px 0 4px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+  .jour-fini b { color: #fff; }
+  .jour-fini .cj-prochaine { margin: 0; }
+  .jour-fini .compte { margin: 10px 0 0; }
+  .jour-fini .lien-texte { color: #fff; margin: 0; padding: 8px 10px; }
+  /* Règles détaillées d'un jeu (23/12/2026) : un bouton sur l'accueil de chaque jeu, une fenêtre qui défile. */
+  .btn-regles-jeu { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin: 2px 0 12px; border: 2px solid rgba(255,255,255,.55); border-radius: var(--pill);
+    background: rgba(255,255,255,.1); color: #fff; font: inherit; font-family: var(--title); font-weight: 700; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .btn-regles-jeu:active { background: rgba(255,255,255,.22); }
+  .btn-regles-jeu small { font-family: var(--text); font-weight: 700; font-size: 12.5px; color: var(--muted); }
+  #dlg-regles-jeu { overflow: hidden; max-width: 480px; }
+  .regles-jeu { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 18px 16px 16px; }
+  .rj-tete { display: flex; align-items: center; gap: 12px; flex: none; padding-bottom: 12px; border-bottom: 2px solid var(--cream-edge); }
+  .rj-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--c3); box-shadow: 0 3px 0 var(--c3e); display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; }
+  .rj-ico .ico-jeu { width: 36px; height: auto; }
+  .regles-jeu .rj-sur { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  .regles-jeu h2 { margin: 0; font-size: 23px; line-height: 1.15; }
+  .rj-corps { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 2px 22px; margin-bottom: 10px;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); } /* le bas s'estompe : le texte continue */
+  .rj-corps:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 8px; }
+  .regles-jeu .rj-but { margin: 0 0 4px; padding: 10px 12px; border-radius: var(--r-s); background: #fbe9b7; font-size: 15.5px; font-weight: 800; line-height: 1.4; }
+  .rj-corps h3 { font-family: var(--title); font-weight: 700; font-size: 17px; margin: 16px 0 6px; color: var(--ink); }
+  .rj-corps ul, .rj-corps ol { margin: 0; padding-left: 22px; }
+  .rj-corps li { font-size: 15px; line-height: 1.45; font-weight: 600; margin-bottom: 6px; }
+  .rj-corps li b { font-weight: 800; }
+  .rj-corps .rj-ex { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .regles-jeu .actions .btn { width: 100%; }
   .continuer .carte-jeu { margin-top: 0; }
   .continuer-autres { margin-top: 14px; }
   .mini-jeu.corail { background: #ff9d7a; box-shadow: 0 5px 0 #c9603f; animation-delay: .12s; }
@@ -1424,6 +1453,7 @@
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
     <div class="panel" id="accueil-objectifs"></div>
+    <div class="jour-fini hidden" id="accueil-jour-fini"></div>
   </section>
 
   <section id="ecran-intrus" class="ecran hidden" aria-label="Le mot intrus"></section>
@@ -1570,6 +1600,12 @@
   </div>
 </div></dialog>
 
+<dialog id="dlg-regles-jeu" aria-labelledby="rj-titre"><div class="dlg regles-jeu">
+  <div class="rj-tete"><span class="rj-ico" id="rj-ico" aria-hidden="true"></span><div><p class="rj-sur">Règles du jeu</p><h2 id="rj-titre"></h2></div></div>
+  <div class="rj-corps" id="rj-corps" tabindex="0"></div>
+  <div class="actions"><button type="button" class="btn primary" data-close>J'ai compris</button></div>
+</div></dialog>
+
 <dialog id="dlg-avatar" aria-labelledby="av-titre"><div class="dlg av-editeur">
   <h2 id="av-titre">Ton personnage</h2>
   <div class="av-tete">
@@ -1688,6 +1724,8 @@
   const LIB_NIV = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
+  // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -2099,9 +2137,7 @@
     // La barre de navigation s'efface pendant une partie en cours (le jeu a sa propre barre), pas sur l'écran de fin.
     const partieEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     $("nav-bas").classList.toggle("hidden", partieEnCours || nom === "defi-jeu" || nom === "conv" || visiteurDefi);
-    majRetour();
-    // « ? » ouvre les règles de la grille : il n'a sa place que sur l'accueil et pendant une grille.
-    $("btn-regles").classList.toggle("hidden", !(nom === "accueil" || partieEnCours || visiteurDefi));
+    majRetour();   // règle aussi le « ? » des règles
     document.querySelector("header").classList.toggle("serre", partieEnCours);
     // Musique : plus rapide pendant une partie de Défi, calme partout ailleurs. Elle est préparée dès l'écran du Défi.
     SON.ambiance(nom === "defi-jeu" && partieDefi && !partieDefi.fin ? "express" : "calme");
@@ -2131,6 +2167,12 @@
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
+    // « ? » : les règles de la grille sur l'accueil et pendant une grille ; les règles du jeu affiché (23/12/2026) sur
+    // l'écran d'un jeu, tant que la flèche « ← » n'y est pas (pendant une partie, donc) : jamais plus de trois boutons
+    // en haut, le logo reste entier. Sur l'accueil d'un jeu, c'est le bouton « Règles du jeu » de la page qui les ouvre.
+    const r = $("btn-regles"), jeuAffiche = ECRAN_REGLES[nom], voir = nom === "accueil" || grilleEnCours || visiteurDefi || (!!jeuAffiche && b.classList.contains("hidden"));
+    if (r.classList.contains("hidden") === voir) r.classList.toggle("hidden", !voir);
+    const libR = jeuAffiche && !grilleEnCours ? "Règles du jeu" : "Règles"; if (r.title !== libR) { r.title = libR; r.setAttribute("aria-label", libR); }
   }
   // Les écrans des jeux se redessinent sans changer d'écran (question suivante, manche lancée…) : le bouton suit.
   new MutationObserver(majRetour).observe(document.querySelector("main"), { childList: true, subtree: true });
@@ -2419,7 +2461,7 @@
   function rendreDefiAccueil() {
     const ed = DF.lire(profilDefi()), el = $("ecran-defi");
     el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
-      <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>
+      <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>${boutonRegles("defi")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Tu démarres avec <strong>30 secondes pour toute la partie</strong>.</li>
         <li>Chaque groupe trouvé <strong>rajoute 2 secondes</strong>, chaque erreur <strong>en retire 2</strong>. La partie s'arrête quand le chrono tombe à zéro.</li>
@@ -2903,7 +2945,7 @@
     const eb = BAC.lire(profilDefi()), el = $("ecran-bac"), B = BAC.BANQUE;
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBac()}
-      <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>
+      <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>${boutonRegles("bac")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>. La partie démarre quand <strong>tout le monde est prêt</strong>.</li>
         <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre (une lettre seule ne compte pas). Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
@@ -4009,7 +4051,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurP4()}
       <span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">Aligne quatre jetons</h2>
-      <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>
+      <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>${boutonRegles("puissance")}
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="p4-reprendre">Reprendre ma partie · ${nomNiveauP4(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${P4.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanP4(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -4345,7 +4387,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurEc()}
       <span class="mode-badge echecs">Échecs</span><h2 class="titre-ecran" style="margin-top:4px">Échec et mat !</h2>
-      <p class="sous-ecran">250 robots à battre, du débutant à la légende. Ou tes amis, en duel ou en mini-tournoi.</p>
+      <p class="sous-ecran">250 robots à battre, du débutant à la légende. Ou tes amis, en duel ou en mini-tournoi.</p>${boutonRegles("echecs")}
       <div class="panel"><h2>Seul, contre les robots</h2>
         <div class="ec-progres" role="img" aria-label="${m.battus} robots battus sur ${ECX.NB_ROBOTS}"><i style="width:${m.battus * 100 / ECX.NB_ROBOTS}%"></i></div>
         <p class="small" style="margin:0"><strong>${m.battus}</strong> / ${ECX.NB_ROBOTS} robots battus${m.record ? ` · ton record : ${esc(ECX.robot(m.record).nom)}, n° ${m.record}` : ""}</p>
@@ -4947,7 +4989,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBn()}
       <span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">Coule la flotte adverse</h2>
-      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>
+      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>${boutonRegles("navale")}
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bn-reprendre">Reprendre ma partie · ${nomNiveauBn(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${BN.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanBn(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -5441,7 +5483,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurDm()}
       <span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">Prends tous les pions adverses</h2>
-      <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>
+      <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>${boutonRegles("dames")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>Un pion avance d'une case en diagonale. Les blancs commencent.</li><li><strong>Prendre est obligatoire</strong> : on saute par-dessus la pièce adverse, en avant comme en arrière, et on continue tant qu'on peut prendre. S'il y a le choix, il faut prendre le plus de pièces possible.</li>
           <li>Un pion qui finit son coup sur la dernière rangée devient <strong>dame</strong> : elle glisse aussi loin qu'elle veut, et prend de loin.</li><li>Tu gagnes quand ton adversaire n'a plus de pièce, ou ne peut plus bouger.</li></ul></details></div>
@@ -5833,7 +5875,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurPc()}
       <span class="mode-badge couleur">Passe-couleur</span><h2 class="titre-ecran" style="margin-top:4px">Monte, mais seulement par ta couleur</h2>
-      <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>
+      <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>${boutonRegles("couleur")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>Chaque toucher fait <strong>bondir</strong> la bille ; sinon, elle retombe. À toi de doser.</li><li>Les obstacles tournent ou défilent. La bille ne passe que par la partie de <strong>sa couleur</strong> (et de son signe : ●, ▬, ○ ou ••).</li>
           <li>Une <strong>pastille</strong> lui donne une autre couleur.</li><li>Tu touches une autre couleur ? Retour au dernier <strong>palier</strong> franchi.</li></ul></details></div>
@@ -6299,7 +6341,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurYm()}
       <span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">Cinq dés, treize cases à remplir</h2>
-      <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>
+      <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>${boutonRegles("yams")}
       <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
         <ul class="bn-regles"><li>À ton tour, lance les cinq dés. Tu peux <strong>relancer deux fois</strong> ceux que tu veux : touche un dé pour le garder.</li>
           <li>Note ensuite tes dés dans <strong>une case vide</strong> de ta grille. S'ils n'y correspondent pas, la case vaut 0 : elle est barrée.</li>
@@ -6916,7 +6958,7 @@
     barreBac(false);
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     el.innerHTML = `${mentionVisiteurCh()}
-      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>
+      <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>${boutonRegles("chevaux")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
         <li>Tu <strong>touches le cheval</strong> que tu veux avancer. S'il n'y en a qu'un qui peut bouger, il avance tout seul.</li>
@@ -7640,7 +7682,7 @@
     const ec = DCX.lire(profilDefi()), el = $("ecran-cartes"), r = ec.regles;
     barreBac(false);
     el.innerHTML = `${mentionVisiteurDc()}
-      <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>
+      <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>${boutonRegles("cartes")}
       <div class="dc-apercu" aria-hidden="true">${[[7, -2], [45, -1], [104, 0], [71, 1], [84, 2]].map(([c, i]) => `<span class="dc-carte" style="--i:${i}">${svgCarteDc(c)}</span>`).join("")}</div>
       <div class="panel"><ul class="regles-defi">
         <li>À ton tour, pose une carte de la <strong>même famille</strong> (Soleil, Vague, Trèfle, Lune) ou de la <strong>même valeur</strong> que celle du dessus. Un joker se pose toujours.</li>
@@ -8426,6 +8468,332 @@
     }, () => toastNav("Impossible de charger la grille bonus. Vérifie ta connexion et réessaie."));
   }
 
+  // ---------- Règles détaillées de chaque jeu (23/12/2026, retour du fondateur) ----------
+  // « Expliquer les règles de tous les jeux, même pour les personnes qui ne connaissent pas. » L'accueil de chaque jeu
+  // garde ses quelques lignes ; un bouton « Règles du jeu » y ouvre une fenêtre qui reprend tout depuis le début : le but,
+  // le déroulement pas à pas, les points, comment on gagne, des astuces pour débuter. Le « ? » de l'en-tête ouvre la même
+  // fenêtre pendant une partie. Les textes décrivent les règles réellement jouées ici (voir le README de chaque jeu) :
+  // toute règle modifiée dans un jeu est à reporter dans ce bloc. Rien n'est enregistré (aucun événement).
+  // Un bloc = [titre, lignes, numéroté ?]. Les chiffres qui existent ailleurs dans le code sont lus, pas recopiés.
+  const rjEx = (t) => `<span class="rj-ex">Exemple : ${t}</span>`;
+  const REGLES_JEUX = {
+    defi: () => ({ ico: "⚡", nom: "Défi express",
+      but: "Aller le plus loin possible, palier après palier, avant que le chrono tombe à zéro.",
+      blocs: [
+        ["Comment on joue", [
+          `Des mots sont mélangés à l'écran. Ils appartiennent à <b>2, 3 ou 4 catégories</b>.${rjEx("POMME, POIRE, ROUGE, VERT : deux fruits et deux couleurs.")}`,
+          "<b>Touche, l'un après l'autre, les mots d'une même catégorie.</b> Il n'y a rien à valider : dès que le groupe est complet, le jeu vérifie tout seul.",
+          "Quand tous les groupes sont trouvés, le <b>palier</b> est réussi : de nouveaux mots arrivent."], true],
+        ["Le chrono", [
+          "Tu as <b>30 secondes pour toute la partie</b>, pas 30 secondes par palier.",
+          "Chaque groupe trouvé te <b>rend 2 secondes</b>. Chaque erreur t'en <b>retire 2</b>.",
+          "Le chrono ne s'arrête pas si tu quittes l'écran. À zéro, la partie est finie."]],
+        ["Les paliers", [
+          "Ils grandissent : 2 groupes de 2 mots au début, jusqu'à 4 groupes de 3 mots. Il y a 30 paliers.",
+          "Ton score, c'est le <b>nombre de paliers réussis</b>. À égalité, le plus rapide passe devant.",
+          "Les mots sont tirés au hasard : chaque partie est différente."]],
+        ["Avec des amis", [
+          "« Créer un groupe » donne un code à envoyer à tes amis (2 à 6 joueurs).",
+          "À chaque manche, tout le monde joue <b>les mêmes mots, en même temps</b>. Le meilleur marque le plus de points."]],
+        ["Astuces pour débuter", [
+          "Commence par la catégorie que tu reconnais tout de suite : les mots qui restent forment les autres groupes.",
+          "Ne touche pas au hasard : une erreur te coûte autant qu'un groupe te rapporte."]]] }),
+
+    expression: () => ({ ico: "💬", nom: "Expression mystère",
+      but: "Retrouver le mot qui manque dans des expressions françaises.",
+      blocs: [
+        ["Comment on joue", [
+          "Une expression s'affiche avec un <b>trou</b>, par exemple « Avoir la tête dans les ______ ».",
+          "Un <b>indice</b> t'explique ce que l'expression veut dire, et <b>4 mots</b> te sont proposés.",
+          "Touche le mot qui te semble bon : il s'inscrit dans le trou. Tu peux <b>changer d'avis</b> autant que tu veux.",
+          "Touche <b>Valider</b>. Le jeu te dit si c'est juste, te montre l'expression complète, son sens et un exemple."], true],
+        ["Une partie", [
+          `<b>${EX.TAILLE} expressions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : prends ton temps. Une partie dure 2 à 4 minutes.",
+          "Une seule réponse par expression : une fois validée, on ne revient pas en arrière."]],
+        ["Les points", [
+          `Ton score est sur ${EX.TAILLE}, et ton meilleur score est gardé.`,
+          `<b>+${PROG.BAREME.expression} XP</b> pour chaque expression trouvée pour la première fois. La retrouver plus tard ne rapporte plus d'XP.`]],
+        ["Astuces pour débuter", [
+          "Lis bien l'indice : il donne le sens de l'expression, pas le mot.",
+          "Dis l'expression dans ta tête avec chaque proposition : la bonne « sonne » souvent juste."]]] }),
+
+    intrus: () => ({ ico: "🔎", nom: "Le mot intrus",
+      but: "Parmi quatre mots, trouver celui qui ne va pas avec les trois autres.",
+      blocs: [
+        ["Comment on joue", [
+          `<b>4 mots</b> s'affichent. Trois ont un point commun, le quatrième est l'<b>intrus</b>.${rjEx("CHAT, CHIEN, LAPIN, TULIPE. L'intrus est TULIPE : ce n'est pas un animal.")}`,
+          "<b>Touche l'intrus.</b> Attention, la réponse est prise tout de suite : il n'y a pas de deuxième essai.",
+          "Le jeu te dit si c'est juste et t'explique le point commun des trois autres.",
+          "Touche « Question suivante » quand tu es prêt."], true],
+        ["Une série", [
+          `<b>${IN.TAILLE_SERIE} questions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : tu as tout ton temps pour réfléchir."]],
+        ["Les points", [
+          `Un score sur ${IN.TAILLE_SERIE}, ton record, et des trophées à gagner (par exemple en réussissant un sans-faute).`,
+          "Ce jeu ne donne pas d'XP."]],
+        ["Astuces pour débuter", [
+          "Cherche d'abord ce que <b>trois</b> mots ont en commun : l'intrus se montre tout seul.",
+          "Lis la consigne au-dessus des mots. Le point commun n'est pas toujours le sens : c'est parfois la <b>forme</b> du mot (un mot caché dedans, les mêmes lettres dans un autre ordre…)."]]] }),
+
+    bac: () => ({ ico: "🔤", nom: "Petit bac",
+      but: "Trouver, pour chaque colonne, un mot qui commence par la lettre tirée au sort, et marquer plus de points que les autres.",
+      blocs: [
+        ["Avant de jouer", [
+          "Le petit bac se joue <b>à plusieurs, de 2 à 6</b>, chacun sur son téléphone, dans la même pièce ou à distance.",
+          "« Créer un salon » donne un <b>code</b> : envoie-le à tes amis, ils le tapent dans « Rejoindre un salon ».",
+          "Vous choisissez ensemble les <b>colonnes</b> (Prénom, Animal, Métier, Pays, Ville… de 3 à 8). L'hôte choisit le nombre de manches et leur durée.",
+          "La partie démarre quand <b>tout le monde est prêt</b>."], true],
+        ["Une manche", [
+          "Une <b>lettre</b> est tirée au sort : elle s'affiche chez tout le monde en même temps.",
+          `Écris dans chaque colonne <b>un mot qui commence par cette lettre</b>.${rjEx("lettre B. Prénom : Bruno. Animal : Baleine. Pays : Belgique.")}`,
+          "Le premier qui a tout rempli peut dire <b>STOP</b> : il reste alors 3 secondes aux autres. Sinon, la manche s'arrête à la fin du chrono."], true],
+        ["Les points", [
+          "<b>2 points</b> si tu es le seul à avoir écrit ce mot.",
+          "<b>1 point</b> si un autre joueur a écrit le même.",
+          "<b>0 point</b> pour une case vide, une lettre toute seule, ou un mot qui ne commence pas par la lettre.",
+          "Les points se comptent tout seuls. Une réponse te paraît fausse ? Aux résultats, <b>touche-la</b> : elle est annulée si plus de la moitié des autres joueurs la touchent aussi."]],
+        ["Comment on gagne", [
+          "On additionne les points de toutes les manches. À égalité, le plus rapide à écrire passe devant.",
+          "Pas d'amis sous la main ? « S'entraîner seul » te fait jouer contre le chrono."]],
+        ["Astuces pour débuter", [
+          "Cherche des mots <b>originaux</b> : un mot que personne d'autre n'a trouvé vaut le double.",
+          "Remplis d'abord les colonnes faciles, puis reviens sur les autres."]]] }),
+
+    chevaux: () => ({ ico: "🐴", nom: "Petits chevaux",
+      but: "Faire faire le tour du plateau à tous tes chevaux et les rentrer à la maison, au centre, avant les autres joueurs.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun son tour, on <b>lance le dé</b> : touche-le.",
+          "Tes chevaux attendent à l'<b>écurie</b>. Pour en sortir un, il faut faire <b>1 ou 6</b> : il se pose sur ta case de départ.",
+          "Ensuite, un cheval <b>avance du nombre de cases</b> indiqué par le dé, dans le sens du parcours.",
+          "Si plusieurs de tes chevaux peuvent bouger, <b>touche celui que tu veux</b>. S'il n'y en a qu'un, il avance tout seul. Si aucun ne peut bouger, c'est au joueur suivant."], true],
+        ["Rejouer", [
+          "Un <b>6</b> te fait rejouer. Mais trois 6 de suite, et tu passes ton tour.",
+          "Tu rejoues aussi quand tu prends un cheval adverse, et quand un de tes chevaux arrive à la maison."]],
+        ["Prendre un cheval", [
+          "Si ton cheval s'arrête sur la case d'un cheval adverse, celui-ci <b>retourne à son écurie</b> : il lui faudra de nouveau un 1 ou un 6 pour sortir.",
+          "Les cases de départ et les cases à <b>étoile</b> sont des abris : personne n'y est pris."]],
+        ["Rentrer à la maison", [
+          "Après un tour complet du plateau, ton cheval monte dans le <b>couloir de ta couleur</b>. Là, plus personne ne peut le prendre.",
+          "Pour entrer à la maison, il faut faire le <b>nombre exact</b>."]],
+        ["Comment on gagne", [
+          "Le premier qui rentre <b>tous ses chevaux</b> a gagné (2 ou 4 chevaux chacun, selon la partie choisie)."]],
+        ["Avec qui", [
+          "« Partie rapide » : seul contre 1 à 3 robots.",
+          "« Créer un salon » : de 2 à 4 joueurs, chacun sur son téléphone. Les places vides sont tenues par des robots."]],
+        ["Astuces pour débuter", [
+          "Sors plusieurs chevaux : tu auras plus de choix à chaque lancer.",
+          "Un adversaire juste derrière toi ? Arrête-toi sur une case à étoile.",
+          "Un cheval adverse à 6 cases ou moins devant le tien : tu as une chance de le prendre."]]] }),
+
+    puissance: () => ({ ico: ICO_P4, nom: "Puissance 4",
+      but: "Être le premier à aligner 4 jetons de ta couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "Le plateau est debout : <b>7 colonnes</b> et 6 rangées. Tu as une couleur, ton adversaire l'autre.",
+          "Chacun son tour, on lâche <b>un jeton</b> dans une colonne : touche la colonne.",
+          "Le jeton <b>tombe tout en bas</b>, ou se pose sur le dernier jeton de la colonne. On ne choisit pas la hauteur.",
+          "Une colonne pleine ne reçoit plus de jeton."], true],
+        ["Comment on gagne", [
+          "Avec <b>4 jetons de ta couleur alignés</b>, sans trou entre eux : à l'horizontale, à la verticale ou en diagonale.",
+          "Si le plateau est plein sans alignement, c'est un match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux : facile, intermédiaire, expert. Vous commencez chacun une partie sur deux.",
+          "Contre un <b>ami</b>, chacun sur son téléphone : sans chrono (vous jouez quand vous voulez), ou avec 1 à 10 minutes par joueur. Au chrono, celui qui n'a plus de temps a perdu."]],
+        ["Astuces pour débuter", [
+          "Joue plutôt <b>au centre</b> : les colonnes du milieu permettent plus d'alignements.",
+          "Avant chaque coup, regarde si l'adversaire a déjà 3 jetons alignés : si oui, <b>bloque-le</b>.",
+          "Essaie de créer <b>deux menaces à la fois</b> : il ne pourra en parer qu'une.",
+          "Méfie-toi du jeton qui « fait la marche » : ne joue pas sous une case où l'adversaire gagnerait en posant le sien juste au-dessus."]]] }),
+
+    cartes: () => ({ ico: ICO_ULTIMO, nom: "Ultimo",
+      but: "Être le premier à poser toutes ses cartes.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun reçoit <b>7 cartes</b> (5 ou 9 si on change le réglage). Une carte est retournée au milieu de la table.",
+          "À ton tour, pose une carte de la <b>même famille</b> (Soleil, Vague, Trèfle ou Lune) ou de la <b>même valeur</b> que la carte du dessus : touche-la.",
+          "Tu ne peux rien poser ? <b>Pioche</b> une carte. Si elle peut se poser, tu choisis de la jouer ou de la garder. Puis c'est au joueur suivant."], true],
+        ["Les cartes spéciales", [
+          "<b>Blocage</b> : le joueur suivant passe son tour.",
+          "<b>Demi-tour</b> : le jeu change de sens. À deux joueurs, tu rejoues.",
+          "<b>+2</b> : le joueur suivant pioche 2 cartes et passe son tour.",
+          "<b>Joker</b> : il se pose sur n'importe quelle carte, et tu choisis la famille à suivre.",
+          "<b>Joker +4</b> : pareil, et le joueur suivant pioche 4 cartes et passe son tour."]],
+        ["« Ultimo ! » et « Contre ! »", [
+          "Quand il ne va te rester <b>qu'une seule carte</b>, tu dois l'annoncer : touche « Annoncer « Ultimo ! » » avant de poser ton avant-dernière carte.",
+          "Tu as oublié ? Dis-le vite. Si un autre joueur dit <b>« Contre ! »</b> avant toi, tu pioches 2 cartes.",
+          "Toi aussi, tu peux dire « Contre ! » à un joueur qui a oublié d'annoncer."]],
+        ["Comment on gagne", [
+          "Le premier qui n'a plus de carte gagne la <b>manche</b>.",
+          "Le premier à 3 manches gagne la <b>partie</b> (1, 3, 5 ou 10 manches, au choix)."]],
+        ["Les variantes, au choix avant la partie", [
+          "<b>Cumul</b> : sur un +2 on peut poser un +2 (sur un +4, un +4). Le suivant pioche le total.",
+          "<b>Pioche jusqu'à pouvoir jouer</b>, au lieu d'une seule carte.",
+          "<b>7 et 0</b> : un 7 échange ta main avec le joueur de ton choix ; un 0 fait tourner toutes les mains.",
+          "<b>Sans annonce</b> : pas de « Ultimo ! » à dire."]],
+        ["Avec qui", [
+          "« Partie rapide » : contre 1 à 5 robots.",
+          "« Créer une table » : de 2 à 6 joueurs, chacun sur son téléphone. Personne ne voit les cartes des autres."]],
+        ["Astuces pour débuter", [
+          "Garde tes <b>jokers</b> pour la fin : ils te sortent de n'importe quelle situation.",
+          "Ton voisin n'a plus qu'une ou deux cartes ? Fais-le piocher (+2) ou passer son tour (Blocage)."]]] }),
+
+    echecs: () => ({ ico: "♟️", nom: "Échecs",
+      but: "Mettre le roi adverse « échec et mat » : il est attaqué et n'a plus aucun moyen de s'échapper.",
+      blocs: [
+        ["Le plateau", [
+          "64 cases. Chaque joueur a <b>16 pièces</b> : 1 roi, 1 dame, 2 tours, 2 fous, 2 cavaliers et 8 pions.",
+          "Les <b>blancs commencent</b>. Ensuite, chacun joue un coup à tour de rôle : on ne passe jamais son tour."]],
+        ["Comment bouge chaque pièce", [
+          "<b>Le roi</b> : une seule case, dans toutes les directions.",
+          "<b>La dame</b> : autant de cases qu'elle veut, en ligne droite ou en diagonale. C'est la pièce la plus forte.",
+          "<b>La tour</b> : autant de cases qu'elle veut, tout droit (vers l'avant, l'arrière ou les côtés).",
+          "<b>Le fou</b> : autant de cases qu'il veut, en diagonale. Il reste toute la partie sur la même couleur de case.",
+          "<b>Le cavalier</b> : en « L », deux cases dans un sens puis une sur le côté. C'est la seule pièce qui saute par-dessus les autres.",
+          "<b>Le pion</b> : il avance d'une case, droit devant lui (de deux cases, s'il veut, à son tout premier coup). Il ne recule jamais, et il prend autrement qu'il n'avance : <b>en diagonale</b>, une case devant lui.",
+          "Sauf le cavalier, aucune pièce ne passe par-dessus une autre."]],
+        ["Prendre", [
+          "Une pièce prend en <b>s'arrêtant sur la case</b> d'une pièce adverse : celle-ci quitte le plateau.",
+          "Prendre n'est jamais obligatoire."]],
+        ["Échec, mat et pat", [
+          "<b>Échec</b> : ton roi est attaqué (sa case devient rouge). Tu dois le sauver tout de suite : déplacer le roi, prendre la pièce qui l'attaque, ou placer une pièce entre les deux.",
+          "<b>Échec et mat</b> : le roi est en échec et rien ne peut le sauver. La partie est finie.",
+          "Tu n'as jamais le droit de jouer un coup qui laisse ton propre roi en échec.",
+          "<b>Pat</b> : le joueur qui doit jouer n'est pas en échec, mais n'a plus aucun coup permis. C'est une partie nulle."]],
+        ["Trois coups spéciaux", [
+          "<b>La promotion</b> : un pion qui arrive sur la dernière rangée devient la pièce que tu choisis (presque toujours une dame).",
+          "<b>Le roque</b> : une fois par partie, pour mettre ton roi à l'abri. Le roi fait deux cases vers une tour, et la tour passe de l'autre côté de lui. Il faut que ni le roi ni cette tour n'aient déjà bougé, que les cases entre eux soient vides, et que le roi ne soit pas en échec ni ne traverse une case attaquée. Pour roquer : touche ton roi, puis la case située deux cases à côté.",
+          "<b>La prise en passant</b> : si un pion adverse avance de deux cases et se retrouve juste à côté de ton pion, tu peux le prendre au coup suivant, comme s'il n'avait avancé que d'une case."]],
+        ["Les parties nulles", [
+          "Le pat, plus assez de pièces pour faire mat, la même position trois fois, ou 50 coups de suite sans prise ni coup de pion.",
+          "Contre un ami, on peut aussi proposer la nulle : il accepte ou il refuse."]],
+        ["Dans Quotidien", [
+          "Touche une pièce, puis sa case d'arrivée (ou fais-la glisser).",
+          "Avec « <b>Coups possibles</b> » allumé, toucher une pièce montre où elle peut aller : un point sur les cases libres, un anneau rouge autour des pièces qu'elle peut prendre. C'est le meilleur moyen d'apprendre.",
+          `Seul : <b>${ECX.NB_ROBOTS} robots</b>, du n° 1 (le plus faible, parfait pour débuter) au n° ${ECX.NB_ROBOTS}.`,
+          "Entre amis : un duel à deux, ou un mini-tournoi de 3 à 8 joueurs."]],
+        ["Astuces pour débuter", [
+          "La valeur des pièces : pion 1, cavalier 3, fou 3, tour 5, dame 9. Évite d'échanger une pièce forte contre une plus faible.",
+          "Avant chaque coup, vérifie que la pièce que tu déplaces ne peut pas être prise.",
+          "Au début : avance un pion du centre, sors tes cavaliers et tes fous, puis mets ton roi à l'abri avec le roque."]]] }),
+
+    navale: () => ({ ico: "🚢", nom: "Bataille navale",
+      but: "Couler tous les navires de l'adversaire avant qu'il ne coule les tiens.",
+      blocs: [
+        ["Placer sa flotte", [
+          "Chacun a une <b>grille de 10 cases sur 10</b>, que l'autre ne voit pas.",
+          "Tu y places <b>5 navires</b> : un porte-avions (5 cases), un croiseur (4 cases), deux contre-torpilleurs (3 cases chacun) et un torpilleur (2 cases).",
+          "Un navire se pose à l'horizontale ou à la verticale, jamais en diagonale.",
+          "Deux navires <b>ne se touchent jamais</b>, même par un coin.",
+          "Ici, une flotte est déjà placée au hasard : tu peux jouer tout de suite, déplacer un navire (fais-le glisser, ou touche-le puis touche la case où le mettre ; touche-le encore pour le tourner) ou toucher « Mélanger ». Puis « Flotte prête »."], true],
+        ["Tirer", [
+          "Chacun son tour, on tire sur <b>une case</b> de la grille adverse. Un seul tir par tour, touché ou non.",
+          "Touche une case pour la viser, puis touche-la une seconde fois (ou le bouton « Tirer ») pour tirer : pas de tir parti par erreur.",
+          "<b>« À l'eau »</b> : il n'y a rien sur cette case.",
+          "<b>« Touché »</b> : tu as atteint un morceau de navire.",
+          "<b>« Touché-coulé »</b> : toutes les cases de ce navire sont touchées, il coule.",
+          "Autour d'un navire coulé, les cases s'éteignent toutes seules : il ne peut rien y avoir."]],
+        ["Comment on gagne", [
+          "Le premier qui coule <b>les 5 navires</b> adverses a gagné. Il n'y a pas de match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux. Il ne voit jamais ta flotte : il cherche comme toi.",
+          "Contre un <b>ami</b>, chacun sur son téléphone, sans chrono ou avec 3 à 10 minutes par joueur."]],
+        ["Astuces pour débuter", [
+          "Après un « touché », tire sur les cases voisines (au-dessus, en dessous, à gauche, à droite) pour trouver le sens du navire.",
+          "Pour chercher, tire <b>une case sur deux</b>, comme sur un damier : aucun navire ne peut se cacher entre tes tirs.",
+          "Ne range pas toute ta flotte au même endroit."]]] }),
+
+    dames: () => ({ ico: ICO_DAMES, nom: "Dames",
+      but: "Prendre toutes les pièces de l'adversaire, ou le bloquer pour qu'il ne puisse plus jouer.",
+      blocs: [
+        ["Le damier", [
+          "<b>10 cases sur 10</b>. On ne joue que sur les cases foncées.",
+          "Chacun a <b>20 pions</b>. Les blancs commencent, puis on joue chacun son tour.",
+          "Ton camp est toujours en bas de l'écran."]],
+        ["Avancer", [
+          "Un pion avance d'<b>une case en diagonale</b>, vers l'avant, sur une case libre. Il ne recule pas."]],
+        ["Prendre", [
+          "Une pièce adverse est juste à côté de ton pion, en diagonale, et la case derrière elle est libre ? Ton pion <b>saute par-dessus</b> : elle est prise.",
+          "<b>Prendre est obligatoire.</b> Et pour prendre, un pion peut sauter en avant comme en arrière.",
+          "Si, après une prise, ta pièce peut encore prendre, elle <b>continue dans le même coup</b> : c'est une rafle.",
+          "S'il y a plusieurs prises possibles, tu dois choisir celle qui prend <b>le plus de pièces</b>."]],
+        ["La dame", [
+          "Un pion qui termine son coup sur la <b>dernière rangée</b>, tout en haut, devient une dame : elle porte une couronne.",
+          "La dame glisse d'<b>autant de cases qu'elle veut</b> en diagonale, en avant comme en arrière, et elle prend de loin."]],
+        ["Comment on gagne", [
+          "Quand ton adversaire n'a <b>plus de pièce</b>, ou qu'il ne peut <b>plus bouger</b>.",
+          "La partie est nulle si la même position revient trois fois, ou après 25 coups chacun sans prise ni coup de pion. Contre un ami, on peut aussi proposer la nulle."]],
+        ["Dans Quotidien", [
+          "Les pièces qui peuvent jouer sont <b>entourées de jaune</b>. Quand une prise est possible, ce sont les seules.",
+          "Touche une pièce, puis la case où elle va. Pour une rafle, touche les cases l'une après l'autre.",
+          "Contre le robot (trois niveaux), ou contre un ami, chacun sur son téléphone."]],
+        ["Astuces pour débuter", [
+          "Garde tes pions <b>groupés</b> : un pion isolé se fait prendre.",
+          "Ne vide pas trop vite ta dernière rangée : elle empêche l'adversaire de faire une dame.",
+          "Avant de jouer, vérifie que ton coup n'offre pas une prise… ou une rafle."]]] }),
+
+    couleur: () => ({ ico: ICO_COULEUR, nom: "Passe-couleur",
+      but: "Faire monter la bille jusqu'en haut du parcours, en ne traversant que sa couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "<b>Touche l'écran</b> : la bille fait un bond vers le haut. Si tu ne touches pas, elle retombe. À toi de doser.",
+          "Sur sa route, des <b>obstacles à quatre couleurs</b> tournent ou défilent. La bille ne traverse que la partie <b>de sa couleur</b>.",
+          "Attends que la bonne couleur soit devant la bille, puis passe.",
+          "Une <b>pastille</b> (un losange) donne à la bille une autre couleur : regarde bien laquelle avant l'obstacle suivant.",
+          "La bille touche une autre couleur ? Elle éclate et repart du dernier <b>palier</b> franchi (il y en a un tous les trois obstacles)."], true],
+        ["Si tu distingues mal les couleurs", [
+          "Chaque couleur a aussi son <b>signe</b> (●, ▬, ○ ou ••), dessiné sur la bille, sur les obstacles et sur les pastilles."]],
+        ["Les façons de jouer", [
+          `<b>Les ${PCX.NIVEAUX.length} niveaux</b> : arrive en haut avant la fin du chrono. Une étoile si tu arrives à temps, deux sous le temps cible, trois sous le temps cible et sans aucun choc. Un niveau réussi ouvre le suivant.`,
+          "<b>Les défis express</b> : monte le plus haut possible en 30 ou 60 secondes. « Sans filet » : pas de chrono, mais un seul choc et c'est fini.",
+          "<b>La course contre un ami</b> : le même parcours, en même temps, chacun sur son téléphone. Le premier arrivé gagne, ou le plus haut à la fin du temps."]],
+        ["Astuces pour débuter", [
+          "Rien ne presse : reste sous l'obstacle avec de <b>petits touchers réguliers</b>, et passe quand ta couleur arrive.",
+          "Un seul toucher bien placé vaut mieux que plusieurs coups précipités."]]] }),
+
+    yams: () => ({ ico: ICO_YAMS, nom: "Yams",
+      but: "Faire le plus de points avec cinq dés, en remplissant les 13 cases de ta feuille.",
+      blocs: [
+        ["Un tour", [
+          "Touche « <b>Lancer les dés</b> » : les cinq dés roulent.",
+          "Touche les dés que tu veux <b>garder</b>, puis relance les autres. Tu as droit à <b>deux relances</b> (trois lancers en tout). Tu peux t'arrêter avant.",
+          "Choisis une <b>case libre</b> de ta feuille pour y noter tes dés. Chaque case libre affiche ce que tes dés y vaudraient : touche-la, puis « Noter ».",
+          "Chaque case ne sert <b>qu'une fois</b>. Si tes dés ne vont nulle part, il faut quand même en remplir une : elle vaut 0, elle est barrée."], true],
+        ["Les six cases du haut", [
+          `<b>As, Deux, Trois, Quatre, Cinq, Six</b> : on additionne seulement les dés de cette valeur.${rjEx("avec 4, 4, 4, 2 et 1, la case « Quatre » vaut 12.")}`,
+          "<b>Bonus</b> : avec 63 points ou plus sur ces six cases, tu gagnes 35 points de plus. 63, c'est trois dés de chaque valeur."]],
+        ["Les combinaisons", [
+          "<b>Brelan</b> : 3 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Carré</b> : 4 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Full</b> : 3 dés identiques et 2 autres identiques (5, 5, 5, 2, 2). Il vaut 25.",
+          "<b>Petite suite</b> : 4 dés qui se suivent (2, 3, 4, 5). Elle vaut 30.",
+          "<b>Grande suite</b> : 5 dés qui se suivent (1 à 5, ou 2 à 6). Elle vaut 40.",
+          "<b>Yams</b> : 5 dés identiques. Il vaut 50.",
+          "<b>Chance</b> : n'importe quels dés. Elle vaut leur total."]],
+        ["Comment on gagne", [
+          "Après <b>13 tours</b>, toutes les cases sont remplies : le plus grand total gagne. À égalité, match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux.",
+          "Entre <b>amis</b>, à une table de 2 à 4 joueurs, chacun sur son téléphone. C'est le serveur qui lance les dés : personne ne peut tricher."]],
+        ["Astuces pour débuter", [
+          "Vise le <b>bonus</b> : essaie d'avoir trois dés de chaque valeur dans les cases du haut.",
+          "Garde la <b>Chance</b> pour un tour raté.",
+          "Quand rien ne va, barre une case qui rapporte peu (l'As) ou très difficile (le Yams)."]]] })
+  };
+  const boutonRegles = (id) => `<button type="button" class="btn-regles-jeu" data-regles="${id}" aria-haspopup="dialog"><span aria-hidden="true">📖</span> Règles du jeu</button>`;
+  // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
+  function ouvrirReglesJeu(id) {
+    if (document.querySelector("dialog[open]")) return;
+    if (id === "grille") { $("dlg-regles").showModal(); return; }
+    if (!REGLES_JEUX[id]) return;
+    const r = REGLES_JEUX[id]();
+    $("rj-ico").innerHTML = r.ico; $("rj-titre").textContent = r.nom;
+    $("rj-corps").innerHTML = `<p class="rj-but">🎯 ${r.but}</p>` + r.blocs.map(([titre, lignes, num]) => `<h3>${titre}</h3><${num ? "ol" : "ul"}>${lignes.map(l => `<li>${l}</li>`).join("")}</${num ? "ol" : "ul"}>`).join("");
+    $("dlg-regles-jeu").showModal(); $("rj-corps").scrollTop = 0;
+  }
+  document.addEventListener("click", (e) => { const b = e.target && e.target.closest ? e.target.closest("[data-regles]") : null; if (b) ouvrirReglesJeu(b.dataset.regles); });
+
   // ---------- « Continue à jouer » ----------
   // Ce qu'on propose quand la grille du jour est finie (écran de fin, accueil) : jouer tout de suite, sans chercher.
   // Le premier jeu est mis en avant : une autre grille de l'entraînement s'il en reste (même jeu que la grille du jour),
@@ -8645,7 +9013,7 @@
   function rendreExprAccueil() {
     const ex = EX.lire(profilDefi()), el = $("ecran-expression");
     if (!EX.partiePossible()) { el.innerHTML = `<div class="vide"><div class="ico">💬</div>Pas assez d'expressions vérifiées pour composer une partie.</div>`; return; }
-    el.innerHTML = `<span class="mode-badge expr">Expression mystère</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve le mot qui manque</h2>
+    el.innerHTML = `<span class="mode-badge expr">Expression mystère</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve le mot qui manque</h2>${boutonRegles("expression")}
       <div class="panel" style="margin-top:8px">
         <p class="expr-demo">« Avoir la tête dans les <span class="trou">______</span> »</p>
         <ul class="regles-defi">
@@ -8773,7 +9141,7 @@
   }
   function rendreIntrusAccueil() {
     const ei = IN.lire(profilDefi());
-    $("ecran-intrus").innerHTML = `<span class="mode-badge intrus">Le mot intrus</span><h2 class="titre-ecran" style="margin-top:4px">Trouve le mot qui ne va pas</h2>
+    $("ecran-intrus").innerHTML = `<span class="mode-badge intrus">Le mot intrus</span><h2 class="titre-ecran" style="margin-top:4px">Trouve le mot qui ne va pas</h2>${boutonRegles("intrus")}
       <div class="panel" style="margin-top:8px"><ul class="regles-defi">
         <li>Chaque question montre <strong>4 mots</strong> : trois partagent un point commun, le quatrième est l'<strong>intrus</strong>.</li>
         <li>Touche l'intrus. Tu vois tout de suite si c'est juste, avec l'explication.</li>
@@ -8922,7 +9290,7 @@
     const lib = { reussi: "réussi", passe: "passé", en_cours: "en cours", a_faire: "", verrouille: "🔒" };
     const pct = Math.round(100 * reussis / G.length);
     el.innerHTML = `<span class="mode-badge">Mode entraînement</span><h2 class="titre-ecran" style="margin-top:4px">Enchaîne les exercices à ton rythme</h2>
-      <p class="sous-ecran">${G.length} exercices en ${ENTR.chapitres.length} chapitres, du plus simple au plus rusé. L'XP n'est gagnée qu'à la première réussite d'un exercice ; rejouer est toujours possible, sans XP.</p>
+      <p class="sous-ecran">${G.length} exercices en ${ENTR.chapitres.length} chapitres, du plus simple au plus rusé. L'XP n'est gagnée qu'à la première réussite d'un exercice ; rejouer est toujours possible, sans XP.</p>${boutonRegles("grille")}
       <div class="carte-xp" style="margin-top:0"><div class="ligne"><div class="niv">${reussis} / ${G.length} <small>réussis</small></div><div class="xp-txt">${pct} %</div></div>
         <div class="barre"><i style="width:${pct}%"></i></div>
         ${passes ? `<div class="sous">${passes} exercice${passes > 1 ? "s" : ""} passé${passes > 1 ? "s" : ""}, à reprendre quand tu veux.</div>` : ""}</div>
@@ -9034,7 +9402,19 @@
     // (les règles complètes restent derrière le « ? » en haut) : la place gagnée remonte les jeux sur le premier écran.
     const connaitLaGrille = !DEMO && PROG.lireJournal(profil()).some(e => !e.mode);
     const partieOuverte = !!((etatLocal && etatLocal.debut) || (DEMO && etat && grille && etat.grilleId === grille.id && etat.debut && !etat.fin));
-    if (!grille) {
+    // Toutes les grilles du jour sont faites (retour du fondateur, 23/12/2026) : la grille du jour, et les grilles bonus
+    // quand elles sont ouvertes. La carte du jour et « Continue à jouer » quittent alors l'accueil, qui commence par les
+    // jeux ; une ligne en bas de page garde le compte à rebours et « Mon résultat » (mêmes identifiants qu'avant).
+    const toutFini = !DEMO && !!grille && terminee && !(bonusActif() && prochainBonus());
+    const piedJour = $("accueil-jour-fini"); piedJour.classList.toggle("hidden", !toutFini); piedJour.innerHTML = "";
+    cj.classList.toggle("hidden", toutFini);
+    if (toutFini) {
+      cj.innerHTML = "";
+      piedJour.innerHTML = `<div><b>✓ ${bonusActif() ? "Grilles du jour terminées" : "Grille du jour terminée"}</b></div>
+        ${prochaine ? `<p class="cj-prochaine" id="compte-accueil"></p>` : ""}<button class="lien-texte" id="btn-jouer" type="button">Mon résultat</button>`;
+      $("btn-jouer").addEventListener("click", () => { if (!verifierJour()) allerJouer(); });
+      if (prochaine) compteCourt($("compte-accueil"), prochaine);
+    } else if (!grille) {
       cj.innerHTML = `<span class="etiquette">La grille du jour</span><h2>Pas de grille aujourd'hui</h2>
         ${prochaine ? `<p>La prochaine grille arrive le <strong>${formatDate(prochaine)}</strong>.</p><div class="compte" id="compte-a-rebours"></div>` : `<p>Le test est terminé. Merci d'avoir joué !</p>`}`;
       if (prochaine) compteARebours($("compte-a-rebours"), prochaine);
@@ -9096,10 +9476,11 @@
       + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
       + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A);
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
-    // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
+    // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient). Depuis le
+    // 23/12/2026, ce bloc ne sert qu'à la grille bonus : une fois toutes les grilles faites, il disparaît (« toutFini »).
     const faite = !DEMO && !!grille && terminee;
-    cj.classList.toggle("compacte", faite);
-    if (faite) blocContinuer($("accueil-continuer"), "Continue à jouer", "", true); else $("accueil-continuer").classList.add("hidden");
+    cj.classList.toggle("compacte", faite && !toutFini);
+    if (faite && !toutFini) blocContinuer($("accueil-continuer"), "Continue à jouer", "", true); else { $("accueil-continuer").classList.add("hidden"); $("accueil-continuer").innerHTML = ""; }
     $("mini-jeux").classList.toggle("hidden", !nbMini);
     // Parties en cours (à reprendre ou à supprimer) : elles étaient dans l'onglet Jeux, retiré ; l'accueil les montre.
     const enCours = partiesEnCours(); $("accueil-en-cours").innerHTML = htmlPartiesEnCours(enCours); brancherPartiesEnCours($("accueil-en-cours"), enCours);
@@ -10323,7 +10704,7 @@
   $("btn-quitter").addEventListener("click", reculer);
   $("quitter-oui").addEventListener("click", () => { const f = suiteConfirmation; fermerConfirmation(); if (f) f(); });
   $("btn-indice").addEventListener("click", donnerIndice);
-  $("btn-regles").addEventListener("click", () => { $("dlg-regles").showModal(); journal("regles", {}); });
+  $("btn-regles").addEventListener("click", () => { const j = ECRAN_REGLES[ecranCourant]; if (j) return ouvrirReglesJeu(j); $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());
   // Son : le bouton de l'en-tête ouvre les deux réglages (musique, bruitages), modifiables à tout moment.
   function rendreSon() {

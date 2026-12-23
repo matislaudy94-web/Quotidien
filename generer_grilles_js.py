@@ -59,3 +59,12 @@ open("mystere_banque.js", "w").write(
     "// Banque du mini-jeu « Le mot mystère » (vérifiée par verifier_mystere.py, relue avant publication).\n"
     "window.QUOTIDIEN_MYSTERE = " + json.dumps(my, ensure_ascii=False, indent=1) + ";\n")
 print("mystere_banque.js régénéré :", len(my["jour"]), "mots du jour,", len(my["libres"]), "mots libres (version", str(my.get("version")) + ")")
+# Mini-jeu « Mots cachés » (caches.json) : thèmes et questions (un mot court caché dans un mot long), vérifiés par
+# verifier_caches.py. Les lexiques de contrôle (caches_lexiques.json) ne servent qu'au vérificateur : le jeu ne les charge pas.
+mc = json.load(open("caches.json")) if os.path.exists("caches.json") else {"version": 0, "themes": [], "questions": []}
+mc.pop("_note", None)
+open("caches_banque.js", "w").write(
+    "// Fichier généré depuis caches.json par : python3 generer_grilles_js.py\n"
+    "// Banque du mini-jeu « Mots cachés » (vérifiée par verifier_caches.py, relue avant publication).\n"
+    "window.QUOTIDIEN_CACHES = " + json.dumps(mc, ensure_ascii=False, indent=1) + ";\n")
+print("caches_banque.js régénéré :", len(mc["questions"]), "questions en", len(mc["themes"]), "thèmes (version", str(mc.get("version")) + ")")

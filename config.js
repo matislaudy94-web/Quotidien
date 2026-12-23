@@ -80,6 +80,10 @@ window.QUOTIDIEN_CONFIG = {
   // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP. C'est un rendez-vous quotidien de
   // plus : changer cette valeur change le produit testé, le noter dans le journal du README.
   mystere: "tous",
+  // Mini-jeu « Mots cachés » (un mot court caché dans un mot plus long : un animal, une couleur, une ville… ; 6 mots par
+  // série, un seul essai par mot). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
+  // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
+  caches: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

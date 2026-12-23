@@ -282,9 +282,12 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await Promise.all([pa, pb, pc].map(p => p.waitForSelector("#ch-plateau", { timeout: 8000 })));
     ok((await pa.locator(".ch-joueur").count()) === 4 && /🤖/.test(await pa.locator(".ch-joueur").nth(3).innerText()), "la partie démarre chez les 3 joueurs ; le 4e siège est un robot marqué 🤖");
     // Tour et dés imposés : Alice 3 (passe), Bob 6 (sort) puis 2, Chloé 4 (passe), robot 5 (passe).
+    // Le premier joueur est tiré au sort : si c'est le robot, il a pu jouer (2,5 s après le lancement) avant que le test
+    // n'arrive ici. L'état imposé repart donc d'une partie vierge (écuries pleines, aucun dé en attente), il est posé
+    // AVANT les dés (à Alice de jouer : plus personne ne lance le dé tout seul et n'en consomme un), et son compteur
+    // n : 50 est au-delà de tout ce qui a pu être joué : les contrôles ne regardent que les coups numérotés après 50.
+    await outil(`/__test/chevaux_etat?code=${CODE}`, { pions: [[-1, -1], [-1, -1], [-1, -1], [-1, -1]], tour: 0, de: null, six: 0, n: 50 });
     await outil(`/__test/chevaux_des?code=${CODE}&des=3,6,2,4,5`);
-    // n : 50, au-delà de tout ce que la partie a pu jouer depuis le lancement (un robot qui commence joue en moins de 2 secondes).
-    await outil(`/__test/chevaux_etat?code=${CODE}`, { tour: 0, n: 50 });
     await pa.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 8000 });
     await pb.waitForFunction(() => /Alice va lancer le dé/.test(document.querySelector("#ch-msg").textContent), null, { timeout: 8000 }).catch(() => {});
     ok(/va lancer le dé/.test(await pb.locator("#ch-msg").innerText()) && await pb.locator("#ch-de").isDisabled(), "chez Bob : c'est à Alice, son dé est bloqué");
@@ -327,7 +330,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     // Le robot joue tout seul (serveur), puis c'est de nouveau à Alice.
     await pa.waitForSelector("#ch-de.a-toi:not([disabled])", { timeout: 15000 });
     d = await db(); sl = d.chevaux_salons.find(x => x.code === CODE);
-    ok(sl.etat.tour === 0 && sl.etat.pions[1][0] === 2 && sl.journal.filter(e => e.j === 3).length === 1, "le robot a joué son tour sans intervention ; retour à Alice");
+    ok(sl.etat.tour === 0 && sl.etat.pions[1][0] === 2 && sl.journal.filter(e => e.j === 3 && e.n > 50).length === 1, "le robot a joué son tour sans intervention ; retour à Alice");
     ok((await pa.locator("#ch-dit.hidden").count()) === 1 && (await pa.locator("#ch-tchat-liste p").count()) === 4, "l'annonce du message s'est effacée du plateau ; la discussion garde tout (4 messages)");
     // Prise : Alice à 2 cases d'un cheval de Bob.
     await outil(`/__test/chevaux_des?code=${CODE}&des=2,1,1,1,1,1,1,1`);

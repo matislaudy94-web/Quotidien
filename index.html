@@ -177,6 +177,10 @@
   .btn.primary { background: var(--ok); color: var(--ink); box-shadow: 0 var(--depth) 0 var(--ok-edge); text-shadow: none; } /* texte foncé : 7,3:1 sur le vert (le blanc faisait 2,2:1) */
   @media (hover: hover) { .btn.primary:hover:not(:disabled) { box-shadow: 0 calc(var(--depth) + 1px) 0 var(--ok-edge); } }
   .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--ok-edge); }
+  /* « Autres jeux », en fin de partie : jaune orangé, pour le distinguer de « Rejouer » (vert) et des boutons du jeu (clairs). Texte foncé : 9:1. */
+  .btn.autres, .panel .btn.autres { background: var(--warn); box-shadow: 0 var(--depth) 0 #c47f12; }
+  @media (hover: hover) { .btn.autres:hover:not(:disabled), .panel .btn.autres:hover:not(:disabled) { box-shadow: 0 calc(var(--depth) + 1px) 0 #c47f12; } }
+  .btn.autres:active:not(:disabled), .panel .btn.autres:active:not(:disabled) { box-shadow: 0 1px 0 #c47f12; }
   .btn:disabled { background: rgba(255,255,255,.1); color: rgba(255,255,255,.62); box-shadow: 0 var(--depth) 0 rgba(0,0,0,.2); text-shadow: none; cursor: default; }
   .btn.pret { animation: pret .3s ease-out; }
   @keyframes pret { 50% { transform: scale(1.06); } }
@@ -2105,13 +2109,13 @@
 
   // ---------- Fin d'une partie : les mêmes choix dans tous les jeux ----------
   // D'abord rejouer ; contre un robot qui a des niveaux, le niveau au-dessus (mis en avant après une victoire, proposé
-  // aussi après une défaite) ; en dernier, « Autres jeux », qui ramène à l'accueil pour jouer à autre chose. Un visiteur
+  // aussi après une défaite) ; en dernier, « Autres jeux » (en jaune orangé, classe « autres »), qui ramène à l'accueil pour jouer à autre chose. Un visiteur
   // venu par un lien n'a que son jeu : pas de bouton « Autres jeux » pour lui. Ces boutons portent « data-ecran » :
   // l'écran qui les pose appelle brancherNav.
-  const boutonAutresJeux = () => visiteurDefi ? "" : `<button class="btn btn-large" data-ecran="accueil">Autres jeux</button>`;
+  const boutonAutresJeux = () => visiteurDefi ? "" : `<button class="btn autres btn-large" data-ecran="accueil">Autres jeux</button>`;
   // La dernière ligne d'une fin de partie en solo : le menu du jeu (id, texte) à côté de « Autres jeux ».
   const rangFin = (id, texte) => visiteurDefi ? `<button class="btn btn-large" id="${id}">${texte}</button>`
-    : `<div class="rang"><button class="btn" id="${id}">${texte}</button><button class="btn" data-ecran="accueil">Autres jeux</button></div>`;
+    : `<div class="rang"><button class="btn" id="${id}">${texte}</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div>`;
   // Contre un robot : « Rejouer » et le niveau au-dessus (suivant : le bouton du niveau au-dessus, ou "" au plus haut niveau).
   const boutonsNiveauFin = (gagne, rejouer, suivant) => gagne && suivant ? suivant.replace('class="btn ', 'class="btn primary ') + rejouer : rejouer.replace('class="btn ', 'class="btn primary ') + suivant;
 
@@ -2615,7 +2619,7 @@
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Badge : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="actions-fin">${P.groupe ? `<button class="btn primary btn-large" id="fin-classement">Voir les résultats du groupe</button>`
           : `<button class="btn primary btn-large" id="fin-rejouer">Rejouer (nouveau tirage)</button><button class="btn btn-large" id="fin-defier">Jouer avec des amis (créer un groupe)</button>`}
-          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn" data-ecran="accueil">Autres jeux</button>`}</div>
+          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn autres" data-ecran="accueil">Autres jeux</button>`}</div>
           <button class="lien-discret" id="fin-defi">Retour au Défi</button></div>
         <p class="small lien-partage hidden" id="defi-copie">Lien copié : colle-le dans une conversation.</p></div>
       <div id="defi-form"></div>`;
@@ -7261,7 +7265,7 @@
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
         ${recompense}
         <div class="actions-fin"><button class="btn primary btn-large" id="expr-rejouer">Rejouer</button>
-          <div class="rang"><button class="btn" id="expr-revoir">Revoir les expressions</button><button class="btn" data-ecran="accueil">Autres jeux</button></div></div></div>
+          <div class="rang"><button class="btn" id="expr-revoir">Revoir les expressions</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div></div>
       <div class="panel" id="expr-revue"><h2>Les expressions de la partie</h2>${P.q.map((x, k) => { const r = P.reponses[k];
         return `<div class="expl-intrus ${r.juste ? "juste" : "faux"}"><p class="t">${r.juste ? "✓" : "✗"} ${htmlTexteExpr(x, x.mot, "fin")}</p>
           ${r.juste ? "" : `<p class="small" style="margin:2px 0">Ta réponse : ${esc(r.choix)}</p>`}
@@ -7354,7 +7358,7 @@
         ${res.nouveauRecord && P ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="actions-fin"><button class="btn primary btn-large" id="intrus-rejouer">Rejouer (${total} nouvelles questions)</button>
-          <div class="rang"><button class="btn" id="intrus-partager">Partager mon score</button><button class="btn" data-ecran="accueil">Autres jeux</button></div></div>
+          <div class="rang"><button class="btn" id="intrus-partager">Partager mon score</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
         <p class="small lien-partage hidden" id="intrus-partage-ok"></p></div>
       <div class="panel"><h2>Les explications</h2>${P.serie.map((q, k) => { const r = P.reponses[k];
         return `<div class="expl-intrus ${r.juste ? "juste" : "faux"}"><p class="t">${r.juste ? "✓" : "✗"} ${q.ordre.map(m => m === q.intrus ? `<b>${esc(m)}</b>` : esc(m)).join(" · ")}</p>
@@ -7442,7 +7446,7 @@
       ${tout ? `<div class="panel" style="text-align:center"><h2 style="margin-top:0">Parcours terminé, bravo !</h2>
           <p class="small">Tu as réussi les ${G.length} exercices. Tu peux en rejouer un (sans XP), revoir tes résultats ou revenir à l'accueil.</p>
           <div class="actions-fin"><button class="btn primary btn-large" data-ecran="stats">Revoir mes résultats</button>
-          <button class="btn btn-large" data-ecran="accueil">Autres jeux</button></div></div>`
+          <button class="btn autres btn-large" data-ecran="accueil">Autres jeux</button></div></div>`
         : `<div class="actions" style="margin-top:14px"><button class="btn primary btn-large" id="btn-entr-continuer">${st[i] === "en_cours" ? "Reprendre" : st[i] === "passe" ? "Reprendre" : "Jouer"} l'exercice ${i + 1}</button></div>`}
       ${ENTR.chapitres.map(c => `<div class="chapitre"><h3>Chapitre ${c.n} — ${c.titre}</h3><p class="astuce">💡 ${c.astuce}</p>
         <div class="exos">${G.map((g, k) => ({ g, k })).filter(x => x.g.chapitre === c.n).map(({ g, k }) =>

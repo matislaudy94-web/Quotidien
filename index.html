@@ -177,6 +177,10 @@
   .btn.primary { background: var(--ok); color: var(--ink); box-shadow: 0 var(--depth) 0 var(--ok-edge); text-shadow: none; } /* texte foncé : 7,3:1 sur le vert (le blanc faisait 2,2:1) */
   @media (hover: hover) { .btn.primary:hover:not(:disabled) { box-shadow: 0 calc(var(--depth) + 1px) 0 var(--ok-edge); } }
   .btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--ok-edge); }
+  /* « Autres jeux », en fin de partie : jaune orangé, pour le distinguer de « Rejouer » (vert) et des boutons du jeu (clairs). Texte foncé : 9:1. */
+  .btn.autres, .panel .btn.autres { background: var(--warn); box-shadow: 0 var(--depth) 0 #c47f12; }
+  @media (hover: hover) { .btn.autres:hover:not(:disabled), .panel .btn.autres:hover:not(:disabled) { box-shadow: 0 calc(var(--depth) + 1px) 0 #c47f12; } }
+  .btn.autres:active:not(:disabled), .panel .btn.autres:active:not(:disabled) { box-shadow: 0 1px 0 #c47f12; }
   .btn:disabled { background: rgba(255,255,255,.1); color: rgba(255,255,255,.62); box-shadow: 0 var(--depth) 0 rgba(0,0,0,.2); text-shadow: none; cursor: default; }
   .btn.pret { animation: pret .3s ease-out; }
   @keyframes pret { 50% { transform: scale(1.06); } }
@@ -2150,6 +2154,18 @@
     confirmerDlg("Êtes-vous sûr de quitter ?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); });
   }
 
+  // ---------- Fin d'une partie : les mêmes choix dans tous les jeux ----------
+  // D'abord rejouer ; contre un robot qui a des niveaux, le niveau au-dessus (mis en avant après une victoire, proposé
+  // aussi après une défaite) ; en dernier, « Autres jeux » (en jaune orangé, classe « autres »), qui ramène à l'accueil pour jouer à autre chose. Un visiteur
+  // venu par un lien n'a que son jeu : pas de bouton « Autres jeux » pour lui. Ces boutons portent « data-ecran » :
+  // l'écran qui les pose appelle brancherNav.
+  const boutonAutresJeux = () => visiteurDefi ? "" : `<button class="btn autres btn-large" data-ecran="accueil">Autres jeux</button>`;
+  // La dernière ligne d'une fin de partie en solo : le menu du jeu (id, texte) à côté de « Autres jeux ».
+  const rangFin = (id, texte) => visiteurDefi ? `<button class="btn btn-large" id="${id}">${texte}</button>`
+    : `<div class="rang"><button class="btn" id="${id}">${texte}</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div>`;
+  // Contre un robot : « Rejouer » et le niveau au-dessus (suivant : le bouton du niveau au-dessus, ou "" au plus haut niveau).
+  const boutonsNiveauFin = (gagne, rejouer, suivant) => gagne && suivant ? suivant.replace('class="btn ', 'class="btn primary ') + rejouer : rejouer.replace('class="btn ', 'class="btn primary ') + suivant;
+
   // Mot intrus et Expression mystère : la partie en cours est gardée après chaque réponse.
   const cleMini = (jeu) => "quotidien_encours_" + jeu + "_" + profilDefi();
   const garderMini = (jeu, partie) => store.set(cleMini(jeu), { partie, maj: Date.now() });
@@ -2655,7 +2671,7 @@
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Badge : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="actions-fin">${P.groupe ? `<button class="btn primary btn-large" id="fin-classement">Voir les résultats du groupe</button>`
           : `<button class="btn primary btn-large" id="fin-rejouer">Rejouer (nouveau tirage)</button><button class="btn btn-large" id="fin-defier">Jouer avec des amis (créer un groupe)</button>`}
-          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn" data-ecran="accueil">Autres jeux</button>`}</div>
+          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn autres" data-ecran="accueil">Autres jeux</button>`}</div>
           <button class="lien-discret" id="fin-defi">Retour au Défi</button></div>
         <p class="small lien-partage hidden" id="defi-copie">Lien copié : colle-le dans une conversation.</p></div>
       <div id="defi-form"></div>`;
@@ -3415,7 +3431,7 @@
       <div class="panel" style="margin-top:8px"><h2>${score}/${s.categories.length} avec la lettre ${s.lettre}</h2>
         <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée (une lettre seule ne compte pas).</p>
         <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
-        <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button><button class="btn btn-large" id="bac-vers-salon">Jouer à plusieurs</button></div></div>`;
+        <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button>${rangFin("bac-vers-salon", "Jouer à plusieurs")}</div></div>`;
     $("bac-rejouer").addEventListener("click", lancerBacSolo);
     $("bac-vers-salon").addEventListener("click", () => { soloBac = null; ouvrirBac(); });
     brancherNav($("ecran-bac"));
@@ -4111,14 +4127,14 @@
   function finP4() {
     const P = partieP4, z = $("p4-fin"), solo = P.mode === "solo", a = autreP4(), gagne = P.gagnant === P.moi, nul = P.gagnant === 2, nom = solo ? "Le robot" : a.pseudo;
     const comment = P.fin === "temps" ? " au temps" : P.fin === "abandon" ? " par abandon" : "", titre = nul ? "Match nul" : gagne ? `🏆 Tu gagnes${comment} !` : `${esc(nom)} gagne${comment}`;
-    const i = P4.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo && gagne ? P4.NIVEAUX[i + 1] : null;
+    const i = P4.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo ? P4.NIVEAUX[i + 1] : null;
     let sous = "";
     if (solo) sous = `Niveau ${nomNiveauP4(P.niveau).toLowerCase()} : ${bilanP4(P4.memoire(profilDefi()).bilans[P.niveau])}`;
     else { const m = etatDuelP4.membres.find(x => x.moi), nulles = m.parties - m.victoires - (a.victoires | 0); sous = `Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}${nulles > 0 ? ` · ${nulles} nulle${nulles > 1 ? "s" : ""}` : ""}`; }
     const html = `<div class="panel p4-resultat"><h2 id="p4-titre-fin" tabindex="-1">${titre}</h2><p>${sous}</p>
-      <div class="actions-fin">${solo ? `${suivant ? `<button class="btn primary btn-large" data-niveau="${suivant.id}">Passer au niveau ${suivant.nom.toLowerCase()}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-niveau="${P.niveau}">Rejouer</button><button class="btn btn-large" id="p4-accueil">Changer de niveau ou défier un ami</button>`
-        : `${P.ouvert ? `<button class="btn primary btn-large" id="p4-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="p4-accueil">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button>`}</div></div>`;
-    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+      <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("p4-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="p4-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="p4-accueil">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button>${boutonAutresJeux()}`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloP4(b.dataset.niveau)));
     $("p4-accueil").addEventListener("click", () => solo ? ouvrirPuissance() : quitterDuelP4());
     const rv = $("p4-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelP4("p4_rejouer", rv); });
@@ -4655,18 +4671,18 @@
     const titre = annulee ? "Partie annulée" : nul ? "Partie nulle" : gagne ? `🏆 Tu gagnes ${LIB_FIN_EC[P.fin] || ""} !` : `${esc(J[P.gagnant].pseudo)} gagne ${LIB_FIN_EC[P.fin] || ""}`;
     let sous = annulee ? "Le tournoi a été arrêté avant la fin de cette partie : elle ne compte pas." : nul ? LIB_NULLE_EC[P.fin] || "" : "", boutons;
     if (solo) {
-      const m = ECX.memoire(profilDefi()), r = ECX.robot(P.niveau), suivant = gagne && P.niveau < ECX.NB_ROBOTS ? ECX.robot(P.niveau + 1) : null;
+      const m = ECX.memoire(profilDefi()), r = ECX.robot(P.niveau), suivant = P.niveau < ECX.NB_ROBOTS ? ECX.robot(P.niveau + 1) : null;
       sous += `${sous ? " " : ""}${P.premiere ? `${esc(r.nom)} est battu pour la première fois : ${m.battus} robot${m.battus > 1 ? "s" : ""} sur ${ECX.NB_ROBOTS}.` : `Contre ${esc(r.nom)} : ${bilanRobotEc(m.bots[P.niveau])}.`}${gagne && P.niveau === ECX.NB_ROBOTS ? " Tu as battu le plus fort de tous !" : ""}`;
-      boutons = `${suivant ? `<button class="btn primary btn-large" data-robot="${suivant.n}">Affronter ${esc(suivant.nom)} · n° ${suivant.n}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-robot="${P.niveau}">${gagne ? "Rejouer" : "Revanche"} contre ${esc(r.nom)}</button><button class="btn btn-large" id="ec-accueil">Choisir un autre robot</button>`;
+      boutons = `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-robot="${P.niveau}">${gagne ? "Rejouer" : "Revanche"} contre ${esc(r.nom)}</button>`, suivant ? `<button class="btn btn-large" data-robot="${suivant.n}">Affronter ${esc(suivant.nom)} · n° ${suivant.n}</button>` : "")}${rangFin("ec-accueil", visiteurDefi ? "Choisir un autre robot" : "Autre robot")}`;
     } else if (P.tournoi) {
       boutons = `<button class="btn primary btn-large" id="ec-accueil">Retour au tournoi</button>`;
     } else {
       const m = etatSalonEc.membres.find(x => x.moi), a = etatSalonEc.membres.find(x => !x.moi) || { pseudo: "ton ami", victoires: 0 };
       if (m) sous += `${sous ? " " : ""}Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}${m.nulles ? ` · ${pluriel(m.nulles, "nulle")}` : ""}`;
-      boutons = `${P.ouvert || etatSalonEc.ouvert ? `<button class="btn primary btn-large" id="ec-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="ec-accueil">${salonEc.conv ? "Retour à la conversation" : "Retour aux échecs"}</button>`;
+      boutons = `${P.ouvert || etatSalonEc.ouvert ? `<button class="btn primary btn-large" id="ec-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="ec-accueil">${salonEc.conv ? "Retour à la conversation" : "Retour aux échecs"}</button>${boutonAutresJeux()}`;
     }
     const html = `<div class="panel p4-resultat"><h2 id="ec-titre-fin" tabindex="-1">${titre}</h2><p>${sous}</p><div class="actions-fin">${boutons}</div></div>`;
-    if (z.dataset.sig !== html) { z.dataset.sig = html; z.innerHTML = html;
+    if (z.dataset.sig !== html) { z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
       z.querySelectorAll("[data-robot]").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.robot); lancerSoloEc(n, n === P.niveau ? 1 - P.moi : P.moi); }));
       $("ec-accueil").addEventListener("click", () => solo ? ouvrirEchecs() : sortirPartieEc());
       const rv = $("ec-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelSalonEc("ec_rejouer", rv, { p_partie: P.id }); }); }
@@ -5227,15 +5243,15 @@
   function finBn() {
     const P = partieBn, z = $("bn-fin"), solo = P.mode === "solo", a = autreBn(), gagne = P.gagnant === P.moi, nom = solo ? "Le robot" : a.pseudo, L = P.phase === "tirs" ? lectureBn() : null;
     const comment = P.fin === "temps" ? " au temps" : P.fin === "abandon" ? " par abandon" : "", titre = gagne ? `🏆 Tu gagnes${comment} !` : `${esc(nom)} gagne${comment}`;
-    const i = BN.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo && gagne ? BN.NIVEAUX[i + 1] : null;
+    const i = BN.NIVEAUX.findIndex(n => n.id === P.niveau), suivant = solo ? BN.NIVEAUX[i + 1] : null;
     const detail = P.fin || !L ? "" : gagne ? `Flotte adverse coulée en ${pluriel(L.mes.cases.length, "tir")}. ` : `Ta flotte est coulée : il te restait ${pluriel(BN.NAVIRES.length - L.mes.coules.length, "navire")} à couler. `;
     let sous = "";
     if (solo) sous = `Niveau ${nomNiveauBn(P.niveau).toLowerCase()} : ${bilanBn(BN.memoire(profilDefi()).bilans[P.niveau])}`;
     else { const m = etatDuelBn.membres.find(x => x.moi); sous = `Toi ${m.victoires} · ${esc(a.pseudo)} ${a.victoires | 0}`; }
     const html = `<div class="panel p4-resultat bn-resultat"><h2 id="bn-titre-fin" tabindex="-1">${titre}</h2><p>${detail}${sous}</p>
-      <div class="actions-fin">${solo ? `${suivant ? `<button class="btn primary btn-large" data-niveau="${suivant.id}">Passer au niveau ${suivant.nom.toLowerCase()}</button>` : ""}<button class="btn ${suivant ? "" : "primary "}btn-large" data-niveau="${P.niveau}">Rejouer</button><button class="btn btn-large" id="bn-accueil">Changer de niveau ou défier un ami</button>`
-        : `${P.ouvert ? `<button class="btn primary btn-large" id="bn-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>`}</div></div>`;
-    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+      <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("bn-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
+        : `${P.ouvert ? `<button class="btn primary btn-large" id="bn-revanche">Revanche</button>` : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>${boutonAutresJeux()}`}</div></div>`;
+    if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloBn(b.dataset.niveau)));
     $("bn-accueil").addEventListener("click", () => solo ? ouvrirNavale() : quitterDuelBn());
     const rv = $("bn-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelBn("bn_rejouer", rv); });
@@ -6470,8 +6486,8 @@
     const bilan = solo ? CHX.lire(profilDefi()) : null;
     $("ch-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="ch-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
-      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button><button class="btn btn-large" id="ch-vers-salon">Jouer avec des amis</button>`
-        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>`}</div>
+      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button>${rangFin("ch-vers-salon", "Jouer avec des amis")}`
+        : `<button class="btn primary btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Nouvelle partie" : "Retour au salon"}</button>${boutonAutresJeux()}`}</div>
       <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${htmlNomSiegeCh(s, r.j, s.moi && s.pseudo !== "Toi")}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
         ${solo ? `<p class="small" style="margin:10px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>
       ${cumul.length > 1 ? `<div class="panel"><h2>Victoires dans ce salon</h2><table class="classement" id="ch-cumul">${cumul.map(m => `<tr class="${m.moi ? "moi" : ""}"><td class="rang">${1 + cumul.filter(x => x.victoires > m.victoires).length}</td><td>${htmlNomJoueur(etatSalonCh, m)}</td><td class="num">${m.victoires} sur ${pluriel(m.parties, "partie")}</td></tr>`).join("")}</table></div>` : ""}
@@ -7241,8 +7257,8 @@
     $("dc-bilan").innerHTML = "";
     $("dc-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="dc-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(champion.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
-      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="dc-rejouer">Rejouer</button><button class="btn btn-large" id="dc-vers-salon">Jouer avec des amis</button>`
-        : `<button class="btn primary btn-large" id="dc-vers-attente">${etatSalonDc && etatSalonDc.hote ? "Nouvelle partie" : "Retour à la table"}</button>`}</div>
+      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="dc-rejouer">Rejouer</button>${rangFin("dc-vers-salon", "Jouer avec des amis")}`
+        : `<button class="btn primary btn-large" id="dc-vers-attente">${etatSalonDc && etatSalonDc.hote ? "Nouvelle partie" : "Retour à la table"}</button>${boutonAutresJeux()}`}</div>
       <div class="panel"><h2>Classement de la partie</h2><div id="dc-general">${htmlBilanDc(P, v)}</div>
         <p class="small" style="margin:10px 0 0">${pluriel(v.manche, "manche")} jouée${v.manche > 1 ? "s" : ""}. À égalité de manches, celui à qui il est resté le moins de points en main passe devant.</p>
         ${solo ? `<p class="small" style="margin:6px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>
@@ -7700,7 +7716,7 @@
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
         ${recompense}
         <div class="actions-fin"><button class="btn primary btn-large" id="expr-rejouer">Rejouer</button>
-          <div class="rang"><button class="btn" id="expr-revoir">Revoir les expressions</button><button class="btn" data-ecran="accueil">Autres jeux</button></div></div></div>
+          <div class="rang"><button class="btn" id="expr-revoir">Revoir les expressions</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div></div>
       <div class="panel" id="expr-revue"><h2>Les expressions de la partie</h2>${P.q.map((x, k) => { const r = P.reponses[k];
         return `<div class="expl-intrus ${r.juste ? "juste" : "faux"}"><p class="t">${r.juste ? "✓" : "✗"} ${htmlTexteExpr(x, x.mot, "fin")}</p>
           ${r.juste ? "" : `<p class="small" style="margin:2px 0">Ta réponse : ${esc(r.choix)}</p>`}
@@ -7793,7 +7809,7 @@
         ${res.nouveauRecord && P ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="actions-fin"><button class="btn primary btn-large" id="intrus-rejouer">Rejouer (${total} nouvelles questions)</button>
-          <div class="rang"><button class="btn" id="intrus-partager">Partager mon score</button><button class="btn" data-ecran="accueil">Autres jeux</button></div></div>
+          <div class="rang"><button class="btn" id="intrus-partager">Partager mon score</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
         <p class="small lien-partage hidden" id="intrus-partage-ok"></p></div>
       <div class="panel"><h2>Les explications</h2>${P.serie.map((q, k) => { const r = P.reponses[k];
         return `<div class="expl-intrus ${r.juste ? "juste" : "faux"}"><p class="t">${r.juste ? "✓" : "✗"} ${q.ordre.map(m => m === q.intrus ? `<b>${esc(m)}</b>` : esc(m)).join(" · ")}</p>
@@ -7881,7 +7897,7 @@
       ${tout ? `<div class="panel" style="text-align:center"><h2 style="margin-top:0">Parcours terminé, bravo !</h2>
           <p class="small">Tu as réussi les ${G.length} exercices. Tu peux en rejouer un (sans XP), revoir tes résultats ou revenir à l'accueil.</p>
           <div class="actions-fin"><button class="btn primary btn-large" data-ecran="stats">Revoir mes résultats</button>
-          <button class="btn btn-large" data-ecran="accueil">Autres jeux</button></div></div>`
+          <button class="btn autres btn-large" data-ecran="accueil">Autres jeux</button></div></div>`
         : `<div class="actions" style="margin-top:14px"><button class="btn primary btn-large" id="btn-entr-continuer">${st[i] === "en_cours" ? "Reprendre" : st[i] === "passe" ? "Reprendre" : "Jouer"} l'exercice ${i + 1}</button></div>`}
       ${ENTR.chapitres.map(c => `<div class="chapitre"><h3>Chapitre ${c.n} — ${c.titre}</h3><p class="astuce">💡 ${c.astuce}</p>
         <div class="exos">${G.map((g, k) => ({ g, k })).filter(x => x.g.chapitre === c.n).map(({ g, k }) =>

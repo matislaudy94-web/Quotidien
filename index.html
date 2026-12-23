@@ -1215,6 +1215,68 @@
   @media (max-width: 350px) { .ec-horloge { font-size: 17px; min-width: 56px; } .ec-robots button { min-height: 50px; } .ec-outil { padding: 0 11px; font-size: 12.5px; } .ec-defi { gap: 8px; padding: 8px; } }
   @media (max-height: 640px) { .ec-joueur { min-height: 42px; padding: 3px 9px; } .ec-joueur .ch-perso, .ec-joueur .ch-perso > * { width: 28px !important; height: 28px !important; } .ec-plateau { margin: 4px 0; } .ec-msg { margin-top: 5px; } }
   @media (prefers-reduced-motion: reduce) { .ec-p, .ec-inter, .ec-inter::after { transition: none !important; } .ec-dit.neuf { animation: none; } }
+  /* ---------- Le mot mystère ---------- */
+  .mode-badge.mystere { background: #a5e6a0; box-shadow: 0 2px 0 #53a85c; }
+  .mini-jeu.amande { background: #a5e6a0; box-shadow: 0 5px 0 #53a85c; animation-delay: .28s; }
+  .carte-jeu.amande { --accent: #a5e6a0; --accent-e: #53a85c; }
+  /* La grille : 6 lignes de 5 à 7 cases carrées, aussi grandes que l'écran le permet (largeur et hauteur), 48 px au plus. */
+  .my-grille { --n: 5; --e: 5px; --c: max(26px, min(48px, calc((min(100vw, 480px) - 28px - (var(--n) - 1) * var(--e)) / var(--n)), calc((100dvh - 344px) / 6 - var(--e))));
+    display: grid; gap: var(--e); justify-content: center; margin: 8px 0 4px; }
+  .my-grille.mini { --e: 4px; --c: min(32px, calc((min(100vw, 480px) - 76px - (var(--n) - 1) * var(--e)) / var(--n))); margin: 12px 0 2px; }
+  .my-rang { display: grid; grid-template-columns: repeat(var(--n), var(--c)); gap: var(--e); }
+  .my-case { width: var(--c); height: var(--c); box-sizing: border-box; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--title); font-weight: 700; font-size: calc(var(--c) * .54); line-height: 1; text-transform: uppercase; color: #fff;
+    background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 2px rgba(255,255,255,.14); }
+  .my-rang.courant .my-case { box-shadow: inset 0 0 0 2px rgba(255,255,255,.42); }
+  .my-rang.courant .my-case.saisie { background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--cream-edge); }
+  /* Les trois marques : la forme change avec la couleur (carré plein, rond cerclé, case éteinte), pour qui distingue mal les couleurs. */
+  .my-case.my-b { background: var(--c1); color: var(--ink); box-shadow: 0 3px 0 var(--c1e); }
+  .my-case.my-m { background: var(--cream); color: var(--ink); border-radius: 50%; box-shadow: inset 0 0 0 4px var(--sel), 0 3px 0 var(--sel-edge); }
+  .my-case.my-a { background: var(--plate); color: var(--muted); box-shadow: inset 0 0 0 2px var(--plate-edge); }
+  .my-grille.mini .my-case { border-radius: 8px; } .my-grille.mini .my-case.my-m { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sel), 0 2px 0 var(--sel-edge); }
+  .my-grille.mini .my-case.my-b { box-shadow: 0 2px 0 var(--c1e); }
+  .my-rang.revele .my-case { animation: my-revele .34s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes my-revele { from { transform: scale(.4) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .my-rang.refus { animation: secoue .4s; }
+  .my-compte { font-family: var(--title); font-weight: 700; font-size: 17px; white-space: nowrap; } .my-compte small { font-size: 13px; color: var(--muted); }
+  .my-message { min-height: 21px; margin: 6px 0 2px; text-align: center; font-weight: 800; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .my-message.alerte { color: var(--c0); }
+  .my-indice { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .my-indice .btn { min-height: 44px; padding: 6px 18px; font-size: 15px; margin: 0; }
+  .my-indice-texte { margin: 0; font-size: 14.5px; font-weight: 700; line-height: 1.3; color: #fff; } .my-indice-texte b { color: var(--c0); }
+  .my-indice-attente { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+  /* Le clavier reste au bas de l'écran : sur un petit téléphone, la page défile dessous sans le cacher. */
+  .my-clavier { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 6px; margin: 4px -8px 0; padding: 10px 2px calc(8px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(20,15,58,0), var(--bg2) 12px); touch-action: manipulation; }
+  .my-touches { display: flex; gap: 4px; justify-content: center; }
+  .my-touche { flex: 1 1 0; min-width: 0; max-width: 44px; height: 48px; padding: 0; border: 0; border-radius: 9px; background: var(--light); color: var(--ink);
+    font-family: var(--title); font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 #a99fd6; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+  .my-touche.large { flex: 1.7 1 0; max-width: 72px; font-size: 16px; }
+  .my-touche.valider { background: var(--ok); box-shadow: 0 3px 0 var(--ok-edge); }
+  .my-touche:active { transform: translateY(2px); box-shadow: 0 1px 0 #a99fd6; }
+  .my-touche:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .my-touche.my-b { background: var(--c1); box-shadow: 0 3px 0 var(--c1e); }
+  .my-touche.my-m { background: var(--cream); border-radius: 24px; box-shadow: inset 0 0 0 3px var(--sel), 0 3px 0 var(--sel-edge); }
+  .my-touche.my-a { background: var(--plate); color: #8f86c9; box-shadow: inset 0 0 0 2px #3a2f86; }
+  .my-legende { list-style: none; padding: 0; margin: 2px 0 10px; display: grid; gap: 8px; }
+  .my-legende li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .my-legende .my-case { --c: 34px; flex: none; font-size: 18px; }
+  .my-regles summary { font-family: var(--title); font-weight: 700; font-size: 17px; cursor: pointer; min-height: 28px; }
+  .my-regles[open] summary { margin-bottom: 8px; }
+  .panel p.my-sur { margin: 6px 0 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+  .panel p.my-mot { margin: 0 0 4px; font-family: var(--title); font-weight: 700; font-size: 32px; letter-spacing: .12em; text-indent: .12em; line-height: 1.15; }
+  .panel p.my-serie { margin: 10px 0 0; font-weight: 800; }
+  .my-trophees { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; font-weight: 700; }
+  .my-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin: 8px 0 12px; }
+  .my-chiffres b { display: block; font-family: var(--title); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .my-chiffres span { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+  .my-repartition { display: grid; gap: 5px; }
+  .my-barre { display: flex; align-items: center; gap: 8px; font-family: var(--title); font-weight: 700; font-size: 14px; }
+  .my-barre span { width: 12px; text-align: center; }
+  .my-barre i { font-style: normal; box-sizing: border-box; min-width: 28px; padding: 2px 8px; border-radius: 8px; background: #ddd3f7; text-align: right; }
+  .my-barre.ici i { background: var(--c1); box-shadow: 0 2px 0 var(--c1e); }
+  @media (max-width: 360px) { .my-grille { --c: max(26px, min(48px, calc((100vw - 20px - (var(--n) - 1) * var(--e)) / var(--n)), calc((100dvh - 344px) / 6 - var(--e)))); } .my-touche { font-size: 16px; } .my-touches { gap: 3px; } }
+  @media (prefers-reduced-motion: reduce) { .my-rang.revele .my-case, .my-rang.refus { animation: none; } }
   /* ---------- Yams ---------- */
   .mode-badge.yams { background: #c9e879; box-shadow: 0 2px 0 #86a83a; }
   .mini-jeu.tilleul { background: #c9e879; box-shadow: 0 5px 0 #86a83a; animation-delay: .26s; }
@@ -1419,6 +1481,7 @@
         <div class="mini-jeu caramel hidden" id="carte-dames"></div>
         <div class="mini-jeu berlingot hidden" id="carte-couleur"></div>
         <div class="mini-jeu tilleul hidden" id="carte-yams"></div>
+        <div class="mini-jeu amande hidden" id="carte-mystere"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
@@ -1446,6 +1509,7 @@
   <section id="ecran-dames" class="ecran hidden" aria-label="Dames"></section>
   <section id="ecran-couleur" class="ecran hidden" aria-label="Passe-couleur"></section>
   <section id="ecran-yams" class="ecran hidden" aria-label="Yams"></section>
+  <section id="ecran-mystere" class="ecran hidden" aria-label="Le mot mystère"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -1668,6 +1732,8 @@
 <script src="dames.js"></script>
 <script src="couleur.js"></script>
 <script src="yams.js"></script>
+<script src="mystere_banque.js"></script>
+<script src="mystere.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -2083,12 +2149,12 @@
     if (nom !== "couleur" && typeof arreterPc === "function") arreterPc();
     if (nom !== "yams" && typeof arreterYm === "function") arreterYm();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
-    // (Défi, entraînement, mot intrus, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
+    // (Défi, entraînement, mot intrus, mot mystère, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2121,7 +2187,7 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
@@ -2142,7 +2208,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -2236,6 +2302,8 @@
       return { texte: "Le chrono continue de tourner. Si tu quittes, ta partie s'arrête à ce palier.", quitter: () => finDefi("abandon") };
     if (ecranCourant === "intrus" && partieIntrus && !partieIntrus.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "expression" && partieExpr && !partieExpr.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "mystere" && partieMy && !partieMy.fini)
+      return { texte: !partieMy.essais.length ? "Tu n'as encore rien proposé : rien n'est perdu." : partieMy.type === "jour" ? "Tes essais sont gardés : tu peux reprendre le mot du jour jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "bac" && soloBac && !soloBac.final) return { texte: "Cet entraînement de 60 secondes sera abandonné.", quitter: () => visiteurDefi ? ouvrirBac() : sortirDuJeu() };
     if (ecranCourant === "bac" && mancheBacEnCours()) return { texte: "Les autres continuent sans toi. Les réponses déjà écrites sont envoyées, et tu peux revenir tant que la partie n'est pas finie.", quitter: quitterMancheBac };
     if (ecranCourant === "chevaux" && partieCh && partieCh.cible.gagnant == null) {
@@ -2366,6 +2434,8 @@
     if (dm) l.push({ id: "dames", ico: ICO_DAMES, nom: "Dames", detail: `robot, niveau ${nomNiveauDm(dm.niveau).toLowerCase()}`, reprendre: () => { ouvrirDames(false); lancerSoloDm(null); }, supprimer: () => DMX.garderSolo(profilDefi(), null) });
     const ym = yamsActif() ? YMX.memoire(profilDefi()).solo : null;
     if (ym) l.push({ id: "yams", ico: ICO_YAMS, nom: "Yams", detail: `robot, niveau ${nomNiveauYm(ym.niveau).toLowerCase()}`, reprendre: () => { ouvrirYams(false); lancerSoloYm(null); }, supprimer: () => YMX.garderSolo(profilDefi(), null) });
+    const my = mystereActif() ? MY.libreEnCours(profilDefi()) : null; // le mot du jour en cours, lui, se lit sur sa tuile : il ne se supprime pas
+    if (my && my.essais.length) l.push({ id: "mystere", ico: ICO_MYSTERE, nom: "Le mot mystère", detail: `mot libre · essai ${my.essais.length + 1}/${MY.ESSAIS}`, reprendre: () => { ouvrirMystere(); lancerMy("libre"); }, supprimer: () => MY.oublierLibre(profilDefi()) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
     if (d) l.push({ id: "cartes", ico: ICO_ULTIMO, nom: "Ultimo", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
     const se = echecsActif() ? ECX.memoire(profilDefi()).solo : null;
@@ -2844,7 +2914,7 @@
   // Traces des mini-jeux : type d'événement « minijeu » (champ « jeu » : intrus…), jamais compté dans les indicateurs du test.
   function journalMini(jeu, action, donnees) { if (DEMO || !participant) return; envoyer("minijeu", null, Object.assign({ jeu, action }, donnees || {})); }
 
-  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus), du plus récent au plus ancien.
+  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus, mot mystère), du plus récent au plus ancien.
   function derniersResultats() {
     const r = [];
     PROG.lireJournal(profil()).forEach(e => { if (!e.t || /^expression/.test(e.mode || "")) return;
@@ -2855,6 +2925,7 @@
     if (defiActif()) DF.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "⚡", titre: "Défi express", detail: ` · ${d.paliers} palier${d.paliers > 1 ? "s" : ""}` }));
     if (intrusActif()) IN.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "🔎", titre: "Le mot intrus", detail: ` · ${d.score}/${d.total}` }));
     if (exprActif()) EX.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "💬", titre: "Expression mystère", detail: ` · ${d.score}/${d.total}` }));
+    if (mystereActif()) MY.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_MYSTERE, titre: d.type === "jour" ? "Mot mystère du jour" : "Mot mystère libre", detail: d.gagne ? ` · trouvé en ${pluriel(d.essais, "essai")}` : " · raté" }));
     return r.filter(x => x.t).sort((a, b) => b.t - a.t);
   }
   function quand(t) {
@@ -8483,6 +8554,10 @@
     if (e10) l.push({ id: "yams", couleur: "tilleul", ico: ICO_YAMS, nom: "Yams", neuf: !e10.record && !e10.salons.length,
       accroche: "Cinq dés, trois lancers, treize cases à remplir : contre le robot, ou à une table de 2 à 4 amis.",
       court: e10.solo ? "Partie en cours" : e10.record ? `Record : ${e10.record} points` : "Robot ou amis", bouton: "Jouer au yams", action: () => ouvrirYams(false) });
+    if (mystereActif()) { const e11 = MY.lire(profilDefi()), pj = MY.partieDuJour(profilDefi(), jourParis());
+      l.push({ id: "mystere", couleur: "amande", ico: ICO_MYSTERE, nom: "Le mot mystère", neuf: !e11.joues && !e11.libresJoues && !(pj && pj.essais.length),
+        accroche: `Un mot à deviner en ${MY.ESSAIS} essais, le même pour tout le monde. Un nouveau chaque jour, puis des mots libres.`,
+        court: resumeMy(), bouton: pj && pj.fini ? "Jouer un mot libre" : pj && pj.essais.length ? "Reprendre le mot du jour" : "Trouver le mot du jour", action: ouvrirMystere }); }
     // En avant : la grille bonus du jour, sinon l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
     const pref = ["bonus", "entr"].map(id => l.findIndex(o => o.id === id)).find(i => i >= 0);
     const k = pref != null ? pref : Math.max(0, l.findIndex(o => o.neuf && !o.ami));
@@ -8760,6 +8835,213 @@
     brancherNav($("ecran-expression"));
     window.scrollTo(0, 0);
   }
+
+  // ---------- Mini-jeu « Le mot mystère » (23/12/2026) ----------
+  // Un mot de 5 à 7 lettres à deviner en 6 essais (moteur : mystere.js). Le mot du jour est le même pour tout le monde
+  // et ne se joue qu'une fois ; ensuite, des mots libres, autant qu'on veut. Après chaque essai, chaque lettre est
+  // marquée : bien placée (carré vert), ailleurs dans le mot (rond cerclé d'orange) ou absente (case sombre). Un indice
+  // se débloque après le 2e essai. Tout reste sur l'appareil : aucune XP, aucun événement du test, seulement des traces
+  // « minijeu » (jeu = mystere) pour les participants. Le dictionnaire des propositions (mystere_mots.js, environ
+  // 290 Ko) n'est téléchargé qu'à l'ouverture du jeu.
+  const MY = window.QuotidienMystere;
+  const mystereActif = () => !!MY && MY.BANQUE.jour.length > 0 && interrupteur(CFG.mystere);
+  let partieMy = null, saisieMy = "", myOuvertTrace = false, myVerrou = false, chargementMotsMy = null;
+  const ICO_MYSTERE = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><rect x="1.2" y="7.5" width="13" height="15" rx="3.4" fill="#6fd96b" stroke="#22184f" stroke-width="2"/>
+    <circle cx="22" cy="15" r="7.4" fill="#fff8ea" stroke="#ff8a1f" stroke-width="2.6"/><rect x="29.8" y="7.5" width="13" height="15" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/>
+    <g font-family="Fredoka, Arial Rounded MT Bold, Trebuchet MS, sans-serif" font-weight="700" font-size="10.5" text-anchor="middle" fill="#22184f"><text x="7.7" y="18.8">M</text><text x="22" y="18.8">O</text><text x="36.3" y="18.8">?</text></g></svg>`;
+  const LIB_MARQUE_MY = { b: "bien placée", m: "dans le mot, mais ailleurs", a: "absente du mot" };
+  const RANGS_MY = ["AZERTYUIOP", "QSDFGHJKLM", "↵WXCVBN⌫"];
+  const BRAVO_MY = ["Incroyable !", "Magnifique !", "Bravo !", "Bien joué !", "Trouvé !", "De justesse !"];
+  // Les tests posent window.QuotidienMystereGraine pour choisir le mot libre tiré.
+  const graineMy = () => typeof window.QuotidienMystereGraine === "number" ? window.QuotidienMystereGraine : null;
+  function chargerMotsMy() {
+    if (MY.dicoPret()) return Promise.resolve(true);
+    if (!chargementMotsMy) chargementMotsMy = new Promise((ok, ko) => {
+      const sc = document.createElement("script"); sc.src = "mystere_mots.js";
+      const rate = (m) => { chargementMotsMy = null; sc.remove(); ko(new Error(m)); };
+      sc.onload = () => MY.dicoPret() ? ok(true) : rate("dictionnaire vide");
+      sc.onerror = () => rate("mystere_mots.js injoignable");
+      document.head.appendChild(sc);
+    });
+    return chargementMotsMy;
+  }
+  function ouvrirMystere() {
+    if (!mystereActif()) { ouvrirAccueil(); return; }
+    quitterJeuPrincipal(); revenirJour();
+    if (!myOuvertTrace) { myOuvertTrace = true; journalMini("mystere", "ouverture"); }
+    partieMy = null; saisieMy = ""; myVerrou = false;
+    chargerMotsMy().catch(() => {}); // s'il manque encore à la première proposition, elle l'attendra
+    afficherEcran("mystere"); rendreMyAccueil();
+  }
+  // Ce que disent la tuile de l'accueil et « Continue à jouer » : seulement du vrai.
+  function resumeMy() {
+    const prof = profilDefi(), iso = jourParis(), pj = MY.partieDuJour(prof, iso), s = MY.serieActuelle(MY.lire(prof), iso);
+    if (pj && pj.fini) return pj.gagne ? `Trouvé en ${pluriel(pj.essais.length, "essai")}${s > 1 ? ` · série de ${s} jours` : ""}` : "Raté aujourd'hui · nouveau mot demain";
+    if (pj && pj.essais.length) return `Mot du jour en cours · essai ${pj.essais.length + 1}/${MY.ESSAIS}`;
+    return s ? `Mot du jour à trouver · série de ${pluriel(s, "jour")}` : "Un mot à deviner chaque jour";
+  }
+  const htmlCaseMy = (c, marque, classe, i) => `<span class="my-case${marque ? " my-" + marque : ""}${classe ? " " + classe : ""}"${i != null ? ` style="--i:${i}"` : ""}${marque ? ` role="img" aria-label="${c} : ${LIB_MARQUE_MY[marque]}"` : ""}>${c || ""}</span>`;
+  // Une ligne de la grille : un essai jugé, la ligne en cours de saisie, ou une ligne vide.
+  function htmlRangMy(P, k, revele) {
+    const essai = P.essais[k];
+    if (essai) { const n = MY.noter(essai, P.mot); return `<div class="my-rang${revele ? " revele" : ""}" role="listitem" data-essai="${essai}" data-note="${n}">${[...essai].map((c, i) => htmlCaseMy(c, n[i], "", i)).join("")}</div>`; }
+    const courant = !P.fini && k === P.essais.length;
+    return `<div class="my-rang${courant ? " courant" : ""}" role="listitem"${courant ? ' id="my-courant"' : ""}>${Array.from({ length: P.mot.length }, (_, i) => htmlCaseMy(courant ? saisieMy[i] || "" : "", "", courant && saisieMy[i] ? "saisie" : "")).join("")}</div>`;
+  }
+  // mini : seulement les essais joués, en petit (résultat du jour, écran de fin). revele : rang de l'essai qui vient d'être jugé.
+  const htmlGrilleMy = (P, mini, revele) => `<div class="my-grille${mini ? " mini" : ""}" style="--n:${P.mot.length}" role="list" aria-label="${mini ? "Tes essais" : `Grille : ${MY.ESSAIS} essais de ${P.mot.length} lettres`}">${Array.from({ length: mini ? P.essais.length : MY.ESSAIS }, (_, k) => htmlRangMy(P, k, revele === k)).join("")}</div>`;
+  const htmlReglesMy = (M) => `<ul class="regles-defi">
+      <li>Chaque jour, <strong>un mot à deviner en ${MY.ESSAIS} essais</strong>, le même pour tout le monde. Aujourd'hui : <strong>${M.longueur} lettres</strong>.</li>
+      <li>Chaque essai est un vrai mot, de la bonne longueur. Les accents ne comptent pas (É = E).</li>
+      <li>Après chaque essai, chaque lettre reçoit une marque :</li></ul>
+    <ul class="my-legende" aria-label="Les trois marques">
+      <li>${htmlCaseMy("A", "b")}<span><strong>Bien placée</strong> : la lettre est à sa place.</span></li>
+      <li>${htmlCaseMy("B", "m")}<span><strong>Ailleurs</strong> : elle est dans le mot, à une autre place.</span></li>
+      <li>${htmlCaseMy("C", "a")}<span><strong>Absente</strong> : elle n'est pas dans le mot.</span></li></ul>
+    <ul class="regles-defi"><li>Bloqué ? Un <strong>indice</strong> se débloque après ton ${MY.ESSAIS_AVANT_INDICE}e essai.</li>
+      <li>Une fois le mot du jour joué, des <strong>mots libres</strong> t'attendent, autant que tu veux.</li>
+      <li>Pas d'XP : une série de jours et des trophées.</li></ul>`;
+  function rendreMyAccueil() {
+    const el = $("ecran-mystere"), prof = profilDefi(), iso = jourParis(), M = MY.motDuJour(iso), pj = MY.partieDuJour(prof, iso), e = MY.lire(prof), libre = MY.libreEnCours(prof);
+    const serie = MY.serieActuelle(e, iso), fait = !!(pj && pj.fini), libLibre = libre && libre.essais.length ? "Reprendre mon mot libre" : "Jouer un mot libre";
+    partieMy = null; barreBac(false);
+    el.innerHTML = `<span class="mode-badge mystere">Le mot mystère</span><h2 class="titre-ecran" style="margin-top:4px">${fait ? "Le mot du jour est joué" : "Un mot à deviner chaque jour"}</h2>
+      ${fait ? `<div class="panel" style="margin-top:8px;text-align:center" id="my-jour-fait"><p class="my-sur">Mot du jour n° ${pj.numero}</p><p class="my-mot">${esc(MY.fiche(pj).affiche)}</p>
+          <p style="margin:2px 0 0">${pj.gagne ? `Trouvé en <strong>${pluriel(pj.essais.length, "essai")}</strong>${pj.indiceVu ? ", avec l'indice" : ", sans indice"}.` : "Pas trouvé cette fois."}</p>
+          ${htmlGrilleMy(pj, true)}
+          <p class="small" style="margin:10px 0 0">Prochain mot du jour : demain, dès minuit.</p>
+          <div class="actions-fin"><button class="btn primary btn-large" id="my-libre">${libLibre}</button><button class="btn btn-large" id="my-partager">Partager mon résultat</button></div>
+          <p class="small lien-partage hidden" id="my-partage-ok"></p></div>
+        <details class="panel my-regles"><summary>Les règles du jeu</summary>${htmlReglesMy(M)}</details>`
+      : `<div class="panel" style="margin-top:8px">${htmlReglesMy(M)}
+          <div class="actions-fin"><button class="btn primary btn-large" id="my-jour">${pj && pj.essais.length ? `Reprendre le mot du jour (essai ${pj.essais.length + 1}/${MY.ESSAIS})` : "Trouver le mot du jour"}</button>
+            <button class="btn btn-large" id="my-libre">${libLibre}</button></div></div>`}
+      <div class="carte-xp" id="my-bilan"><div class="ligne"><div class="niv">${serie ? `${serie} <small>jour${serie > 1 ? "s" : ""} de suite</small>` : "– <small>pas de série en cours</small>"}</div><div class="xp-txt">Série</div></div>
+        <div class="sous">${e.joues ? `${e.trouves}/${e.joues} mot${e.joues > 1 ? "s" : ""} du jour trouvé${e.trouves > 1 ? "s" : ""} · record : ${pluriel(e.record, "jour")} de suite` : "Aucun mot du jour joué pour l'instant"}${e.libresJoues ? ` · mots libres : ${e.libresTrouves}/${e.libresJoues}` : ""}</div></div>`;
+    if ($("my-jour")) $("my-jour").addEventListener("click", () => lancerMy("jour"));
+    $("my-libre").addEventListener("click", () => lancerMy("libre"));
+    if ($("my-partager")) $("my-partager").addEventListener("click", () => partagerMy(pj));
+    brancherNav(el);
+  }
+  async function partagerMy(P) {
+    const m = await partagerScore(MY.textePartage(P), $("my-partage-ok"));
+    journalMini("mystere", "partage", { methode: m, type: P.type });
+  }
+  // Lance ou reprend une partie. Rien n'est gardé ni tracé avant le premier essai accepté.
+  function lancerMy(type) {
+    if (!mystereActif()) return;
+    const prof = profilDefi(), iso = jourParis();
+    let P = type === "jour" ? MY.partieDuJour(prof, iso) : MY.libreEnCours(prof);
+    if (P && P.fini) { rendreMyAccueil(); return; }
+    if (P) P.debut += Math.max(0, Date.now() - (P.maj || Date.now())); // la pause ne compte pas dans le temps de jeu
+    else { const m = type === "jour" ? MY.motDuJour(iso) : MY.tirerLibre(MY.lire(prof).vus, graineMy()); if (!m) { rendreMyAccueil(); return; } P = MY.nouvellePartie(type, m, type === "jour" ? iso : null); }
+    partieMy = P; saisieMy = ""; myVerrou = false;
+    if (ecranCourant !== "mystere") afficherEcran("mystere");
+    rendreMyPartie();
+    chargerMotsMy().catch(() => { if (partieMy === P) messageMy("Dictionnaire injoignable : vérifie ta connexion.", true); });
+    window.scrollTo(0, 0);
+  }
+  function rendreMyPartie(revele) {
+    const P = partieMy, el = $("ecran-mystere"), etats = MY.clavier(P.essais, P.mot); barreBac(true);
+    const touche = (c) => c === "↵" ? `<button type="button" class="my-touche large valider" data-touche="entree" aria-label="Valider le mot">OK</button>`
+      : c === "⌫" ? `<button type="button" class="my-touche large" data-touche="efface" aria-label="Effacer la dernière lettre">⌫</button>`
+      : `<button type="button" class="my-touche${etats[c] ? " my-" + etats[c] : ""}" data-touche="${c}"${etats[c] ? ` aria-label="${c} : ${LIB_MARQUE_MY[etats[c]]}"` : ""}>${c}</button>`;
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge mystere">${P.type === "jour" ? `Mot du jour · n° ${P.numero}` : "Mot libre"}</span>
+        <span class="ch-entete-actions"><span class="my-compte" id="my-compte">Essai ${Math.min(P.essais.length + 1, MY.ESSAIS)}<small>/${MY.ESSAIS}</small></span><button class="btn-rouge" data-ecran="accueil">Quitter</button></span></div>
+      ${htmlGrilleMy(P, false, revele)}
+      <p class="my-message" id="my-message" role="status" aria-live="polite"></p>
+      <div class="my-indice" id="my-indice"></div>
+      <div class="my-clavier" id="my-clavier" role="group" aria-label="Clavier">${RANGS_MY.map(r => `<div class="my-touches">${[...r].map(touche).join("")}</div>`).join("")}</div>`;
+    el.querySelectorAll("[data-touche]").forEach(b => b.addEventListener("click", () => { toucheMy(b.dataset.touche); b.blur(); }));
+    majIndiceMy(); brancherNav(el);
+  }
+  function messageMy(texte, alerte) { const m = $("my-message"); if (!m) return; m.textContent = texte || ""; m.classList.toggle("alerte", !!alerte); }
+  function majIndiceMy() {
+    const P = partieMy, z = $("my-indice"); if (!z || !P) return;
+    const f = MY.fiche(P);
+    if (!f.indice || P.fini) { z.innerHTML = ""; return; }
+    if (P.indiceVu) { z.innerHTML = `<p class="my-indice-texte" id="my-indice-texte"><span aria-hidden="true">💡</span> <b>Indice :</b> ${esc(f.indice)}</p>`; return; }
+    if (!MY.indiceOuvert(P)) { z.innerHTML = `<p class="my-indice-attente">💡 Un indice se débloque après ${MY.ESSAIS_AVANT_INDICE} essais</p>`; return; }
+    z.innerHTML = `<button type="button" class="btn" id="my-voir-indice">💡 Voir l'indice</button>`;
+    $("my-voir-indice").addEventListener("click", () => {
+      if (partieMy !== P || P.fini) return;
+      P.indiceVu = true; MY.garder(profilDefi(), P);
+      journalMini("mystere", "indice", { type: P.type, numero: P.numero, essais: P.essais.length });
+      majIndiceMy();
+    });
+  }
+  // Une touche du clavier à l'écran ou du vrai clavier : une lettre, « efface » ou « entree ».
+  function toucheMy(t) {
+    const P = partieMy; if (!P || P.fini || myVerrou || ecranCourant !== "mystere") return;
+    if (t === "entree") { validerMy(); return; }
+    if (t === "efface") { if (!saisieMy) return; saisieMy = saisieMy.slice(0, -1); }
+    else if (/^[A-Z]$/.test(t)) { if (saisieMy.length >= P.mot.length) return; saisieMy += t; vibrer(6); }
+    else return;
+    messageMy("");
+    const r = $("my-courant"); if (r) [...r.children].forEach((c, i) => { c.textContent = saisieMy[i] || ""; c.classList.toggle("saisie", !!saisieMy[i]); });
+  }
+  function validerMy() {
+    const P = partieMy, prof = profilDefi(); if (!P || P.fini || myVerrou) return;
+    const r = MY.proposer(P, saisieMy);
+    if (!r.ok && r.raison === "dico") { // dictionnaire pas encore arrivé : on l'attend, puis on juge
+      myVerrou = true; messageMy("Chargement du dictionnaire…");
+      chargerMotsMy().then(() => { myVerrou = false; if (partieMy === P && ecranCourant === "mystere") { messageMy(""); validerMy(); } },
+        () => { myVerrou = false; if (partieMy === P) messageMy("Dictionnaire injoignable : vérifie ta connexion, puis réessaie.", true); });
+      return;
+    }
+    if (!r.ok) {
+      messageMy({ court: `Il faut ${P.mot.length} lettres.`, long: `Il faut ${P.mot.length} lettres.`, inconnu: "Ce mot n'est pas dans notre dictionnaire.", deja: "Tu as déjà proposé ce mot." }[r.raison] || "", true);
+      const rg = $("my-courant"); if (rg) { rg.classList.remove("refus"); void rg.offsetWidth; rg.classList.add("refus"); }
+      vibrer([40, 30, 40]); SON.jouer("faux"); return;
+    }
+    const k = P.essais.length - 1; saisieMy = "";
+    if (k === 0) journalMini("mystere", "debut", { type: P.type, numero: P.numero, lettres: P.mot.length });
+    if (!r.fini) {
+      MY.garder(prof, P); vibrer(10); rendreMyPartie(k);
+      if (P.essais.length === MY.ESSAIS_AVANT_INDICE && MY.fiche(P).indice) messageMy("Un indice est disponible, si tu en as besoin.");
+      else if (P.essais.length === MY.ESSAIS - 1) messageMy("Dernier essai !");
+      return;
+    }
+    // Partie finie : le résultat est enregistré tout de suite (quitter pendant l'animation ne perd rien), l'écran de fin suit.
+    const res = MY.terminer(prof, P);
+    journalMini("mystere", "fin", { type: P.type, numero: P.numero, lettres: P.mot.length, gagne: P.gagne, essais: P.essais.length, indice: !!P.indiceVu, duree_s: P.duree_s, serie: P.type === "jour" ? res.serie : null });
+    vibrer(P.gagne ? 25 : [40, 30, 40]); SON.jouer(P.gagne ? "victoire" : "defaite");
+    myVerrou = true; rendreMyPartie(k);
+    setTimeout(() => { myVerrou = false; if (partieMy === P && ecranCourant === "mystere") rendreMyFin(P, res); }, 500 + 90 * P.mot.length);
+  }
+  function rendreMyFin(P, res) {
+    const el = $("ecran-mystere"), f = MY.fiche(P), jour = P.type === "jour", e = res.etat, n = P.essais.length, serie = jour ? MY.serieActuelle(e, P.iso) : 0, max = Math.max(1, ...e.repartition);
+    barreBac(false);
+    el.innerHTML = `<span class="mode-badge mystere">${jour ? `Mot du jour · n° ${P.numero}` : "Mot libre"}</span>
+      <div class="panel" style="text-align:center" id="my-fin"><h2 class="titre-victoire ${P.gagne ? "gagne" : ""}" style="margin:4px 0">${P.gagne ? BRAVO_MY[n - 1] : "Raté !"}</h2>
+        <p class="my-sur">Le mot ${jour ? "du jour " : ""}était</p><p class="my-mot" id="my-mot">${esc(f.affiche)}</p>
+        <p style="margin:2px 0">${P.gagne ? `Trouvé en <strong>${pluriel(n, "essai")}</strong> sur ${MY.ESSAIS}${P.indiceVu ? ", avec l'indice" : ", sans indice"}.` : `${MY.ESSAIS} essais n'ont pas suffi. ${jour ? "Un nouveau mot t'attend demain." : "Le prochain sera le bon !"}`}</p>
+        ${f.indice ? `<p class="small" style="margin:6px 0 0"><span aria-hidden="true">💡</span> ${esc(f.indice)}</p>` : ""}
+        ${htmlGrilleMy(P, true)}
+        ${jour && P.gagne && serie > 1 ? `<p class="my-serie">Série : <strong>${serie} jours de suite</strong>${serie === e.record ? " · ton record" : ""}</p>` : ""}
+        ${res.badges.length ? `<ul class="my-trophees">${res.badges.map(b => `<li><span aria-hidden="true">${b.icone}</span> Trophée : <strong>${esc(b.nom)}</strong></li>`).join("")}</ul>` : ""}
+        ${jour ? `<p class="small" style="margin:10px 0 0">Prochain mot du jour : demain, dès minuit.</p>` : ""}
+        <div class="actions-fin"><button class="btn primary btn-large" id="my-libre">${jour ? "Jouer un mot libre" : "Mot libre suivant"}</button>${rangFin("my-partager", "Partager")}</div>
+        <p class="small lien-partage hidden" id="my-partage-ok"></p></div>
+      ${jour ? `<div class="panel" id="my-stats"><h2>Tes mots du jour</h2>
+        <div class="my-chiffres"><div><b>${e.joues}</b><span>joué${e.joues > 1 ? "s" : ""}</span></div><div><b>${Math.round(100 * e.trouves / Math.max(1, e.joues))} %</b><span>trouvés</span></div><div><b>${serie}</b><span>série</span></div><div><b>${e.record}</b><span>record</span></div></div>
+        <div class="my-repartition" role="img" aria-label="Mots trouvés selon le nombre d'essais : ${e.repartition.map((v, i) => `${i + 1} : ${v}`).join(", ")}">${e.repartition.map((v, i) => `<div class="my-barre${P.gagne && i === n - 1 ? " ici" : ""}"><span>${i + 1}</span><i style="width:${Math.max(9, Math.round(100 * v / max))}%">${v}</i></div>`).join("")}</div></div>` : ""}`;
+    if (P.gagne) confettis();
+    $("my-libre").addEventListener("click", () => lancerMy("libre"));
+    $("my-partager").addEventListener("click", () => partagerMy(P));
+    brancherNav(el);
+    window.scrollTo(0, 0);
+  }
+  // Vrai clavier (ordinateur) : lettres, Retour arrière, Entrée. É compte pour E.
+  document.addEventListener("keydown", (ev) => {
+    if (ecranCourant !== "mystere" || !partieMy || partieMy.fini || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector("dialog[open]")) return;
+    const c = ev.target; if (c && /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName)) return;
+    const l = ev.key.length === 1 ? MY.normaliser(ev.key) : "";
+    const t = ev.key === "Enter" ? "entree" : ev.key === "Backspace" ? "efface" : l.length === 1 ? l : null;
+    if (!t) return;
+    if (t === "entree" && c && c.tagName === "BUTTON" && !c.classList.contains("my-touche")) return; // Entrée sur « Quitter » ou « Voir l'indice » : le bouton fait son travail
+    ev.preventDefault(); toucheMy(t);
+  });
 
   // ---------- Mini-jeu « Le mot intrus » ----------
   const IN = window.QuotidienIntrus;
@@ -9094,7 +9376,8 @@
       + tuile("navale", "🚢", "Bataille navale", e7A && e7A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirNavale(false), !!e7A)
       + tuile("dames", ICO_DAMES, "Dames", e8A && e8A.solo ? "Partie en cours" : "Contre le robot ou un ami", () => ouvrirDames(false), !!e8A)
       + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
-      + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A);
+      + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A)
+      + tuile("mystere", ICO_MYSTERE, "Le mot mystère", mystereActif() ? resumeMy() : "", ouvrirMystere, mystereActif());
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient).
     const faite = !DEMO && !!grille && terminee;
@@ -9134,9 +9417,9 @@
     const p = progression(), b = barreXp(p);
     const lib = { termine: "Terminé", en_cours: "En cours", accessible: "Prochain", verrouille: "Verrouillé" };
     const obtenus = p.badges.filter(x => x.obtenu).length, faits = p.objectifs.filter(o => o.termine).length;
-    const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null;
-    const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0);
-    const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0);
+    const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, em = mystereActif() ? MY.lire(profilDefi()) : null;
+    const trophees = (ed ? DF.BADGES.filter(x => ed.badges[x.id]).length : 0) + (ei ? IN.BADGES.filter(x => ei.badges[x.id]).length : 0) + (em ? MY.BADGES.filter(x => em.badges[x.id]).length : 0);
+    const nbTrophees = (ed ? DF.BADGES.length : 0) + (ei ? IN.BADGES.length : 0) + (em ? MY.BADGES.length : 0);
     const pseudoAv = store.get("quotidien_pseudo"), objetSuivant = avatarActif() ? AV.prochainObjet(p.niveau.n) : null;
     const el = $("ecran-progression");
     el.innerHTML = `<h2 class="titre-ecran">Progression</h2>
@@ -9159,9 +9442,10 @@
       <div class="panel" style="margin-top:0" id="objectifs">${p.objectifs.map(htmlObjectif).join("")}</div>
       <h2 class="titre-ecran" id="prog-badges">Badges</h2><p class="sous-ecran">${obtenus} sur ${p.badges.length} obtenus, avec la grille ${DEMO ? "de démo" : "du jour"} et l'entraînement (+${PROG.BAREME.badge} XP chacun).</p>
       <div class="grille-badges">${p.badges.map(x => htmlBadge(x, x.obtenu)).join("")}</div>
-      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express et le mot intrus. Ils ne rapportent pas d'XP.</p>
+      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express, le mot intrus et le mot mystère. Ils ne rapportent pas d'XP.</p>
         ${ed ? `<h3 class="titre-stats"><span class="mode-badge defi">Défi express</span></h3><div class="grille-badges">${DF.BADGES.map(x => htmlBadge(x, ed.badges[x.id])).join("")}</div>` : ""}
-        ${ei ? `<h3 class="titre-stats"><span class="mode-badge intrus">Le mot intrus</span></h3><div class="grille-badges">${IN.BADGES.map(x => htmlBadge(x, ei.badges[x.id])).join("")}</div>` : ""}` : ""}
+        ${ei ? `<h3 class="titre-stats"><span class="mode-badge intrus">Le mot intrus</span></h3><div class="grille-badges">${IN.BADGES.map(x => htmlBadge(x, ei.badges[x.id])).join("")}</div>` : ""}
+        ${em ? `<h3 class="titre-stats"><span class="mode-badge mystere">Le mot mystère</span></h3><div class="grille-badges">${MY.BADGES.map(x => htmlBadge(x, em.badges[x.id])).join("")}</div>` : ""}` : ""}
       <h2 class="titre-ecran" id="prog-niveaux">Niveaux</h2>
       <p class="sous-ecran">Les niveaux se débloquent avec l'XP, sans condition de jours consécutifs. La grille du jour reste toujours accessible.</p>
       <div class="parcours">${p.niveaux.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
@@ -9175,7 +9459,7 @@
         <p class="small">Chaque grille ne compte qu'une fois, à la première partie terminée. Rejouer une grille ne rapporte rien.</p>
         <p class="small"><strong>Entraînement :</strong> même barème, mais seulement à la première réussite d'un exercice. Un échec ou un exercice passé ne rapportent rien. Réussir après un échec ne donne pas le bonus sans erreur.</p>
         <p class="small"><strong>Expression mystère :</strong> +${PROG.BAREME.expression} XP par expression trouvée pour la première fois (une expression ne rapporte qu'une fois, rejouer ne rapporte rien de plus), et 4 objectifs dédiés. Ces parties ne comptent ni comme des grilles, ni dans le taux de réussite, ni dans la série.</p>
-        <p class="small"><strong>Défi express et mot intrus :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
+        <p class="small"><strong>Défi express, mot intrus et mot mystère :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></div>`;
     el.querySelectorAll("[data-saut]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); const c = $(a.dataset.saut); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     if ($("btn-avatar-prog")) $("btn-avatar-prog").addEventListener("click", ouvrirEditeurAvatar);
     if ($("av-nouveau")) {
@@ -9339,7 +9623,7 @@
   function rendreStats() {
     const p = progression(), s = p.stats;
     const el = $("ecran-stats");
-    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties)) {
+    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties) && !(mystereActif() && (MY.lire(profilDefi()).joues || MY.lire(profilDefi()).libresJoues))) {
       el.innerHTML = `<h2 class="titre-ecran">Mes statistiques</h2><div class="vide"><div class="ico">📊</div>Tes statistiques apparaîtront après ta première partie.</div>${DEMO ? boutonReinit() : ""}`;
       brancherReinit(); return;
     }
@@ -9377,6 +9661,13 @@
         <div class="stat-c"><div class="v">${ei.meilleur != null ? ei.meilleur + "/" + IN.TAILLE_SERIE : "–"}</div><div class="l">Meilleur score</div><div class="note">${ei.parfaites} série${ei.parfaites > 1 ? "s" : ""} parfaite${ei.parfaites > 1 ? "s" : ""}</div></div>
         <div class="stat-c"><div class="v">${ei.repondues ? Math.round(100 * ei.bonnes / ei.repondues) + " %" : "–"}</div><div class="l">Bonnes réponses</div><div class="note">${ei.series} série${ei.series > 1 ? "s" : ""} · ${ei.bonnes}/${ei.repondues} questions</div></div>
       </div>`; })() : ""}
+      ${mystereActif() ? (() => { const em = MY.lire(profilDefi()), tot = em.repartition.reduce((a, v, i) => a + v * (i + 1), 0); return `<h3 class="titre-stats"><span class="mode-badge mystere">Le mot mystère</span></h3>
+      ${em.joues || em.libresJoues ? `<div class="stats-grille">
+        <div class="stat-c"><div class="v">${em.trouves}/${em.joues}</div><div class="l">Mots du jour trouvés</div><div class="note">${em.joues ? Math.round(100 * em.trouves / em.joues) + " % de réussite" : "aucun mot du jour joué"}</div></div>
+        <div class="stat-c"><div class="v">${em.trouves ? (tot / em.trouves).toFixed(1).replace(".", ",") : "–"}</div><div class="l">Essais en moyenne</div><div class="note">${em.sansIndice} trouvé${em.sansIndice > 1 ? "s" : ""} sans indice</div></div>
+        <div class="stat-c"><div class="v">${MY.serieActuelle(em, jourParis())}</div><div class="l">Série actuelle</div><div class="note">jours de suite avec le mot du jour trouvé</div></div>
+        <div class="stat-c"><div class="v">${em.record}</div><div class="l">Record de série</div><div class="note">mots libres : ${em.libresTrouves}/${em.libresJoues} trouvés</div></div>
+      </div>` : `<div class="vide" style="padding:14px"><div class="ico" style="font-size:26px">${ICO_MYSTERE}</div>Joue ton premier mot mystère pour voir tes statistiques ici.</div>`}`; })() : ""}
       <h3 class="titre-stats"><span class="mode-badge" style="background:var(--c3);box-shadow:0 2px 0 var(--c3e)">Progression</span></h3>
       <div class="stats-grille">
         <div class="stat-c"><div class="v">${p.xp}</div><div class="l">XP</div><div class="note">Niveau ${p.niveau.n} — ${p.niveau.nom}</div></div>
@@ -9402,6 +9693,7 @@
     if (nom === "defi") { ouvrirDefi(); return; }
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
+    if (nom === "mystere") { ouvrirMystere(); return; }
     if (nom === "bac") { ouvrirBac(); return; }
     if (nom === "chevaux") { ouvrirChevaux(); return; }
     if (nom === "puissance") { ouvrirPuissance(); return; }

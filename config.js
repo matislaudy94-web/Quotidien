@@ -75,6 +75,10 @@ window.QUOTIDIEN_CONFIG = {
   // dans les fonctions ym_* : sql/2026-12-23_yams.sql doit être appliqué avant. Fermé, le lien d'une table
   // (?yams=CODE) reste jouable par un visiteur qui ne participe pas au test.
   yams: "tous",
+  // Mini-jeu « Szpaki » (le jeu du 11 : on joue une carte qui fait 11 avec des cartes du centre pour les ramasser,
+  // premier à 21 points ; contre 1 à 3 robots à trois niveaux). Mêmes valeurs : "tous", "essai", "demo" ou "aucun".
+  // Tout se joue sur l'appareil : rien n'est envoyé au serveur, aucun fichier SQL. Pas de partie entre amis pour l'instant.
+  szpaki: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

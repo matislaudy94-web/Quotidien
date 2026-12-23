@@ -88,6 +88,10 @@ window.QUOTIDIEN_CONFIG = {
   // premier à 21 points ; contre 1 à 3 robots à trois niveaux). Mêmes valeurs : "tous", "essai", "demo" ou "aucun".
   // Tout se joue sur l'appareil : rien n'est envoyé au serveur, aucun fichier SQL. Pas de partie entre amis pour l'instant.
   szpaki: "tous",
+  // Mini-jeu « Bataille » (le jeu de cartes : chacun retourne une carte, la plus forte ramasse tout ; à égalité, bataille ;
+  // contre 1 à 3 robots, avec 32 ou 52 cartes). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Tout se joue sur
+  // l'appareil : rien n'est envoyé au serveur, aucun fichier SQL. Pas de partie entre amis pour l'instant.
+  bataille: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

@@ -161,12 +161,12 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("10. Interrupteurs : sans jeu à plusieurs, pas d'onglet Amis");
     const { page: po } = await nouveau();
-    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun"};` }));
+    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#nav-bas:not(.hidden)");
     const visibles = await po.$$eval("#nav-bas button", b => b.filter(x => x.offsetParent).map(x => x.dataset.ecran).join());
     ok(visibles === "accueil,progression", "jeux à plusieurs et liste d'amis éteints : deux onglets (" + visibles + ")");
     const { page: pq } = await nouveau();
-    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun"};` }));
+    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#nav-bas:not(.hidden)");
     await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#rejoindre-form");
     ok(await pq.locator("#jeu-bac-btn").count() === 0 && await pq.locator("#jeu-defi-groupe-btn").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");

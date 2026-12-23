@@ -274,12 +274,15 @@
     NIVEAUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0 }; });
     const ok = s && typeof s === "object" && estNiveau(s.niveau) && etatOk(s.E) && Array.isArray(s.noms) && s.noms.length === s.E.nb && s.noms.every(nomOk) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON);
     const historique = (Array.isArray(e.historique) ? e.historique : []).filter(h => h && typeof h === "object" && estNiveau(h.niveau) && Array.isArray(h.scores) && Array.isArray(h.noms) && h.noms.length === h.scores.length && h.noms.every(nomOk) && h.scores.every(x => estScore(x, 200))).slice(0, HISTORIQUE);
-    return { bilans, historique, reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, niveau: estNiveau(r.niveau) ? r.niveau : "moyen", cible: estCible(r.cible) ? r.cible : CIBLE },
+    // « salons » : les dernières tables entre amis rejointes sur cet appareil (code et titre), pour les rouvrir.
+    return { salons: Array.isArray(e.salons) ? e.salons.filter(x => x && typeof x.code === "string").slice(0, 8) : [], bilans, historique, reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, niveau: estNiveau(r.niveau) ? r.niveau : "moyen", cible: estCible(r.cible) ? r.cible : CIBLE },
       solo: ok ? { niveau: s.niveau, noms: s.noms.slice(), E: JSON.parse(JSON.stringify(s.E)), maj: s.maj || Date.now() } : null };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cleMem(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo ? Object.assign({}, solo, { maj: Date.now() }) : null; });
   const reglerSolo = (profil, r) => ecrire(profil, e => { if (entier(r.adversaires, 1, MAX_JOUEURS - 1)) e.reglages.adversaires = r.adversaires; if (estNiveau(r.niveau)) e.reglages.niveau = r.niveau; if (estCible(r.cible)) e.reglages.cible = r.cible; });
+  const memoriserSalon = (profil, t) => ecrire(profil, e => { e.salons = [{ code: t.code, titre: t.titre || t.code }].concat(e.salons.filter(x => x.code !== t.code)).slice(0, 8); });
+  const oublierSalon = (profil, code) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== code); });
   // Une partie finie (ou abandonnée) : le joueur 0 est celui de l'appareil. p : { niveau, noms, scores, gagnant (rang du
   // gagnant, null après un abandon), manches, abandon, cible (le nombre de points de la partie) }.
   const enregistrerPartie = (profil, p) => ecrire(profil, e => {
@@ -291,5 +294,5 @@
 
   G.QuotidienSzpaki = { CIBLE, CIBLES, cibleDe, ONZE, MAIN, NB_CARTES, MIN_JOUEURS, MAX_JOUEURS, VALET, DAME, ROI, TREFLE, DEUX_PIQUE, DIX_CARREAU, COULEURS, VALEURS, NIVEAUX,
     couleur, valeur, estFigure, nomCarte, carte, paquet, melanger, options, genre, decompte, vainqueur, premierDe, nouvelle, coups, jouer, mancheSuivante, vue, conseil, etatOk,
-    memoire, garderSolo, reglerSolo, enregistrerPartie };
+    memoire, garderSolo, reglerSolo, enregistrerPartie, memoriserSalon, oublierSalon };
 })(typeof window !== "undefined" ? window : globalThis);

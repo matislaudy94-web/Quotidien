@@ -1473,7 +1473,7 @@
   /* Les joueurs : score sur 21, cartes ramassées, trèfles ; les dos sont les cartes encore en main. Celui dont c'est le tour est allumé. */
   .sz-joueurs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 6px 0 8px; } .sz-joueurs.n3 { grid-template-columns: repeat(3, 1fr); } .sz-joueurs.n4 { grid-template-columns: repeat(4, 1fr); }
   .sz-joueur { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; row-gap: 2px; min-width: 0; padding: 6px 9px; border-radius: var(--r-m); background: var(--plate); color: #fff; border: 2px solid transparent; transition: background-color .15s, border-color .15s; }
-  .sz-joueur.actif { border-color: var(--c0); background: #2a2070; }
+  .sz-joueur.actif { border-color: var(--c0); background: #2a2070; } .sz-joueur.parti { opacity: .6; }
   .sz-joueur.bosse .sz-stats { animation: sz-bosse .3s ease-out; } @keyframes sz-bosse { 40% { transform: scale(1.28); color: var(--c0); } }
   .sz-qui { display: flex; align-items: center; gap: 6px; min-width: 0; } .sz-av { flex: none; display: flex; } .sz-joueur .ch-robot { width: 24px; height: 24px; font-size: 14px; }
   .sz-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 13.5px; }
@@ -1912,6 +1912,7 @@
   <p><strong>Duels de dames :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Courses de Passe-couleur :</strong> ton pseudo, ton personnage, ta présence sur la course, ta hauteur, ton temps et vos résultats sont visibles par ton adversaire, pendant 30 jours après la dernière course. Seul (niveaux, défis express), tout reste dans ton navigateur.</p>
   <p><strong>Tables de yams :</strong> ton pseudo, ton personnage, ta présence à la table, tes dés, ta grille et vos résultats sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les dés sont lancés par le serveur. Contre le robot, tout reste dans ton navigateur : rien n'est envoyé.</p>
+  <p><strong>Tables de Szpaki :</strong> ton pseudo, ton personnage, ta présence à la table, les cartes que tu joues, celles que tu ramasses et vos résultats sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les cartes que tu as en main ne sont envoyées qu'à toi. Les cartes sont distribuées par le serveur. Contre les robots, tout reste dans ton navigateur : rien n'est envoyé.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -1998,12 +1999,13 @@
   const damesParam = (params.get("dames") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const couleurParam = (params.get("couleur") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const yamsParam = (params.get("yams") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const szpakiParam = (params.get("szpaki") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
-  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de table de cartes ou un lien d'ami (les invités du testeur).
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams ou de Szpaki, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
-  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || amiParam) store.set("quotidien_essai", 1);
   // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
   // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
   if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
@@ -2181,6 +2183,15 @@
       demarrerAmis(); ouvrirTableYm(yamsParam);
       return;
     }
+    // Lien d'une table de Szpaki : même règle.
+    if (szpakiParam && window.QuotidienSzpaki && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurSzpaki = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Szpaki et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ta table et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirTableSz(szpakiParam);
+      return;
+    }
     // Lien d'une table de « Ultimo » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
@@ -2213,7 +2224,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
@@ -2221,7 +2232,7 @@
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -2270,7 +2281,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -2370,7 +2381,7 @@
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: typeof szDepuisAmis !== "undefined" && szDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2457,10 +2468,11 @@
     if (visiteurDames) return "dames";
     if (visiteurCouleur) return "couleur";
     if (visiteurYams) return "yams";
+    if (visiteurSzpaki) return "szpaki";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil", szpaki: szDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -2499,7 +2511,9 @@
     if (ecranCourant === "yams" && tableYm) { quitterTableYm(); return; } // salle d'attente ou partie finie : retour à la conversation, sinon à l'accueil du yams
     if (ecranCourant === "yams" && partieYm) { ouvrirYams(); return; }
     if (ecranCourant === "yams" && visiteurYams) { synchroHistorique("yams"); return; }
+    if (ecranCourant === "szpaki" && tableSz) { quitterTableSz(); return; } // salle d'attente ou partie finie : retour à la conversation, sinon à l'accueil de Szpaki
     if (ecranCourant === "szpaki" && partieSz) { ouvrirSzpaki(); return; } // d'une partie : retour à l'accueil de Szpaki
+    if (ecranCourant === "szpaki" && visiteurSzpaki) { synchroHistorique("szpaki"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -2560,7 +2574,9 @@
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirYams() : sortirDuJeu() };
     if (ecranCourant === "yams" && tableYmEnCours() && partieYm.ouvert && partieYm.moi >= 0 && !partieYm.joueurs[partieYm.moi].abandon)
       return { texte: partieYm.delai > 3600 ? "La partie t'attend : tu as 3 jours pour jouer chacun de tes tours." : "La partie continue sans toi : si tu ne reviens pas à temps, le serveur joue ton tour à ta place.", quitter: quitterTableYm };
-    if (ecranCourant === "szpaki" && partieSz && !partieSz.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "szpaki" && partieSz && !partieSz.table && !partieSz.fini) return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirSzpaki() : sortirDuJeu() };
+    if (ecranCourant === "szpaki" && tableSzEnCours() && partieSz.ouvert && partieSz.moi === 0 && !partieSz.joueurs[0].abandon)
+      return { texte: partieSz.delai > 3600 ? "La partie t'attend : tu as 3 jours pour jouer chacune de tes cartes." : "La partie continue sans toi : si tu ne reviens pas à temps, le serveur joue ta carte à ta place.", quitter: quitterTableSz };
     return null;
   }
   let suiteConfirmation = null;
@@ -2698,6 +2714,7 @@
   let dmDepuisAmis = false;          // et pour les dames : pareil
   let pcDepuisAmis = false;          // et pour Passe-couleur : pareil
   let ymDepuisAmis = false;          // et pour le yams : pareil
+  let szDepuisAmis = false;          // et pour Szpaki : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -3896,11 +3913,11 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS };
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams", szpaki: "à Szpaki" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS, szpaki: ICO_SZPAKI };
   // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
   const JEU_DUEL = { puissance: true, navale: true, dames: true, couleur: true };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", szpaki: "joue à Szpaki", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", szpaki: "szpaki", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -3920,7 +3937,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "szpaki" ? $("sz-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -3972,10 +3989,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "szpaki" && tableSzDirect()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code) && !(i.jeu === "szpaki" && tableSz && tableSz.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -3983,7 +4000,7 @@
     if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
     el.dataset.id = cle;
     if (inv) {
-      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] || inv.jeu === "yams" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] || inv.jeu === "yams" || inv.jeu === "szpaki" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
         <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
       el.classList.remove("hidden");
       $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
@@ -4020,6 +4037,7 @@
     if (jeu === "dames") return rejoindreDuelDm(code, conv);
     if (jeu === "couleur") return rejoindreDuelPc(code, conv);
     if (jeu === "yams") return rejoindreTableYm(code, conv);
+    if (jeu === "szpaki") return rejoindreTableSz(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     if (inv.jeu === "cartes") return rejoindreSalonDc(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
@@ -4056,7 +4074,7 @@
     const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
     zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
       b.disabled = true;
-      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs" || jeu === "yams") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
+      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs" || jeu === "yams" || jeu === "szpaki") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
       const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
       b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
     }));
@@ -4072,9 +4090,9 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }].filter(Boolean);
+    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }, szpakiActif() && { id: "szpaki", lib: "♠️ Szpaki" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
-  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams ; demandée d'abord si elle manque.
+  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams, { delai, places, cible } à Szpaki ; demandée d'abord si elle manque.
   // Aux échecs, duree est { genre, duree } : duel ou tournoi, et le temps par joueur ; demandés d'abord eux aussi.
   async function defierAmis(liens, jeu, conv, duree) {
     if (!amis.profil) return ouvrirAmis();
@@ -4084,15 +4102,16 @@
     if (jeu === "dames" && duree === undefined) return choisirTempsDm(d => defierAmis(liens, jeu, conv, d));
     if (jeu === "couleur" && duree === undefined) return choisirFormatPc(f => defierAmis(liens, jeu, conv, f));
     if (jeu === "yams" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableYm(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
+    if (jeu === "szpaki" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableSz(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer", szpaki: "sz_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : jeu === "szpaki" ? { p_delai: duree.delai, p_places: duree.places, p_cible: duree.cible } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "szpaki" && RAISONS_SZ[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "szpaki") journalSz("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai, cible: duree.cible }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "szpaki") ouvrirTableSz(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -4186,7 +4205,7 @@
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
-    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs" && jeux[0].id !== "yams"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs" && jeux[0].id !== "yams" && jeux[0].id !== "szpaki"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
@@ -4241,7 +4260,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur et vos tables de yams se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur et vos tables de yams et de Szpaki se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -6969,17 +6988,30 @@
   // animation, il a un coup de retard sur E), carte (celle de ma main que j'ai choisie), opts (ses prises possibles),
   // sel (les cartes du centre choisies) }.
   const SZX = window.QuotidienSzpaki;
-  let szOuvertTrace = false, partieSz = null;
-  const szpakiActif = () => !!SZX && interrupteur(CFG.szpaki);
+  // Entre amis : une table de 2 à 4 (code, lien ou carte dans une conversation). Le serveur distribue, vérifie chaque
+  // carte jouée, compte les points et tient les tours (fonctions sz_*, voir README) : un téléphone ne reçoit que sa main,
+  // et l'on peut fermer Quotidien et revenir. tableSz : { code, conv (conversation d'où vient la table), vientDeCreer }.
+  // À une table, partieSz.table est vrai et les joueurs sont rangés à partir de moi (rang 0), dans l'ordre du jeu :
+  // l'écran est le même que contre les robots. partieSz.moi : 0, ou -1 si je regarde la fin d'une partie que je n'ai pas jouée.
+  let szOuvertTrace = false, partieSz = null, visiteurSzpaki = false, tableSz = null, etatTableSz = null, sondeSz = null, vueSz = null, ticSz = null;
+  const szpakiActif = () => !!SZX && (interrupteur(CFG.szpaki) || visiteurSzpaki);
+  const lienTableSz = (code) => location.origin + location.pathname + "?szpaki=" + code;
+  const RAISONS_SZ = { refuse: "Tu ne peux pas rejoindre cette table.", complet: "Cette table est complète.", en_cours: "Une partie est en cours à cette table : tu pourras t'asseoir dès qu'elle sera finie.", ferme: "Cette table est fermée.",
+    pseudo_pris: "Un joueur de la table a déjà ce pseudo : choisis-en un autre.", inconnu: "Code de table introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de tables créées aujourd'hui sur cet appareil.",
+    seul: "Il faut être au moins deux pour jouer.", hote: "C'est à l'hôte de lancer la partie.", pas_ton_tour: "Ce n'est plus ton tour.", carte: "Tu n'as plus cette carte.", prise_obligatoire: "Cette carte peut prendre : elle doit prendre.", prise: "Cette prise n'est pas permise.", pas_membre: "Tu n'es pas à cette table." };
+  const mentionVisiteurSz = () => visiteurSzpaki ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Szpaki.</p>` : "";
+  const tableSzEnCours = () => !!(partieSz && partieSz.table && partieSz.E.phase !== "fin");
+  // Une partie en direct où je joue encore : mon tour peut arriver d'un instant à l'autre.
+  const tableSzDirect = () => tableSzEnCours() && partieSz.delai <= 3600 && partieSz.moi === 0 && !partieSz.joueurs[0].abandon;
   const journalSz = (action, donnees) => journalMini("szpaki", action, donnees);
   const nomNiveauSz = (id) => (SZX.NIVEAUX.find(x => x.id === id) || {}).nom || "";
   // Les tests posent window.QuotidienSzpakiAlea (tirages choisis, partie jouée sans pauses) et window.QuotidienSzpakiPaquet
   // (une fonction qui rend le paquet de la prochaine manche, déjà rangé).
   const aleaSz = () => (window.QuotidienSzpakiAlea || Math.random)();
   const viteSz = () => !!(window.QuotidienSzpakiAlea && window.QuotidienSzpakiAlea.vite);
-  const pauseSz = (ms) => pauseCh(viteSz() ? 15 : ms);
+  const pauseSz = (ms) => pauseCh(viteSz() ? 15 : partieSz && partieSz.presse ? ms * .45 : ms);   // presse : plusieurs cartes jouées pendant que je ne regardais pas
   const paquetSz = () => typeof window.QuotidienSzpakiPaquet === "function" ? window.QuotidienSzpakiPaquet() : null;
-  function arreterSz() { partieSz = null; }
+  function arreterSz() { clearTimeout(sondeSz); sondeSz = null; clearInterval(ticSz); ticSz = null; tableSz = null; etatTableSz = null; vueSz = null; partieSz = null; }
   const ROBOTS_SZ = ["Merle", "Pinson", "Pie", "Geai", "Moineau", "Mésange", "Héron", "Colibri"];
 
   // ---------- Les cartes : un jeu de 52 cartes dessiné pour Quotidien ----------
@@ -7012,10 +7044,13 @@
   const ptHtmlSz = (x) => { const k = Math.round(x * 6), e = Math.floor(k / 6), f = FRAC_SZ[k % 6]; return f ? `${e || ""}<span class="sz-frac">${f}</span>` : String(e); };
 
   // ---------- Accueil du jeu : règles, réglages de la partie, historique ----------
-  function ouvrirSzpaki() {
+  // depuisAmis : même règle que pour le puissance 4 (onglet allumé).
+  function ouvrirSzpaki(depuisAmis) {
+    if (typeof depuisAmis === "boolean") szDepuisAmis = depuisAmis;
     quitterJeuPrincipal(); arreterSz();
     if (!szOuvertTrace) { szOuvertTrace = true; journalSz("ouverture", {}); }
     afficherEcran("szpaki"); rendreSzAccueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
   }
   const bilanSz = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "pas encore joué";
   const htmlReglesSz = () => `<ul class="bn-regles">
@@ -7037,7 +7072,7 @@
     // Une manche donne 5 points en tout : le nombre de manches dépend surtout du nombre de joueurs.
     const descCible = (c) => c === SZX.CIBLE ? "21 points : le jeu de base." : c < SZX.CIBLE ? `${c} points : une partie courte.` : `${c} points : une partie longue.`;
     barreBac(false);
-    el.innerHTML = `
+    el.innerHTML = `${mentionVisiteurSz()}
       <span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">Fais 11, ramasse les cartes</h2>
       <div class="sz-apercu" aria-hidden="true">${[[18, -2], [4, -1], [10, 0], [1, 1], [35, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteSz(c)}</span>`).join("")}</div>
       <p class="sous-ecran">Joue une carte qui fait 11 avec celles du centre pour les ramasser. Les figures ont leurs règles. Le premier à <span id="sz-but">${r.cible}</span> points gagne.</p>${boutonRegles("szpaki")}
@@ -7049,6 +7084,12 @@
         <p class="small" style="margin:8px 0 0">Partie en combien de points ?</p>${choix("sz-cible", SZX.CIBLES.map(c => [c, `${c}<span class="sz-lu"> points</span>`]), r.cible)}
         <p class="small" id="sz-desc-cible" style="margin:4px 0 0">${descCible(r.cible)}</p>
         <div class="actions-fin"><button class="btn ${ec.solo ? "" : "primary "}btn-large" id="sz-nouvelle">Nouvelle partie</button></div></div>
+      <div class="panel"><h2>Entre amis</h2>
+        <p class="small" style="margin:0">De 2 à 4 joueurs, chacun sur son téléphone : c'est le serveur qui distribue les cartes, et personne ne voit la main des autres. Partie tranquille (chacun joue quand il veut) ou en direct, 60 ou 30 secondes par carte.</p>
+        <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="sz-creer">Créer une table</button><button class="btn" id="sz-rejoindre">J'ai un code</button></div></div></div>
+      <div id="sz-form"></div>
+      ${amisActif() ? `<div class="panel" id="sz-amis" data-jeu="szpaki" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
       <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesSz()}</details></div>
       ${ec.historique.length ? `<div class="panel"><details id="sz-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${SZX.NIVEAUX.map(n => `${n.nom} : ${bilanSz(ec.bilans[n.id])}`).join(" · ")}</p>
@@ -7059,7 +7100,228 @@
     brancher("sz-cible", v => { const c = SZX.reglerSolo(profilDefi(), { cible: Number(v) }).reglages.cible; $("sz-but").textContent = c; $("sz-desc-cible").textContent = descCible(c); });
     brancher("sz-niveau", v => { const m = SZX.reglerSolo(profilDefi(), { niveau: v }); $("sz-desc").innerHTML = `${desc[v]} <span id="sz-bilan">Niveau ${nomNiveauSz(v).toLowerCase()} : ${bilanSz(m.bilans[v])}.</span>`; });
     $("sz-nouvelle").addEventListener("click", () => SZX.memoire(profilDefi()).solo ? confirmerDlg("Commencer une nouvelle partie ?", "Ta partie en cours sera abandonnée.", () => lancerSoloSz(false)) : lancerSoloSz(false));
+    $("sz-creer").addEventListener("click", () => amis.profil ? choisirTableSz(o => defierAmis([], "szpaki", null, o)) : formulaireSz("creer"));
+    $("sz-rejoindre").addEventListener("click", () => formulaireSz("rejoindre"));
+    el.querySelectorAll("[data-table]").forEach(b => b.addEventListener("click", () => ouvrirTableSz(b.dataset.table)));
+    const za = $("sz-amis"); if (za) brancherAmisEnLigne(za);
     brancherNav(el);
+  }
+
+  // ---------- Entre amis : créer ou rejoindre une table ----------
+  // Le nombre de joueurs, le rythme et le but d'une table, choisis en trois gestes avant de la créer. « suite » reçoit
+  // { delai, places, cible }. places connu (les amis sont déjà choisis) : on ne le demande pas.
+  function choisirTableSz(suite, places) {
+    const annuler = ["Annuler", () => { fermerJoueur(); if (amis.choix !== null) { amis.choix = null; majVuesAmis(); } }];
+    const but = (n, d) => vueJoueur("En combien de points ?", `<p>Une manche donne 5 points en tout. ${SZX.CIBLE} points : le jeu de base.</p>`,
+      SZX.CIBLES.map(c => [`${c} points`, async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await suite({ delai: d, places: n, cible: c }); fermerJoueur(); }, c === SZX.CIBLE ? "primary" : ""]).concat([annuler]));
+    const rythme = (n) => vueJoueur("À quel rythme ?", `<p>Passé le délai d'un tour (3 jours en partie tranquille), le serveur joue une carte à la place du joueur : personne ne bloque la table.</p>`,
+      RYTHMES_YM.map(([d, lib, detail], i) => [`${lib} · ${detail}`, () => but(n, d), i ? "" : "primary"]).concat([annuler]));
+    if (places) return rythme(places);
+    vueJoueur("Combien de joueurs ?", `<p>La partie commence dès que la table est pleine. Tu pourras aussi la lancer avant, dès que vous êtes deux.</p>`,
+      [2, 3, 4].map((n, i) => [`${n} joueurs`, () => rythme(n), i ? "" : "primary"]).concat([annuler]));
+  }
+  const champPseudoSz = () => `<label class="small" for="sz-champ-pseudo">Ton pseudo (visible par les autres joueurs)</label>
+    <input class="champ" id="sz-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>`;
+  function formulaireSz(type) {
+    const zone = $("sz-form"), creer = type === "creer"; let delai = RYTHMES_YM[0][0], places = 2, cible = SZX.CIBLE;
+    const choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
+    zone.innerHTML = `<div class="panel"><h2>${creer ? "Créer une table" : "Rejoindre une table"}</h2><form id="sz-form-table">
+        ${creer ? `<p class="small" style="margin:0">Nombre de joueurs</p>${choix("sz-t-places", [[2, "2 joueurs"], [3, "3 joueurs"], [4, "4 joueurs"]], places)}<p class="small" style="margin:8px 0 0">Rythme</p>${choix("sz-t-rythme", RYTHMES_YM, delai)}
+            <p class="small" style="margin:8px 0 0">Partie en combien de points ?</p>${choix("sz-t-cible", SZX.CIBLES.map(c => [c, `${c}<span class="sz-lu"> points</span>`]), cible)}`
+          : `<label class="small" for="sz-champ-code">Code de la table (6 caractères)</label><input class="champ" id="sz-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        ${champPseudoSz()}
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${creer ? "Créer la table" : "Rejoindre"}</button></div><p class="small" id="sz-err" role="alert" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    const brancher = (id, f) => zone.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(Number(b.dataset.v)); zone.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    brancher("sz-t-places", v => { places = v; }); brancher("sz-t-rythme", v => { delai = v; }); brancher("sz-t-cible", v => { cible = v; });
+    $("sz-form-table").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const pseudo = pseudoPropre($("sz-champ-pseudo").value); if (!pseudo) { $("sz-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo); const bt = ev.target.querySelector("[type=submit]"), lib = bt.textContent; bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        const code = creer ? "" : $("sz-champ-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = creer ? await API.rpc("sz_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_delai: delai, p_places: places, p_cible: cible }) : await API.rpc("sz_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_SZ[r && r.raison] || (creer ? "Création impossible." : "Impossible de rejoindre cette table."));
+        if (creer) journalSz("salon_cree", { places, rythme: delai, cible }); else if (!r.deja) journalSz("salon_rejoint", {});
+        assurerProfilAmis(pseudo); ouvrirTableSz(creer ? r.code : code, creer);
+      } catch (e) { $("sz-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = lib; }
+    });
+  }
+
+  // ---------- Table : salle d'attente et mises à jour ----------
+  // Invitation acceptée, en bandeau ou dans une conversation : on entre avec le pseudo du profil, sans formulaire.
+  async function rejoindreTableSz(code, conv) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("sz_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalSz("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    return ouvrirTableSz(code, false, conv);
+  }
+  async function ouvrirTableSz(code, vientDeCreer, conv) {
+    szDepuisAmis = true; quitterJeuPrincipal(); arreterSz();
+    const D = tableSz = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, conv: conv || null };
+    afficherEcran("szpaki"); barreBac(false);
+    $("ecran-szpaki").innerHTML = `<span class="mode-badge szpaki">Szpaki</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement de la table…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirTableSz(); if (tableSz === D) planifierSondeSz();
+  }
+  // De retour d'une table : la conversation d'où elle vient, sinon l'accueil de Szpaki.
+  const quitterTableSz = () => { const c = tableSz && tableSz.conv; if (c && convActif()) ouvrirConv(c); else ouvrirSzpaki(); };
+  function planifierSondeSz() {
+    clearTimeout(sondeSz); if (!tableSz) return; const D = tableSz;
+    sondeSz = setTimeout(async () => { if (ecranCourant === "szpaki" && !document.hidden) await rafraichirTableSz(); if (tableSz === D) planifierSondeSz(); }, tableSzEnCours() ? 1100 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && tableSz && ecranCourant === "szpaki") rafraichirTableSz(); });
+  async function rafraichirTableSz() {
+    const D = tableSz; if (!D || D.charge) return; D.charge = true; let g;
+    try { g = await API.rpc("sz_etat", { p_code: D.code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (tableSz !== D) return;
+      if (!etatTableSz) { $("ecran-szpaki").innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="sz-reessayer">Réessayer</button></div></div>`; $("sz-reessayer").addEventListener("click", () => ouvrirTableSz(D.code, D.vientDeCreer, D.conv)); }
+      return;
+    } finally { D.charge = false; }
+    if (tableSz === D && ecranCourant === "szpaki") recevoirTableSz(g);
+  }
+  // Ce que le serveur envoie, rangé pour l'écran : les joueurs à partir de moi, les sièges changés en rangs, les
+  // scores (comptés en sixièmes de point par le serveur) en points.
+  function lireTableSz(g) {
+    const p = g.partie, nb = p.nb, J0 = g.membres.filter(m => m.joue).sort((a, b) => a.siege - b.siege), joue = J0.some(m => m.moi), dec = joue ? p.mon_siege : 0;
+    const rg = (x) => x == null || x < 0 ? null : (x - dec + nb) % nb, J = J0.slice().sort((a, b) => rg(a.siege) - rg(b.siege));
+    const tourner = (l) => { const r = []; l.forEach((v, x) => { r[rg(x)] = v; }); return r; }, pts = (l) => tourner(l).map(x => x / 6), d = p.decompte;
+    const D = d ? { manche: d.manche, cartes: tourner(d.cartes), trefles: tourner(d.trefles), plusCartes: tourner(d.plusCartes), plusTrefles: tourner(d.plusTrefles), ptsCartes: pts(d.ptsCartes), ptsTrefles: pts(d.ptsTrefles),
+      deux: d.deux < 0 ? -1 : rg(d.deux), dix: d.dix < 0 ? -1 : rg(d.dix), points: pts(d.points), avant: pts(d.avant), apres: pts(d.apres), ramasse: d.ramasse ? { j: rg(d.ramasse.j), cartes: d.ramasse.cartes.slice() } : null } : null;
+    const scores = J.map(m => m.score / 6), main = joue ? p.main.slice() : [];
+    const E = { nb, cible: g.cible, phase: p.phase, tour: rg(p.tour), manche: p.manche, premier0: rg(p.premier0), centre: p.centre.slice(), mains: [main], scores, decompte: D, gagnant: rg(p.gagnant), dernier: rg(p.dernier) };
+    const aff = { centre: p.centre.slice(), main: main.slice(), tailles: J.map(m => m.cartes), nPrises: J.map(m => m.prises), nTrefles: J.map(m => m.trefles), points: J.map(m => [!!m.deux, !!m.dix]), scores: scores.slice(), pioche: p.pioche,
+      tour: E.tour, dernier: E.dernier, manche: p.manche, marque: null, posee: null, neuves: false, bosse: null };
+    return { numero: p.numero, coup: p.coup, moi: joue ? 0 : -1, noms: J.map(m => m.pseudo), joueurs: J, E, aff, rg, journal: p.journal || [], delai: g.delai, ouvert: g.ouvert, reste: p.reste_ms || 0, recu: performance.now(), fin: p.fin,
+      attente: g.membres.filter(m => !m.joue).map(m => m.pseudo) };
+  }
+  const evenementSz = (N, e, suivants) => ({ j: N.rg(e.j), carte: e.c, prise: e.p, genre: e.p.length ? SZX.genre(e.c, e.p) : null, suite: e.s, ramasse: e.r ? { j: N.rg(e.r.j), cartes: e.r.cartes } : null,
+    // Après une nouvelle donne, ma main est celle que le serveur vient d'envoyer, plus les cartes que j'ai jouées depuis.
+    main: e.s === "donne" ? N.aff.main.concat(suivants.filter(x => N.rg(x.j) === 0).map(x => x.c)).sort((a, b) => a - b) : null });
+  // sur : réponse à une carte jouée, à une manche demandée, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
+  function recevoirTableSz(g, sur) {
+    const el = $("ecran-szpaki");
+    if (!g || !g.existe) {
+      SZX.oublierSalon(profilDefi(), tableSz.code); arreterSz(); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="sz-retour">Retour à Szpaki</button></div></div>`;
+      $("sz-retour").addEventListener("click", () => ouvrirSzpaki()); return;
+    }
+    const p = g.partie;
+    if (!p) {   // salle d'attente, ou table dont on n'est pas joueur
+      etatTableSz = g; if (g.membre) { SZX.memoriserSalon(profilDefi(), { code: g.code, titre: "Table en attente" }); publierAvatarSiBesoin(g); }
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres.map(m => [m.pseudo, m.en_ligne]), g.membre, g.ouvert, g.en_cours]);
+      if (sig !== vueSz && !saisie) { vueSz = sig; partieSz = null; clearInterval(ticSz); ticSz = null; rendreAttenteSz(g); }
+      return;
+    }
+    const P = partieSz, meme = !!P && P.table && P.numero === p.numero;
+    // Réponse partie avant ma dernière action, ou action encore en route : on garde ce qui est à l'écran.
+    if (!sur && P && P.table && (P.envoi || p.numero < P.numero || (meme && (p.coup < P.coup || (P.E.phase === "fin" && p.phase !== "fin"))))) return;
+    // Des cartes sont en train d'être montrées : la réponse attend la fin (la plus récente fait foi).
+    if (meme && P.anim) { if (!P.suivant || p.coup >= P.suivant.partie.coup) P.suivant = g; return; }
+    etatTableSz = g; vueSz = null; publierAvatarSiBesoin(g);
+    const N = lireTableSz(g), table = () => { $("sz-fin").innerHTML = ""; $("sz-table").classList.remove("hidden"); barreBac(true); };
+    const resume = () => { const e = N.journal[N.journal.length - 1]; if (!e) return null; const j = N.rg(e.j); return `${j ? N.noms[j] + " a joué" : "Tu as joué"} ${leSz(e.c)}${e.p.length ? ` et ramassé ${pluriel(e.p.length + 1, "carte")}` : ""}.`; };
+    if (!meme) {
+      SZX.memoriserSalon(profilDefi(), { code: g.code, titre: "Avec " + (g.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "des amis") });
+      partieSz = Object.assign({ table: true, niveau: null, carte: null, opts: [], sel: [], anim: false, envoi: false, robot: false, abandon: false, msg: null, suivant: null, presse: false, clos: false, fini: N.E.phase === "fin", direct: N.E.phase !== "fin" }, N);
+      monterSz();
+      if (N.E.phase !== "jeu") return montrerDecompteSz(false);
+      if (N.journal.length) { partieSz.msg = N.E.tour === 0 ? null : resume(); rendreSz(); } else annoncerDonneSz();
+      if (P && P.table) effetCh("tour");
+      return;
+    }
+    const av = { coup: P.coup, phase: P.E.phase, manche: P.E.manche };
+    if (p.coup === av.coup && N.E.phase === av.phase) {   // rien de joué : qui est là, le temps qui reste
+      const finAvant = JSON.stringify([P.ouvert, P.attente]);
+      Object.assign(P, { joueurs: N.joueurs, noms: N.noms, delai: N.delai, ouvert: N.ouvert, reste: N.reste, recu: N.recu, attente: N.attente });
+      if (av.phase === "jeu") rendreSz(); else if (finAvant !== JSON.stringify([P.ouvert, P.attente])) montrerDecompteSz(false, true);
+      return;
+    }
+    // Les cartes jouées depuis ce que l'écran montre : si le journal les a toutes (et qu'elles sont peu), on les regarde une à une.
+    const evts = av.phase === "jeu" && N.E.manche === av.manche ? N.journal.filter(e => e.n > av.coup) : [];
+    if (evts.length && evts.length === p.coup - av.coup && evts.length <= 6 && $("sz-centre")) return suivreTableSz(P, N, evts);
+    Object.assign(P, N, { carte: null, opts: [], sel: [], msg: null, fini: N.E.phase === "fin" });
+    if (N.E.phase !== "jeu") return montrerDecompteSz(av.phase === "jeu");
+    table();
+    if (N.E.manche !== av.manche && !N.journal.length) { annoncerDonneSz(); window.scrollTo(0, 0); }
+    else { if (N.E.manche !== av.manche) window.scrollTo(0, 0); P.msg = N.E.tour === 0 ? null : resume(); rendreSz(); }
+    if (P.E.tour === 0 && !P.joueurs[0].abandon) effetCh("tour", 25);
+  }
+  // Les cartes jouées par les autres (ou la mienne, quand le serveur l'a acceptée), montrées dans l'ordre ; puis l'état du serveur fait foi.
+  async function suivreTableSz(P, N, evts) {
+    P.anim = true; P.presse = evts.length > 2; P.carte = null; P.opts = []; P.sel = []; P.coup = N.coup;
+    for (let i = 0; i < evts.length; i++) {
+      await montrerCoupSz(P, P.aff, evenementSz(N, evts[i], evts.slice(i + 1)));
+      if (partieSz !== P || ecranCourant !== "szpaki" || !$("sz-centre")) return;
+    }
+    P.anim = false; P.presse = false; effetSz(null);
+    Object.assign(P, N, { msg: null, fini: N.E.phase === "fin" });
+    const s = P.suivant; P.suivant = null;
+    if (N.E.phase !== "jeu") montrerDecompteSz(true); else { rendreSz(); if (P.E.tour === 0 && !P.joueurs[0].abandon) effetCh("tour", 25); }
+    if (s && partieSz === P) recevoirTableSz(s, true);
+  }
+
+  function rendreAttenteSz(g) {
+    const el = $("ecran-szpaki"), hote = g.membres.find(m => m.hote) || g.membres[0], nb = g.membres.length, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="sz-retour">${tableSz.conv ? "Retour à la conversation" : "Retour à Szpaki"}</button></div>`;
+    barreBac(false);
+    if (!g.membre) {
+      const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
+      el.innerHTML = `${mentionVisiteurSz()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+        <p class="sous-ecran">Une partie de Szpaki (le jeu du 11) à ${g.max_membres}, en ${g.cible} points · ${libRythmeYm(g.delai)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
+        ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_SZ[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="sz-form-rejoindre">${champPseudoSz()}
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="sz-err" role="alert" style="color:#c0392b"></p></form></div>
+          <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesSz()}</details></div>`}${retour}`;
+      const f = $("sz-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("sz-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("sz_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("sz-err").textContent = RAISONS_SZ[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalSz("salon_rejoint", {}); assurerProfilAmis(pseudo); vueSz = null; if (document.activeElement) document.activeElement.blur(); rafraichirTableSz();
+        } catch (e) { $("sz-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("sz-retour", quitterTableSz); return;
+    }
+    el.innerHTML = `${mentionVisiteurSz()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+      <p class="sous-ecran">Code <strong id="sz-code">${esc(g.code)}</strong> · en ${g.cible} points · ${libRythmeYm(g.delai)}</p>
+      <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="sz-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableSz.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
+        <p class="small" style="margin:6px 0 0">${g.delai > 3600 ? "Tu peux quitter cet écran : la table t'attend." : "Reste sur cet écran : en direct, la partie démarre dès que la table est pleine."}</p>
+        <details ${tableSz.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableSz(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="sz-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="sz-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
+      ${amisActif() && !tableSz.conv ? `<div class="panel" id="sz-amis" data-jeu="szpaki" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
+    const partager = async () => {
+      const texte = `♠️ SZPAKI — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, en ${g.cible} points, ${libRythmeYm(g.delai)}).\nCode : ${g.code}\n${lienTableSz(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("sz-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("sz-partager", partager); brancherAPrevenir(partager); on("sz-retour", quitterTableSz);
+    on("sz-demarrer", () => { debloquerSonCh(); appelTableSz("sz_demarrer", $("sz-demarrer")); });
+    const za = $("sz-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+  // Une carte jouée, envoyée au serveur (trois essais si la connexion flanche). Sa réponse fait foi.
+  async function envoyerSz(nom, plus) {
+    const P = partieSz; P.envoi = true; rendreSz(); let r = null;
+    for (let essai = 0; essai < 3 && !r && partieSz === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc(nom, Object.assign({ p_code: tableSz.code, p_joueur: joueurDefi(), p_partie: P.numero }, plus)); } catch (e) {} }
+    if (partieSz !== P) return; P.envoi = false; P.carte = null; P.opts = []; P.sel = [];
+    // « retard » après un nouvel essai : le premier envoi était bien arrivé.
+    if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav(RAISONS_SZ[r.raison] || "Coup refusé."); return recevoirTableSz(r.salon, true); }
+    rendreSz(); toastNav(r && r.raison ? RAISONS_SZ[r.raison] || "Coup refusé." : "Connexion impossible : rien n'est parti."); rafraichirTableSz();
+  }
+  // Lancer la partie, la revanche, la manche suivante, abandonner.
+  async function appelTableSz(nom, b, plus) {
+    const P = partieSz, D = tableSz; if (b) b.disabled = true;
+    try { const r = await API.rpc(nom, Object.assign({ p_code: D.code, p_joueur: joueurDefi(), p_partie: P ? P.numero : 0 }, plus)); if (tableSz !== D) return; if (r && r.salon) recevoirTableSz(r.salon, true); if (!r || !r.ok) toastNav(RAISONS_SZ[r && r.raison] || "Action impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+    if (b && b.isConnected) b.disabled = false;
+  }
+  // Temps qu'il reste à celui qui joue (ou avant la manche suivante) : celui de la dernière réponse du serveur, moins ce qui s'est écoulé depuis.
+  const resteSz = () => { const P = partieSz; return Math.max(0, P.reste - (performance.now() - P.recu)); };
+  function chronoSz() {
+    const P = partieSz, z = $("sz-chrono"); if (!P || !P.table || !z) return;
+    const montre = P.delai <= 3600 && P.E.phase !== "fin" && P.ouvert && !P.anim; z.classList.toggle("hidden", !montre); if (!montre) return;
+    const r = resteSz(), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 10000);
+    // À zéro, c'est le serveur qui joue la carte (ou donne la manche suivante) : on lui demande tout de suite.
+    if (!r && !P.envoi && Date.now() - (P.verifie || 0) > 900) { P.verifie = Date.now(); rafraichirTableSz(); }
   }
 
   // ---------- La partie ----------
@@ -7074,7 +7336,7 @@
       solo = { niveau, noms, E: SZX.nouvelle({ nb, cible: ec.reglages.cible, premier: ec.bilans[niveau].parties % nb, alea: aleaSz, paquet: paquetSz() }) }; neuve = true;
       journalSz("solo_debut", { niveau, joueurs: nb, cible: solo.E.cible });
     }
-    const P = partieSz = { niveau: solo.niveau, noms: solo.noms, E: solo.E, carte: null, opts: [], sel: [], anim: false, robot: false, fini: false, abandon: false, msg: null, aff: null };
+    const P = partieSz = { table: false, moi: 0, niveau: solo.niveau, noms: solo.noms, E: solo.E, carte: null, opts: [], sel: [], anim: false, robot: false, fini: false, abandon: false, msg: null, aff: null };
     garderSz(); P.aff = affSz(P.E);
     afficherEcran("szpaki"); monterSz();
     if (P.E.phase === "decompte") return montrerDecompteSz(false);
@@ -7087,13 +7349,13 @@
   const affSz = (E) => ({ centre: E.centre.slice(), main: E.mains[0].slice(), tailles: E.mains.map(m => m.length), nPrises: E.prises.map(p => p.length), nTrefles: E.prises.map(p => p.filter(c => SZX.couleur(c) === SZX.TREFLE).length),
     points: E.prises.map(pointsSz), scores: E.decompte ? E.decompte.avant.slice() : E.scores.slice(), pioche: E.pioche.length, tour: E.tour, dernier: E.dernier, manche: E.manche, marque: null, posee: null, neuves: false, bosse: null });
   const ajouterTasSz = (a, j, cartes) => { a.nPrises[j] += cartes.length; a.nTrefles[j] += cartes.filter(c => SZX.couleur(c) === SZX.TREFLE).length; const p = pointsSz(cartes); a.points[j] = [a.points[j][0] || p[0], a.points[j][1] || p[1]]; a.dernier = j; };
-  const monTourSz = () => { const P = partieSz; return !!P && !P.fini && !P.anim && P.E.phase === "jeu" && P.E.tour === 0; };
+  const monTourSz = () => { const P = partieSz; return !!P && !P.fini && !P.anim && !P.envoi && P.E.phase === "jeu" && P.E.tour === 0 && !(P.table && (P.moi !== 0 || P.joueurs[0].abandon)); };
   const pretSz = () => { const P = partieSz; return P.carte != null && (!P.opts.length || P.opts.some(o => cleSz(o) === cleSz(P.sel))); };
   const nomSz = (j) => j ? partieSz.noms[j] : "Toi";
 
   function monterSz() {
-    const P = partieSz, el = $("ecran-szpaki"); barreBac(true);
-    el.innerHTML = `<div class="ch-entete"><span class="mode-badge szpaki" id="sz-titre"></span><span class="ch-entete-actions"><button class="btn-rouge" id="sz-quitter">Quitter</button></span></div>
+    const P = partieSz, el = $("ecran-szpaki"); barreBac(true); P.sig = {};
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge szpaki" id="sz-titre"></span><span class="ch-entete-actions"><span class="ym-chrono hidden" id="sz-chrono" aria-label="Temps restant"></span><button class="btn-rouge" id="sz-quitter">Quitter</button></span></div>
       <div id="sz-fin"></div>
       <div class="sz-table" id="sz-table">
         <div class="sz-joueurs n${P.E.nb}" id="sz-joueurs"></div>
@@ -7102,14 +7364,19 @@
           <div class="sz-options" id="sz-options"></div>
           <div class="sz-main" id="sz-main" role="group" aria-label="Ta main"></div>
           <div class="sz-actions" id="sz-actions"></div></div>
-        <div class="ec-outils"><button type="button" class="ec-outil" id="sz-voir-regles" data-regles="szpaki" aria-haspopup="dialog">📖 Règles</button><button type="button" class="ec-outil" id="sz-abandon">🏳 Abandonner</button></div>
+        <div class="ec-outils"><button type="button" class="ec-outil" id="sz-voir-regles" data-regles="szpaki" aria-haspopup="dialog">📖 Règles</button><button type="button" class="ec-outil hidden" id="sz-voir-decompte" aria-haspopup="dialog">📊 Décompte</button><button type="button" class="ec-outil" id="sz-abandon">🏳 Abandonner</button></div>
       </div>`;
-    $("sz-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : () => ouvrirSzpaki()));
+    $("sz-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieSz.table ? quitterTableSz : () => ouvrirSzpaki()));
     $("sz-main").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-c]"); if (b) toucherMainSz(Number(b.dataset.c)); });
     $("sz-centre").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-c]"); if (b) toucherCentreSz(Number(b.dataset.c)); });
     $("sz-options").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-o]"); if (b) choisirOptionSz(Number(b.dataset.o)); });
     $("sz-actions").addEventListener("click", (ev) => { const b = ev.target.closest("#sz-jouer"); if (b && !b.disabled) validerSz(); });
-    $("sz-abandon").addEventListener("click", () => confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieSz !== P || P.fini) return; finirSoloSz(true); montrerDecompteSz(true); }));
+    $("sz-abandon").addEventListener("click", () => P.table
+      ? confirmerDlg("Abandonner la partie ?", P.joueurs.filter(x => !x.abandon).length > 2 ? "La partie continue sans toi : le serveur jouera tes cartes, et tu ne pourras plus gagner." : `${(P.joueurs.find((x, j) => j && !x.abandon) || P.joueurs[1]).pseudo} gagnera la partie.`, () => { if (partieSz === P && !P.fini) appelTableSz("sz_abandonner", null); })
+      : confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieSz !== P || P.fini) return; finirSoloSz(true); montrerDecompteSz(true); }));
+    // À une table, la manche suivante peut partir avant qu'on ait fini de lire : le dernier décompte reste à portée de main.
+    $("sz-voir-decompte").addEventListener("click", () => { const Q = partieSz; if (Q && Q.E.decompte) vueJoueur(`Décompte de la manche ${Q.E.decompte.manche}`, htmlFeuilleSz(Q, Q.E.decompte, false), [["Fermer", fermerJoueur, "primary"]]); });
+    clearInterval(ticSz); ticSz = P.table && P.delai <= 3600 ? setInterval(chronoSz, 250) : null;
     window.scrollTo(0, 0);
   }
   // Bandeau au milieu du tapis : « 6 + 5 = 11 ! », « Le Valet ramasse tout ! »…
@@ -7118,29 +7385,31 @@
     if (!texte) { z.classList.add("hidden"); return; }
     z.className = "sz-effet hidden" + (classe ? " " + classe : ""); z.textContent = texte; void z.offsetWidth; z.classList.remove("hidden");
   }
+  // Change le contenu d'une zone seulement s'il a changé (à une table, l'écran est redessiné à chaque réponse du serveur).
+  function majZoneSz(id, html) { const P = partieSz, z = $(id); if (!z || P.sig[id] === html) return false; P.sig[id] = html; z.innerHTML = html; return true; }
   function rendreSz() {
     const P = partieSz; if (!P || !$("sz-centre")) return;
-    const a = P.aff, nb = P.E.nb, aMoi = monTourSz(), choisie = aMoi && P.carte != null, prenables = choisie ? new Set([].concat(...P.opts)) : null, plusieurs = choisie && P.opts.length > 1;
-    $("sz-titre").textContent = `Manche ${a.manche} · ${nb > 2 ? "robots" : "robot"} ${nomNiveauSz(P.niveau).toLowerCase()}`;
+    const a = P.aff, nb = P.E.nb, T = P.table, aMoi = monTourSz(), choisie = aMoi && P.carte != null, prenables = choisie ? new Set([].concat(...P.opts)) : null, plusieurs = choisie && P.opts.length > 1;
+    $("sz-titre").textContent = T ? `Manche ${a.manche} · en ${SZX.cibleDe(P.E)} points` : `Manche ${a.manche} · ${nb > 2 ? "robots" : "robot"} ${nomNiveauSz(P.niveau).toLowerCase()}`;
     // Les joueurs : score, cartes en main (les dos), cartes ramassées, trèfles, et les deux cartes à 1 point.
-    $("sz-joueurs").innerHTML = P.noms.map((nom, j) => `<div class="sz-joueur${j === a.tour && !P.fini ? " actif" : ""}${a.bosse === j ? " bosse" : ""}" id="sz-j-${j}" data-joueur="${j}">
-        <span class="sz-qui"><span class="sz-av">${j ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur({ pseudo: (amis.profil && amis.profil.pseudo) || "Toi", moi: true }, 24, 0)}</span><span class="sz-nom">${j ? esc(nom) : "Toi"}</span></span>
+    majZoneSz("sz-joueurs", P.noms.map((nom, j) => `<div class="sz-joueur${j === a.tour && !P.fini ? " actif" : ""}${a.bosse === j ? " bosse" : ""}${T && P.joueurs[j].abandon ? " parti" : ""}" id="sz-j-${j}" data-joueur="${j}">
+        <span class="sz-qui"><span class="sz-av">${T ? htmlAvatarJoueur(P.joueurs[j], 24, j) : j ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur({ pseudo: (amis.profil && amis.profil.pseudo) || "Toi", moi: true }, 24, 0)}</span><span class="sz-nom">${j ? esc(nom) : "Toi"}${T && P.joueurs[j].abandon ? " 🏳" : ""}</span></span>
         <b class="sz-score" data-score="${j}" aria-label="${ptSz(a.scores[j])} ${a.scores[j] > 1.5 ? "points" : "point"} sur ${SZX.cibleDe(P.E)}">${ptHtmlSz(a.scores[j])}<small>/${SZX.cibleDe(P.E)}</small></b>
         <span class="sz-stats"><span data-tas="${j}" aria-label="${pluriel(a.nPrises[j], "carte ramassée")}"><i class="sz-ico-tas" aria-hidden="true"></i>${a.nPrises[j]}</span><span data-trefles="${j}" aria-label="${pluriel(a.nTrefles[j], "trèfle")}">${picSz(3)}${a.nTrefles[j]}</span></span>
-        <span class="sz-plus">${j ? `<span class="sz-dos" data-main="${j}" role="img" aria-label="${pluriel(a.tailles[j], "carte")} en main">${"<i></i>".repeat(a.tailles[j])}</span>` : ""}${a.points[j][0] ? `<span class="sz-pt" data-point="${j}-2p" role="img" aria-label="a le 2 de pique">2${picSz(0)}</span>` : ""}${a.points[j][1] ? `<span class="sz-pt rouge" data-point="${j}-10k" role="img" aria-label="a le 10 de carreau">10${picSz(2)}</span>` : ""}</span></div>`).join("");
-    $("sz-infos").innerHTML = `<span id="sz-pioche" aria-label="Pioche : ${pluriel(a.pioche, "carte")}"><i class="dc-dos" aria-hidden="true"></i>Pioche : ${a.pioche}</span><span id="sz-dernier">${a.dernier == null ? "Pas encore de prise" : `Dernière prise : ${a.dernier ? esc(P.noms[a.dernier]) : "toi"}`}</span>`;
+        <span class="sz-plus">${j ? `<span class="sz-dos" data-main="${j}" role="img" aria-label="${pluriel(a.tailles[j], "carte")} en main">${"<i></i>".repeat(a.tailles[j])}</span>` : ""}${a.points[j][0] ? `<span class="sz-pt" data-point="${j}-2p" role="img" aria-label="a le 2 de pique">2${picSz(0)}</span>` : ""}${a.points[j][1] ? `<span class="sz-pt rouge" data-point="${j}-10k" role="img" aria-label="a le 10 de carreau">10${picSz(2)}</span>` : ""}</span></div>`).join(""));
+    majZoneSz("sz-infos", `<span id="sz-pioche" aria-label="Pioche : ${pluriel(a.pioche, "carte")}"><i class="dc-dos" aria-hidden="true"></i>Pioche : ${a.pioche}</span><span id="sz-dernier">${a.dernier == null ? "Pas encore de prise" : `Dernière prise : ${a.dernier ? esc(P.noms[a.dernier]) : "toi"}`}</span>`);
     // Le centre. Ma carte choisie : ce qu'elle peut prendre s'allume, le reste s'éteint.
-    $("sz-centre").innerHTML = a.centre.length ? a.centre.map((c, i) => {
+    majZoneSz("sz-centre", a.centre.length ? a.centre.map((c, i) => {
       const pren = !!prenables && prenables.has(c), sel = (choisie && P.sel.includes(c)) || (a.marque && a.marque.includes(c));
       const cls = `sz-carte${sel ? " choisie" : ""}${pren ? " prenable" : choisie ? " hors" : ""}${a.posee === c ? " posee" : ""}${a.neuves ? " neuve" : ""}`;
       return plusieurs && pren ? `<button type="button" class="${cls}" style="--i:${i}" data-c="${c}" aria-pressed="${!!sel}" aria-label="${nomCarteSz(c)}">${svgCarteSz(c)}</button>` : `<span class="${cls}" style="--i:${i}" data-c="${c}" role="img" aria-label="${nomCarteSz(c)}${pren ? " : sera ramassée" : ""}">${svgCarteSz(c)}</span>`; }).join("")
-      : `<p class="sz-vide">Le centre est vide.</p>`;
+      : `<p class="sz-vide">Le centre est vide.</p>`);
     // Les façons de faire 11, quand il y en a plusieurs.
-    $("sz-options").innerHTML = plusieurs ? P.opts.map((o, i) => { const on = cleSz(o) === cleSz(P.sel);
-      return `<button type="button" class="sz-option${on ? " on" : ""}" data-o="${i}" aria-pressed="${on}" aria-label="Prendre ${o.map(nomCarteSz).join(" et ")}">${o.map(etiSz).join(`<i>+</i>`)}</button>`; }).join("") : "";
+    majZoneSz("sz-options", plusieurs ? P.opts.map((o, i) => { const on = cleSz(o) === cleSz(P.sel);
+      return `<button type="button" class="sz-option${on ? " on" : ""}" data-o="${i}" aria-pressed="${on}" aria-label="Prendre ${o.map(nomCarteSz).join(" et ")}">${o.map(etiSz).join(`<i>+</i>`)}</button>`; }).join("") : "");
     // Ma main.
-    $("sz-main").innerHTML = a.main.length ? a.main.map((c, i) => `<button type="button" class="sz-carte${choisie && P.carte === c ? " choisie" : ""}${a.neuves ? " neuve" : ""}" style="--i:${i}" data-c="${c}" ${aMoi ? `aria-pressed="${P.carte === c}"` : "disabled"} aria-label="${nomCarteSz(c)}">${svgCarteSz(c)}</button>`).join("")
-      : `<p class="sz-vide">${P.fini || P.E.phase !== "jeu" ? "" : "Tu as joué tes 4 cartes."}</p>`;
+    majZoneSz("sz-main", a.main.length ? a.main.map((c, i) => `<button type="button" class="sz-carte${choisie && P.carte === c ? " choisie" : ""}${a.neuves ? " neuve" : ""}" style="--i:${i}" data-c="${c}" ${aMoi ? `aria-pressed="${P.carte === c}"` : "disabled"} aria-label="${nomCarteSz(c)}">${svgCarteSz(c)}</button>`).join("")
+      : `<p class="sz-vide">${P.fini || P.E.phase !== "jeu" ? "" : "Tu as joué tes 4 cartes."}</p>`);
     let actions = "", msg = P.msg || "";
     if (choisie) {
       const c = P.carte, v = SZX.valeur(c), n = P.sel.length, somme = P.sel.reduce((s, x) => s + SZX.valeur(x), v);
@@ -7155,10 +7424,11 @@
         actions = `<button class="btn btn-large" id="sz-jouer" disabled>Choisis les cartes à prendre</button>`;
         msg = n ? `${[c].concat(P.sel).map(x => SZX.valeur(x)).join(" + ")} = ${somme} : il manque ${SZX.ONZE - somme}.` : `${pluriel(P.opts.length, "façon")} de faire 11 avec ${leSz(c)} : choisis-en une.`;
       }
-    } else if (!msg && !P.fini && P.E.phase === "jeu") msg = aMoi ? "À toi : choisis une carte de ta main." : P.E.tour ? `${P.noms[P.E.tour]} réfléchit…` : "";
-    $("sz-actions").innerHTML = actions;
+    } else if (!msg && !P.fini && P.E.phase === "jeu") msg = aMoi ? "À toi : choisis une carte de ta main." : P.envoi ? "Un instant…" : P.E.tour ? `${P.noms[P.E.tour]} réfléchit…` : "";
+    majZoneSz("sz-actions", actions);
     const zm = $("sz-msg"); if (zm.textContent !== msg) zm.textContent = msg;
-    $("sz-abandon").disabled = P.fini;
+    $("sz-abandon").disabled = P.fini || (T && (P.moi !== 0 || P.joueurs[0].abandon));
+    $("sz-voir-decompte").classList.toggle("hidden", !T || !P.E.decompte);
   }
   // Toucher une carte de ma main : la choisir (ce qu'elle peut prendre s'allume) ; la toucher encore : la jouer, si le
   // coup est complet (ou la reposer, s'il reste des cartes à choisir au centre).
@@ -7192,6 +7462,7 @@
   }
   // Un coup, le mien ou celui d'un robot : le moteur le juge, la partie est gardée, puis l'écran le montre.
   async function coupSz(c, prise) {
+    if (partieSz.table) return envoyerSz("sz_jouer", { p_coup: partieSz.coup, p_carte: c, p_prise: prise });   // à une table, c'est le serveur qui juge
     const P = partieSz, E = P.E, avant = affSz(E), evt = SZX.jouer(E, c, prise);
     if (!evt) { P.carte = null; P.opts = []; P.sel = []; rendreSz(); toastNav("Ce coup n'est pas permis."); return; }
     if (E.phase === "fin") finirSoloSz(false); else garderSz();
@@ -7222,7 +7493,9 @@
     a.tour = (j + 1) % P.E.nb;
     if (evt.suite === "donne") {
       P.msg = "Tout le monde a joué : 4 nouvelles cartes chacun."; effetSz(null); rendreSz(); await pauseSz(700); if (!vivant()) return;
-      const b = affSz(P.E); b.centre = a.centre.slice(); P.aff = b; donnerSz(b); await pauseSz(650);
+      // À une table, le téléphone ne connaît que sa main : les autres ont de nouveau 4 cartes, la pioche en compte 4 de moins par joueur.
+      const b = P.table ? Object.assign(a, { main: evt.main.slice(), tailles: a.tailles.map(() => SZX.MAIN), pioche: Math.max(0, a.pioche - SZX.MAIN * P.E.nb) }) : affSz(P.E);
+      b.centre = a.centre.slice(); P.aff = b; donnerSz(b); await pauseSz(650);
     } else if (evt.suite === "manche") {
       const r = evt.ramasse; effetSz(null);
       if (r && r.j != null) {
@@ -7272,39 +7545,58 @@
   }
   // Fin d'une manche : le décompte, ligne par ligne ; à 21, le gagnant et le classement. direct : la manche vient de
   // finir sous mes yeux (bruit, confettis) ; sinon c'est une partie rouverte au décompte.
-  function montrerDecompteSz(direct) {
-    const P = partieSz, E = P.E, D = E.decompte, z = $("sz-fin"), fin = E.phase === "fin", g = E.gagnant, gagne = fin && g === 0 && !P.abandon, J = P.noms.map((n, j) => j);
-    $("sz-table").classList.add("hidden"); $("sz-titre").textContent = fin || P.abandon ? "Partie terminée" : `Manche ${E.manche} · décompte`;
-    const nom = (j) => j ? esc(P.noms[j]) : "Toi", pts = (n) => n ? `<em>+${ptHtmlSz(n)}</em>` : "";
-    let html;
-    if (P.abandon) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">Partie abandonnée</h2><p>${J.map(j => `${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>Niveau ${nomNiveauSz(P.niveau).toLowerCase()} : ${bilanSz(SZX.memoire(profilDefi()).bilans[P.niveau])}</p>`;
-    else {
-      const r = D.ramasse, suivant = (SZX.premierDe(E) + 1) % E.nb, egalite = !fin && Math.max.apply(null, E.scores) >= SZX.cibleDe(E);
-      const titre = fin ? (gagne ? "🏆 Tu gagnes la partie !" : `${nom(g)} gagne la partie`) : `Fin de la manche ${D.manche}`;
-      const classement = J.slice().sort((x, y) => E.scores[y] - E.scores[x]);
-      // À égalité, les points se partagent : le décompte le dit.
-      const nC = D.plusCartes.filter(Boolean).length, nT = D.plusTrefles.filter(Boolean).length, mots = ["", "", "deux", "trois", "quatre"];
-      const partage = [nC > 1 ? `Égalité aux cartes : les 2 points sont partagés à ${mots[nC]}.` : "", nT > 1 ? `Égalité aux trèfles : le point est partagé à ${mots[nT]}.` : ""].filter(Boolean).join(" ");
-      const ligne = (lib, aide, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row"><b>${lib}</b>${aide ? `<small>${aide}</small>` : ""}</th>${J.map(j => `<td data-dec="${cls || lib}-${j}">${f(j)}</td>`).join("")}</tr>`;
-      html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${titre}</h2>
-        <p>${fin ? `${classement.map((j, i) => `${i + 1}. ${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>` : ""}${r ? (r.j == null ? "Personne n'a fait de prise : les cartes du centre ne vont à personne." : `${r.j ? nom(r.j) + " a" : "Tu as"} fait la dernière prise et ramassé le reste du centre (${pluriel(r.cartes.length, "carte")}).`) : "Le centre était vide à la fin de la manche."}${partage ? `<br>${partage}` : ""}${egalite ? `<br>Égalité à ${SZX.CIBLE} ou plus : on joue une manche de plus.` : ""}</p>
-        <table class="sz-feuille n${E.nb}"><thead><tr><td></td>${J.map(j => `<th scope="col"${fin && j === g ? ` class="actif"` : ""}>${nom(j)}</th>`).join("")}</tr></thead><tbody>
+  // La feuille du décompte d'une manche : une colonne par joueur.
+  function htmlFeuilleSz(P, D, fin) {
+    const E = P.E, J = P.noms.map((n, j) => j), nom = (j) => j === P.moi ? "Toi" : esc(P.noms[j]), pts = (n) => n ? `<em>+${ptHtmlSz(n)}</em>` : "";
+    const ligne = (lib, aide, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row"><b>${lib}</b>${aide ? `<small>${aide}</small>` : ""}</th>${J.map(j => `<td data-dec="${cls || lib}-${j}">${f(j)}</td>`).join("")}</tr>`;
+    return `<table class="sz-feuille n${E.nb}"><thead><tr><td></td>${J.map(j => `<th scope="col"${fin && j === E.gagnant ? ` class="actif"` : ""}>${nom(j)}</th>`).join("")}</tr></thead><tbody>
           ${ligne("Cartes", "le plus : 2 points", j => `${D.cartes[j]}${pts(D.ptsCartes[j])}`)}
           ${ligne("Trèfles", "le plus : 1 point", j => `${D.trefles[j]}${pts(D.ptsTrefles[j])}`)}
           ${ligne("2 de pique", "1 point", j => D.deux === j ? pts(1) : "–")}
           ${ligne("10 de carreau", "1 point", j => D.dix === j ? pts(1) : "–")}
           ${ligne("Manche", "", j => `+${ptHtmlSz(D.points[j])}`, "sz-manche")}
           ${ligne("Score", `but : ${SZX.cibleDe(E)}`, j => ptHtmlSz(D.apres[j]), "sz-total")}</tbody></table>`;
+  }
+  // Fin d'une manche : le décompte, ligne par ligne ; au but, le gagnant et le classement. direct : la manche vient de
+  // finir sous mes yeux (bruit, confettis) ; sinon c'est une partie rouverte au décompte. discret : l'écran est déjà là,
+  // seul un détail a changé (quelqu'un s'est assis à la table). À une table, « Manche suivante » et « Revanche » passent par le serveur.
+  function montrerDecompteSz(direct, discret) {
+    const P = partieSz, E = P.E, D = E.decompte, z = $("sz-fin"), T = P.table, fin = E.phase === "fin", g = E.gagnant, gagne = fin && g === P.moi && !P.abandon, J = P.noms.map((n, j) => j);
+    const parAbandon = T && fin && P.fin === "abandon", parti = (j) => T && !!P.joueurs[j].abandon;
+    $("sz-table").classList.add("hidden"); $("sz-titre").textContent = fin || P.abandon ? "Partie terminée" : `Manche ${E.manche} · décompte`;
+    const nom = (j) => j === P.moi ? "Toi" : esc(P.noms[j]);
+    const classement = J.slice().sort((x, y) => E.scores[y] - E.scores[x]), rangs = classement.map((j, i) => `${i + 1}. ${nom(j)} ${ptSz(E.scores[j])}${parti(j) ? " (abandon)" : ""}`).join(" · ");
+    let html;
+    if (P.abandon) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">Partie abandonnée</h2><p>${J.map(j => `${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>Niveau ${nomNiveauSz(P.niveau).toLowerCase()} : ${bilanSz(SZX.memoire(profilDefi()).bilans[P.niveau])}</p>`;
+    else if (parAbandon || !D) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${gagne ? "🏆 Tu gagnes par abandon !" : `${nom(g)} gagne par abandon`}</h2><p>${rangs}</p>`;
+    else {
+      // Un joueur qui a abandonné ne gagne plus : le but atteint par lui seul ne fait ni vainqueur ni égalité.
+      const r = D.ramasse, reste = J.filter(j => !parti(j)), egalite = !fin && Math.max.apply(null, reste.map(j => E.scores[j])) >= SZX.cibleDe(E);
+      const titre = fin ? (gagne ? "🏆 Tu gagnes la partie !" : `${nom(g)} gagne la partie`) : `Fin de la manche ${D.manche}`;
+      // À égalité, les points se partagent : le décompte le dit.
+      const nC = D.plusCartes.filter(Boolean).length, nT = D.plusTrefles.filter(Boolean).length, mots = ["", "", "deux", "trois", "quatre"];
+      const partage = [nC > 1 ? `Égalité aux cartes : les 2 points sont partagés à ${mots[nC]}.` : "", nT > 1 ? `Égalité aux trèfles : le point est partagé à ${mots[nT]}.` : ""].filter(Boolean).join(" ");
+      html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${titre}</h2>
+        <p>${fin ? `${rangs}<br>` : ""}${r ? (r.j == null ? "Personne n'a fait de prise : les cartes du centre ne vont à personne." : `${r.j === P.moi ? "Tu as" : nom(r.j) + " a"} fait la dernière prise et ramassé le reste du centre (${pluriel(r.cartes.length, "carte")}).`) : "Le centre était vide à la fin de la manche."}${partage ? `<br>${partage}` : ""}${egalite ? `<br>Égalité à ${SZX.cibleDe(E)} ou plus : on joue une manche de plus.` : ""}</p>
+        ${htmlFeuilleSz(P, D, fin)}`;
     }
-    const i = SZX.NIVEAUX.findIndex(n => n.id === P.niveau), plusFort = SZX.NIVEAUX[i + 1];
-    html += fin || P.abandon ? `<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`
-      : `<div class="actions-fin"><button class="btn primary btn-large" id="sz-suivante">Manche suivante</button><p class="small" style="margin:0;text-align:center">${(SZX.premierDe(E) + 1) % E.nb ? `${nom((SZX.premierDe(E) + 1) % E.nb)} commencera.` : "Tu commenceras."}</p></div></div>`;
+    const i = SZX.NIVEAUX.findIndex(n => n.id === P.niveau), plusFort = SZX.NIVEAUX[i + 1], suivant = (SZX.premierDe(E) + 1) % E.nb, commencera = `<p class="small" style="margin:0;text-align:center">${suivant === P.moi ? "Tu commenceras." : `${nom(suivant)} commencera.`}`;
+    if (T) html += fin ? `<p class="small" id="sz-victoires" style="text-align:center">Victoires : ${etatTableSz.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>
+        <div class="actions-fin">${P.ouvert ? `<button class="btn primary btn-large" id="sz-revanche">${P.moi === 0 ? "Revanche" : "Nouvelle partie"}</button>` : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="sz-accueil">${tableSz.conv ? "Retour à la conversation" : "Retour à Szpaki"}</button>${boutonAutresJeux()}</div></div>`
+      : `<div class="actions-fin">${!P.ouvert ? `<p class="small" style="margin:0">Cette table est fermée.</p>` : P.moi === 0 && !parti(0) ? `<button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera} ${P.delai > 3600 ? "Sans réponse, la manche part toute seule au bout de 3 jours." : "Sans réponse, la manche part toute seule à la fin du compte à rebours."}</p>`
+        : `${commencera} Tu as abandonné : les autres joueurs lancent la manche suivante.</p>`}</div></div>`;
+    else html += fin || P.abandon ? `<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`
+      : `<div class="actions-fin"><button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera}</p></div></div>`;
     z.innerHTML = html; brancherNav(z);
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
-    on("sz-suivante", mancheSuivanteSz); on("sz-rejouer", () => lancerSoloSz(false)); on("sz-accueil", () => ouvrirSzpaki());
+    on("sz-suivante", () => T ? (debloquerSonCh(), appelTableSz("sz_suite", $("sz-suivante"), { p_manche: E.manche })) : mancheSuivanteSz());
+    on("sz-rejouer", () => lancerSoloSz(false)); on("sz-accueil", () => T ? quitterTableSz() : ouvrirSzpaki());
     on("sz-plus-fort", () => { SZX.reglerSolo(profilDefi(), { niveau: plusFort.id }); lancerSoloSz(false); });
+    on("sz-revanche", () => { debloquerSonCh(); appelTableSz("sz_demarrer", $("sz-revanche")); });
+    if (discret) return;
     window.scrollTo(0, 0);
-    if (fin || P.abandon) { fermerConfirmation(); barreBac(false); }
+    if (fin || P.abandon) { fermerConfirmation(); barreBac(false); if ($("dlg-joueur").open && $("joueur-titre") && /^Décompte/.test($("joueur-titre").textContent)) fermerJoueur(); }
+    if (T && fin && P.direct && !P.clos) { P.clos = true; if (P.moi === 0) journalSz("partie_finie", { gagne, joueurs: E.nb, rythme: P.delai, cible: SZX.cibleDe(E), manches: E.manche, fin: P.fin || "score" }); }
     if (!direct) return;
     if (fin) { effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis(); } else if (!P.abandon) effetCh("tour");
     setTimeout(() => { if (partieSz !== P) return; const t = $("sz-titre-fin"); if (t) t.focus({ preventScroll: true }); }, 400);
@@ -7318,7 +7610,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams", szpaki: "Szpaki" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie", szpaki: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -7438,7 +7730,7 @@
   function htmlCarteConv(m) {
     const s = m.salon || {}, b = m.bilan, u = UNITE_JEU[m.jeu], plein = s.nb >= s.max, ec = m.jeu === "echecs", p4 = !!JEU_DUEL[m.jeu] || (ec && !s.tournoi);   // p4 : une carte de duel
     const bouton = s.membre && s.ouvert ? `<button class="btn${s.a_moi ? " primary" : ""}" data-partie="${m.id}">${s.a_moi ? "Jouer" : "Ouvrir"}</button>` : s.ouvert && !plein ? `<button class="btn primary" data-partie="${m.id}">Rejoindre</button>` : "";
-    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} ${ec && s.tournoi ? "un mini-tournoi" : m.jeu === "couleur" ? "une course" : "une partie"} · ${!s.ouvert ? "terminée" : s.a_moi ? (m.jeu === "couleur" ? "on t'attend au départ" : "à toi de jouer") : plein && !s.membre ? "complet" : p4 ? (plein ? (m.jeu === "couleur" ? "course ouverte" : "duel ouvert") : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${(p4 || ec) && s.ouvert ? ` · ${m.jeu === "couleur" ? ((PCX.FORMATS[s.format] || {}).nom || "").toLowerCase() : libTempsP4(s.duree)}` : ""}${m.jeu === "yams" && s.ouvert && s.duree ? ` · ${libRythmeYm(s.duree)}` : ""}</small>
+    return `<div class="conv-carte"><span class="ico" aria-hidden="true">${ICO_JEU_AMIS[m.jeu] || "🎮"}</span><div class="txt"><b>${NOM_JEU[m.jeu] || "Partie"}</b><small>${m.moi ? "Tu proposes" : esc(m.pseudo) + " propose"} ${ec && s.tournoi ? "un mini-tournoi" : m.jeu === "couleur" ? "une course" : "une partie"} · ${!s.ouvert ? "terminée" : s.a_moi ? (m.jeu === "couleur" ? "on t'attend au départ" : "à toi de jouer") : plein && !s.membre ? "complet" : p4 ? (plein ? (m.jeu === "couleur" ? "course ouverte" : "duel ouvert") : "en attente d'un adversaire") : `${s.nb}/${s.max} joueurs`}${(p4 || ec) && s.ouvert ? ` · ${m.jeu === "couleur" ? ((PCX.FORMATS[s.format] || {}).nom || "").toLowerCase() : libTempsP4(s.duree)}` : ""}${(m.jeu === "yams" || m.jeu === "szpaki") && s.ouvert && s.duree ? ` · ${libRythmeYm(s.duree)}` : ""}</small>
       ${b && b.n ? `<small class="bilan">${pluriel(b.n, u)} : ${b.scores.length ? htmlScores(b.scores) : "aucun gagnant"}</small>` : ""}</div>${bouton}</div>`;
   }
   function rendreConv(enBas) {
@@ -7482,7 +7774,7 @@
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
     vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams" || x.id === "szpaki") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -9477,8 +9769,9 @@
           `Les points s'ajoutent de manche en manche. Le premier qui atteint ou dépasse <b>${SZX.CIBLE} points</b> gagne la partie.`,
           `Avant de commencer, tu peux choisir un autre but : <b>${SZX.CIBLES.filter(c => c !== SZX.CIBLE).join(", ").replace(/, ([^,]*)$/, " ou $1")} points</b>. Le but de la partie en cours est écrit à côté de chaque score.`]],
         ["Avec qui", [
-          "Contre <b>1 à 3 robots</b>, à trois niveaux. Ils ne voient jamais tes cartes.",
-          "Ta partie est gardée 24 heures : tu peux la quitter et la reprendre."]],
+          "Contre <b>1 à 3 robots</b>, à trois niveaux. Ils ne voient jamais tes cartes. Ta partie est gardée 24 heures : tu peux la quitter et la reprendre.",
+          "Entre <b>amis</b>, à une table de 2 à 4 joueurs, chacun sur son téléphone. C'est le serveur qui bat et donne les cartes : personne ne voit la main des autres.",
+          "Entre amis, si tu ne joues pas à temps, le serveur joue une carte pour toi. Si tu abandonnes à trois ou quatre, la partie continue sans toi."]],
         ["Astuces pour débuter", [
           "Garde ton Valet pour un centre bien garni : il ramasse tout.",
           "Surveille le 2 de pique et le 10 de carreau : un point chacun, sans partage possible.",
@@ -9580,9 +9873,9 @@
         bouton: miniEnCours("caches") ? "Reprendre ma série" : miniEnCours("cachesgrille") ? "Reprendre ma grille" : e12.series || e12.grilles ? "Rejouer" : "Essayer Mots cachés",
         action: () => miniEnCours("caches") ? reprendreMini("caches") : miniEnCours("cachesgrille") ? reprendreGrilleMc() : ouvrirCaches() }); }
     const e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null, joueesSz = e11 ? SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].parties, 0) : 0;
-    if (e11) l.push({ id: "szpaki", couleur: "framboise", ico: ICO_SZPAKI, nom: "Szpaki", neuf: !joueesSz && !e11.solo,
-      accroche: "Le jeu du 11 : fais 11 avec les cartes du centre pour les ramasser. Contre 1 à 3 robots, en 11, 15, 21 ou 25 points.",
-      court: e11.solo ? "Partie en cours" : joueesSz ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSz}` : "Fais 11 !", bouton: "Jouer à Szpaki", action: () => ouvrirSzpaki() });
+    if (e11) l.push({ id: "szpaki", couleur: "framboise", ico: ICO_SZPAKI, nom: "Szpaki", neuf: !joueesSz && !e11.solo && !e11.salons.length,
+      accroche: "Le jeu du 11 : fais 11 avec les cartes du centre pour les ramasser. Contre 1 à 3 robots, ou à une table de 2 à 4 amis.",
+      court: e11.solo ? "Partie en cours" : joueesSz ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSz}` : "Fais 11 !", bouton: "Jouer à Szpaki", action: () => ouvrirSzpaki(false) });
     if (sauf) l = l.filter(o => !sauf.includes(o.id));
     // En avant, dans l'ordre : la grille du jour si elle reste à jouer, la grille bonus du jour, le mot mystère du jour s'il
     // reste à trouver, l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
@@ -9613,15 +9906,15 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || szpakiActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null;
-    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null;
+    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !e11 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
     const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
@@ -9633,10 +9926,11 @@
       .concat(e7 ? e7.salons.slice(0, 4).map(x => ({ jeu: "navale", code: x.code, titre: x.titre })) : [])
       .concat(e8 ? e8.salons.slice(0, 4).map(x => ({ jeu: "dames", code: x.code, titre: x.titre })) : [])
       .concat(e9 ? e9.salons.slice(0, 4).map(x => ({ jeu: "couleur", code: x.code, titre: x.titre })) : [])
-      .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams" };
+      .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : [])
+      .concat(e11 ? e11.salons.slice(0, 4).map(x => ({ jeu: "szpaki", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams", szpaki: "♠️ Szpaki" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", e11 && "de Szpaki", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
@@ -9649,6 +9943,7 @@
     if (e8) cartes.push({ id: "dames-duel", nom: "⚪⚫ Dames", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirDames(true); $("dm-creer").click(); } });
     if (e9) cartes.push({ id: "couleur-duel", nom: "🔵🟡 Passe-couleur", info: "2 joueurs, course en direct", action: () => { ouvrirCouleur(true); $("pc-creer").click(); } });
     if (e10) cartes.push({ id: "yams-table", nom: "🎲 Yams", info: "2 à 4 joueurs, tranquille ou en direct", action: () => { ouvrirYams(true); $("ym-creer").click(); } });
+    if (e11) cartes.push({ id: "szpaki-table", nom: "♠️ Szpaki", info: "Le jeu du 11, de 2 à 4 joueurs", action: () => { ouvrirSzpaki(true); $("sz-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
@@ -9667,7 +9962,7 @@
     rendreListeAmis();
     cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm, szpaki: ouvrirTableSz })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -9678,7 +9973,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams, puis les tables de Szpaki.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -9728,6 +10023,11 @@
           const r = await API.rpc("ym_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalYm("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTableYm(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_YM[r.raison] || "Impossible de rejoindre cette table.");
+        }
+        if (e11) {
+          const r = await API.rpc("sz_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalSz("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTableSz(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_SZ[r.raison] || "Impossible de rejoindre cette table.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
@@ -10729,7 +11029,7 @@
       + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
       + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A)
       + tuile("caches", ICO_CACHES, "Mots cachés", cachesActif() ? resumeMc() : "", ouvrirCaches, cachesActif())
-      + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · contre 1 à 3 robots") : "", () => ouvrirSzpaki(), !!e11A);
+      + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · robots ou amis") : "", () => ouvrirSzpaki(false), !!e11A);
     // Le mot mystère du jour n'est pas une tuile : il a sa carte, juste sous celle de la grille du jour (second rendez-vous
     // de la journée). Un seul bouton vert à la fois : celui de la grille tant qu'elle reste à jouer, puis celui du mot.
     rendreCarteMystere(!DEMO && (!grille || terminee));

@@ -15,7 +15,11 @@ Contrôles bloquants :
 - aucun mot utilisé deux fois ; un même mot caché au plus 3 fois par thème ;
 - aucun mot du calendrier du test (grilles.json) : le mini-jeu ne doit pas aider à résoudre une grille future ;
 - note facultative : une phrase de 150 caractères au plus ;
-- de quoi composer plusieurs séries (au moins 12 questions par difficulté) ; au moins 5 questions par thème.
+- de quoi composer plusieurs séries (au moins 12 questions par difficulté) ; au moins 5 questions par thème ;
+- mode « La grille » : chaque thème a sa liste « mots » (les mots à cacher dans un carré de lettres) : 18 mots au moins,
+  de 3 à 8 lettres, en MAJUSCULES, sans doublon, tous présents dans le lexique du thème ; assez de mots de 4 à 7 lettres
+  (12 au moins) pour que deux grilles de suite ne se ressemblent pas. Les grilles elles-mêmes sont fabriquées par
+  caches.js au moment de jouer, et contrôlées là (voir tests/test_caches.js).
 Contrôle facultatif : avec « --liste chemin/index.json » (la liste « an-array-of-french-words », voir
 generer_mystere_mots.py), chaque mot et chaque mot caché doit exister dans cette liste (sauf les mots cachés des
 thèmes marqués « noms_propres » : villes et pays).
@@ -112,11 +116,26 @@ def main():
     nb = Counter(q.get("difficulte") for q in qs)
     for niv in ("facile", "moyen", "difficile"):
         if nb[niv] < 12: err.append(f"seulement {nb[niv]} questions de niveau {niv} (12 au moins)")
+    # Mode « La grille » : la liste de mots de chaque thème.
+    nb_grille = 0
+    for i, t in themes.items():
+        mots = t.get("mots")
+        if not isinstance(mots, list) or len(mots) < 18: err.append(f"thème {i} : il faut une liste « mots » d'au moins 18 mots pour les grilles"); continue
+        vus = set()
+        for w in mots:
+            n = sans_accents(str(w))
+            if not re.fullmatch(f"[{LETTRES}]+", str(w)) or not re.fullmatch(r"[A-Z]{3,8}", n): err.append(f"thème {i}, grille : « {w} » doit faire 3 à 8 lettres, en majuscules, sans trait d'union"); continue
+            if n in vus: err.append(f"thème {i}, grille : « {w} » en double")
+            vus.add(n)
+            if i in lex_n and lex_n[i].get(n) != str(w): err.append(f"thème {i}, grille : « {w} » n'est pas dans le lexique du thème (ou y est écrit autrement)")
+        if sum(1 for n in vus if 4 <= len(n) <= 7) < 12: err.append(f"thème {i}, grille : moins de 12 mots de 4 à 7 lettres")
+        nb_grille += len(vus)
     par_theme = Counter(q.get("theme") for q in qs)
     for i in themes:
         if par_theme[i] < 5: err.append(f"thème {i} : seulement {par_theme[i]} questions (5 au moins)")
     print(f"{len(qs)} questions (version {d.get('version')}) : {dict(nb)}")
     print(f"Thèmes : {dict(par_theme)}")
+    print(f"Grilles : {nb_grille} mots à cacher en {len(themes)} thèmes")
     print(f"Lexiques : {sum(len(v) for v in lex_n.values())} mots en {len(lex_n)} thèmes" + (f" ; liste de {len(dico)} mots consultée" if dico is not None else " ; existence des mots non contrôlée (pas de --liste)"))
     for x in err: print("ERREUR", x)
     print("OK" if not err else f"{len(err)} erreur(s)")

@@ -7,37 +7,258 @@ window.QUOTIDIEN_CACHES = {
    "id": "animaux",
    "nom": "Animaux",
    "icone": "🐾",
-   "question": "Quel animal se cache dans ce mot ?"
+   "question": "Quel animal se cache dans ce mot ?",
+   "mots": [
+    "CHAT",
+    "CHIEN",
+    "LION",
+    "TIGRE",
+    "OURS",
+    "LOUP",
+    "RENARD",
+    "LAPIN",
+    "CHEVAL",
+    "VACHE",
+    "MOUTON",
+    "COCHON",
+    "POULE",
+    "CANARD",
+    "SINGE",
+    "ZÈBRE",
+    "GIRAFE",
+    "BALEINE",
+    "DAUPHIN",
+    "REQUIN",
+    "AIGLE",
+    "HIBOU",
+    "SOURIS",
+    "TORTUE",
+    "SERPENT",
+    "FOURMI",
+    "ABEILLE",
+    "ÂNE",
+    "CERF",
+    "PHOQUE",
+    "CASTOR",
+    "PANDA",
+    "KOALA"
+   ]
   },
   {
    "id": "corps",
    "nom": "Corps humain",
    "icone": "🖐️",
-   "question": "Quelle partie du corps se cache dans ce mot ?"
+   "question": "Quelle partie du corps se cache dans ce mot ?",
+   "mots": [
+    "MAIN",
+    "PIED",
+    "BRAS",
+    "JAMBE",
+    "TÊTE",
+    "COU",
+    "DOS",
+    "VENTRE",
+    "GENOU",
+    "COUDE",
+    "ÉPAULE",
+    "DOIGT",
+    "ORTEIL",
+    "NEZ",
+    "BOUCHE",
+    "OREILLE",
+    "DENT",
+    "LANGUE",
+    "CHEVEU",
+    "FRONT",
+    "JOUE",
+    "MENTON",
+    "POIGNET",
+    "CHEVILLE",
+    "HANCHE",
+    "POUMON",
+    "FOIE",
+    "PEAU",
+    "ONGLE",
+    "TALON",
+    "PAUME",
+    "CUISSE",
+    "MOLLET",
+    "NUQUE",
+    "LÈVRE",
+    "SOURCIL",
+    "POUCE"
+   ]
   },
   {
    "id": "couleurs",
    "nom": "Couleurs",
    "icone": "🎨",
-   "question": "Quelle couleur se cache dans ce mot ?"
+   "question": "Quelle couleur se cache dans ce mot ?",
+   "mots": [
+    "ROUGE",
+    "BLEU",
+    "VERT",
+    "JAUNE",
+    "NOIR",
+    "BLANC",
+    "ROSE",
+    "ORANGE",
+    "VIOLET",
+    "MARRON",
+    "GRIS",
+    "BEIGE",
+    "MAUVE",
+    "INDIGO",
+    "OCRE",
+    "BRUN",
+    "DORÉ",
+    "KAKI",
+    "LILAS",
+    "IVOIRE",
+    "CRÈME",
+    "AZUR",
+    "POURPRE",
+    "CORAIL",
+    "SAUMON",
+    "BORDEAUX",
+    "ROUX",
+    "ÉCRU",
+    "CYAN",
+    "MAGENTA",
+    "FUCHSIA",
+    "CARMIN",
+    "ÉMERAUDE"
+   ]
   },
   {
    "id": "nombres",
    "nom": "Nombres",
    "icone": "🔢",
-   "question": "Quel nombre se cache dans ce mot ?"
+   "question": "Quel nombre se cache dans ce mot ?",
+   "mots": [
+    "DEUX",
+    "TROIS",
+    "QUATRE",
+    "CINQ",
+    "SIX",
+    "SEPT",
+    "HUIT",
+    "NEUF",
+    "DIX",
+    "ONZE",
+    "DOUZE",
+    "TREIZE",
+    "QUATORZE",
+    "QUINZE",
+    "SEIZE",
+    "VINGT",
+    "TRENTE",
+    "QUARANTE",
+    "CENT",
+    "MILLE",
+    "MILLION",
+    "ZÉRO"
+   ]
   },
   {
    "id": "fruits",
    "nom": "Fruits et légumes",
    "icone": "🍎",
-   "question": "Quel fruit ou légume se cache dans ce mot ?"
+   "question": "Quel fruit ou légume se cache dans ce mot ?",
+   "mots": [
+    "POMME",
+    "POIRE",
+    "PÊCHE",
+    "PRUNE",
+    "CERISE",
+    "FRAISE",
+    "BANANE",
+    "ORANGE",
+    "CITRON",
+    "RAISIN",
+    "MELON",
+    "KIWI",
+    "FIGUE",
+    "MANGUE",
+    "ANANAS",
+    "ABRICOT",
+    "TOMATE",
+    "CAROTTE",
+    "NAVET",
+    "RADIS",
+    "POIREAU",
+    "OIGNON",
+    "AIL",
+    "CHOU",
+    "SALADE",
+    "HARICOT",
+    "COURGE",
+    "ENDIVE",
+    "ÉPINARD",
+    "CÉLERI",
+    "POIVRON",
+    "FENOUIL",
+    "MÛRE",
+    "DATTE",
+    "NOIX",
+    "OLIVE",
+    "MAÏS",
+    "POIS"
+   ]
   },
   {
    "id": "villes",
    "nom": "Villes de France",
    "icone": "🏙️",
    "question": "Quelle ville de France se cache dans ce mot ?",
+   "mots": [
+    "PARIS",
+    "LYON",
+    "NICE",
+    "LILLE",
+    "NANTES",
+    "RENNES",
+    "REIMS",
+    "TOULON",
+    "DIJON",
+    "ANGERS",
+    "NÎMES",
+    "BREST",
+    "TOURS",
+    "AMIENS",
+    "METZ",
+    "ROUEN",
+    "CAEN",
+    "NANCY",
+    "ORLÉANS",
+    "LIMOGES",
+    "POITIERS",
+    "BORDEAUX",
+    "TOULOUSE",
+    "GRENOBLE",
+    "CALAIS",
+    "AVIGNON",
+    "CANNES",
+    "ANNECY",
+    "BAYONNE",
+    "PAU",
+    "AGEN",
+    "ALBI",
+    "ARRAS",
+    "VALENCE",
+    "COLMAR",
+    "QUIMPER",
+    "LORIENT",
+    "TROYES",
+    "AJACCIO",
+    "BASTIA",
+    "MÂCON",
+    "NIORT",
+    "LAVAL",
+    "VANNES",
+    "TARBES",
+    "ARLES"
+   ],
    "noms_propres": true
   },
   {
@@ -45,43 +266,312 @@ window.QUOTIDIEN_CACHES = {
    "nom": "Pays",
    "icone": "🌍",
    "question": "Quel pays se cache dans ce mot ?",
+   "mots": [
+    "FRANCE",
+    "ITALIE",
+    "ESPAGNE",
+    "SUISSE",
+    "BELGIQUE",
+    "PORTUGAL",
+    "MAROC",
+    "TUNISIE",
+    "ALGÉRIE",
+    "ÉGYPTE",
+    "SÉNÉGAL",
+    "MALI",
+    "TCHAD",
+    "GABON",
+    "TOGO",
+    "BÉNIN",
+    "KENYA",
+    "CHINE",
+    "JAPON",
+    "INDE",
+    "CORÉE",
+    "IRAN",
+    "IRAK",
+    "LIBAN",
+    "TURQUIE",
+    "GRÈCE",
+    "RUSSIE",
+    "POLOGNE",
+    "SUÈDE",
+    "NORVÈGE",
+    "IRLANDE",
+    "CANADA",
+    "MEXIQUE",
+    "BRÉSIL",
+    "PÉROU",
+    "CHILI",
+    "CUBA",
+    "HAÏTI",
+    "OMAN",
+    "YÉMEN",
+    "NÉPAL",
+    "LAOS",
+    "QATAR",
+    "NIGER",
+    "CONGO",
+    "ANGOLA",
+    "ISLANDE",
+    "AUTRICHE",
+    "HONGRIE",
+    "UKRAINE"
+   ],
    "noms_propres": true
   },
   {
    "id": "vetements",
    "nom": "Vêtements",
    "icone": "👕",
-   "question": "Quel vêtement se cache dans ce mot ?"
+   "question": "Quel vêtement se cache dans ce mot ?",
+   "mots": [
+    "ROBE",
+    "JUPE",
+    "PULL",
+    "VESTE",
+    "MANTEAU",
+    "CHEMISE",
+    "PANTALON",
+    "SHORT",
+    "JEAN",
+    "GILET",
+    "ÉCHARPE",
+    "BONNET",
+    "GANT",
+    "CHAPEAU",
+    "BOTTE",
+    "SANDALE",
+    "CHAUSSON",
+    "BAS",
+    "COLLANT",
+    "MAILLOT",
+    "POLO",
+    "BLOUSE",
+    "CAPE",
+    "IMPER",
+    "CRAVATE",
+    "CEINTURE",
+    "FOULARD",
+    "MOUFLE",
+    "PYJAMA",
+    "TUNIQUE",
+    "SARI",
+    "TOGE",
+    "KIMONO",
+    "ANORAK",
+    "PARKA",
+    "DOUDOUNE",
+    "TABLIER",
+    "CALEÇON",
+    "TURBAN",
+    "BÉRET",
+    "CHÂLE"
+   ]
   },
   {
    "id": "famille",
    "nom": "Famille",
    "icone": "👪",
-   "question": "Quel membre de la famille se cache dans ce mot ?"
+   "question": "Quel membre de la famille se cache dans ce mot ?",
+   "mots": [
+    "PÈRE",
+    "MÈRE",
+    "FILS",
+    "FILLE",
+    "FRÈRE",
+    "ONCLE",
+    "TANTE",
+    "COUSIN",
+    "COUSINE",
+    "NEVEU",
+    "NIÈCE",
+    "PAPA",
+    "MAMAN",
+    "PAPI",
+    "MAMIE",
+    "PARENT",
+    "ENFANT",
+    "BÉBÉ",
+    "MARI",
+    "FEMME",
+    "ÉPOUX",
+    "ÉPOUSE",
+    "GENDRE",
+    "BRU",
+    "CADET",
+    "AÎNÉ",
+    "JUMEAU",
+    "PARRAIN",
+    "MARRAINE",
+    "FILLEUL",
+    "AÏEUL",
+    "ANCÊTRE"
+   ]
   },
   {
    "id": "boissons",
    "nom": "Boissons",
    "icone": "🥤",
-   "question": "Quelle boisson se cache dans ce mot ?"
+   "question": "Quelle boisson se cache dans ce mot ?",
+   "mots": [
+    "EAU",
+    "LAIT",
+    "CAFÉ",
+    "THÉ",
+    "JUS",
+    "VIN",
+    "BIÈRE",
+    "CIDRE",
+    "SIROP",
+    "SODA",
+    "COLA",
+    "TISANE",
+    "CHOCOLAT",
+    "LIMONADE",
+    "GROG",
+    "RHUM",
+    "GIN",
+    "KIR",
+    "PUNCH",
+    "COCKTAIL",
+    "LIQUEUR",
+    "VODKA",
+    "WHISKY",
+    "PASTIS",
+    "INFUSION",
+    "NECTAR",
+    "BOUILLON",
+    "KÉFIR",
+    "SAKÉ",
+    "PORTO"
+   ]
   },
   {
    "id": "instruments",
    "nom": "Instruments",
    "icone": "🎵",
-   "question": "Quel instrument de musique se cache dans ce mot ?"
+   "question": "Quel instrument de musique se cache dans ce mot ?",
+   "mots": [
+    "PIANO",
+    "VIOLON",
+    "GUITARE",
+    "FLÛTE",
+    "HARPE",
+    "TAMBOUR",
+    "BATTERIE",
+    "ORGUE",
+    "BANJO",
+    "ALTO",
+    "TUBA",
+    "COR",
+    "LYRE",
+    "LUTH",
+    "BASSE",
+    "CLAIRON",
+    "TROMBONE",
+    "HAUTBOIS",
+    "CYMBALE",
+    "TRIANGLE",
+    "MARACAS",
+    "DJEMBÉ",
+    "UKULÉLÉ",
+    "SAXO",
+    "BASSON",
+    "CITHARE",
+    "GONG",
+    "FIFRE",
+    "BONGO"
+   ]
   },
   {
    "id": "transports",
    "nom": "Transports",
    "icone": "🚲",
-   "question": "Quel moyen de transport se cache dans ce mot ?"
+   "question": "Quel moyen de transport se cache dans ce mot ?",
+   "mots": [
+    "TRAIN",
+    "AVION",
+    "BATEAU",
+    "VÉLO",
+    "MOTO",
+    "AUTO",
+    "BUS",
+    "CAR",
+    "TRAM",
+    "MÉTRO",
+    "TAXI",
+    "CAMION",
+    "VOITURE",
+    "FUSÉE",
+    "NAVIRE",
+    "VOILIER",
+    "BARQUE",
+    "CANOË",
+    "KAYAK",
+    "PÉNICHE",
+    "FERRY",
+    "SCOOTER",
+    "TRACTEUR",
+    "LUGE",
+    "TRAÎNEAU",
+    "CHAR",
+    "VAN",
+    "JEEP",
+    "PLANEUR",
+    "RADEAU",
+    "CARGO",
+    "PAQUEBOT",
+    "CALÈCHE"
+   ]
   },
   {
    "id": "outils",
    "nom": "Outils",
    "icone": "🔧",
-   "question": "Quel outil se cache dans ce mot ?"
+   "question": "Quel outil se cache dans ce mot ?",
+   "mots": [
+    "MARTEAU",
+    "SCIE",
+    "PINCE",
+    "CLÉ",
+    "VIS",
+    "CLOU",
+    "ÉCROU",
+    "BOULON",
+    "RABOT",
+    "LIME",
+    "PELLE",
+    "PIOCHE",
+    "RÂTEAU",
+    "BÊCHE",
+    "HACHE",
+    "FAUX",
+    "SÉCATEUR",
+    "PERCEUSE",
+    "NIVEAU",
+    "ÉQUERRE",
+    "COMPAS",
+    "RÈGLE",
+    "CISEAUX",
+    "CUTTER",
+    "TRUELLE",
+    "ÉTAU",
+    "MASSE",
+    "MAILLET",
+    "BURIN",
+    "TENAILLE",
+    "CRIC",
+    "PIC",
+    "ENCLUME",
+    "PONCEUSE",
+    "FOURCHE",
+    "BINETTE",
+    "ARROSOIR",
+    "ÉCHELLE",
+    "BROUETTE",
+    "SERPE"
+   ]
   }
  ],
  "questions": [
@@ -394,103 +884,96 @@ window.QUOTIDIEN_CACHES = {
   {
    "id": "c044",
    "theme": "corps",
-   "mot": "DESSEIN",
-   "cache": "SEIN",
-   "difficulte": "facile"
-  },
-  {
-   "id": "c045",
-   "theme": "corps",
    "mot": "JOYEUX",
    "cache": "YEUX",
    "difficulte": "facile"
   },
   {
-   "id": "c046",
+   "id": "c045",
    "theme": "corps",
    "mot": "ENNUYEUX",
    "cache": "YEUX",
    "difficulte": "facile"
   },
   {
-   "id": "c047",
+   "id": "c046",
    "theme": "corps",
    "mot": "DOMICILE",
    "cache": "CIL",
    "difficulte": "difficile"
   },
   {
-   "id": "c048",
+   "id": "c047",
    "theme": "corps",
    "mot": "FACILE",
    "cache": "CIL",
    "difficulte": "moyen"
   },
   {
-   "id": "c049",
+   "id": "c048",
    "theme": "corps",
    "mot": "BEAUCOUP",
    "cache": "COU",
    "difficulte": "difficile"
   },
   {
-   "id": "c050",
+   "id": "c049",
    "theme": "corps",
    "mot": "COURAGE",
    "cache": "COU",
    "difficulte": "moyen"
   },
   {
-   "id": "c051",
+   "id": "c050",
    "theme": "corps",
    "mot": "CALVADOS",
    "cache": "DOS",
    "difficulte": "moyen"
   },
   {
-   "id": "c052",
+   "id": "c051",
    "theme": "corps",
    "mot": "BARBECUE",
    "cache": "BARBE",
    "difficulte": "facile"
   },
   {
-   "id": "c053",
+   "id": "c052",
    "theme": "corps",
    "mot": "EMBRASER",
    "cache": "BRAS",
    "difficulte": "difficile"
   },
   {
-   "id": "c054",
+   "id": "c053",
    "theme": "corps",
    "mot": "HONNÊTETÉ",
    "cache": "TÊTE",
    "difficulte": "facile"
   },
   {
-   "id": "c055",
+   "id": "c054",
    "theme": "couleurs",
    "mot": "BRUNCH",
    "cache": "BRUN",
    "difficulte": "facile"
   },
   {
-   "id": "c056",
+   "id": "c055",
    "theme": "couleurs",
    "mot": "EMBRUNS",
    "cache": "BRUN",
    "difficulte": "moyen"
   },
   {
-   "id": "c057",
+   "id": "c056",
    "theme": "couleurs",
    "mot": "ADORER",
    "cache": "DORÉ",
    "difficulte": "moyen"
   },
   {
-   "id": "c058",
+   "id": "c057",
    "theme": "couleurs",
    "mot": "RECRUTER",
    "cache": "ÉCRU",
@@ -498,658 +981,651 @@ window.QUOTIDIEN_CACHES = {
    "note": "Écru : la couleur d'un tissu qui n'a pas été teint, entre le blanc et le beige."
   },
   {
-   "id": "c059",
+   "id": "c058",
    "theme": "couleurs",
    "mot": "MANOIR",
    "cache": "NOIR",
    "difficulte": "facile"
   },
   {
-   "id": "c060",
+   "id": "c059",
    "theme": "couleurs",
    "mot": "PEIGNOIR",
    "cache": "NOIR",
    "difficulte": "facile"
   },
   {
-   "id": "c061",
+   "id": "c060",
    "theme": "couleurs",
    "mot": "MÉDIOCRE",
    "cache": "OCRE",
    "difficulte": "facile"
   },
   {
-   "id": "c062",
+   "id": "c061",
    "theme": "couleurs",
    "mot": "ARROSER",
    "cache": "ROSE",
    "difficulte": "moyen"
   },
   {
-   "id": "c063",
+   "id": "c062",
    "theme": "couleurs",
    "mot": "MOROSE",
    "cache": "ROSE",
    "difficulte": "facile"
   },
   {
-   "id": "c064",
+   "id": "c063",
    "theme": "couleurs",
    "mot": "COUVERTURE",
    "cache": "VERT",
    "difficulte": "difficile"
   },
   {
-   "id": "c065",
+   "id": "c064",
    "theme": "couleurs",
    "mot": "AVERTIR",
    "cache": "VERT",
    "difficulte": "moyen"
   },
   {
-   "id": "c066",
+   "id": "c065",
    "theme": "couleurs",
    "mot": "COURROUX",
    "cache": "ROUX",
    "difficulte": "facile"
   },
   {
-   "id": "c067",
+   "id": "c066",
    "theme": "couleurs",
    "mot": "RESSEMBLANCE",
    "cache": "BLANC",
    "difficulte": "difficile"
   },
   {
-   "id": "c068",
+   "id": "c067",
    "theme": "couleurs",
    "mot": "TABLEUR",
    "cache": "BLEU",
    "difficulte": "moyen"
   },
   {
-   "id": "c069",
+   "id": "c068",
    "theme": "couleurs",
    "mot": "MAZURKA",
    "cache": "AZUR",
    "difficulte": "moyen"
   },
   {
-   "id": "c070",
+   "id": "c069",
    "theme": "couleurs",
    "mot": "SACRÉMENT",
    "cache": "CRÈME",
    "difficulte": "difficile"
   },
   {
-   "id": "c071",
+   "id": "c070",
    "theme": "nombres",
    "mot": "CAMOMILLE",
    "cache": "MILLE",
    "difficulte": "facile"
   },
   {
-   "id": "c072",
+   "id": "c071",
    "theme": "nombres",
    "mot": "BRONZE",
    "cache": "ONZE",
    "difficulte": "facile"
   },
   {
-   "id": "c073",
+   "id": "c072",
    "theme": "nombres",
    "mot": "HIDEUX",
    "cache": "DEUX",
    "difficulte": "facile"
   },
   {
-   "id": "c074",
+   "id": "c073",
    "theme": "nombres",
    "mot": "HASARDEUX",
    "cache": "DEUX",
    "difficulte": "facile"
   },
   {
-   "id": "c075",
+   "id": "c074",
    "theme": "nombres",
    "mot": "ACCENT",
    "cache": "CENT",
    "difficulte": "facile"
   },
   {
-   "id": "c076",
+   "id": "c075",
    "theme": "nombres",
    "mot": "INNOCENT",
    "cache": "CENT",
    "difficulte": "facile"
   },
   {
-   "id": "c077",
+   "id": "c076",
    "theme": "nombres",
    "mot": "DESCENTE",
    "cache": "CENT",
    "difficulte": "difficile"
   },
   {
-   "id": "c078",
+   "id": "c077",
    "theme": "nombres",
    "mot": "TRANSEPT",
    "cache": "SEPT",
    "difficulte": "facile"
   },
   {
-   "id": "c079",
+   "id": "c078",
    "theme": "nombres",
    "mot": "ANTISEPTIQUE",
    "cache": "SEPT",
    "difficulte": "difficile"
   },
   {
-   "id": "c080",
+   "id": "c079",
    "theme": "fruits",
    "mot": "AUTOMATE",
    "cache": "TOMATE",
    "difficulte": "facile"
   },
   {
-   "id": "c081",
+   "id": "c080",
    "theme": "fruits",
    "mot": "FLAMANDE",
    "cache": "AMANDE",
    "difficulte": "facile"
   },
   {
-   "id": "c082",
+   "id": "c081",
    "theme": "fruits",
    "mot": "NAVETTE",
    "cache": "NAVET",
    "difficulte": "facile"
   },
   {
-   "id": "c083",
+   "id": "c082",
    "theme": "fruits",
    "mot": "EMPÊCHER",
    "cache": "PÊCHE",
    "difficulte": "difficile"
   },
   {
-   "id": "c084",
+   "id": "c083",
    "theme": "fruits",
    "mot": "DÉPÊCHE",
    "cache": "PÊCHE",
    "difficulte": "facile"
   },
   {
-   "id": "c085",
+   "id": "c084",
    "theme": "fruits",
    "mot": "PARADIS",
    "cache": "RADIS",
    "difficulte": "facile"
   },
   {
-   "id": "c086",
+   "id": "c085",
    "theme": "fruits",
    "mot": "CHOUETTE",
    "cache": "CHOU",
    "difficulte": "facile"
   },
   {
-   "id": "c087",
+   "id": "c086",
    "theme": "fruits",
    "mot": "ÉCHOUER",
    "cache": "CHOU",
    "difficulte": "moyen"
   },
   {
-   "id": "c088",
+   "id": "c087",
    "theme": "fruits",
    "mot": "CAOUTCHOUC",
    "cache": "CHOU",
    "difficulte": "difficile"
   },
   {
-   "id": "c089",
+   "id": "c088",
    "theme": "fruits",
    "mot": "MURMURE",
    "cache": "MÛRE",
    "difficulte": "facile"
   },
   {
-   "id": "c090",
+   "id": "c089",
    "theme": "fruits",
    "mot": "ARMURE",
    "cache": "MÛRE",
    "difficulte": "facile"
   },
   {
-   "id": "c091",
+   "id": "c090",
    "theme": "fruits",
    "mot": "POISSON",
    "cache": "POIS",
    "difficulte": "facile"
   },
   {
-   "id": "c092",
+   "id": "c091",
    "theme": "fruits",
    "mot": "POISON",
    "cache": "POIS",
    "difficulte": "facile"
   },
   {
-   "id": "c093",
+   "id": "c092",
    "theme": "fruits",
    "mot": "JAMAIS",
    "cache": "MAÏS",
    "difficulte": "facile"
   },
   {
-   "id": "c094",
+   "id": "c093",
    "theme": "fruits",
    "mot": "MAISON",
    "cache": "MAÏS",
    "difficulte": "facile"
   },
   {
-   "id": "c095",
+   "id": "c094",
    "theme": "fruits",
    "mot": "DÉTAIL",
    "cache": "AIL",
    "difficulte": "moyen"
   },
   {
-   "id": "c096",
+   "id": "c095",
    "theme": "fruits",
    "mot": "MÉDAILLE",
    "cache": "AIL",
    "difficulte": "difficile"
   },
   {
-   "id": "c097",
-   "theme": "fruits",
-   "mot": "MAMELON",
-   "cache": "MELON",
-   "difficulte": "facile"
-  },
-  {
-   "id": "c098",
+   "id": "c096",
    "theme": "fruits",
    "mot": "ENJOLIVER",
    "cache": "OLIVE",
    "difficulte": "difficile"
   },
   {
-   "id": "c099",
+   "id": "c097",
    "theme": "villes",
    "mot": "ÉTRANGERS",
    "cache": "ANGERS",
    "difficulte": "facile"
   },
   {
-   "id": "c100",
+   "id": "c098",
    "theme": "villes",
    "mot": "ÉQUIVALENCE",
    "cache": "VALENCE",
    "difficulte": "facile"
   },
   {
-   "id": "c101",
+   "id": "c099",
    "theme": "villes",
    "mot": "ÉTONNANTES",
    "cache": "NANTES",
    "difficulte": "facile"
   },
   {
-   "id": "c102",
+   "id": "c100",
    "theme": "villes",
    "mot": "EMBARRAS",
    "cache": "ARRAS",
    "difficulte": "facile"
   },
   {
-   "id": "c103",
+   "id": "c101",
    "theme": "villes",
    "mot": "JUMEAUX",
    "cache": "MEAUX",
    "difficulte": "facile"
   },
   {
-   "id": "c104",
+   "id": "c102",
    "theme": "villes",
    "mot": "HAMEAUX",
    "cache": "MEAUX",
    "difficulte": "facile"
   },
   {
-   "id": "c105",
+   "id": "c103",
    "theme": "villes",
    "mot": "UNANIMES",
    "cache": "NÎMES",
    "difficulte": "facile"
   },
   {
-   "id": "c106",
+   "id": "c104",
    "theme": "villes",
    "mot": "CROYANCE",
    "cache": "ROYAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c107",
+   "id": "c105",
    "theme": "villes",
    "mot": "ALENTOURS",
    "cache": "TOURS",
    "difficulte": "facile"
   },
   {
-   "id": "c108",
+   "id": "c106",
    "theme": "villes",
    "mot": "VAUTOURS",
    "cache": "TOURS",
    "difficulte": "facile"
   },
   {
-   "id": "c109",
+   "id": "c107",
    "theme": "villes",
    "mot": "AGENDA",
    "cache": "AGEN",
    "difficulte": "facile"
   },
   {
-   "id": "c110",
+   "id": "c108",
    "theme": "villes",
    "mot": "CAUCHEMAR",
    "cache": "AUCH",
    "difficulte": "difficile"
   },
   {
-   "id": "c111",
+   "id": "c109",
    "theme": "villes",
    "mot": "GAUCHE",
    "cache": "AUCH",
    "difficulte": "moyen"
   },
   {
-   "id": "c112",
+   "id": "c110",
    "theme": "villes",
    "mot": "ADOLESCENT",
    "cache": "DOLE",
    "difficulte": "difficile"
   },
   {
-   "id": "c113",
+   "id": "c111",
    "theme": "villes",
    "mot": "CONSENSUS",
    "cache": "SENS",
    "difficulte": "difficile"
   },
   {
-   "id": "c114",
+   "id": "c112",
    "theme": "villes",
    "mot": "PAUVRE",
    "cache": "PAU",
    "difficulte": "moyen"
   },
   {
-   "id": "c115",
+   "id": "c113",
    "theme": "villes",
    "mot": "CRAPAUD",
    "cache": "PAU",
    "difficulte": "moyen"
   },
   {
-   "id": "c116",
+   "id": "c114",
    "theme": "villes",
    "mot": "VIETNAMIENS",
    "cache": "AMIENS",
    "difficulte": "facile"
   },
   {
-   "id": "c117",
+   "id": "c115",
    "theme": "villes",
    "mot": "CHARLESTON",
    "cache": "ARLES",
    "difficulte": "difficile"
   },
   {
-   "id": "c118",
+   "id": "c116",
    "theme": "villes",
    "mot": "MAÇONNERIE",
    "cache": "MÂCON",
    "difficulte": "facile"
   },
   {
-   "id": "c119",
+   "id": "c117",
    "theme": "villes",
    "mot": "ALBINOS",
    "cache": "ALBI",
    "difficulte": "facile"
   },
   {
-   "id": "c120",
+   "id": "c118",
    "theme": "villes",
    "mot": "MÉGAPHONE",
    "cache": "GAP",
    "difficulte": "difficile"
   },
   {
-   "id": "c121",
+   "id": "c119",
    "theme": "pays",
    "mot": "GUIRLANDE",
    "cache": "IRLANDE",
    "difficulte": "facile"
   },
   {
-   "id": "c122",
+   "id": "c120",
    "theme": "pays",
    "mot": "SOUFFRANCE",
    "cache": "FRANCE",
    "difficulte": "facile"
   },
   {
-   "id": "c123",
+   "id": "c121",
    "theme": "pays",
    "mot": "HOSPITALIER",
    "cache": "ITALIE",
    "difficulte": "difficile"
   },
   {
-   "id": "c124",
+   "id": "c122",
    "theme": "pays",
    "mot": "PRUSSIEN",
    "cache": "RUSSIE",
    "difficulte": "difficile"
   },
   {
-   "id": "c125",
+   "id": "c123",
    "theme": "pays",
    "mot": "DÉCORÉE",
    "cache": "CORÉE",
    "difficulte": "facile"
   },
   {
-   "id": "c126",
+   "id": "c124",
    "theme": "pays",
    "mot": "VAGABOND",
    "cache": "GABON",
    "difficulte": "difficile"
   },
   {
-   "id": "c127",
+   "id": "c125",
    "theme": "pays",
    "mot": "INCUBATEUR",
    "cache": "CUBA",
    "difficulte": "difficile"
   },
   {
-   "id": "c128",
+   "id": "c126",
    "theme": "pays",
    "mot": "BLINDÉ",
    "cache": "INDE",
    "difficulte": "facile"
   },
   {
-   "id": "c129",
+   "id": "c127",
    "theme": "pays",
    "mot": "INDÉCIS",
    "cache": "INDE",
    "difficulte": "facile"
   },
   {
-   "id": "c130",
+   "id": "c128",
    "theme": "pays",
    "mot": "ASPIRANT",
    "cache": "IRAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c131",
+   "id": "c129",
    "theme": "pays",
    "mot": "ATTIRANT",
    "cache": "IRAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c132",
+   "id": "c130",
    "theme": "pays",
    "mot": "ANOMALIE",
    "cache": "MALI",
    "difficulte": "difficile"
   },
   {
-   "id": "c133",
+   "id": "c131",
    "theme": "pays",
    "mot": "ANIMALIER",
    "cache": "MALI",
    "difficulte": "difficile"
   },
   {
-   "id": "c134",
+   "id": "c132",
    "theme": "pays",
    "mot": "ROMANTIQUE",
    "cache": "OMAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c135",
+   "id": "c133",
    "theme": "pays",
    "mot": "ROMANCE",
    "cache": "OMAN",
    "difficulte": "moyen"
   },
   {
-   "id": "c136",
+   "id": "c134",
    "theme": "pays",
    "mot": "OCTOGONE",
    "cache": "TOGO",
    "difficulte": "difficile"
   },
   {
-   "id": "c137",
+   "id": "c135",
    "theme": "pays",
    "mot": "TCHADOR",
    "cache": "TCHAD",
    "difficulte": "facile"
   },
   {
-   "id": "c138",
+   "id": "c136",
    "theme": "pays",
    "mot": "PAYEMENT",
    "cache": "YÉMEN",
    "difficulte": "difficile"
   },
   {
-   "id": "c139",
+   "id": "c137",
    "theme": "vetements",
    "mot": "CAMOUFLER",
    "cache": "MOUFLE",
    "difficulte": "difficile"
   },
   {
-   "id": "c140",
+   "id": "c138",
    "theme": "vetements",
    "mot": "PERTURBANT",
    "cache": "TURBAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c141",
+   "id": "c139",
    "theme": "vetements",
    "mot": "CHALEUR",
    "cache": "CHÂLE",
    "difficulte": "facile"
   },
   {
-   "id": "c142",
+   "id": "c140",
    "theme": "vetements",
    "mot": "HABITUDE",
    "cache": "HABIT",
    "difficulte": "facile"
   },
   {
-   "id": "c143",
+   "id": "c141",
    "theme": "vetements",
    "mot": "GRIMPER",
    "cache": "IMPER",
    "difficulte": "facile"
   },
   {
-   "id": "c144",
+   "id": "c142",
    "theme": "vetements",
    "mot": "IMPÉRATRICE",
    "cache": "IMPER",
    "difficulte": "facile"
   },
   {
-   "id": "c145",
+   "id": "c143",
    "theme": "vetements",
    "mot": "COMPAGNE",
    "cache": "PAGNE",
    "difficulte": "facile"
   },
   {
-   "id": "c146",
+   "id": "c144",
    "theme": "vetements",
    "mot": "RESCAPÉ",
    "cache": "CAPE",
    "difficulte": "facile"
   },
   {
-   "id": "c147",
+   "id": "c145",
    "theme": "vetements",
    "mot": "ÉLÉGANT",
    "cache": "GANT",
    "difficulte": "facile"
   },
   {
-   "id": "c148",
+   "id": "c146",
    "theme": "vetements",
    "mot": "GIGANTESQUE",
    "cache": "GANT",
    "difficulte": "difficile"
   },
   {
-   "id": "c149",
+   "id": "c147",
    "theme": "vetements",
    "mot": "ARROGANT",
    "cache": "GANT",
    "difficulte": "facile"
   },
   {
-   "id": "c150",
+   "id": "c148",
    "theme": "vetements",
    "mot": "MICROBE",
    "cache": "ROBE",
    "difficulte": "facile"
   },
   {
-   "id": "c151",
+   "id": "c149",
    "theme": "vetements",
    "mot": "DÉROBER",
    "cache": "ROBE",
    "difficulte": "moyen"
   },
   {
-   "id": "c152",
+   "id": "c150",
    "theme": "vetements",
    "mot": "CÉSARIENNE",
    "cache": "SARI",
@@ -1157,168 +1633,168 @@ window.QUOTIDIEN_CACHES = {
    "note": "Le sari est une longue pièce de tissu drapée, portée en Inde."
   },
   {
-   "id": "c153",
+   "id": "c151",
    "theme": "vetements",
    "mot": "AMBASSADEUR",
    "cache": "BAS",
    "difficulte": "difficile"
   },
   {
-   "id": "c154",
+   "id": "c152",
    "theme": "vetements",
    "mot": "APOLOGIE",
    "cache": "POLO",
    "difficulte": "difficile"
   },
   {
-   "id": "c155",
+   "id": "c153",
    "theme": "vetements",
    "mot": "PULLULER",
    "cache": "PULL",
    "difficulte": "facile"
   },
   {
-   "id": "c156",
+   "id": "c154",
    "theme": "vetements",
    "mot": "OCTOGÉNAIRE",
    "cache": "TOGE",
    "difficulte": "difficile"
   },
   {
-   "id": "c157",
+   "id": "c155",
    "theme": "vetements",
    "mot": "PHOTOGÉNIQUE",
    "cache": "TOGE",
    "difficulte": "difficile"
   },
   {
-   "id": "c158",
+   "id": "c156",
    "theme": "famille",
    "mot": "TRANSPARENT",
    "cache": "PARENT",
    "difficulte": "facile"
   },
   {
-   "id": "c159",
+   "id": "c157",
    "theme": "famille",
    "mot": "APPARENT",
    "cache": "PARENT",
    "difficulte": "facile"
   },
   {
-   "id": "c160",
+   "id": "c158",
    "theme": "famille",
    "mot": "IMPORTANTE",
    "cache": "TANTE",
    "difficulte": "facile"
   },
   {
-   "id": "c161",
+   "id": "c159",
    "theme": "famille",
    "mot": "CONSTANTE",
    "cache": "TANTE",
    "difficulte": "facile"
   },
   {
-   "id": "c162",
+   "id": "c160",
    "theme": "famille",
    "mot": "ASSISTANTE",
    "cache": "TANTE",
    "difficulte": "facile"
   },
   {
-   "id": "c163",
+   "id": "c161",
    "theme": "famille",
    "mot": "MARITIME",
    "cache": "MARI",
    "difficulte": "facile"
   },
   {
-   "id": "c164",
+   "id": "c162",
    "theme": "famille",
    "mot": "MARIONNETTE",
    "cache": "MARI",
    "difficulte": "facile"
   },
   {
-   "id": "c165",
+   "id": "c163",
    "theme": "famille",
    "mot": "ROMARIN",
    "cache": "MARI",
    "difficulte": "moyen"
   },
   {
-   "id": "c166",
+   "id": "c164",
    "theme": "famille",
    "mot": "ÉPHÉMÈRE",
    "cache": "MÈRE",
    "difficulte": "facile"
   },
   {
-   "id": "c167",
+   "id": "c165",
    "theme": "famille",
    "mot": "CHIMÈRE",
    "cache": "MÈRE",
    "difficulte": "facile"
   },
   {
-   "id": "c168",
+   "id": "c166",
    "theme": "famille",
    "mot": "PAPIER",
    "cache": "PAPI",
    "difficulte": "facile"
   },
   {
-   "id": "c169",
+   "id": "c167",
    "theme": "famille",
    "mot": "ESPÉRER",
    "cache": "PÈRE",
    "difficulte": "moyen"
   },
   {
-   "id": "c170",
+   "id": "c168",
    "theme": "famille",
    "mot": "EMPEREUR",
    "cache": "PÈRE",
    "difficulte": "difficile"
   },
   {
-   "id": "c171",
+   "id": "c169",
    "theme": "famille",
    "mot": "PROSPÈRE",
    "cache": "PÈRE",
    "difficulte": "facile"
   },
   {
-   "id": "c172",
+   "id": "c170",
    "theme": "famille",
    "mot": "ENGENDRER",
    "cache": "GENDRE",
    "difficulte": "difficile"
   },
   {
-   "id": "c173",
+   "id": "c171",
    "theme": "famille",
    "mot": "MUSCADET",
    "cache": "CADET",
    "difficulte": "facile"
   },
   {
-   "id": "c174",
+   "id": "c172",
    "theme": "famille",
    "mot": "FURONCLE",
    "cache": "ONCLE",
    "difficulte": "facile"
   },
   {
-   "id": "c175",
+   "id": "c173",
    "theme": "famille",
    "mot": "PÉTONCLE",
    "cache": "ONCLE",
    "difficulte": "facile"
   },
   {
-   "id": "c176",
+   "id": "c174",
    "theme": "famille",
    "mot": "BRUTAL",
    "cache": "BRU",
@@ -1326,7 +1802,7 @@ window.QUOTIDIEN_CACHES = {
    "note": "La bru est la femme du fils."
   },
   {
-   "id": "c177",
+   "id": "c175",
    "theme": "famille",
    "mot": "ABRUPT",
    "cache": "BRU",
@@ -1334,182 +1810,182 @@ window.QUOTIDIEN_CACHES = {
    "note": "La bru est la femme du fils."
   },
   {
-   "id": "c178",
+   "id": "c176",
    "theme": "famille",
    "mot": "PROFILS",
    "cache": "FILS",
    "difficulte": "facile"
   },
   {
-   "id": "c179",
+   "id": "c177",
    "theme": "boissons",
    "mot": "PARTISANE",
    "cache": "TISANE",
    "difficulte": "facile"
   },
   {
-   "id": "c180",
+   "id": "c178",
    "theme": "boissons",
    "mot": "THÉORIE",
    "cache": "THÉ",
    "difficulte": "moyen"
   },
   {
-   "id": "c181",
+   "id": "c179",
    "theme": "boissons",
    "mot": "CATHÉDRALE",
    "cache": "THÉ",
    "difficulte": "difficile"
   },
   {
-   "id": "c182",
+   "id": "c180",
    "theme": "boissons",
    "mot": "HYPOTHÈSE",
    "cache": "THÉ",
    "difficulte": "difficile"
   },
   {
-   "id": "c183",
+   "id": "c181",
    "theme": "boissons",
    "mot": "PROVINCE",
    "cache": "VIN",
    "difficulte": "difficile"
   },
   {
-   "id": "c184",
+   "id": "c182",
    "theme": "boissons",
    "mot": "DEVINETTE",
    "cache": "VIN",
    "difficulte": "difficile"
   },
   {
-   "id": "c185",
+   "id": "c183",
    "theme": "boissons",
    "mot": "DIVIN",
    "cache": "VIN",
    "difficulte": "moyen"
   },
   {
-   "id": "c186",
+   "id": "c184",
    "theme": "boissons",
    "mot": "IMAGINER",
    "cache": "GIN",
    "difficulte": "difficile"
   },
   {
-   "id": "c187",
+   "id": "c185",
    "theme": "boissons",
    "mot": "ORIGINE",
    "cache": "GIN",
    "difficulte": "moyen"
   },
   {
-   "id": "c188",
+   "id": "c186",
    "theme": "boissons",
    "mot": "INJUSTE",
    "cache": "JUS",
    "difficulte": "moyen"
   },
   {
-   "id": "c189",
+   "id": "c187",
    "theme": "boissons",
    "mot": "AJUSTER",
    "cache": "JUS",
    "difficulte": "moyen"
   },
   {
-   "id": "c190",
+   "id": "c188",
    "theme": "boissons",
    "mot": "SURHUMAIN",
    "cache": "RHUM",
    "difficulte": "difficile"
   },
   {
-   "id": "c191",
+   "id": "c189",
    "theme": "boissons",
    "mot": "ENRHUMÉ",
    "cache": "RHUM",
    "difficulte": "moyen"
   },
   {
-   "id": "c192",
+   "id": "c190",
    "theme": "boissons",
    "mot": "GROGNE",
    "cache": "GROG",
    "difficulte": "facile"
   },
   {
-   "id": "c193",
+   "id": "c191",
    "theme": "boissons",
    "mot": "TOURBIÈRE",
    "cache": "BIÈRE",
    "difficulte": "facile"
   },
   {
-   "id": "c194",
+   "id": "c192",
    "theme": "boissons",
    "mot": "JAMBIÈRE",
    "cache": "BIÈRE",
    "difficulte": "facile"
   },
   {
-   "id": "c195",
+   "id": "c193",
    "theme": "boissons",
    "mot": "FAKIR",
    "cache": "KIR",
    "difficulte": "moyen"
   },
   {
-   "id": "c196",
+   "id": "c194",
    "theme": "boissons",
    "mot": "CADEAU",
    "cache": "EAU",
    "difficulte": "moyen"
   },
   {
-   "id": "c197",
+   "id": "c195",
    "theme": "instruments",
    "mot": "CHARPENTE",
    "cache": "HARPE",
    "difficulte": "difficile"
   },
   {
-   "id": "c198",
+   "id": "c196",
    "theme": "instruments",
-   "mot": "TABASSER",
+   "mot": "CALEBASSE",
    "cache": "BASSE",
-   "difficulte": "difficile"
+   "difficulte": "facile"
   },
   {
-   "id": "c199",
+   "id": "c197",
    "theme": "instruments",
    "mot": "DÉCOR",
    "cache": "COR",
    "difficulte": "moyen"
   },
   {
-   "id": "c200",
+   "id": "c198",
    "theme": "instruments",
    "mot": "ENCORE",
    "cache": "COR",
    "difficulte": "moyen"
   },
   {
-   "id": "c201",
+   "id": "c199",
    "theme": "instruments",
    "mot": "TITUBANT",
    "cache": "TUBA",
    "difficulte": "difficile"
   },
   {
-   "id": "c202",
+   "id": "c200",
    "theme": "instruments",
    "mot": "COLLYRE",
    "cache": "LYRE",
    "difficulte": "facile"
   },
   {
-   "id": "c203",
+   "id": "c201",
    "theme": "instruments",
    "mot": "DALTONIEN",
    "cache": "ALTO",
@@ -1517,266 +1993,266 @@ window.QUOTIDIEN_CACHES = {
    "note": "L'alto ressemble à un violon, en un peu plus grand et plus grave."
   },
   {
-   "id": "c204",
+   "id": "c202",
    "theme": "transports",
    "mot": "DÉTRACTEUR",
    "cache": "TRACTEUR",
    "difficulte": "facile"
   },
   {
-   "id": "c205",
+   "id": "c203",
    "theme": "transports",
    "mot": "DIFFUSÉE",
    "cache": "FUSÉE",
    "difficulte": "facile"
   },
   {
-   "id": "c206",
+   "id": "c204",
    "theme": "transports",
    "mot": "CONTRAINTE",
    "cache": "TRAIN",
    "difficulte": "difficile"
   },
   {
-   "id": "c207",
+   "id": "c205",
    "theme": "transports",
    "mot": "ENTRAIN",
    "cache": "TRAIN",
    "difficulte": "facile"
   },
   {
-   "id": "c208",
+   "id": "c206",
    "theme": "transports",
    "mot": "AUTOMNE",
    "cache": "AUTO",
    "difficulte": "facile"
   },
   {
-   "id": "c209",
+   "id": "c207",
    "theme": "transports",
    "mot": "AUTORITÉ",
    "cache": "AUTO",
    "difficulte": "facile"
   },
   {
-   "id": "c210",
+   "id": "c208",
    "theme": "transports",
    "mot": "CHARBON",
    "cache": "CHAR",
    "difficulte": "facile"
   },
   {
-   "id": "c211",
+   "id": "c209",
    "theme": "transports",
    "mot": "CHARME",
    "cache": "CHAR",
    "difficulte": "facile"
   },
   {
-   "id": "c212",
+   "id": "c210",
    "theme": "transports",
    "mot": "DÉLUGE",
    "cache": "LUGE",
    "difficulte": "facile"
   },
   {
-   "id": "c213",
+   "id": "c211",
    "theme": "transports",
    "mot": "TRAMPOLINE",
    "cache": "TRAM",
    "difficulte": "facile"
   },
   {
-   "id": "c214",
+   "id": "c212",
    "theme": "transports",
    "mot": "DÉVELOPPER",
    "cache": "VÉLO",
    "difficulte": "difficile"
   },
   {
-   "id": "c215",
+   "id": "c213",
    "theme": "transports",
    "mot": "ENVELOPPE",
    "cache": "VÉLO",
    "difficulte": "difficile"
   },
   {
-   "id": "c216",
+   "id": "c214",
    "theme": "transports",
    "mot": "ROBUSTE",
    "cache": "BUS",
    "difficulte": "moyen"
   },
   {
-   "id": "c217",
+   "id": "c215",
    "theme": "transports",
    "mot": "EMBUSCADE",
    "cache": "BUS",
    "difficulte": "difficile"
   },
   {
-   "id": "c218",
+   "id": "c216",
    "theme": "transports",
    "mot": "CARTON",
    "cache": "CAR",
    "difficulte": "moyen"
   },
   {
-   "id": "c219",
+   "id": "c217",
    "theme": "transports",
    "mot": "ÉCART",
    "cache": "CAR",
    "difficulte": "moyen"
   },
   {
-   "id": "c220",
+   "id": "c218",
    "theme": "transports",
    "mot": "REVANCHE",
    "cache": "VAN",
    "difficulte": "difficile"
   },
   {
-   "id": "c221",
+   "id": "c219",
    "theme": "transports",
    "mot": "DIVAN",
    "cache": "VAN",
    "difficulte": "moyen"
   },
   {
-   "id": "c222",
+   "id": "c220",
    "theme": "transports",
    "mot": "SYNTAXIQUE",
    "cache": "TAXI",
    "difficulte": "difficile"
   },
   {
-   "id": "c223",
+   "id": "c221",
    "theme": "transports",
    "mot": "MÉTRONOME",
    "cache": "MÉTRO",
    "difficulte": "facile"
   },
   {
-   "id": "c224",
+   "id": "c222",
    "theme": "outils",
    "mot": "COMPASSION",
    "cache": "COMPAS",
    "difficulte": "facile"
   },
   {
-   "id": "c225",
+   "id": "c223",
    "theme": "outils",
    "mot": "CANIVEAU",
    "cache": "NIVEAU",
    "difficulte": "facile"
   },
   {
-   "id": "c226",
+   "id": "c224",
    "theme": "outils",
    "mot": "ÉCROULER",
    "cache": "ÉCROU",
    "difficulte": "facile"
   },
   {
-   "id": "c227",
+   "id": "c225",
    "theme": "outils",
    "mot": "RAMASSER",
    "cache": "MASSE",
    "difficulte": "difficile"
   },
   {
-   "id": "c228",
+   "id": "c226",
    "theme": "outils",
    "mot": "CHAPELLE",
    "cache": "PELLE",
    "difficulte": "facile"
   },
   {
-   "id": "c229",
+   "id": "c227",
    "theme": "outils",
    "mot": "CRICKET",
    "cache": "CRIC",
    "difficulte": "facile"
   },
   {
-   "id": "c230",
+   "id": "c228",
    "theme": "outils",
    "mot": "VÉGÉTAUX",
    "cache": "ÉTAU",
    "difficulte": "difficile"
   },
   {
-   "id": "c231",
+   "id": "c229",
    "theme": "outils",
    "mot": "MÉTAUX",
    "cache": "ÉTAU",
    "difficulte": "moyen"
   },
   {
-   "id": "c232",
+   "id": "c230",
    "theme": "outils",
    "mot": "SUBLIME",
    "cache": "LIME",
    "difficulte": "facile"
   },
   {
-   "id": "c233",
+   "id": "c231",
    "theme": "outils",
    "mot": "COMPLIMENT",
    "cache": "LIME",
    "difficulte": "difficile"
   },
   {
-   "id": "c234",
+   "id": "c232",
    "theme": "outils",
    "mot": "SCIENCE",
    "cache": "SCIE",
    "difficulte": "facile"
   },
   {
-   "id": "c235",
+   "id": "c233",
    "theme": "outils",
    "mot": "CONSCIENCE",
    "cache": "SCIE",
    "difficulte": "difficile"
   },
   {
-   "id": "c236",
+   "id": "c234",
    "theme": "outils",
    "mot": "SPECTACLE",
    "cache": "CLÉ",
    "difficulte": "moyen"
   },
   {
-   "id": "c237",
+   "id": "c235",
    "theme": "outils",
    "mot": "MIRACLE",
    "cache": "CLÉ",
    "difficulte": "moyen"
   },
   {
-   "id": "c238",
+   "id": "c236",
    "theme": "outils",
    "mot": "TROPICAL",
    "cache": "PIC",
    "difficulte": "difficile"
   },
   {
-   "id": "c239",
+   "id": "c237",
    "theme": "outils",
    "mot": "VISAGE",
    "cache": "VIS",
    "difficulte": "moyen"
   },
   {
-   "id": "c240",
+   "id": "c238",
    "theme": "outils",
    "mot": "TÉLÉVISION",
    "cache": "VIS",
    "difficulte": "difficile"
   },
   {
-   "id": "c241",
+   "id": "c239",
    "theme": "outils",
    "mot": "PIMBÊCHE",
    "cache": "BÊCHE",

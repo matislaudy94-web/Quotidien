@@ -47,7 +47,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
   try {
     const cal = {}; G.forEach((g, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + i); cal[jourParis(d)] = g.id; });
     const s = await rpc("a_creer_session", { code: "code-test", p_nom: "Mots cachés", p_calendrier: cal });
-    const [{ id: A }, { id: C }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 2 });
+    const [{ id: A }, { id: C }, { id: D }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 3 });
     const { ctx, page } = await nouveau();
     const evts = async (id = A) => (await db()).evenements.filter(e => e.participant_id === id && e.type === "minijeu" && e.donnees.jeu === "caches");
 
@@ -169,10 +169,11 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     ok(/Meilleur : 4\/6/.test(await texte(page, "#carte-caches")) && await page.locator('[data-partie="caches"]').count() === 0, "tuile : « Meilleur : 4/6 » ; plus rien dans « Parties en cours »");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.waitForSelector("#ecran-progression:not(.hidden)");
     t = await texte(page, "#ecran-progression");
-    ok(/Œil perçant/.test(t) && /Sans filet/.test(t) && /Chasseur de mots/.test(t) && /Cinquante trouvés/.test(t) && /mot mystère et les mots cachés/.test(t), "Progression : les 4 trophées de Mots cachés sont listés (à gagner)");
+    ok(/Œil perçant/.test(t) && /Sans filet/.test(t) && /Chasseur de mots/.test(t) && /Cinquante trouvés/.test(t) && /Grille nettoyée/.test(t) && /Coup d'œil éclair/.test(t) && /mot mystère et les mots cachés/.test(t), "Progression : les 6 trophées de Mots cachés sont listés (à gagner)");
     await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     t = await texte(page, "#ecran-stats");
     ok(/Mots cachés/i.test(t) && /4\/6 Meilleur score/i.test(t) && /67 % Mots trouvés/i.test(t) && /1 série · 4\/6 mots · 1 indice/.test(t), "Statistiques : meilleur score 4/6, 67 % de mots trouvés, 1 série, 1 indice");
+    ok(/0 Grilles finies aucune grille finie/i.test(t), "Statistiques : la case des grilles dit « aucune grille finie »");
 
     console.log("7. Série parfaite, sans indice");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-caches"); await page.click("#mc-go"); await page.waitForSelector("#mc-mot");
@@ -233,6 +234,122 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await po.click('#nav-bas [data-ecran="progression"]'); await po.waitForSelector("#ecran-progression:not(.hidden)");
     ok(!/Œil perçant/.test(await texte(po, "#ecran-progression")), "et ses trophées ne sont plus listés");
     await fetch(BASE + "/__test/interrupteurs");
+
+    console.log("10. La grille de lettres : commencer, entourer un mot");
+    const { ctx: cg, page: pg } = await nouveau();
+    const gardee = (pp, profil) => pp.evaluate((k) => { const st = JSON.parse(localStorage.getItem(k)); return st && st.partie; }, "quotidien_encours_cachesgrille_" + profil);
+    const deb = (m) => m.l * 8 + m.c, bout = (m) => (m.l + m.dl * (m.lettres.length - 1)) * 8 + m.c + m.dc * (m.lettres.length - 1);
+    const kase = (pp, k) => pp.click(`#mg-grille [data-k="${k}"]`);
+    const lettresEcran = (pp) => pp.$$eval("#mg-grille .mg-c", x => x.map(b => b.textContent).join(""));
+    const teintes = (pp, cl) => pp.$$eval("#mg-grille .mg-c", (x, c) => x.map((b, k) => b.classList.contains(c) ? k : -1).filter(k => k >= 0), cl);
+    const liste = (pp) => pp.$$eval("#mg-liste li", x => x.map(l => (l.classList.contains("trouve") ? "+" : "-") + l.textContent.replace("✓", "").trim()));
+    const milieu = async (pp, k) => { const o = await pp.locator(`#mg-grille [data-k="${k}"]`).boundingBox(); return { x: o.x + o.width / 2, y: o.y + o.height / 2 }; };
+    const evg = async (id) => (await db()).evenements.filter(e => e.participant_id === id && e.type === "minijeu" && e.donnees.jeu === "caches" && /^grille_/.test(e.donnees.action));
+    await pg.goto(`${BASE}/?p=${D}`); await pg.waitForSelector("#carte-jour"); await pg.waitForTimeout(400);
+    await pg.click("#btn-caches"); await pg.waitForSelector("#mg-go");
+    t = await texte(pg);
+    ok(/Le mot dans le mot/i.test(t) && /La grille/i.test(t) && /6 mots d'un même thème/.test(t) && /jamais à l'envers/.test(t) && /Aucun essai n'est compté/.test(t) && /Aucune grille finie/.test(t), "l'écran du jeu présente les deux modes ; la grille : 6 mots d'un thème, jamais à l'envers, aucun essai compté");
+    ok(/Jouer une grille/.test(await texte(pg, "#mg-go")) && await pg.locator("#mg-reprendre").count() === 0 && await sansDebord(pg), "bouton « Jouer une grille », pas encore de grille à reprendre");
+    await pg.screenshot({ path: path.join(CAPT, "mc_11_deux_modes.png"), fullPage: true });
+    await pg.click("#mg-go"); await pg.waitForSelector("#mg-grille");
+    let PG = await gardee(pg, D), GR = PG.grille, L = await lettresEcran(pg);
+    const th0 = B.themes.find(x => x.id === GR.theme);
+    ok(L.length === 64 && /^[A-Z]{64}$/.test(L) && L === GR.lettres && await pg.locator("#mg-grille .mg-c").count() === 64, "une grille de 8 × 8 lettres sans accent s'affiche");
+    ok(!!th0 && GR.mots.length === 6 && GR.mots.every(m => th0.mots.includes(m.mot)) && (await liste(pg)).join() === GR.mots.map(m => "-" + m.mot).join(), `la liste donne les 6 mots du thème « ${th0 && th0.nom} », avec leurs accents`);
+    // Contrôle refait ici, sur les lettres affichées : chaque mot se lit bien à sa place.
+    ok(GR.mots.every(m => Array.from({ length: m.lettres.length }, (_, k) => L[(m.l + m.dl * k) * 8 + m.c + m.dc * k]).join("") === norm(m.mot)), "chaque mot de la liste se lit bien dans les lettres affichées");
+    ok(new RegExp(th0.nom + " 0 / 6", "i").test(await texte(pg, "#ecran-caches .palier")) && /la grille/i.test(await texte(pg, "#ecran-caches .mode-badge")), "en tête : le thème et le compteur « 0 / 6 »");
+    let geoG = await pg.evaluate(() => { const c = [...document.querySelectorAll("#mg-grille .mg-c")].map(b => b.getBoundingClientRect()), g = document.getElementById("mg-grille").getBoundingClientRect(), li = document.getElementById("mg-liste").getBoundingClientRect(), nav = document.getElementById("nav-bas").getBoundingClientRect();
+      return { larg: Math.min(...c.map(o => o.width)), haut: Math.min(...c.map(o => o.height)), gauche: g.left, droite: g.right, bas: g.bottom, hautListe: li.top, nav: nav.top || innerHeight, w: innerWidth }; });
+    ok(geoG.larg >= 40 && geoG.haut >= 40 && geoG.gauche >= 0 && geoG.droite <= geoG.w && await sansDebord(pg), `cases de ${geoG.larg.toFixed(0)} × ${geoG.haut.toFixed(0)} px, grille dans l'écran`);
+    ok(geoG.hautListe >= 0 && geoG.bas <= geoG.nav, "la liste des mots et la grille entière sont visibles ensemble, sans faire défiler");
+    ok((await evg(D)).map(e => e.donnees.action).join() === "grille_debut" && (await evg(D))[0].donnees.theme === GR.theme, "événement « grille_debut » envoyé, avec le thème");
+    await pg.screenshot({ path: path.join(CAPT, "mc_12_grille.png") });
+    const [w0, w1, w2, w3, w4, w5] = GR.mots;
+    await kase(pg, deb(w0));
+    ok(JSON.stringify(await teintes(pg, "sel")) === JSON.stringify([deb(w0)]) && /Touche maintenant la dernière lettre/.test(await texte(pg, "#mg-choix")), "première lettre touchée : elle passe en jaune, le jeu demande la dernière");
+    await kase(pg, bout(w0)); await pg.waitForTimeout(60);
+    const cases0 = Array.from({ length: w0.lettres.length }, (_, k) => (w0.l + w0.dl * k) * 8 + w0.c + w0.dc * k).sort((x, y) => x - y);
+    ok(JSON.stringify(await teintes(pg, "t0")) === JSON.stringify(cases0) && (await teintes(pg, "sel")).length === 0, "dernière lettre touchée : le mot est entouré tout de suite, sans bouton, et garde sa couleur");
+    ok((await liste(pg))[0] === "+" + w0.mot && await pg.locator("#mg-liste li.trouve.t0").count() === 1 && /✓/.test(await pg.locator("#mg-liste li").first().innerText()) && /1 \/ 6/.test(await texte(pg, "#mg-compte")), "dans la liste, le mot est coché, barré et de la même couleur ; compteur « 1 / 6 »");
+    ok(new RegExp(`✅ ${w0.mot} ! Encore 5 mots\\.`).test(await texte(pg, "#mg-choix")) && (await gardee(pg, D)).reponses.join() === "0", "message « Encore 5 mots » ; la partie est gardée à chaque mot trouvé");
+    // Un trait droit qui n'est pas un mot : deux cases voisines (un mot fait 3 lettres au moins).
+    const libre = [...Array(63).keys()].find(k => k % 8 < 7 && !cases0.includes(k) && !cases0.includes(k + 1));
+    await kase(pg, libre); await kase(pg, libre + 1); await pg.waitForTimeout(40);
+    ok(/Ce n'est pas un mot de la liste/.test(await texte(pg, "#mg-choix")) && /1 \/ 6/.test(await texte(pg, "#mg-compte")) && (await teintes(pg, "sel")).length === 0, "trait qui n'est pas un mot : refusé, rien n'est compté, la sélection s'efface");
+    await kase(pg, 0); await kase(pg, 10);
+    ok(JSON.stringify(await teintes(pg, "sel")) === "[10]", "deuxième case ni sur la ligne, ni sur la colonne, ni sur la diagonale : la sélection repart de cette case");
+    await kase(pg, 10);
+    ok((await teintes(pg, "sel")).length === 0, "retoucher la case de départ l'efface");
+    await kase(pg, bout(w0)); await kase(pg, deb(w0)); await pg.waitForTimeout(40);
+    ok(/Ce mot est déjà entouré/.test(await texte(pg, "#mg-choix")) && /1 \/ 6/.test(await texte(pg, "#mg-compte")), "un mot déjà entouré ne compte pas deux fois");
+
+    console.log("11. La grille : glisser, quitter, reprendre, finir");
+    const cdpG = await cg.newCDPSession(pg), ptG = (o) => [{ x: Math.round(o.x), y: Math.round(o.y) }];
+    let pa = await milieu(pg, bout(w1)), pb = await milieu(pg, deb(w1));
+    await cdpG.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: ptG(pa) });
+    for (let k = 1; k <= 8; k++) await cdpG.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: ptG({ x: pa.x + (pb.x - pa.x) * k / 8, y: pa.y + (pb.y - pa.y) * k / 8 }) });
+    await cdpG.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await pg.waitForTimeout(100);
+    ok((await liste(pg))[1] === "+" + w1.mot && (await teintes(pg, "t1")).length >= w1.lettres.length - 1 && /2 \/ 6/.test(await texte(pg, "#mg-compte")), "glisser le doigt de la dernière à la première lettre entoure le mot d'un geste (le sens du geste ne compte pas)");
+    pa = await milieu(pg, deb(w2)); pb = await milieu(pg, bout(w2));
+    await pg.mouse.move(pa.x, pa.y); await pg.mouse.down(); await pg.mouse.move((pa.x + pb.x) / 2 + 5, (pa.y + pb.y) / 2 + 5, { steps: 5 }); await pg.mouse.move(pb.x, pb.y, { steps: 5 }); await pg.mouse.up();
+    await pg.waitForTimeout(100);
+    ok((await liste(pg))[2] === "+" + w2.mot && /3 \/ 6/.test(await texte(pg, "#mg-compte")), "à la souris aussi, bouton enfoncé, même si le trait tremble un peu");
+    pa = await milieu(pg, deb(w3)); pb = await milieu(pg, libre);
+    await pg.mouse.move(pa.x, pa.y); await pg.mouse.down(); await pg.mouse.move(pb.x, pb.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(100);
+    ok(/3 \/ 6/.test(await texte(pg, "#mg-compte")) && (await teintes(pg, "sel")).length === 0, "un glissé qui n'entoure aucun mot ne compte rien et s'efface");
+    await pg.screenshot({ path: path.join(CAPT, "mc_13_grille_trois_mots.png") });
+    await pg.locator("#ecran-caches .btn-rouge").click(); await pg.waitForSelector("#dlg-quitter[open]");
+    ok(/24 heures/.test(await texte(pg, "#dlg-quitter")), "« Quitter » en cours de grille : on prévient que la partie est gardée 24 heures");
+    await pg.click("#quitter-oui"); await pg.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/Grille en cours/.test(await texte(pg, "#carte-caches")), "tuile de l'accueil : « Grille en cours »");
+    ok(/Mots cachés · la grille/.test(await texte(pg, '[data-partie="cachesgrille"]')) && /3\/6 mots trouvés/.test(await texte(pg, '[data-partie="cachesgrille"]')), "« Parties en cours » : Mots cachés · la grille, 3/6 mots trouvés");
+    await pg.reload(); await pg.waitForSelector("#carte-jour"); await pg.waitForTimeout(300);
+    await pg.click("#btn-caches"); await pg.waitForSelector("#mg-reprendre");
+    ok(/Reprendre ma grille/.test(await texte(pg)) && /Nouvelle grille/.test(await texte(pg)), "page rechargée : l'écran du jeu propose « Reprendre ma grille » ou « Nouvelle grille »");
+    await pg.click("#mg-reprendre"); await pg.waitForSelector("#mg-grille");
+    ok((await lettresEcran(pg)) === L && (await liste(pg)).map(x => x[0]).join("") === "+++---" && /3 \/ 6/.test(await texte(pg, "#mg-compte")) && (await teintes(pg, "trouve")).length > 0, "reprise : la même grille, les trois mots trouvés toujours entourés");
+    for (const m of [w3, w4]) { await kase(pg, deb(m)); await kase(pg, bout(m)); }
+    ok(/Encore 1 mot\./.test(await texte(pg, "#mg-choix")), "« Encore 1 mot. » avant le dernier");
+    await kase(pg, bout(w5)); await kase(pg, deb(w5));
+    await pg.waitForSelector("#mg-rejouer"); await pg.waitForTimeout(300);
+    t = await texte(pg);
+    ok(/Grille finie/i.test(t) && new RegExp(`${th0.nom} : 6 mots débusqués en (\\d+ min )?\\d+ s`, "i").test(t) && /Nouveau record/i.test(t), "fin : « Grille finie ! », le thème, le temps, « Nouveau record ! »");
+    ok(/Trophée : Grille nettoyée/.test(t) && await pg.locator(".mg-grille.mini .mg-c.trouve").count() >= 20 && await sansDebord(pg), "trophée « Grille nettoyée » ; la grille est remontrée avec ses 6 mots en couleur");
+    await pg.screenshot({ path: path.join(CAPT, "mc_14_grille_finie.png"), fullPage: true });
+    let MG = await memoire(pg, D);
+    ok(MG.grilles === 1 && MG.meilleurTemps >= 1 && MG.themesGrille.join() === GR.theme && MG.series === 0 && !!MG.badges.grille && (await gardee(pg, D)) === null, "mémoire : 1 grille, son temps en record, le thème retenu ; plus de partie gardée");
+    let eg = await evg(D), finG = eg[1] && eg[1].donnees;
+    ok(eg.map(e => e.donnees.action).join() === "grille_debut,grille_fin" && finG.theme === GR.theme && finG.mots === 6 && finG.duree_s >= 1, "événement « grille_fin » : thème, 6 mots, durée");
+    ok(GR.mots.every(m => !JSON.stringify(eg).includes(m.lettres) && !JSON.stringify(eg).includes(m.mot)), "aucun mot ni aucune lettre de la grille n'est envoyé");
+    await pg.click("#mg-partager"); await pg.waitForTimeout(250);
+    const colleG = await pg.evaluate(() => navigator.clipboard.readText());
+    ok(new RegExp(`^QUOTIDIEN · Mots cachés, la grille « ${th0.nom} » : 6 mots débusqués en `).test(colleG) && GR.mots.every(m => !colleG.includes(m.mot)), "partage : le thème et le temps, aucun mot");
+    ok((await evg(D)).map(e => e.donnees.action).join() === "grille_debut,grille_fin,grille_partage", "événement « grille_partage » envoyé");
+    await pg.click("#mg-rejouer"); await pg.waitForSelector("#mg-grille");
+    const PG2 = await gardee(pg, D);
+    ok(PG2.grille.theme !== GR.theme && PG2.grille.lettres !== L && /0 \/ 6/.test(await texte(pg, "#mg-compte")), "« Nouvelle grille » : un autre thème, d'autres lettres");
+    await pg.locator("#ecran-caches .btn-rouge").click(); await pg.waitForSelector("#dlg-quitter[open]"); await pg.click("#quitter-oui"); await pg.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/grille finie en/i.test(await texte(pg, "#ecran-accueil")), "l'accueil rappelle la grille finie dans les derniers résultats");
+    await pg.click('#nav-bas [data-ecran="progression"]'); await pg.waitForSelector("#ecran-progression:not(.hidden)");
+    await pg.click('#volets-profil [data-ecran="stats"]'); await pg.waitForSelector("#ecran-stats:not(.hidden)");
+    t = await texte(pg, "#ecran-stats");
+    ok(/1 Grilles finies record : (\d+ min )?\d+ s/i.test(t), "Statistiques : 1 grille finie et son record, même sans série jouée");
+
+    console.log("12. La grille sur petit écran (320 × 568)");
+    const { page: pq } = await nouveau({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 13"].userAgent });
+    await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#carte-jour"); await pq.waitForTimeout(300);
+    await pq.click("#btn-caches"); await pq.click("#mg-go"); await pq.waitForSelector("#mg-grille");
+    geoG = await pq.evaluate(() => { const c = [...document.querySelectorAll("#mg-grille .mg-c")].map(b => b.getBoundingClientRect()), g = document.getElementById("mg-grille").getBoundingClientRect(), li = document.getElementById("mg-liste").getBoundingClientRect(), nav = document.getElementById("nav-bas").getBoundingClientRect();
+      return { larg: Math.min(...c.map(o => o.width)), gauche: g.left, droite: g.right, bas: g.bottom, hautListe: li.top, nav: nav.top || innerHeight, w: innerWidth }; });
+    ok(geoG.larg >= 30 && geoG.gauche >= 0 && geoG.droite <= 320 && await sansDebord(pq), `cases de ${geoG.larg.toFixed(1)} px de côté, grille dans l'écran de 320 px`);
+    ok(geoG.hautListe >= 0 && geoG.bas <= geoG.nav, "la liste et la grille entière restent visibles ensemble, sans faire défiler");
+    const PQ = await gardee(pq, "demo"), mq = PQ.grille.mots[0];
+    await pq.locator(`#mg-grille [data-k="${deb(mq)}"]`).tap(); await pq.locator(`#mg-grille [data-k="${bout(mq)}"]`).tap(); await pq.waitForTimeout(60);
+    ok((await liste(pq))[0] === "+" + mq.mot && await pq.evaluate(() => document.getElementById("mg-choix").getBoundingClientRect().bottom <= document.getElementById("nav-bas").getBoundingClientRect().top), "au doigt, les petites cases se touchent sans se tromper ; le message reste visible");
+    await pq.screenshot({ path: path.join(CAPT, "mc_15_grille_petit_ecran.png") });
+    ok((await db()).evenements.filter(e => e.type === "minijeu" && /^grille_/.test(e.donnees.action) && e.participant_id !== D).length === 0, "en démo, la grille n'envoie aucun événement");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript pendant le parcours" + (erreurs.length ? " : " + erreurs.slice(0, 3).join(" | ") : ""));
   } catch (e) { console.log("  ÉCHEC exception : " + (e && e.stack || e)); echecs++; }

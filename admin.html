@@ -300,7 +300,7 @@
     { nom: "Passe-couleur", ouvert: mini("couleur", "ouverture"), joue: mini("couleur", "partie_finie") },
     { nom: "Yams", ouvert: mini("yams", "ouverture"), joue: mini("yams", "partie_finie", "solo_fin") },
     { nom: "Mot mystère", ouvert: mini("mystere", "ouverture"), joue: mini("mystere", "fin") },
-    { nom: "Mots cachés", ouvert: mini("caches", "ouverture"), joue: mini("caches", "fin") },
+    { nom: "Mots cachés", ouvert: mini("caches", "ouverture"), joue: mini("caches", "fin", "grille_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -485,6 +485,7 @@
       ["Mots cachés : a ouvert le jeu", x => x.ev.some(mini("caches", "ouverture"))],
       ["Mots cachés : a fini une série", x => x.ev.some(mini("caches", "fin"))],
       ["Mots cachés : a fait 6/6", x => x.ev.some(e => mini("caches", "fin")(e) && e.donnees.score === e.donnees.total)],
+      ["Mots cachés : a fini une grille de lettres", x => x.ev.some(mini("caches", "grille_fin"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

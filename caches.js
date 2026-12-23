@@ -56,8 +56,8 @@
   // Un carré de 8 × 8 lettres. Six mots d'un même thème y sont posés, dans quatre sens de lecture : → ↓ ↘ ↗ (jamais à l'envers).
   // Les cases libres reçoivent des lettres tirées selon leur fréquence en français. Rien n'est stocké : la grille se fabrique
   // au moment de jouer, à partir d'une graine (même graine → même grille), puis elle est contrôlée avant d'être rendue :
-  // chaque mot à trouver s'y lit une seule fois (dans les huit directions), aucun autre mot du thème ne s'y lit, et le
-  // remplissage n'a formé aucun mot grossier.
+  // chaque mot à trouver s'y lit une seule fois (dans les huit directions), aucun autre mot du thème ne s'y lit (sauf
+  // à l'intérieur d'un mot à trouver : OURS dans SOURIS), et le remplissage n'a formé aucun mot grossier.
   const COTE = 8, MOTS_GRILLE = 6;
   const SENS = [[0, 1], [1, 0], [1, 1], [-1, 1]];
   const HUIT = SENS.concat(SENS.map(([a, b]) => [-a, -b]));
@@ -109,9 +109,12 @@
     }
     return { g, places };
   }
+  // Combien de fois « w » se lit à l'intérieur des mots posés eux-mêmes (OURS dans SOURIS), à l'endroit ou à l'envers : ces lectures-là sont permises.
+  const fois = (c, w) => { let n = 0, i = -1; while ((i = c.indexOf(w, i + 1)) >= 0) n++; return n; };
+  const dedans = (places, w) => places.reduce((n, p) => n + fois(p.lettres, w) + fois(p.lettres, envers(w)), 0);
   function grilleValable(g, base, places, autres) {
     if (places.some(p => compter(g, p.lettres) !== (p.lettres === envers(p.lettres) ? 2 : 1))) return false;
-    if (autres.some(w => compter(g, w) > 0)) return false;
+    if (autres.some(w => compter(g, w) !== dedans(places, w))) return false;
     return INTERDITS.every(w => compter(g, w) === compter(base, w));
   }
   // Fabrique la grille d'un thème. Renvoie { theme, themeNom, icone, cote, lettres (64), mots: [{ mot, lettres, l, c, dl, dc }] }, ou null si le thème n'a pas assez de mots.

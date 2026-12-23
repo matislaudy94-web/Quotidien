@@ -123,7 +123,9 @@ for (const th of TG) { const liste = th.mots.map(norm); tirages[th.id] = new Set
       const lu = lectures(L, m.lettres), pal = m.lettres === m.lettres.split("").reverse().join("");
       if (!lu.some(o => o.y === m.l && o.x === m.c && o.dy === m.dl && o.dx === m.dc) || ![[0, 1], [1, 0], [1, 1], [-1, 1]].some(d => d[0] === m.dl && d[1] === m.dc)) places++;
       if (lu.length !== (pal ? 2 : 1)) uniques++; }
-    if (liste.some(w => !mots.includes(w) && lectures(L, w).length)) intrus++;
+    // Un autre mot de la liste ne peut se lire qu'à l'intérieur d'un mot à trouver (OURS dans SOURIS), jamais ailleurs.
+    const zones = G.mots.map(m => new Set(C.casesDuMot(m)));
+    if (liste.some(w => !mots.includes(w) && lectures(L, w).some(o => !zones.some(z => Array.from({ length: w.length }, (_, k) => (o.y + o.dy * k) * N + o.x + o.dx * k).every(c => z.has(c)))))) intrus++;
     if (mots.some(a => mots.some(b => a !== b && (b.includes(a) || b.includes(a.split("").reverse().join("")))))) sousMots++;
     if (mots.filter(w => w.length === 3).length > 1 || mots.filter(w => w.length === 8).length > 1) courts++;
     // Un gros mot ne peut se lire que s'il est déjà dans un mot posé (CON dans CONGO), jamais dans le remplissage.
@@ -135,12 +137,13 @@ ok(rates === 0, `${nb} grilles demandées (${PAR_THEME} par thème), toutes fabr
 ok(forme === 0, "chaque grille : 64 lettres sans accent, 6 mots différents du thème, avec leur écriture accentuée");
 ok(places === 0, "chaque mot se lit bien à la place annoncée, dans un des 4 sens permis (→ ↓ ↘ ↗), jamais à l'envers");
 ok(uniques === 0, "chaque mot à trouver ne se lit qu'à UN endroit de la grille, toutes directions confondues");
-ok(intrus === 0, "aucun autre mot de la liste du thème ne se lit dans la grille, même à l'envers");
+ok(intrus === 0, "aucun autre mot de la liste du thème ne se lit dans la grille, même à l'envers (sauf à l'intérieur d'un mot à trouver : OURS dans SOURIS)");
 ok(sousMots === 0 && courts === 0, "aucun mot contenu dans un autre ; un seul mot de 3 lettres et un seul de 8 au plus");
 ok(gros === 0, "le remplissage ne forme aucun mot grossier");
 ok(Object.keys(sens).length === 4 && Object.values(sens).every(v => v > nb * 6 * 0.15), `les 4 sens sont tous bien servis (${Object.entries(sens).map(([k, v]) => k + " : " + v).join(" ; ")})`);
 ok(croisees > nb * 0.2, `des mots se croisent dans une bonne part des grilles (${croisees} sur ${nb})`);
-ok(TG.every(th => tirages[th.id].size >= th.mots.length - 2), "d'une grille à l'autre les mots changent : presque tous les mots de chaque liste finissent par sortir");
+const jamais = TG.flatMap(th => th.mots.filter(m => !tirages[th.id].has(m)));
+ok(jamais.length === 0, "d'une grille à l'autre les mots changent : tous les mots de chaque liste finissent par sortir" + (jamais.length ? " (jamais sortis : " + jamais.join(", ") + ")" : ""));
 const g1 = C.creerGrille("animaux", 42), g2 = C.creerGrille("animaux", 42), g3 = C.creerGrille("animaux", 43);
 ok(JSON.stringify(g1) === JSON.stringify(g2) && g1.lettres !== g3.lettres, "même graine, même grille ; autre graine, autre grille");
 ok(C.creerGrille("inconnu", 1) === null, "thème inconnu : pas de grille, pas d'erreur");

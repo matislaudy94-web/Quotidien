@@ -608,7 +608,7 @@ const SZPAKI = require("./szpaki_base.js")({ db, F, t, maintenant, amJ, amLien, 
 // ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
-let baseSansConversations = false;
+let baseSansConversations = false, baseSansDiscussion = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
 const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI });
@@ -673,6 +673,8 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/amis_absent") { const p = db.amis_profils.find(x => x.pseudo === url.searchParams.get("pseudo")); if (p) p.vu_le = new Date(maintenant().getTime() - Number(url.searchParams.get("ms") || 60000)).toISOString(); res.end(p ? "ok" : "inconnu"); return; }
   // Base d'avant les conversations ; messages vieillis de « ms » (débit, dates).
   if (url.pathname === "/__test/base_sans_conversations") { baseSansConversations = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
+  // Base d'avant sql/2026-12-23_discussion_en_partie.sql : la fonction m_de_partie n'existe pas (404, comme le vrai serveur).
+  if (url.pathname === "/__test/base_sans_discussion") { baseSansDiscussion = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
   if (url.pathname === "/__test/conv_vieillir") { CONV.vieillir(Number(url.searchParams.get("ms") || 0)); res.end("ok"); return; }
   // Notification : simule un envoi du matin à un joueur (événement « envoyee », comme n_resultat).
   if (url.pathname === "/__test/notif_envoyee") { const p = db.participants.find(x => x.id === url.searchParams.get("id")); if (p) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "envoyee" }, created_at: maintenant().toISOString() }); res.end(p ? "ok" : "inconnu"); return; }
@@ -680,6 +682,7 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     let corps = ""; req.on("data", c => corps += c); req.on("end", () => {
       const nom = url.pathname.split("/").pop();
+      if (nom === "m_de_partie" && baseSansDiscussion) { res.statusCode = 404; res.end(JSON.stringify({ message: "Could not find the function public.m_de_partie" })); return; }
       try { const r = F[nom](JSON.parse(corps || "{}")); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(r === undefined ? null : r)); }
       catch (e) { res.statusCode = e.status || 400; res.end(JSON.stringify({ message: e.message })); }
     }); return;

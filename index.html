@@ -750,6 +750,7 @@
   #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
   .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
   .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
+  .quitter-plus { margin: 6px 0 -8px; text-align: center; }
   .lien-discret { background: none; border: 0; color: var(--muted); font-weight: 800; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 10px; min-height: 44px; }
   .carte-jour .btn { width: 100%; }
   .objectif { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #e9e1d0; }
@@ -933,6 +934,34 @@
   .conv-carte { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; padding: 10px 12px; border-radius: var(--r-m); background: var(--cream); color: var(--ink); border-left: 6px solid var(--c0); } .conv-carte .ico { flex: none; font-size: 28px; line-height: 1; } .conv-carte .txt { flex: 1; min-width: 130px; }
   .conv-carte b { display: block; font-family: var(--title); font-size: 16px; } .conv-carte small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); } .conv-carte .bilan { margin-top: 3px; font-weight: 800; color: var(--ink); } .conv-carte .btn { flex: none; min-height: 44px; margin: 0; }
   .conv-note { flex: none; margin: 0; padding: 6px 12px; font-size: 13px; font-weight: 700; color: #ffb3ab; } .conv-ecrire { flex: none; display: flex; gap: 6px; padding: 8px 10px 12px; background: var(--plate); }
+  /* Discussion pendant une partie entre amis (23/12/2026) : la bulle 💬 flottante, en bas à droite (au-dessus de la barre
+     d'onglets quand elle est là), l'aperçu d'un message reçu, à sa gauche, et la conversation en feuille par-dessus le jeu.
+     Quand le jeu occupe ce coin, elle se range en haut, à gauche de « Quitter » (.en-haut, voir calerBulle). En bas, la
+     page reçoit sa place : ce qu'elle recouvre peut toujours être remonté d'un défilement. */
+  .discussion-flot { position: fixed; z-index: 7; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 480px; padding: 0 max(12px, env(safe-area-inset-right)) 0 12px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; pointer-events: none; }
+  .discussion-flot > * { pointer-events: auto; }
+  .nav-bas:not(.hidden) ~ .discussion-flot { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  #btn-discussion { flex: none; position: relative; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: var(--cream); color: var(--ink); font-size: 25px; line-height: 1; cursor: pointer; touch-action: manipulation; box-shadow: 0 4px 0 var(--cream-edge), 0 8px 18px rgba(0,0,0,.4); animation: bulle-entre .22s ease-out; }
+  #btn-discussion:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cream-edge), 0 4px 10px rgba(0,0,0,.4); }
+  #btn-discussion .nb { position: absolute; top: -5px; right: -3px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--life); color: var(--ink); font-family: var(--text); font-size: 12.5px; font-weight: 800; line-height: 22px; text-align: center; box-shadow: 0 0 0 2px var(--bg2); }
+  #btn-discussion.en-haut { width: 40px; height: 40px; margin-bottom: 6px; font-size: 19px; box-shadow: 0 3px 0 var(--cream-edge); animation: none; }
+  #btn-discussion.en-haut::after { content: ""; position: absolute; inset: -5px; } #btn-discussion.en-haut:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cream-edge); }
+  #btn-discussion.en-haut .nb { top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; line-height: 20px; font-size: 12px; box-shadow: 0 0 0 2px var(--bg1); }
+  .ch-entete-actions:has(#btn-discussion) { gap: 10px; }
+  #btn-discussion.au-bout { float: right; margin: 2px 0 0 8px; }
+  main.avec-bulle { padding-bottom: calc(92px + env(safe-area-inset-bottom)); } main.avec-nav.avec-bulle { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
+  main.avec-bulle .bac-flottant { padding-right: 78px; }
+  .discussion-apercu { flex: 0 1 auto; min-width: 0; }
+  .discussion-apercu button { display: flex; align-items: center; gap: 7px; max-width: 100%; height: 46px; padding: 0 15px; border: 0; border-radius: var(--pill); background: var(--cream); color: var(--ink); font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; box-shadow: 0 4px 0 var(--cream-edge), 0 8px 18px rgba(0,0,0,.4); animation: apercu-entre .2s ease-out; }
+  .discussion-apercu b { flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6a3fb5; } .discussion-apercu .t { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @keyframes apercu-entre { from { opacity: 0; transform: translateX(8px); } } @keyframes bulle-entre { from { opacity: 0; transform: scale(.6); } }
+  @media (prefers-reduced-motion: reduce) { #btn-discussion, .discussion-apercu button { animation: none; } }
+  #dlg-discussion { position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 480px; height: min(64dvh, 540px); max-height: 100dvh; border-radius: 22px 22px 0 0; background: var(--bg2); color: #fff; box-shadow: 0 -6px 30px rgba(0,0,0,.45); overflow: hidden; }
+  #dlg-discussion::backdrop { background: rgba(10,6,35,.4); }
+  #feuille-conv { display: flex; flex-direction: column; height: 100%; padding-bottom: env(safe-area-inset-bottom); } #feuille-conv .conv-tete { padding: 14px 10px 8px 20px; } #feuille-conv .conv-info { margin: 10px 0 6px; }
+  .conv-rapides { flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .conv-rapides::-webkit-scrollbar { display: none; }
+  .conv-rapides button { flex: none; min-height: 44px; padding: 6px 13px; border: 0; border-radius: var(--pill); background: #3a2f86; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; } .conv-rapides button:disabled { opacity: .5; }
+  #feuille-conv.serre .conv-rapides { display: none; }
   .conv-ecrire .champ { flex: 1; min-width: 0; margin: 0; } .conv-ecrire .btn { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 8px 12px; } @media (max-width: 374px) { #conv-jouer span { display: none; } }
   .amis-choix { flex: 1 1 100%; background: #f4efe2; border-radius: var(--r-s); padding: 10px; margin-top: 2px; }
   .amis-choix p { margin: 0 0 8px; font-weight: 800; color: var(--ink); }
@@ -1846,6 +1875,7 @@
   <button data-ecran="amis"><span class="ico">👥</span>Amis<span class="nav-pastille hidden" id="nav-non-lus"></span></button>
   <button data-ecran="progression"><span class="ico">🏆</span>Progression</button>
 </nav>
+<div class="discussion-flot" id="discussion-flot"><div class="discussion-apercu hidden" id="discussion-apercu" role="status"></div><button type="button" class="hidden" id="btn-discussion" aria-haspopup="dialog" aria-label="Discussion" title="Discussion">💬<span class="nb hidden" id="discussion-nb" aria-hidden="true"></span></button></div>
 
 <dialog id="dlg-regles"><div class="dlg tuto">
   <div class="tuto-etape" data-etape="1">
@@ -1934,9 +1964,11 @@
 </div></dialog>
 
 <dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
-  <div class="actions"><button type="button" class="btn btn-rouge" id="quitter-oui">Oui</button><button type="button" class="btn" id="quitter-non" data-close autofocus>Non</button></div></div></dialog>
+  <div class="actions"><button type="button" class="btn btn-rouge" id="quitter-oui">Oui</button><button type="button" class="btn" id="quitter-non" data-close autofocus>Non</button></div>
+  <p class="quitter-plus hidden" id="quitter-plus"><button type="button" class="lien-discret" id="quitter-abandon">Abandonner la partie</button></p></div></dialog>
 <dialog id="dlg-podium" aria-labelledby="podium-titre"><div class="dlg podium-dlg" id="podium-corps"></div></dialog>
 <dialog id="dlg-joueur" aria-labelledby="joueur-titre"><div class="dlg" id="joueur-corps"></div></dialog>
+<dialog id="dlg-discussion" aria-label="Discussion pendant la partie"><div id="feuille-conv"></div></dialog>
 
 <dialog id="dlg-vie-privee"><div class="dlg">
   <h2>Données enregistrées</h2>
@@ -2425,7 +2457,7 @@
     if (nom !== "yams" && typeof arreterYm === "function") arreterYm();
     if (nom !== "szpaki" && typeof arreterSz === "function") arreterSz();
     if (nom !== "bataille" && typeof arreterBt === "function") arreterBt();
-    if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
+    if (nom !== "conv" && typeof fermerConv === "function" && !(discussionPrete && convOuverte && convOuverte.feuille && convOuverte.ecran === nom)) fermerConv();
     ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki", "bataille"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
@@ -2478,7 +2510,9 @@
     const r = $("btn-regles"), jeuAffiche = ECRAN_REGLES[nom], voir = nom === "accueil" || grilleEnCours || visiteurDefi || (!!jeuAffiche && b.classList.contains("hidden"));
     if (r.classList.contains("hidden") === voir) r.classList.toggle("hidden", !voir);
     const libR = jeuAffiche && !grilleEnCours ? "Règles du jeu" : "Règles"; if (r.title !== libR) { r.title = libR; r.setAttribute("aria-label", libR); }
+    if (discussionPrete) majBulleJeu();   // la bulle « 💬 » d'une partie entre amis (voir « Discussion pendant une partie »)
   }
+  var discussionPrete = false;   // vrai une fois les conversations déclarées, plus bas dans ce fichier
   // Les écrans des jeux se redessinent sans changer d'écran (question suivante, manche lancée…) : le bouton suit.
   new MutationObserver(majRetour).observe(document.querySelector("main"), { childList: true, subtree: true });
 
@@ -2604,7 +2638,7 @@
     if (ecranCourant === "puissance" && partieP4 && partieP4.mode === "solo" && partieP4.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPuissance() : sortirDuJeu() };
     if (ecranCourant === "puissance" && duelP4EnCours() && partieP4.ouvert)
-      return { texte: partieP4.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelP4 };
+      return { texte: partieP4.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelP4, abandon: partieP4.envoi ? null : abandonnerP4 };
     if (ecranCourant === "echecs" && partieEc && partieEc.mode === "solo" && partieEc.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirEchecs() : sortirDuJeu() };
     if (ecranCourant === "echecs" && partieEcEnCours())
@@ -2612,7 +2646,7 @@
     if (ecranCourant === "navale" && partieBn && partieBn.mode === "solo" && partieBn.phase === "tirs" && partieBn.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirNavale() : sortirDuJeu() };
     if (ecranCourant === "navale" && duelBnEnCours() && partieBn.ouvert)
-      return { texte: partieBn.duree && partieBn.phase === "tirs" ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelBn };
+      return { texte: partieBn.duree && partieBn.phase === "tirs" ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelBn, abandon: partieBn.envoi || partieBn.phase !== "tirs" ? null : abandonnerBn };
     if (ecranCourant === "dames" && partieDm && partieDm.mode === "solo" && partieDm.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirDames() : sortirDuJeu() };
     if (ecranCourant === "dames" && duelDmEnCours() && partieDm.ouvert)
@@ -2631,17 +2665,20 @@
     if (ecranCourant === "bataille" && partieBt && !partieBt.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     return null;
   }
-  let suiteConfirmation = null;
-  function confirmerDlg(titre, texte, suite) {
+  // abandon (facultatif) : dans un duel entre amis, « Quitter » propose aussi d'abandonner la partie (un lien sous Oui / Non,
+  // qui redemande confirmation). Quitter garde la partie ; abandonner la donne à l'adversaire.
+  let suiteConfirmation = null, abandonConfirmation = null;
+  function confirmerDlg(titre, texte, suite, abandon) {
     $("quitter-titre").textContent = titre; $("quitter-texte").textContent = texte; suiteConfirmation = suite;
+    abandonConfirmation = abandon || null; $("quitter-plus").classList.toggle("hidden", !abandon);
     if (!$("dlg-quitter").open) $("dlg-quitter").showModal();
   }
-  function fermerConfirmation() { suiteConfirmation = null; if ($("dlg-quitter").open) $("dlg-quitter").close(); }
+  function fermerConfirmation() { suiteConfirmation = null; abandonConfirmation = null; if ($("dlg-quitter").open) $("dlg-quitter").close(); }
   // vers : où aller après « Oui » si le joueur a touché un onglet ; sinon la destination du jeu.
   function demanderQuitter(vers) {
     const P = partieAQuitter(); if (!P) { if (vers) vers(); return; }
     if (ecranCourant === "jeu" && essaiEnCours) return;
-    confirmerDlg("Êtes-vous sûr de quitter ?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); });
+    confirmerDlg("Êtes-vous sûr de quitter ?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); }, vers ? null : P.abandon);
   }
 
   // ---------- Fin d'une partie : les mêmes choix dans tous les jeux ----------
@@ -3965,7 +4002,7 @@
   // dans le salon qu'on vient de créer (la salle d'attente propose de leur envoyer le lien par message).
   const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0,
     nonLus: null, conversations: null };   // conversations : null tant que la base ne les connaît pas
-  let sondeAmis = null, poulsEnCours = false;
+  let sondeAmis = null, poulsEnCours = false, poulsEncore = false;
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
@@ -3998,13 +4035,15 @@
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
     if (!amis.profil || !amisActif()) return;
-    sondeAmis = setTimeout(async () => { if (!document.hidden) await pouls(); planifierPouls(); }, ecranCourant === "amis" ? 4000 : amisAffiches() ? 5000 : 10000);
+    sondeAmis = setTimeout(async () => { if (!document.hidden) await pouls(); planifierPouls(); }, ecranCourant === "amis" || (discussionPrete && bulleJeu) ? 4000 : amisAffiches() ? 5000 : 10000);
   }
-  async function pouls() {
+  // encore : si un signe de vie est déjà parti, en refaire un dès son retour (la bulle d'une partie attend la liste complète).
+  async function pouls(encore) {
+    if (poulsEnCours && encore === true) poulsEncore = true;
     if (!amis.profil || !amisActif() || poulsEnCours) return;
     poulsEnCours = true;
     try {
-      const complet = amisAffiches() || amis.liste === null;
+      const complet = amisAffiches() || amis.liste === null || (discussionPrete && !!bulleJeu);   // la bulle d'une partie lit les non lus de sa conversation
       const r = await API.rpc("am_pouls", { p_joueur: joueurDefi(), p_activite: activiteAmis(), p_complet: complet });
       if (r && r.ok) {
         amis.profil = { code: r.code, pseudo: r.pseudo };
@@ -4016,10 +4055,11 @@
           amis.bloques = r.bloques || []; amis.liste = r.amis; amis.dernierComplet = Date.now();
         }
         if ("non_lus" in r) recevoirNonLus(r.non_lus | 0, r.conversations);
-        rendreInvitation(); majVuesAmis();
+        rendreInvitation(); majVuesAmis(); majBulleJeu();
       } else if (r && r.raison === "profil") { amis.profil = null; amis.liste = null; amis.nonLus = null; amis.conversations = null; majPastilleConv(); store.del(CLE_AMIS); rendreInvitation(); majVuesAmis(); } // profil effacé côté serveur
     } catch (e) { /* hors ligne : on réessaiera au prochain signe de vie */ }
     poulsEnCours = false;
+    if (poulsEncore) { poulsEncore = false; pouls(); }
   }
   // Départ : la page est quittée ou passe en arrière-plan → les amis me voient hors ligne tout de suite.
   document.addEventListener("visibilitychange", () => {
@@ -4086,7 +4126,7 @@
   }
   // Entrer dans le salon d'une invitation, reçue en bandeau ou posée dans une conversation.
   async function entrerPartie(jeu, code, conv) {
-    const inv = { jeu, code };
+    const inv = { jeu, code }; retenirConvJeu(jeu, code, conv);
     if (jeu === "puissance") return rejoindreDuelP4(code, conv);
     if (jeu === "echecs") return rejoindreSalonEc(code, conv);
     if (jeu === "navale") return rejoindreDuelBn(code, conv);
@@ -4137,6 +4177,8 @@
     brancherNav(zone);
   }
   async function inviterAmis(liens, jeu, code) {
+    // D'abord par la conversation (voir inviterParConv) : même invitation, et les joueurs peuvent s'écrire pendant la partie.
+    if (await inviterParConv(liens, jeu, code)) { liens.forEach(l => amis.invites.add(code + ":" + l)); journalAmis("invitation_envoyee", { jeu, nombre: liens.length }); return true; }
     try { const r = await API.rpc("am_inviter", { p_joueur: joueurDefi(), p_liens: liens, p_jeu: jeu, p_code: code });
       if (r && r.ok && r.envoyees) { liens.forEach(l => amis.invites.add(code + ":" + l)); journalAmis("invitation_envoyee", { jeu, nombre: r.envoyees }); return true; }
       toastNav(r && r.raison === "trop" ? "Trop d'invitations envoyées : réessaie plus tard." : "Invitation impossible."); return false;
@@ -4582,7 +4624,7 @@
     el.innerHTML = `<div class="ch-entete"><span class="mode-badge puissance">${P.mode === "solo" ? `Robot · ${nomNiveauP4(P.niveau)}` : `Duel · partie ${P.numero}`}</span><span class="ch-entete-actions"><button class="btn-rouge" id="p4-quitter">Quitter</button></span></div>
       <div class="ch-joueurs" id="p4-joueurs"></div>
       <div class="p4-plateau" id="p4-plateau"><div class="p4-grille"><div id="p4-jetons"></div><div class="p4-facade"></div><div class="p4-cols">${Array.from({ length: P4.COLS }, (_, c) => `<button type="button" data-col="${c}"></button>`).join("")}</div></div></div>
-      <p class="p4-msg" id="p4-msg" role="status" aria-live="polite"></p><div id="p4-fin"></div><div class="actions" id="p4-bas"></div>`;
+      <p class="p4-msg" id="p4-msg" role="status" aria-live="polite"></p><div id="p4-fin"></div>`;
     $("p4-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieP4.mode === "duel" ? quitterDuelP4 : () => ouvrirPuissance()));
     el.querySelectorAll("[data-col]").forEach(b => b.addEventListener("click", () => toucherColonneP4(Number(b.dataset.col))));
     clearInterval(ticP4); ticP4 = P.duree ? setInterval(horlogesP4, 200) : null;
@@ -4622,7 +4664,6 @@
     const msg = fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : aMoi ? `${vu}${e.n ? "À toi !" : "Tu commences : touche une colonne."}${depart}` : P.envoi ? "Coup envoyé…" : solo ? "Le robot réfléchit…"
       : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
     const zm = $("p4-msg"); if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg);
-    const zb = $("p4-bas"), abandon = duelP4EnCours() && P.ouvert && !P.envoi; if (!!zb.firstChild !== abandon) { zb.innerHTML = abandon ? `<button class="lien-discret" id="p4-abandon">Abandonner la partie</button>` : ""; if (abandon) $("p4-abandon").addEventListener("click", abandonnerP4); }
     if (fini) finP4();
   }
   async function toucherColonneP4(c) {
@@ -4643,7 +4684,7 @@
     catch (e) { toastNav("Connexion impossible."); }
     b.disabled = false;
   }
-  function abandonnerP4() { confirmerDlg("Abandonner la partie ?", `${autreP4().pseudo} la gagne.`, () => { const b = $("p4-abandon"); if (b) appelDuelP4("p4_abandonner", b); }); }
+  function abandonnerP4() { confirmerDlg("Abandonner la partie ?", `${autreP4().pseudo} la gagne.`, () => { const b = $("p4-quitter"); if (b && duelP4EnCours()) appelDuelP4("p4_abandonner", b); }); }
 
   // Fin de partie : le plateau reste affiché, avec la ligne gagnante ; le résultat vient dessous.
   function finP4() {
@@ -5659,8 +5700,7 @@
       <div class="bn-plateau" id="bn-plateau"><div class="bn-titre"><b>Flotte adverse</b><span id="bn-compte"></span></div>${grilleBn("bn-cible", true)}</div>
       <div class="actions bn-feu" id="bn-feu"><button class="btn primary btn-large" id="bn-tirer" disabled>Touche une case pour viser</button></div>
       <div class="bn-bas"><div class="bn-plateau"><div class="bn-titre"><b>Ma flotte</b><span id="bn-compte-moi"></span></div>${grilleBn("bn-moi", false)}</div>
-        <div class="bn-liste"><h3>À couler</h3><ul id="bn-adv"></ul></div></div>
-      <div class="actions" id="bn-bas"></div>`;
+        <div class="bn-liste"><h3>À couler</h3><ul id="bn-adv"></ul></div></div>`;
     $("bn-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieBn.mode === "duel" ? quitterDuelBn : () => ouvrirNavale()));
     clearInterval(ticBn); ticBn = P.duree ? setInterval(horlogesBn, 200) : null;
     if (P.phase === "placement") brancherPlacementBn();
@@ -5729,7 +5769,6 @@
       : `${vu}${a.en_ligne ? `À ${a.pseudo} de tirer…` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
     const bt = $("bn-tirer"), lib = aMoi ? (P.vise != null ? `Tirer en ${BN.nomCase(P.vise)}` : "Touche une case pour viser") : P.envoi ? "Tir en route…" : pret ? "Patiente…" : "En attente de la flotte adverse";
     if (bt.textContent !== lib) bt.textContent = lib; bt.disabled = !aMoi || P.vise == null; $("bn-feu").classList.toggle("hidden", fini);
-    const zb = $("bn-bas"), abandon = duelBnEnCours() && P.ouvert && !P.envoi; if (!!zb.firstChild !== abandon) { zb.innerHTML = abandon ? `<button class="lien-discret" id="bn-abandon">Abandonner la partie</button>` : ""; if (abandon) $("bn-abandon").addEventListener("click", abandonnerBn); }
     // Un bruit par tir nouveau : plouf à l'eau, choc sur un navire, explosion quand il coule. Les tirs reçus sonnent moins fort.
     if (L.n > P.vu) { P.vu = L.n; if (der && P.direct) effetBn({ e: "eau", t: "touche", c: "coule" }[der.r], der.r === "c" ? [40, 30, 110] : der.r === "t" ? 25 : 0, der.camp === P.moi ? 1 : 0.55); }
     if (fini) finBn();
@@ -5759,7 +5798,7 @@
     catch (e) { toastNav("Connexion impossible."); }
     b.disabled = false;
   }
-  function abandonnerBn() { confirmerDlg("Abandonner la partie ?", `${autreBn().pseudo} la gagne.`, () => { const b = $("bn-abandon"); if (b) appelDuelBn("bn_abandonner", b); }); }
+  function abandonnerBn() { confirmerDlg("Abandonner la partie ?", `${autreBn().pseudo} la gagne.`, () => { const b = $("bn-quitter"); if (b && duelBnEnCours()) appelDuelBn("bn_abandonner", b); }); }
 
   // Fin de partie : le résultat vient au-dessus des grilles, qui restent affichées (la flotte adverse apparaît en entier).
   function finBn() {
@@ -7971,10 +8010,14 @@
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
   const titreConv = (c) => c.nom || c.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "Conversation";
+  const invAnnoncees = new Set();
   function recevoirNonLus(n, liste) {
     const avant = amis.nonLus; amis.nonLus = n; if (liste) amis.conversations = liste;
+    const enJeu = liste ? suivreBulleJeu() : 0;   // messages déjà annoncés par la bulle de la partie affichée
+    // La carte d'une partie arrive avec son invitation : le bandeau l'annonce déjà, pas besoin de le dire deux fois.
+    const invNeuves = (amis.invitations || []).filter(i => !invAnnoncees.has(i.id)); invNeuves.forEach(i => invAnnoncees.add(i.id));
     // Pas d'annonce au démarrage, ni pendant une partie, ni quand la liste ou la conversation est sous les yeux.
-    if (convActif() && avant !== null && n > avant && ecranCourant !== "amis" && ecranCourant !== "conv" && !occupePourInvitation()) toastNav("💬 Nouveau message dans l'onglet Amis.");
+    if (convActif() && avant !== null && n - enJeu - invNeuves.length > avant && ecranCourant !== "amis" && ecranCourant !== "conv" && !(convOuverte && convOuverte.feuille) && !occupePourInvitation()) toastNav("💬 Nouveau message dans l'onglet Amis.");
     majPastilleConv();
   }
   function majPastilleConv() { const b = $("nav-non-lus"), n = convActif() ? amis.nonLus : 0; b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hidden", !n); b.setAttribute("aria-label", nonLusTxt(n)); }
@@ -8031,10 +8074,19 @@
     }
   }
 
-  function fermerConv() { clearTimeout(sondeConv); sondeConv = null; if (!convOuverte) return; convOuverte = null; $("ecran-conv").innerHTML = ""; }
-  async function ouvrirConv(id) {
-    quitterJeuPrincipal(); clearTimeout(sondeConv);
-    const C = convOuverte = { id, info: null, messages: [], dernier: 0, debut: false, charge: false, envoi: false, sig: "" };
+  function fermerConv() {
+    clearTimeout(sondeConv); sondeConv = null; if (!convOuverte) return; const feuille = convOuverte.feuille; convOuverte = null; $("ecran-conv").innerHTML = "";
+    if (!feuille) return;
+    // La feuille d'une partie : on retrouve le jeu tel qu'on l'a laissé, et la bulle reprend le compte des messages reçus.
+    $("feuille-conv").innerHTML = ""; const d = $("dlg-discussion"); if (d.open) d.close(); d.style.top = d.style.bottom = d.style.height = "";
+    dessinerBulle(); if (amis.profil) pouls();
+  }
+  // feuille : la conversation s'ouvre par-dessus la partie affichée (bulle « 💬 » de l'en-tête), sans la quitter.
+  async function ouvrirConv(id, feuille) {
+    if (convOuverte && convOuverte.feuille) fermerConv();
+    if (!feuille) quitterJeuPrincipal(); clearTimeout(sondeConv);
+    const C = convOuverte = { id, info: null, messages: [], dernier: 0, debut: false, charge: false, envoi: false, sig: "", feuille: !!feuille, ecran: ecranCourant };
+    if (feuille) return monterFeuilleConv(C);
     if (ecranCourant !== "conv") afficherEcran("conv");
     $("ecran-conv").innerHTML = `<div class="conv-tete"><button class="icon-btn icon-rond" id="conv-retour" aria-label="Retour à mes amis">←</button><span id="conv-perso"></span><h2 id="conv-titre">Conversation</h2><button type="button" class="btn-options" id="conv-options" aria-label="Joueurs et réglages de la conversation" disabled>⋯</button></div>
       <div class="conv-palmares hidden" id="conv-palmares" role="group" aria-label="Vos résultats"></div>
@@ -8055,7 +8107,12 @@
   function caleConv() {
     const el = $("ecran-conv"), v = window.visualViewport; if (!convOuverte || !v) return;
     const f = $("conv-fil"), enBas = f && f.scrollHeight - f.scrollTop - f.clientHeight < 40;
-    el.style.top = Math.max(0, v.offsetTop) + "px"; el.style.height = v.height + "px"; if (enBas) f.scrollTop = f.scrollHeight;
+    if (convOuverte.feuille) {
+      // Feuille : les deux tiers de l'écran, le haut du jeu reste visible ; clavier ouvert, toute la hauteur qui reste (sans les messages tout prêts).
+      const d = $("dlg-discussion"), serre = v.height < 470, h = serre ? v.height : Math.round(Math.min(v.height * .64, 540));
+      d.style.top = Math.max(0, v.offsetTop + v.height - h) + "px"; d.style.bottom = "auto"; d.style.height = h + "px"; $("feuille-conv").classList.toggle("serre", serre);
+    } else { el.style.top = Math.max(0, v.offsetTop) + "px"; el.style.height = v.height + "px"; }
+    if (enBas) f.scrollTop = f.scrollHeight;
   }
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", caleConv); window.visualViewport.addEventListener("scroll", caleConv); }
 
@@ -8064,12 +8121,18 @@
     try {
       const premiere = !C.info, r = await API.rpc("m_messages", { p_joueur: joueurDefi(), p_conv: C.id, p_apres: premiere ? null : C.dernier, p_avant: null });
       if (convOuverte !== C) return;
-      if (!r || !r.ok) { toastNav(RAISONS_CONV[r && r.raison] || "Conversation indisponible."); ouvrirAmis(); return; }
+      if (!r || !r.ok) {
+        toastNav(RAISONS_CONV[r && r.raison] || "Conversation indisponible.");
+        if (!C.feuille) { ouvrirAmis(); return; }
+        const B = bulleJeu; fermerConv(); if (B && r && r.raison === "pas_membre") { convDeJeu[B.cle] = 0; majBulleJeu(); }   // sorti de la conversation : la partie n'a plus de bulle
+        return;
+      }
       const neufs = r.messages.filter(m => m.id > C.dernier);
       C.messages = C.messages.concat(neufs); C.dernier = Math.max(C.dernier, r.dernier); if (premiere) C.debut = r.messages.length < 40;
       r.parties.forEach(p => { const m = C.messages.find(x => x.id === p.id); if (m) { m.salon = p.salon; m.bilan = p.bilan; } });
       C.info = { id: r.id, duo: r.duo, nom: r.nom, max: r.max, membres: r.membres, ouverte: r.ouverte, palmares: r.palmares };
-      if (premiere || neufs.length) { const c = (amis.conversations || []).find(x => x.id === C.id); if (c && c.non_lus) { amis.nonLus = Math.max(0, amis.nonLus - c.non_lus); c.non_lus = 0; majPastilleConv(); } }
+      if (premiere || neufs.length) { const c = (amis.conversations || []).find(x => x.id === C.id); if (c && c.non_lus) { amis.nonLus = Math.max(0, amis.nonLus - c.non_lus); c.non_lus = 0; majPastilleConv(); }
+        if (bulleJeu && bulleJeu.conv === C.id) { bulleJeu.base = 0; bulleJeu.vus = 0; } }   // tout est lu : la bulle repart de zéro
       if (!premiere && neufs.some(m => !m.moi && m.genre !== "info")) effetCh("reaction");
       noteConv(""); rendreConv(premiere || neufs.some(m => m.moi)); rendreInvitation();
     } catch (e) { if (convOuverte === C) { noteConv("Connexion impossible : nouvel essai dans un instant."); if (!C.info) $("conv-fil").innerHTML = `<p class="conv-vide">Tes messages s'afficheront dès le retour de la connexion.</p>`; } }
@@ -8096,10 +8159,13 @@
     if (C.sigTete !== sigTete) { C.sigTete = sigTete;
       $("conv-perso").innerHTML = htmlPersoConv(I);
       $("conv-titre").innerHTML = `<b>${esc(titreConv(I))}</b><small>${I.duo ? (autres[0] && autres[0].en_ligne ? "en ligne" : "hors ligne") : `${pluriel(I.membres.length, "joueur")}${en ? ` · ${pluriel(en, "ami")} en ligne` : ""}`}</small>`;
-      $("conv-options").disabled = false;
-      const p = $("conv-palmares"); p.classList.toggle("hidden", !I.palmares.length);
-      p.innerHTML = I.palmares.map(x => `<span>${ICO_JEU_AMIS[x.jeu]} ${pluriel(x.n, UNITE_JEU[x.jeu])}${x.scores.length ? ` : ${htmlScores(x.scores.slice(0, 3))}` : ""}</span>`).join("");
-      ["conv-champ", "conv-envoyer", "conv-jouer"].forEach(i => { $(i).disabled = !I.ouverte; }); $("conv-jouer").classList.toggle("hidden", !jeuxAmis().length);
+      if (!C.feuille) {
+        $("conv-options").disabled = false;
+        const p = $("conv-palmares"); p.classList.toggle("hidden", !I.palmares.length);
+        p.innerHTML = I.palmares.map(x => `<span>${ICO_JEU_AMIS[x.jeu]} ${pluriel(x.n, UNITE_JEU[x.jeu])}${x.scores.length ? ` : ${htmlScores(x.scores.slice(0, 3))}` : ""}</span>`).join("");
+        $("conv-jouer").classList.toggle("hidden", !jeuxAmis().length);
+      }
+      document.querySelectorAll("#conv-champ, #conv-envoyer, #conv-jouer, #conv-rapides button").forEach(e => { e.disabled = !I.ouverte; });
       $("conv-champ").placeholder = I.ouverte ? "Ton message…" : "Vous n'êtes plus amis";
     }
     const sig = JSON.stringify([C.messages.length, C.messages[0] && C.messages[0].id, C.dernier, C.debut, C.messages.filter(m => m.genre === "partie").map(m => [m.salon, m.bilan]), I.membres.map(m => [m.id, m.avatar])]);
@@ -8109,20 +8175,21 @@
       const j = quandConv(m.t), sep = j !== jour ? `<p class="conv-jour">${j}</p>` : ""; if (sep) avant = null; jour = j;
       const suite = avant && avant.genre === "texte" && m.genre === "texte" && avant.moi === m.moi && avant.pseudo === m.pseudo && m.t - avant.t < 300000; avant = m;
       if (m.genre === "info") return `${sep}<p class="conv-info">${m.moi ? "Tu" : esc(m.pseudo)} ${esc(m.moi ? m.texte.replace(/^a /, "as ") : m.texte)}</p>`;
-      if (m.genre === "partie") return sep + htmlCarteConv(m);
+      if (m.genre === "partie") return sep + (C.feuille ? `<p class="conv-info">${ICO_JEU_AMIS[m.jeu] || "🎮"} ${NOM_JEU[m.jeu] || "Partie"} : ${m.moi ? "tu proposes" : esc(m.pseudo) + " propose"} ${m.jeu === "couleur" ? "une course" : "une partie"}</p>` : htmlCarteConv(m));
       const k = I.membres.findIndex(x => x.id === m.membre), au = k >= 0 ? I.membres[k] : { pseudo: m.pseudo };
       return `${sep}<div class="conv-msg${m.moi ? " moi" : ""}${suite ? " suite" : ""}">${m.moi || I.duo ? "" : `<span class="av" aria-hidden="true">${suite ? "" : htmlAvatarJoueur(au, 28, Math.max(k, 0))}</span>`}<div class="bulle-conv">${m.moi || suite || I.duo ? "" : `<b>${esc(m.pseudo)}</b>`}<span class="texte">${esc(m.texte)}</span><time>${heureConv(m.t)}</time></div></div>`;
-    }).join("") || `<p class="conv-vide">Dites-vous bonjour, ou lancez une partie avec 🎮.<br>Vos messages et vos résultats restent ici.</p>`);
+    }).join("") || (C.feuille ? `<p class="conv-vide">Écrivez-vous pendant la partie.<br>Vos messages restent dans votre conversation.</p>` : `<p class="conv-vide">Dites-vous bonjour, ou lancez une partie avec 🎮.<br>Vos messages et vos résultats restent ici.</p>`));
     if (colle) f.scrollTop = f.scrollHeight;
   }
   function noteConv(t) { const n = $("conv-note"); if (!n) return; n.textContent = t; n.classList.toggle("hidden", !t); }
-  async function direConv() {
-    const C = convOuverte, champ = $("conv-champ"); if (!C || C.envoi) return;
-    const texte = champ.value.replace(/\s+/g, " ").trim(); if (!texte) return;
+  // rapide : un message tout prêt de la feuille (le brouillon en cours n'est pas touché).
+  async function direConv(rapide) {
+    const C = convOuverte, champ = $("conv-champ"), pret = typeof rapide === "string"; if (!C || C.envoi) return;
+    const texte = (pret ? rapide : champ.value).replace(/\s+/g, " ").trim(); if (!texte) return;
     C.envoi = true; $("conv-envoyer").disabled = true; debloquerSonCh();
     try {
       const r = await API.rpc("m_dire", { p_joueur: joueurDefi(), p_conv: C.id, p_texte: texte });
-      if (r && r.ok) { brouillonsConv[C.id] = ""; if (convOuverte === C) { champ.value = ""; await chargerConv(); if (C.dernier < r.id) await chargerConv(); } }
+      if (r && r.ok) { if (!pret) brouillonsConv[C.id] = ""; if (convOuverte === C) { if (!pret) champ.value = ""; noteConv(""); await chargerConv(); if (C.dernier < r.id) await chargerConv(); } }
       else if (convOuverte === C) noteConv(RAISONS_CONV[r && r.raison] || "Message non envoyé.");
     } catch (e) { if (convOuverte === C) noteConv("Connexion impossible : message non envoyé."); }
     finally { C.envoi = false; if (convOuverte === C) $("conv-envoyer").disabled = !C.info || !C.info.ouverte; }
@@ -8134,7 +8201,7 @@
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
-    try { const r = await API.rpc("m_partie", { p_joueur: joueurDefi(), p_conv: conv, p_jeu: jeu, p_code: code }); if (r && r.ok) { journalAmis("conversation_partie", { jeu, nombre: r.envoyees }); return; } toastNav(`Partie créée, mais pas annoncée dans la conversation : donne le code ${code}.`); }
+    try { const r = await API.rpc("m_partie", { p_joueur: joueurDefi(), p_conv: conv, p_jeu: jeu, p_code: code }); if (r && r.ok) { retenirConvJeu(jeu, code, conv); journalAmis("conversation_partie", { jeu, nombre: r.envoyees }); return; } toastNav(`Partie créée, mais pas annoncée dans la conversation : donne le code ${code}.`); }
     catch (e) { toastNav(`Partie créée, mais pas annoncée dans la conversation : donne le code ${code}.`); }
   }
   async function jouerCarte(id, b) {
@@ -8156,6 +8223,157 @@
         [[I.duo ? "Effacer" : "Quitter", async () => { if (await appelJoueur("m_quitter", { p_conv: C.id })) { fermerJoueur(); ouvrirAmis(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
   }
+
+  // ---------- Discussion pendant une partie entre amis ----------
+  // Dans les jeux à plusieurs qui n'ont pas leur propre discussion (puissance 4, bataille navale, dames, Passe-couleur,
+  // yams, Szpaki, petit bac, Défi express), une bulle « 💬 » apparaît dans l'en-tête quand la partie est liée à une
+  // conversation : elle l'ouvre en feuille par-dessus le jeu, sans le quitter. Rien ne se pose sur le plateau. Un
+  // message reçu s'annonce par un chiffre sur la bulle et, quelques secondes, par un aperçu à la place du logo.
+  // Petits chevaux, Ultimo et échecs gardent leur discussion de salon, sous le plateau.
+  // La conversation d'une partie est celle où sa carte est posée (m_partie) : retenue ici quand la partie est créée ou
+  // ouverte depuis cet appareil, demandée au serveur sinon (m_de_partie, sql/2026-12-23_discussion_en_partie.sql).
+  const DISCUSSION_JEU = { puissance: true, navale: true, dames: true, couleur: true, yams: true, szpaki: true, bac: true, defi: true };
+  const RAPIDES_CONV = ["Bien joué 👏", "😂", "Bonne chance 🍀", "Oups 😅", "😱", "Revanche ?"];
+  const convDeJeu = {}, essaiConvJeu = {};   // « jeu:CODE » → numéro de conversation (0 : aucune) ; heure de la dernière demande
+  // bulleJeu : { cle, jeu, code, conv, base (non lus déjà là à l'arrivée : pas comptés), vus } quand la partie affichée a sa bulle.
+  let bulleJeu = null, sansDeParties = false, minuterieApercu = null;
+  function retenirConvJeu(jeu, code, conv) { if (conv && code) { convDeJeu[jeu + ":" + String(code).toUpperCase()] = conv; if (discussionPrete) majBulleJeu(); } }
+  // La partie entre amis affichée, quand on peut y discuter : pas pendant une manche de petit bac ni une course de
+  // Passe-couleur (tout se joue au chrono) ; l'écran d'une manche du Défi (« defi-jeu ») n'en fait pas partie.
+  function partieAmisAffichee() {
+    const e = ecranCourant, s = e === "puissance" ? duelP4 : e === "navale" ? duelBn : e === "dames" ? duelDm : e === "couleur" ? duelPc : e === "yams" ? tableYm : e === "szpaki" ? tableSz : e === "bac" ? salonOuvert : e === "defi" ? groupeOuvert : null;
+    if (!s || !s.code) return null;
+    if ((e === "bac" && mancheBacEnCours()) || (e === "couleur" && jeuPc && jeuPc.mode === "duel" && !jeuPc.clos && (jeuPc.phase === "decompte" || jeuPc.phase === "jeu"))) return null;
+    return { jeu: e, code: s.code };
+  }
+  async function chercherConvJeu(jeu, code) {
+    const cle = jeu + ":" + code; if (sansDeParties || Date.now() - (essaiConvJeu[cle] || 0) < 8000) return; essaiConvJeu[cle] = Date.now();
+    try { const r = await API.rpc("m_de_partie", { p_joueur: joueurDefi(), p_jeu: jeu, p_code: code }); if (r && r.ok) { if (!convDeJeu[cle]) convDeJeu[cle] = r.id || 0; majBulleJeu(); } }
+    catch (e) { if (e && e.status === 404) sansDeParties = true; }   // base sans le fichier SQL : la bulle ne sert qu'aux parties créées ou ouvertes d'ici
+  }
+  // Appelée à chaque changement d'écran ou de l'état d'un jeu (majRetour) : montre, change ou retire la bulle.
+  function majBulleJeu() {
+    const b = btnDisc, p = convActif() ? partieAmisAffichee() : null, cle = p ? p.jeu + ":" + p.code : "";
+    if (p && convDeJeu[cle] === undefined) chercherConvJeu(p.jeu, p.code);
+    const conv = (p && convDeJeu[cle]) || 0;
+    if (bulleJeu && (bulleJeu.cle !== cle || bulleJeu.conv !== conv)) {
+      bulleJeu = null; cacherApercu(); if (convOuverte && convOuverte.feuille) fermerConv();
+      if (!conv) { b.classList.add("hidden"); calerBulle(); planifierPouls(); }
+    }
+    if (bulleJeu) { if (bulleEnHaut && !btnDisc.isConnected) calerBulle(); else demanderCale(); }
+    if (conv && !bulleJeu) {
+      bulleJeu = { cle, jeu: p.jeu, code: p.code, conv, base: null, vus: 0 }; b.dataset.sig = ""; b.classList.remove("hidden");
+      calerBulle(true); dessinerBulle(); pouls(true); planifierPouls();   // signe de vie tout de suite : il rapporte les non lus de la conversation
+    }
+  }
+  // L'emplacement de la bulle, réfléchi jeu par jeu. Elle ne doit gêner aucun geste ni cacher ce qu'on lit : ni la
+  // grille, ni les cartes, ni les dés, ni un bouton, ni un texte. Deux places seulement, et elle n'en change pas en route :
+  //  - en bas à droite de l'écran, quand le jeu laisse ce coin libre sur ce téléphone (page en haut, au repos) ;
+  //  - sinon tout en haut de l'écran du jeu, à droite, sur la ligne de son nom : à gauche de « Quitter » pendant une partie,
+  //    au bout de la ligne dans une salle d'attente, un salon ou un groupe. Tous ces écrans gardent cette place libre.
+  // ZONES_JEU dit, pour chaque jeu, ce qui ne doit jamais se trouver sous la bulle, en plus de tout ce qui se touche et
+  // des cadres de texte. Rien ne dépend du défilement : la bulle ne bouge pas pendant qu'on fait défiler la page.
+  const SOUS_BULLE = "main button, main a[href], main input, main select, main textarea, main summary, main [role=button], main [data-col], main .panel, main .titre-ecran";
+  const ZONES_JEU = {
+    puissance: "#p4-joueurs, #p4-plateau, #p4-msg, #p4-fin",
+    navale: "#bn-joueurs, #bn-msg, .bn-plateau, #bn-feu, .bn-bas, #bn-navires, #bn-fin, #ecran-navale .actions-fin",
+    dames: "#dm-haut, #dm-bas, #dm-msg, #dm-offre, #ecran-dames .ec-plateau",
+    couleur: "#pc-haut, #pc-annonce, #pc-piste, #pc-toile, #pc-fin",
+    yams: "#ym-joueurs, #ym-feuille, #ym-main, #ym-msg, #ym-actions, #ym-fin",
+    szpaki: "#sz-joueurs, #sz-table, #sz-centre, #sz-msg, #sz-main, #sz-actions, #sz-fin"
+  };
+  const btnDisc = $("btn-discussion");   // gardé ici : rangé en haut, il part avec l'écran du jeu quand celui-ci se redessine
+  let bulleEnHaut = false, minuterieCale = null;
+  function demanderCale(ms) { if (!bulleJeu) return; clearTimeout(minuterieCale); minuterieCale = setTimeout(calerBulle, ms || 120); }
+  function bulleEnBas() { const f = $("discussion-flot"); bulleEnHaut = false; btnDisc.classList.remove("en-haut", "au-bout"); if (btnDisc.parentNode !== f) f.appendChild(btnDisc); }
+  // La place du haut dans l'écran affiché : pose la bulle et dit si elle y est.
+  function rangerBulleEnHaut() {
+    const b = btnDisc, ecran = $("ecran-" + ecranCourant), rang = ecran && ecran.querySelector(".ch-entete-actions"), nom = rang ? null : ecran && ecran.querySelector(".mode-badge");
+    if (rang) { if (b.parentNode !== rang || b.classList.contains("au-bout")) { b.classList.remove("au-bout"); b.classList.add("en-haut"); rang.insertBefore(b, rang.querySelector(".btn-rouge")); } return true; }
+    if (nom && nom.parentNode === ecran) { if (b.nextElementSibling !== nom) { b.classList.add("en-haut", "au-bout"); ecran.insertBefore(b, nom); } return true; }
+    return false;
+  }
+  function calerBulle(neuve) {
+    const f = $("discussion-flot"), b = btnDisc, m = document.querySelector("main"); clearTimeout(minuterieCale); minuterieCale = null;
+    if (!bulleJeu || b.classList.contains("hidden")) { bulleEnBas(); b.style.visibility = ""; m.classList.remove("avec-bulle"); return; }
+    // Une bulle qui arrive attend un instant, sans se montrer, que l'écran du jeu soit dessiné : elle apparaît d'emblée à sa place.
+    if (neuve) { bulleEnBas(); m.classList.add("avec-bulle"); b.style.visibility = "hidden"; minuterieCale = setTimeout(calerBulle, 150); return; }
+    b.style.visibility = "";
+    if (bulleEnHaut) { if (rangerBulleEnHaut()) return; bulleEnBas(); }   // l'écran s'est redessiné : on l'y remet ; plus de ligne du haut : elle redescend
+    m.classList.add("avec-bulle");
+    if (bulleJeu.sansHaut || document.querySelector("dialog[open]")) return;   // une fenêtre est ouverte par-dessus : on verra à sa fermeture
+    // Le coin du bas, tel qu'il est quand la page est tout en haut : est-il libre ?
+    const fr = f.getBoundingClientRect(), h = b.offsetHeight || 54, d = fr.right - parseFloat(getComputedStyle(f).paddingRight), g = d - h, y0 = fr.bottom - h, sy = scrollY, zones = ZONES_JEU[bulleJeu.jeu];
+    let pris = false; document.querySelectorAll(SOUS_BULLE + (zones ? ", " + zones : "")).forEach(e => { if (pris || !e.offsetWidth || !e.offsetHeight || e === b) return; const r = e.getBoundingClientRect(); if (r.right > g - 4 && r.left < d + 4 && r.bottom + sy > y0 - 6 && r.top + sy < y0 + h + 6) pris = true; });
+    if (!pris || !rangerBulleEnHaut()) return;
+    bulleEnHaut = true; m.classList.remove("avec-bulle");
+    if (document.documentElement.scrollWidth > innerWidth + 1) { bulleEnBas(); m.classList.add("avec-bulle"); bulleJeu.sansHaut = true; }   // pas la place sur cette ligne : elle reste en bas
+  }
+  addEventListener("resize", () => demanderCale(160));
+  function dessinerBulle() {
+    const b = btnDisc, B = bulleJeu; if (!B) return;
+    const c = (amis.conversations || []).find(x => x.id === B.conv), nom = c ? titreConv(c) : "";
+    const n = B.base === null || (convOuverte && convOuverte.feuille) ? 0 : Math.max(0, (c ? c.non_lus : 0) - B.base), sig = n + "|" + nom;
+    if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+    const nb = b.querySelector(".nb"); nb.textContent = n > 9 ? "9+" : String(n); nb.classList.toggle("hidden", !n);
+    const lib = nom ? `Discussion : ${nom}` : "Discussion"; b.title = lib; b.setAttribute("aria-label", n ? `${lib} · ${nonLusTxt(n)}` : lib);
+  }
+  // À chaque liste de conversations reçue : les non lus de la conversation de la partie. À l'arrivée dans la partie, ce
+  // qui est déjà là (la carte de la partie, le plus souvent) n'est pas compté ; ensuite, chaque nouveau message s'annonce.
+  // Renvoie le nombre de messages annoncés ici, pour qu'ils ne le soient pas une seconde fois ailleurs.
+  function suivreBulleJeu() {
+    const B = bulleJeu; if (!B) return 0;
+    const c = (amis.conversations || []).find(x => x.id === B.conv), n = c ? c.non_lus : 0, d = c && c.dernier, ecrit = !!d && !d.moi && d.genre === "texte";
+    if (B.base === null) { B.base = ecrit ? 0 : n; B.vus = n; dessinerBulle(); return 0; }
+    if (n < B.base) B.base = n;
+    const neufs = Math.max(0, n - B.vus); B.vus = n;
+    if (neufs && ecrit && !(convOuverte && convOuverte.feuille)) { montrerApercu(d); effetCh("reaction"); }
+    dessinerBulle(); return neufs;
+  }
+  // L'aperçu se pose à gauche de la bulle, sur la même ligne, quelques secondes : un toucher ouvre la discussion.
+  function montrerApercu(d) {
+    const a = $("discussion-apercu");
+    a.innerHTML = `<button type="button" aria-label="Nouveau message de ${esc(d.pseudo)} : ${esc(d.texte)}. Ouvrir la discussion"><b>${esc(d.pseudo)}</b><span class="t">${esc(d.texte)}</span></button>`;
+    a.classList.remove("hidden"); clearTimeout(minuterieApercu); minuterieApercu = setTimeout(cacherApercu, 4500);
+  }
+  function cacherApercu() { clearTimeout(minuterieApercu); minuterieApercu = null; const a = $("discussion-apercu"); if (a.classList.contains("hidden")) return; a.classList.add("hidden"); a.innerHTML = ""; }
+  function ouvrirDiscussionJeu() { const B = bulleJeu; if (!B) return; cacherApercu(); debloquerSonCh(); ouvrirConv(B.conv, true); }
+  // La feuille : la même conversation que dans l'onglet Amis (mêmes messages, mêmes règles), sans menu ni bouton « Jouer »,
+  // avec des messages tout prêts pour répondre d'un geste. Le clavier ne s'ouvre que si on touche le champ.
+  async function monterFeuilleConv(C) {
+    $("feuille-conv").innerHTML = `<div class="conv-tete"><span id="conv-perso"></span><h2 id="conv-titre">Discussion</h2><button type="button" class="icon-btn icon-rond" id="conv-fermer" aria-label="Fermer la discussion et revenir à la partie">✕</button></div>
+      <div class="conv-fil" id="conv-fil" role="log" aria-live="polite" aria-label="Messages" tabindex="0"><p class="conv-vide">Chargement…</p></div>
+      <p class="conv-note hidden" id="conv-note" role="status"></p>
+      <div class="conv-rapides" id="conv-rapides" role="group" aria-label="Messages tout prêts">${RAPIDES_CONV.map((t, i) => `<button type="button" data-rapide="${i}">${t}</button>`).join("")}</div>
+      <form class="conv-ecrire" id="conv-form"><input class="champ" id="conv-champ" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ton message…" aria-label="Ton message"><button class="btn primary" id="conv-envoyer" type="submit" aria-label="Envoyer">➤</button></form>`;
+    $("conv-fermer").addEventListener("click", fermerConv);
+    $("conv-rapides").addEventListener("click", (ev) => { const b = ev.target.closest("[data-rapide]"); if (b) direConv(RAPIDES_CONV[Number(b.dataset.rapide)]); });
+    const champ = $("conv-champ"); champ.value = brouillonsConv[C.id] || ""; champ.addEventListener("input", () => { brouillonsConv[C.id] = champ.value; });
+    $("conv-form").addEventListener("submit", (ev) => { ev.preventDefault(); direConv(); });
+    $("conv-fil").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b && b.id === "conv-anciens") anciensConv(); });
+    const d = $("dlg-discussion"); if (!d.open) d.showModal(); $("conv-fil").focus({ preventScroll: true });
+    dessinerBulle(); caleConv(); await chargerConv(); if (convOuverte === C) planifierConv();
+  }
+  // Un toucher à côté de la feuille, « Échap » ou le bouton retour du téléphone la referment : on retrouve la partie.
+  { const d = $("dlg-discussion"); d.addEventListener("close", () => { if (convOuverte && convOuverte.feuille) fermerConv(); demanderCale(); }); d.addEventListener("click", (ev) => { if (ev.target === d) fermerConv(); }); }
+  btnDisc.addEventListener("click", ouvrirDiscussionJeu);
+  $("discussion-apercu").addEventListener("click", ouvrirDiscussionJeu);
+  // Inviter par la conversation : la carte de la partie y est posée, ce qui invite (même bandeau) et donne à chacun la
+  // bulle pendant la partie. Un seul ami : la conversation à deux, créée s'il le faut. Plusieurs : le groupe qui réunit
+  // exactement ces amis, s'il existe déjà (aucun groupe n'est créé d'office). Faux si ce n'est pas possible, ou si la
+  // partie a déjà sa conversation : l'invitation simple part alors, comme avant.
+  async function inviterParConv(liens, jeu, code) {
+    if (!convActif() || !DISCUSSION_JEU[jeu] || !liens.length || convDeJeu[jeu + ":" + code]) return false;
+    try {
+      let conv = 0;
+      if (liens.length === 1) { const o = await API.rpc("m_ouvrir", { p_joueur: joueurDefi(), p_liens: liens, p_nom: "" }); conv = o && o.ok ? o.id : 0; }
+      else { const voulu = liens.slice().sort().join(), g = (amis.conversations || []).find(c => !c.duo && c.membres.filter(m => !m.moi).map(m => m.lien).sort().join() === voulu); conv = g ? g.id : 0; }
+      if (!conv) return false;
+      const r = await API.rpc("m_partie", { p_joueur: joueurDefi(), p_conv: conv, p_jeu: jeu, p_code: code }); if (!r || !r.ok) return false;
+      retenirConvJeu(jeu, code, conv); return r.envoyees > 0;
+    } catch (e) { return false; }
+  }
+  discussionPrete = true;
 
   // ---------- Mini-jeu « Petits chevaux » ----------
   // Partie rapide : contre des robots, tout se passe dans ce navigateur (chevaux.js), rien n'est envoyé au serveur.
@@ -12673,6 +12891,7 @@
   montrerEtape(1);
   $("btn-quitter").addEventListener("click", reculer);
   $("quitter-oui").addEventListener("click", () => { const f = suiteConfirmation; fermerConfirmation(); if (f) f(); });
+  $("quitter-abandon").addEventListener("click", () => { const f = abandonConfirmation; if (f) f(); });
   $("btn-indice").addEventListener("click", donnerIndice);
   $("btn-regles").addEventListener("click", () => { const j = ECRAN_REGLES[ecranCourant]; if (j) return ouvrirReglesJeu(j); $("dlg-regles").showModal(); journal("regles", {}); });
   $("btn-vie-privee").addEventListener("click", () => $("dlg-vie-privee").showModal());

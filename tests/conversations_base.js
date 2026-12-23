@@ -75,6 +75,9 @@ module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBl
       db.amis_invitations = db.amis_invitations.filter(i => !(i.de === j && vers.includes(i.vers) && i.jeu === p_jeu && i.code === code && i.etat === "envoyee"));
       const inv = vers.filter(x => !amBloque(x, j) && !amBloque(j, x)); inv.forEach(x => db.amis_invitations.push({ id: 1e6 + ++seq, de: j, vers: x, jeu: p_jeu, code, cree_le: iso(), expire_le: new Date(maintenant().getTime() + 600000).toISOString(), etat: "envoyee" }));
       return { ok: true, id, envoyees: inv.length }; },
+    // sql/2026-12-23_discussion_en_partie.sql : la conversation où la carte de ce salon est posée et dont je suis membre.
+    m_de_partie({ p_joueur, p_jeu, p_code }) { const j = amJ(p_joueur), code = String(p_code || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      const x = db.conv_messages.filter(m => m.genre === "partie" && m.jeu === p_jeu && m.code === code && moi(m.conversation, j)).pop(); return { ok: true, id: x ? x.conversation : null }; },
     m_messages({ p_joueur, p_conv, p_apres, p_avant }) { const j = amJ(p_joueur), f = fil(p_conv), m = moi(p_conv, j); if (!f || !m) return non("pas_membre");
       const tous = messages(f.id), max = Math.max(0, ...tous.map(x => x.id)); if (p_avant == null) { majBilans(f.id, p_apres == null ? 40 : 3); m.lu = Math.max(m.lu, max); }
       const msg = visibles(m, j).filter(x => x.id > (p_apres || 0) && (p_avant == null || x.id < p_avant)).slice(-40).map(x => { const p = amProfil(x.joueur), o = moi(f.id, x.joueur);

@@ -98,7 +98,7 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     ok(/Toi 1 · /.test(await X.locator("#p4-fin").innerText()), "le score du duel", await X.locator("#p4-fin").innerText());
     await Promise.all([X.click("#p4-revanche"), Y.click("#p4-revanche").catch(() => {})]);
     ok(await attendre(async () => /Tu commences/.test(await msg(Y)) && /partie 2/i.test(await X.locator(".ch-entete").innerText())) && (await duel(C)).partie === 2, "revanche demandée par les deux : une seule partie, l'autre commence");
-    await jouer(Y, 2); await Y.click("#p4-abandon"); ok(new RegExp(`${nX} la gagne`).test(await Y.locator("#quitter-texte").innerText()), "abandonner demande confirmation"); await Y.click("#quitter-oui");
+    await jouer(Y, 2); await Y.click("#p4-quitter"); ok(await Y.locator("#quitter-abandon").isVisible() && !await Y.locator("#p4-abandon").count(), "« Abandonner la partie » se trouve dans « Quitter », plus en bas de l'écran"); await Y.click("#quitter-abandon"); ok(new RegExp(`${nX} la gagne`).test(await Y.locator("#quitter-texte").innerText()), "abandonner demande confirmation"); await Y.click("#quitter-oui");
     ok(await attendre(async () => /Tu gagnes par abandon/.test(await fin(X)) && /gagne par abandon/.test(await fin(Y))), "abandon : l'autre gagne");
     await Y.click("#p4-accueil"); await Y.waitForSelector(".conv-palmares:not(.hidden)"); const pal = await Y.locator("#conv-palmares").innerText(); await photo(Y, "p4_10_bilan");
     ok(/2 parties/.test(pal) && new RegExp(`${nX} 2`).test(pal), "retour à la conversation : le total des parties y est", pal);

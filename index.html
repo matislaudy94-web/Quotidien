@@ -1281,6 +1281,8 @@
   .sz-apercu { display: flex; justify-content: center; margin: 4px 0 12px; --lc: 52px; }
   .sz-apercu .sz-carte { margin: 0 -6px; transform: rotate(calc(var(--i) * 7deg)) translateY(calc(var(--i) * var(--i) * 2.2px)); box-shadow: 0 3px 0 rgba(0, 0, 0, .3); }
   .sz-histo { display: flex; gap: 10px; padding: 7px 0; border-top: 1.5px solid #efe3c8; font-size: 14px; line-height: 1.35; } .sz-histo .quand { flex: none; width: 56px; color: var(--ink-soft); font-weight: 800; font-size: 12.5px; padding-top: 2px; }
+  .sz-frac + small { margin-left: 3px; }
+  .sz-frac { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .82em; font-weight: 700; margin-left: 1px; }
   .sz-table { position: relative; }
   /* Les joueurs : score sur 21, cartes ramassées, trèfles ; les dos sont les cartes encore en main. Celui dont c'est le tour est allumé. */
   .sz-joueurs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 6px 0 8px; } .sz-joueurs.n3 { grid-template-columns: repeat(3, 1fr); } .sz-joueurs.n4 { grid-template-columns: repeat(4, 1fr); }
@@ -6786,6 +6788,10 @@
   // Une carte en petit, dans une phrase ou un bouton : sa valeur et sa couleur.
   const etiSz = (c) => `<span class="sz-eti" style="color:${coulSz(SZX.couleur(c))}">${LETTRE_SZ[SZX.valeur(c)]}${picSz(SZX.couleur(c))}</span>`;
   const cleSz = (l) => l.slice().sort((a, b) => a - b).join(",");
+  // Un nombre de points : à égalité les points se partagent, un score peut donc compter des demis ou des tiers (« 10½ »).
+  const FRAC_SZ = ["", "⅙", "⅓", "½", "⅔", "⅚"];
+  const ptSz = (x) => { const k = Math.round(x * 6), e = Math.floor(k / 6), f = FRAC_SZ[k % 6]; return f ? (e ? e + f : f) : String(e); };
+  const ptHtmlSz = (x) => { const k = Math.round(x * 6), e = Math.floor(k / 6), f = FRAC_SZ[k % 6]; return f ? `${e || ""}<span class="sz-frac">${f}</span>` : String(e); };
 
   // ---------- Accueil du jeu : règles, réglages de la partie, historique ----------
   function ouvrirSzpaki() {
@@ -6802,7 +6808,8 @@
     <li>Une carte qui ne peut rien prendre est <strong>posée au centre</strong>. Une carte qui peut prendre prend toujours.</li>
     <li>Quand tout le monde a joué ses 4 cartes, chacun en reçoit <strong>4 nouvelles</strong> (rien de plus au centre), jusqu'à la fin de la pioche.</li>
     <li>À la fin de la manche, le <strong>dernier joueur à avoir fait une prise</strong> ramasse ce qui reste au centre.</li>
-    <li><strong>Points de la manche.</strong> Le plus de cartes : 2 points. Le plus de trèfles <span class="sz-eti">${picSz(3)}</span> : 1 point. Le 2 de pique ${etiSz(1)} : 1 point. Le 10 de carreau ${etiSz(35)} : 1 point. Soit <strong>5 points au plus</strong> par joueur et par manche. À égalité sur les cartes ou les trèfles, chacun des premiers marque.</li>
+    <li><strong>Points de la manche.</strong> Le plus de cartes : 2 points. Le plus de trèfles <span class="sz-eti">${picSz(3)}</span> : 1 point. Le 2 de pique ${etiSz(1)} : 1 point. Le 10 de carreau ${etiSz(35)} : 1 point. Soit <strong>5 points par manche</strong>, jamais plus.</li>
+    <li><strong>À égalité</strong>, les premiers se partagent les points : à deux, 1 point chacun pour les cartes (au lieu de 2) et un demi-point chacun pour les trèfles.</li>
     <li>Le premier joueur change à chaque manche. Le premier à <strong>${SZX.CIBLE} points</strong> gagne la partie.</li></ul>`;
   function rendreSzAccueil() {
     const ec = SZX.memoire(profilDefi()), el = $("ecran-szpaki"), r = ec.reglages, total = SZX.NIVEAUX.reduce((n, x) => n + ec.bilans[x.id].parties, 0);
@@ -6815,7 +6822,7 @@
       <div class="sz-apercu" aria-hidden="true">${[[18, -2], [4, -1], [10, 0], [1, 1], [35, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteSz(c)}</span>`).join("")}</div>
       <p class="sous-ecran">Joue une carte qui fait 11 avec celles du centre pour les ramasser. Les figures ont leurs règles. Le premier à ${SZX.CIBLE} points gagne.</p>
       <div class="panel"><h2>${ec.solo ? "Ta partie t'attend" : "Nouvelle partie"}</h2>
-        ${ec.solo ? `<p class="small" style="margin:0 0 4px">Manche ${ec.solo.E.manche} · ${ec.solo.noms.map((n, j) => `${j ? esc(n) : "toi"} ${ec.solo.E.scores[j]}`).join(" · ")}</p><div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="sz-reprendre">Reprendre ma partie</button></div>` : ""}
+        ${ec.solo ? `<p class="small" style="margin:0 0 4px">Manche ${ec.solo.E.manche} · ${ec.solo.noms.map((n, j) => `${j ? esc(n) : "toi"} ${ptSz(ec.solo.E.scores[j])}`).join(" · ")}</p><div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="sz-reprendre">Reprendre ma partie</button></div>` : ""}
         <p class="small" style="margin:0">Nombre de joueurs (toi et des robots 🤖)</p>${choix("sz-nb", [[1, "2 joueurs"], [2, "3 joueurs"], [3, "4 joueurs"]], r.adversaires)}
         <p class="small" style="margin:8px 0 0">Niveau des robots</p>${choix("sz-niveau", SZX.NIVEAUX.map(n => [n.id, n.nom]), r.niveau)}
         <p class="small" id="sz-desc" style="margin:4px 0 0">${desc[r.niveau]} <span id="sz-bilan">Niveau ${nomNiveauSz(r.niveau).toLowerCase()} : ${bilanSz(ec.bilans[r.niveau])}.</span></p>
@@ -6823,7 +6830,7 @@
       <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Règles du jeu</summary>${htmlReglesSz()}</details></div>
       ${ec.historique.length ? `<div class="panel"><details id="sz-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${SZX.NIVEAUX.map(n => `${n.nom} : ${bilanSz(ec.bilans[n.id])}`).join(" · ")}</p>
-        ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${nomNiveauSz(h.niveau).toLowerCase()} · ${pluriel(h.manches, "manche")}<br><span class="small">${h.noms.map((n, j) => `${j ? esc(n) : "Toi"} ${h.scores[j]}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
+        ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${nomNiveauSz(h.niveau).toLowerCase()} · ${pluriel(h.manches, "manche")}<br><span class="small">${h.noms.map((n, j) => `${j ? esc(n) : "Toi"} ${ptSz(h.scores[j])}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
     const rep = $("sz-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloSz(true));
     const brancher = (id, f) => el.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(b.dataset.v); el.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
     brancher("sz-nb", v => { SZX.reglerSolo(profilDefi(), { adversaires: Number(v) }); });
@@ -6896,7 +6903,7 @@
     // Les joueurs : score, cartes en main (les dos), cartes ramassées, trèfles, et les deux cartes à 1 point.
     $("sz-joueurs").innerHTML = P.noms.map((nom, j) => `<div class="sz-joueur${j === a.tour && !P.fini ? " actif" : ""}${a.bosse === j ? " bosse" : ""}" id="sz-j-${j}" data-joueur="${j}">
         <span class="sz-qui"><span class="sz-av">${j ? `<span class="ch-robot" aria-hidden="true">🤖</span>` : htmlAvatarJoueur({ pseudo: (amis.profil && amis.profil.pseudo) || "Toi", moi: true }, 24, 0)}</span><span class="sz-nom">${j ? esc(nom) : "Toi"}</span></span>
-        <b class="sz-score" data-score="${j}" aria-label="${pluriel(a.scores[j], "point")} sur ${SZX.CIBLE}">${a.scores[j]}<small>/${SZX.CIBLE}</small></b>
+        <b class="sz-score" data-score="${j}" aria-label="${ptSz(a.scores[j])} ${a.scores[j] > 1.5 ? "points" : "point"} sur ${SZX.CIBLE}">${ptHtmlSz(a.scores[j])}<small>/${SZX.CIBLE}</small></b>
         <span class="sz-stats"><span data-tas="${j}" aria-label="${pluriel(a.nPrises[j], "carte ramassée")}"><i class="sz-ico-tas" aria-hidden="true"></i>${a.nPrises[j]}</span><span data-trefles="${j}" aria-label="${pluriel(a.nTrefles[j], "trèfle")}">${picSz(3)}${a.nTrefles[j]}</span></span>
         <span class="sz-plus">${j ? `<span class="sz-dos" data-main="${j}" role="img" aria-label="${pluriel(a.tailles[j], "carte")} en main">${"<i></i>".repeat(a.tailles[j])}</span>` : ""}${a.points[j][0] ? `<span class="sz-pt" data-point="${j}-2p" role="img" aria-label="a le 2 de pique">2${picSz(0)}</span>` : ""}${a.points[j][1] ? `<span class="sz-pt rouge" data-point="${j}-10k" role="img" aria-label="a le 10 de carreau">10${picSz(2)}</span>` : ""}</span></div>`).join("");
     $("sz-infos").innerHTML = `<span id="sz-pioche" aria-label="Pioche : ${pluriel(a.pioche, "carte")}"><i class="dc-dos" aria-hidden="true"></i>Pioche : ${a.pioche}</span><span id="sz-dernier">${a.dernier == null ? "Pas encore de prise" : `Dernière prise : ${a.dernier ? esc(P.noms[a.dernier]) : "toi"}`}</span>`;
@@ -7046,23 +7053,26 @@
   function montrerDecompteSz(direct) {
     const P = partieSz, E = P.E, D = E.decompte, z = $("sz-fin"), fin = E.phase === "fin", g = E.gagnant, gagne = fin && g === 0 && !P.abandon, J = P.noms.map((n, j) => j);
     $("sz-table").classList.add("hidden"); $("sz-titre").textContent = fin || P.abandon ? "Partie terminée" : `Manche ${E.manche} · décompte`;
-    const nom = (j) => j ? esc(P.noms[j]) : "Toi", pts = (n) => n ? `<em>+${n}</em>` : "";
+    const nom = (j) => j ? esc(P.noms[j]) : "Toi", pts = (n) => n ? `<em>+${ptHtmlSz(n)}</em>` : "";
     let html;
-    if (P.abandon) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">Partie abandonnée</h2><p>${J.map(j => `${nom(j)} ${E.scores[j]}`).join(" · ")}<br>Niveau ${nomNiveauSz(P.niveau).toLowerCase()} : ${bilanSz(SZX.memoire(profilDefi()).bilans[P.niveau])}</p>`;
+    if (P.abandon) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">Partie abandonnée</h2><p>${J.map(j => `${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>Niveau ${nomNiveauSz(P.niveau).toLowerCase()} : ${bilanSz(SZX.memoire(profilDefi()).bilans[P.niveau])}</p>`;
     else {
       const r = D.ramasse, suivant = (SZX.premierDe(E) + 1) % E.nb, egalite = !fin && Math.max.apply(null, E.scores) >= SZX.CIBLE;
       const titre = fin ? (gagne ? "🏆 Tu gagnes la partie !" : `${nom(g)} gagne la partie`) : `Fin de la manche ${D.manche}`;
       const classement = J.slice().sort((x, y) => E.scores[y] - E.scores[x]);
+      // À égalité, les points se partagent : le décompte le dit.
+      const nC = D.plusCartes.filter(Boolean).length, nT = D.plusTrefles.filter(Boolean).length, mots = ["", "", "deux", "trois", "quatre"];
+      const partage = [nC > 1 ? `Égalité aux cartes : les 2 points sont partagés à ${mots[nC]}.` : "", nT > 1 ? `Égalité aux trèfles : le point est partagé à ${mots[nT]}.` : ""].filter(Boolean).join(" ");
       const ligne = (lib, aide, f, cls) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row"><b>${lib}</b>${aide ? `<small>${aide}</small>` : ""}</th>${J.map(j => `<td data-dec="${cls || lib}-${j}">${f(j)}</td>`).join("")}</tr>`;
       html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${titre}</h2>
-        <p>${fin ? `${classement.map((j, i) => `${i + 1}. ${nom(j)} ${E.scores[j]}`).join(" · ")}<br>` : ""}${r ? (r.j == null ? "Personne n'a fait de prise : les cartes du centre ne vont à personne." : `${r.j ? nom(r.j) + " a" : "Tu as"} fait la dernière prise et ramassé le reste du centre (${pluriel(r.cartes.length, "carte")}).`) : "Le centre était vide à la fin de la manche."}${egalite ? `<br>Égalité à ${SZX.CIBLE} ou plus : on joue une manche de plus.` : ""}</p>
+        <p>${fin ? `${classement.map((j, i) => `${i + 1}. ${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>` : ""}${r ? (r.j == null ? "Personne n'a fait de prise : les cartes du centre ne vont à personne." : `${r.j ? nom(r.j) + " a" : "Tu as"} fait la dernière prise et ramassé le reste du centre (${pluriel(r.cartes.length, "carte")}).`) : "Le centre était vide à la fin de la manche."}${partage ? `<br>${partage}` : ""}${egalite ? `<br>Égalité à ${SZX.CIBLE} ou plus : on joue une manche de plus.` : ""}</p>
         <table class="sz-feuille n${E.nb}"><thead><tr><td></td>${J.map(j => `<th scope="col"${fin && j === g ? ` class="actif"` : ""}>${nom(j)}</th>`).join("")}</tr></thead><tbody>
-          ${ligne("Cartes", "le plus : 2 points", j => `${D.cartes[j]}${pts(D.plusCartes[j] ? 2 : 0)}`)}
-          ${ligne("Trèfles", "le plus : 1 point", j => `${D.trefles[j]}${pts(D.plusTrefles[j] ? 1 : 0)}`)}
+          ${ligne("Cartes", "le plus : 2 points", j => `${D.cartes[j]}${pts(D.ptsCartes[j])}`)}
+          ${ligne("Trèfles", "le plus : 1 point", j => `${D.trefles[j]}${pts(D.ptsTrefles[j])}`)}
           ${ligne("2 de pique", "1 point", j => D.deux === j ? pts(1) : "–")}
           ${ligne("10 de carreau", "1 point", j => D.dix === j ? pts(1) : "–")}
-          ${ligne("Manche", "", j => `+${D.points[j]}`, "sz-manche")}
-          ${ligne("Score", `but : ${SZX.CIBLE}`, j => `${D.apres[j]}`, "sz-total")}</tbody></table>`;
+          ${ligne("Manche", "", j => `+${ptHtmlSz(D.points[j])}`, "sz-manche")}
+          ${ligne("Score", `but : ${SZX.CIBLE}`, j => ptHtmlSz(D.apres[j]), "sz-total")}</tbody></table>`;
     }
     const i = SZX.NIVEAUX.findIndex(n => n.id === P.niveau), plusFort = SZX.NIVEAUX[i + 1];
     html += fin || P.abandon ? `<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`

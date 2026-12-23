@@ -127,7 +127,15 @@ console.log("Scores (tests 24 à 30)");
 let d = S.decompte([L("Ap Ac Ak 3p 3c"), L("4p 4c 4k")]);
 ok(d.plusCartes.join() === "true,false" && d.points.join() === "2,0", "24. le joueur qui a le plus de cartes gagne 2 points", d);
 d = S.decompte([L("Ap Ac At"), L("4p 4c 4t"), L("5p")]);
-ok(d.plusCartes.join() === "true,true,false" && d.plusTrefles.join() === "true,true,false" && d.points.join() === "3,3,0", "25. à égalité, tous les joueurs concernés marquent : 2 points chacun pour les cartes, 1 chacun pour les trèfles", d);
+ok(d.plusCartes.join() === "true,true,false" && d.plusTrefles.join() === "true,true,false" && d.ptsCartes.join() === "1,1,0" && d.ptsTrefles.join() === "0.5,0.5,0" && d.points.join() === "1.5,1.5,0", "25. à égalité, les joueurs concernés se partagent les points : 1 point chacun pour les cartes (au lieu de 2), un demi-point chacun pour les trèfles", d);
+// Le partage à trois ou à quatre : des tiers et des demis, tenus exactement.
+const somme = (l) => l.reduce((a, b) => a + b, 0), tiers = (x, n) => Math.round(x * 6) === n;
+d = S.decompte([L("Ap At"), L("4p 4t"), L("5p 5t"), L("6c")]);
+ok(d.ptsCartes.slice(0, 3).every(x => tiers(x, 4)) && d.ptsCartes[3] === 0 && d.ptsTrefles.slice(0, 3).every(x => tiers(x, 2)) && d.points.slice(0, 3).every(x => x === 1) && d.points[3] === 0, "trois joueurs à égalité : deux tiers de point chacun pour les cartes, un tiers pour les trèfles (ici 1 point chacun, exactement)", d);
+d = S.decompte([L("Ap"), L("4p"), L("5p"), L("6p")]);
+ok(d.points.join() === "0.5,0.5,0.5,0.5" && d.ptsTrefles.join() === "0,0,0,0", "quatre joueurs à égalité de cartes : un demi-point chacun ; sans aucun trèfle, personne ne marque les trèfles", d);
+d = S.decompte([L("Ap Ac 2p At"), L("4p 4c 10k 4t")]);
+ok(d.points.join() === "2.5,2.5" && somme(d.points) === 5, "égalité partout à deux : 2,5 points chacun, 5 points distribués en tout, jamais plus", d);
 d = S.decompte([L("2p"), L("4c 4k 5c")]);
 ok(d.deux === 0 && d.points.join() === "1,2", "26. le 2 de pique rapporte 1 point", d);
 d = S.decompte([L("10k"), L("4c 4k 5c")]);
@@ -135,7 +143,7 @@ ok(d.dix === 0 && d.points.join() === "1,2" && S.decompte([L("10c 10p 10t 2c 2k 
 d = S.decompte([L("At 2t 3t 4c"), L("5t 6t 7c 8c 9c")]);
 ok(d.trefles.join() === "3,2" && d.plusTrefles.join() === "true,false" && d.points.join() === "1,2", "28. le joueur qui a le plus de trèfles gagne 1 point", d);
 d = S.decompte([S.paquet(), []]);
-ok(d.points.join() === "5,0" && S.decompte([[], []]).points.join() === "0,0", "5 points au plus par manche ; sans aucune carte, personne ne marque");
+ok(d.points.join() === "5,0" && S.decompte([[], []]).points.join() === "0,0", "5 points au plus par joueur et par manche ; sans aucune carte, personne ne marque");
 E = finDeManche("Rc", ["6c", "Rp"], ["", ""], 0, [7, 9]); E.prises = [L("2p 10k At 2t"), S.paquet().filter(c => !L("2p 10k At 2t Rc 6c Rp").includes(c))];
 S.jouer(E, C("6c")); r = S.jouer(E, C("Rp"), L("Rc"));
 ok(r.decompte.points.join() === "2,3" && E.scores.join() === "9,12" && r.decompte.avant.join() === "7,9" && r.decompte.apres.join() === "9,12" && E.phase === "decompte" && E.gagnant === null, "29. les points de la manche s'ajoutent au score général", { points: r.decompte.points, scores: E.scores });
@@ -175,7 +183,12 @@ E = S.nouvelle({ nb: 4, alea: rnd }); let bon = true, pts = [];
 for (let m = 0; m < 30; m++) { while (E.phase === "jeu") { const c = S.conseil(S.vue(E, E.tour), "moyen", rnd); S.jouer(E, c.carte, c.prise); }
   const D = E.decompte; bon = bon && D.cartes.reduce((a, b) => a + b, 0) === 52 && D.trefles.reduce((a, b) => a + b, 0) === 13 && D.deux >= 0 && D.dix >= 0 && D.points.every(p => p >= 0 && p <= 5); pts.push(D.points.reduce((a, b) => a + b, 0));
   E.scores = [0, 0, 0, 0]; E.phase = "decompte"; E.gagnant = null; S.mancheSuivante(E, rnd); }
-ok(bon && Math.min(...pts) >= 5, "à chaque décompte : 52 cartes et 13 trèfles répartis, le 2 de pique et le 10 de carreau chez quelqu'un, 5 points au moins distribués", pts);
+ok(bon && pts.every(x => Math.abs(x - 5) < 1e-9), "à chaque décompte : 52 cartes et 13 trèfles répartis, le 2 de pique et le 10 de carreau chez quelqu'un, 5 points distribués en tout, ni plus ni moins", pts);
+// Scores avec des demis et des tiers : trois tiers font exactement 1, et 20,5 + 0,5 fait exactement 21.
+E = S.nouvelle({ nb: 4, alea: rnd }); let sc = 0; for (let i = 0; i < 3; i++) sc = Math.round((sc + S.decompte([L("At"), L("4t"), L("5t"), L("6c 7c")]).ptsTrefles[0]) * 6) / 6;
+ok(sc === 1 && S.vainqueur([20.5, 3]) === null && S.vainqueur([21, 20.5]) === 0 && S.vainqueur([20.5 + 0.5, 20.5]) === 0 && S.vainqueur([21.5, 21.5]) === null, "les demis et les tiers s'additionnent sans erreur ; 20,5 ne suffit pas, 21 oui");
+E = S.nouvelle({ nb: 2, alea: rnd }); E.scores = [10.5, 4 + 1 / 3]; const okDemi = S.etatOk(E); E.scores = [10.1, 4];
+ok(okDemi && !S.etatOk(E), "partie gardée : un score en demis ou en tiers est accepté, un score impossible (10,1) refusé");
 
 console.log("Robots");
 E = S.nouvelle({ nb: 4, alea: rnd }); const V = S.vue(E, 2), texteVue = JSON.stringify(V);

@@ -12,9 +12,12 @@
 //  - une carte qui ne prend rien reste au centre, face visible.
 // Quand tout le monde a joué ses 4 cartes, on redonne 4 cartes à chacun (rien de plus au centre), jusqu'à la fin de la
 // pioche. À la fin de la manche, le dernier joueur à avoir fait une prise ramasse ce qui reste au centre (sans bonus).
-// Décompte : le plus de cartes 2 points, le plus de trèfles 1 point (à égalité, chacun des premiers les marque), le
-// 2 de pique 1 point, le 10 de carreau 1 point. Le premier à 21 points gagne. Le premier joueur change à chaque manche
-// (jamais à une nouvelle distribution de 4 cartes).
+// Décompte : le plus de cartes 2 points, le plus de trèfles 1 point, le 2 de pique 1 point, le 10 de carreau 1 point :
+// 5 points par manche, jamais plus. À égalité, les points se partagent à parts égales entre les premiers (précision du
+// fondateur le 23/12/2026) : deux joueurs à égalité de cartes marquent 1 point chacun, à égalité de trèfles un demi-point
+// chacun. Un score peut donc compter des demis (et des tiers, quand trois joueurs sont à égalité) : il est tenu en
+// sixièmes de point exacts. Le premier à 21 points gagne. Le premier joueur change à chaque manche (jamais à une
+// nouvelle distribution de 4 cartes).
 //
 // TROIS POINTS QUE LES RÈGLES NE FIXENT PAS, réglés ici de façon provisoire et signalés au fondateur (voir README) :
 //  1. Une carte qui peut prendre prend toujours (on ne peut pas la poser en renonçant à la prise).
@@ -77,13 +80,20 @@
   // ---------- Décompte d'une manche ----------
   // prises : les cartes ramassées par chaque joueur. Le plus de cartes : 2 points ; le plus de trèfles : 1 point (à
   // égalité, chacun des premiers les marque) ; 2 de pique : 1 point ; 10 de carreau : 1 point.
+  // Un nombre de points, ramené au sixième de point le plus proche : deux scores égaux sont alors exactement le même
+  // nombre (pas d'écart d'arrondi entre 1/3 + 1/3 + 1/3 et 1), et « 21 ou plus » se décide sans erreur.
+  const PTS_CARTES = 2, PTS_TREFLES = 1, sixieme = (x) => Math.round(x * 6) / 6;
+  const estScore = (x, max) => typeof x === "number" && x >= 0 && x <= max && Math.abs(x * 6 - Math.round(x * 6)) < 1e-9;
   function decompte(prises) {
     const cartes = prises.map(p => p.length), trefles = prises.map(p => p.filter(c => couleur(c) === TREFLE).length);
     const maxC = Math.max.apply(null, cartes), maxT = Math.max.apply(null, trefles);
     const plusCartes = cartes.map(n => maxC > 0 && n === maxC), plusTrefles = trefles.map(n => maxT > 0 && n === maxT);
     const deux = prises.findIndex(p => p.includes(DEUX_PIQUE)), dix = prises.findIndex(p => p.includes(DIX_CARREAU));
-    const points = prises.map((p, j) => (plusCartes[j] ? 2 : 0) + (plusTrefles[j] ? 1 : 0) + (deux === j ? 1 : 0) + (dix === j ? 1 : 0));
-    return { cartes, trefles, plusCartes, plusTrefles, deux, dix, points };
+    // À égalité, les points se partagent : 2 points entre les premiers aux cartes, 1 point entre les premiers aux trèfles.
+    const nC = plusCartes.filter(Boolean).length, nT = plusTrefles.filter(Boolean).length;
+    const ptsCartes = plusCartes.map(x => x ? sixieme(PTS_CARTES / nC) : 0), ptsTrefles = plusTrefles.map(x => x ? sixieme(PTS_TREFLES / nT) : 0);
+    const points = prises.map((p, j) => sixieme(ptsCartes[j] + ptsTrefles[j] + (deux === j ? 1 : 0) + (dix === j ? 1 : 0)));
+    return { cartes, trefles, plusCartes, plusTrefles, ptsCartes, ptsTrefles, deux, dix, points };
   }
   // Le gagnant d'après les scores : celui qui a 21 ou plus ; s'ils sont plusieurs, le plus haut ; null tant que personne
   // n'y est, ou à égalité en tête (une manche de plus).
@@ -147,7 +157,7 @@
         // Fin de la manche : le dernier à avoir fait une prise ramasse le centre, puis on compte.
         if (E.centre.length) { evt.ramasse = { j: E.dernier, cartes: E.centre.slice() }; if (E.dernier != null) { E.prises[E.dernier].push(...E.centre); E.centre = []; } }
         const d = decompte(E.prises), avant = E.scores.slice();
-        E.scores = E.scores.map((s, k) => s + d.points[k]);
+        E.scores = E.scores.map((s, k) => sixieme(s + d.points[k]));
         E.decompte = Object.assign(d, { avant, apres: E.scores.slice(), manche: E.manche, ramasse: evt.ramasse });
         E.gagnant = vainqueur(E.scores); E.phase = E.gagnant != null ? "fin" : "decompte";
         evt.suite = "manche"; evt.decompte = E.decompte; evt.scores = E.scores.slice(); evt.gagnant = E.gagnant;
@@ -245,7 +255,7 @@
     if (!E || typeof E !== "object" || !entier(E.nb, MIN_JOUEURS, MAX_JOUEURS) || (E.phase !== "jeu" && E.phase !== "decompte") || E.gagnant != null) return false;
     const listes = (l) => Array.isArray(l) && l.length === E.nb && l.every(Array.isArray);
     if (!listes(E.mains) || !listes(E.prises) || !Array.isArray(E.pioche) || !Array.isArray(E.centre) || !Array.isArray(E.scores) || E.scores.length !== E.nb) return false;
-    if (!E.scores.every(s => entier(s, 0, 200)) || !entier(E.manche, 1, 500) || !entier(E.premier0, 0, E.nb - 1) || !entier(E.tour, 0, E.nb - 1) || !entier(E.donne, 1, 13) || !entier(E.coups, 0, 100000)) return false;
+    if (!E.scores.every(s => estScore(s, 200)) || !entier(E.manche, 1, 500) || !entier(E.premier0, 0, E.nb - 1) || !entier(E.tour, 0, E.nb - 1) || !entier(E.donne, 1, 13) || !entier(E.coups, 0, 100000)) return false;
     if (E.dernier != null && !entier(E.dernier, 0, E.nb - 1)) return false;
     const toutes = E.pioche.concat(E.centre, ...E.mains, ...E.prises);
     if (!paquetOk(toutes) || E.mains.some(m => m.length > MAIN) || E.pioche.length % (MAIN * E.nb)) return false;
@@ -260,7 +270,7 @@
     const s = e.solo, bilans = {}, r = e.reglages || {};
     NIVEAUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0 }; });
     const ok = s && typeof s === "object" && estNiveau(s.niveau) && etatOk(s.E) && Array.isArray(s.noms) && s.noms.length === s.E.nb && s.noms.every(nomOk) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON);
-    const historique = (Array.isArray(e.historique) ? e.historique : []).filter(h => h && typeof h === "object" && estNiveau(h.niveau) && Array.isArray(h.scores) && Array.isArray(h.noms) && h.noms.length === h.scores.length && h.noms.every(nomOk) && h.scores.every(x => entier(x, 0, 200))).slice(0, HISTORIQUE);
+    const historique = (Array.isArray(e.historique) ? e.historique : []).filter(h => h && typeof h === "object" && estNiveau(h.niveau) && Array.isArray(h.scores) && Array.isArray(h.noms) && h.noms.length === h.scores.length && h.noms.every(nomOk) && h.scores.every(x => estScore(x, 200))).slice(0, HISTORIQUE);
     return { bilans, historique, reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, niveau: estNiveau(r.niveau) ? r.niveau : "moyen" },
       solo: ok ? { niveau: s.niveau, noms: s.noms.slice(), E: JSON.parse(JSON.stringify(s.E)), maj: s.maj || Date.now() } : null };
   }

@@ -1,6 +1,6 @@
 // Tests de bout en bout : Szpaki (le jeu du 11), contre 1 à 3 robots. Une vraie partie jouée au doigt sur un téléphone
 // simulé : choix d'une prise, figures, pose, nouvelle distribution, décompte, manche suivante, reprise, fins de partie,
-// abandon, historique, et la mise en page à 2, 3 et 4 joueurs (aussi sur un écran de 320 px).
+// points partagés à égalité (demi-points), abandon, historique, et la mise en page à 2, 3 et 4 joueurs (aussi sur un écran de 320 px).
 // Lancer : node tests/test_szpaki_parcours.js
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
@@ -90,7 +90,7 @@ const finirManche = async (page) => {
     ok(/Szpaki[\s\S]*Fais 11/.test(await pa.locator("#carte-szpaki").innerText()), "l'accueil a sa tuile « Szpaki »", await pa.locator("#carte-szpaki").innerText());
     await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-nouvelle"); await pa.waitForTimeout(300); await photo(pa, "sz_1_accueil", { fullPage: true });
     const acc = await pa.locator("#ecran-szpaki").innerText();
-    ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");
+    ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && /5 points par manche, jamais plus/.test(acc) && /se partagent les points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");
     ok((await pa.locator("#sz-nb button").allInnerTexts()).join("|") === "2 joueurs|3 joueurs|4 joueurs" && (await pa.locator("#sz-niveau button").allInnerTexts()).join("|") === "Facile|Moyen|Difficile", "on choisit 2, 3 ou 4 joueurs (jamais plus) et le niveau des robots");
     ok(await pa.locator("#sz-reprendre").count() === 0 && await pa.locator("#sz-historique").count() === 0 && await sansDebord(pa), "pas de partie à reprendre ni d'historique au début ; rien ne dépasse", await hors(pa));
     await pa.click('#sz-niveau [data-v="facile"]'); ok(/un peu au hasard[\s\S]*Niveau facile : pas encore joué/.test(await pa.locator("#sz-desc").innerText()) && await pa.locator('#sz-niveau [data-v="facile"]').getAttribute("aria-pressed") === "true", "le niveau choisi est expliqué, avec son bilan");
@@ -155,9 +155,9 @@ const finirManche = async (page) => {
     ok(await finirManche(pa), "la manche se joue jusqu'au bout (6 distributions à 2 joueurs)");
     await pa.waitForTimeout(300); await photo(pa, "sz_5_decompte", { fullPage: true });
     let m = await memoire(pa), D = m.solo.E.decompte, P = m.solo.E.prises;
-    const pts = [0, 1].map(j => { const a = 1 - j, nt = (l) => l.filter(c => c >= 39).length; return (P[j].length >= P[a].length ? 2 : 0) + (nt(P[j]) >= nt(P[a]) ? 1 : 0) + (P[j].includes(1) ? 1 : 0) + (P[j].includes(35) ? 1 : 0); });
+    const pts = [0, 1].map(j => { const a = 1 - j, nt = (l) => l.filter(c => c >= 39).length; return (P[j].length > P[a].length ? 2 : P[j].length === P[a].length ? 1 : 0) + (nt(P[j]) > nt(P[a]) ? 1 : 0) + (P[j].includes(1) ? 1 : 0) + (P[j].includes(35) ? 1 : 0); });
     ok(P[0].length + P[1].length === 52 && m.solo.E.centre.length === 0 && m.solo.E.phase === "decompte", "à la fin, les 52 cartes sont dans les tas : le dernier à avoir pris a ramassé le reste", [P[0].length, P[1].length]);
-    ok(D.points.join() === pts.join() && m.solo.E.scores.join() === pts.join() && Math.max(...pts) <= 5, "les points de la manche sont justes (recomptés par le test)", [D.points, pts]);
+    ok(D.points.join() === pts.join() && m.solo.E.scores.join() === pts.join() && Math.max(...pts) <= 5 && pts[0] + pts[1] === 5, "les points de la manche sont justes (recomptés par le test) : 5 en tout", [D.points, pts]);
     ok(/Fin de la manche 1/.test(await titreFin(pa)) && (await dec(pa, "Cartes", 0)).startsWith(String(P[0].length)) && (await dec(pa, "Cartes", 1)).startsWith(String(P[1].length)) && await dec(pa, "sz-manche", 0) === "+" + pts[0] && await dec(pa, "sz-total", 1) === String(pts[1]), "le décompte montre cartes, trèfles, 2 de pique, 10 de carreau, la manche et le score", await texteFin(pa));
     ok(/dernière prise et ramassé le reste|Le centre était vide/.test(await texteFin(pa)) && (await texteFin(pa)).includes(robot + " commencera") && await choixFin(pa) === "Manche suivante" && await sansDebord(pa), "il dit qui a ramassé le reste et qui commencera ; rien ne dépasse", await hors(pa));
     await pa.reload(); await pa.waitForSelector("#btn-szpaki"); await pa.click("#btn-szpaki"); await pa.click("#sz-reprendre");
@@ -192,6 +192,18 @@ const finirManche = async (page) => {
     await reprendre(pa, finA2([20, 18], "2p 10k Ap", "moyen")); await aMoi(pa); await toucher(pa, "6t"); await pa.click("#sz-jouer");
     ok(await attendre(async () => /Tu gagnes la partie/.test(await titreFin(pa))) && /1\. Toi 22 · 2\. Merle 21/.test(await texteFin(pa)), "22 contre 21 : je gagne, même si le robot a 21", await texteFin(pa).catch(() => ""));
     // … et à égalité au sommet, une manche de plus (règle provisoire).
+    // Égalité sur le nombre de cartes (26 partout) : les 2 points se partagent, 1 chacun.
+    await reprendre(pa, finA2([5, 5], "2p 10k Ac 2c 3c 4c 5c 6c 7c 8c 9c 10c Vc Dc Ak 2k 3k 4k 5k 6k 7k 8k 9k", "moyen")); await aMoi(pa); await toucher(pa, "6t"); await pa.click("#sz-jouer");
+    ok(await attendre(async () => /Fin de la manche 3/.test(await titreFin(pa))) && await dec(pa, "Cartes", 0) === "26+1" && await dec(pa, "Cartes", 1) === "26+1" && await dec(pa, "sz-manche", 0) === "+3" && await dec(pa, "sz-manche", 1) === "+2" && await dec(pa, "sz-total", 0) === "8" && /Égalité aux cartes : les 2 points sont partagés à deux/.test(await texteFin(pa)), "26 cartes partout : 1 point chacun au lieu de 2, et le décompte le dit (5 points en tout)", await texteFin(pa).catch(() => ""));
+    await photo(pa, "sz_9_partage_cartes", { fullPage: true });
+    // Égalité sur les trèfles à 3 joueurs (5, 5 et 3) : le point se partage, un demi chacun. Les scores comptent alors des demis.
+    const mesT = L("At 2t 3t 4t"), aPie = L("Vt Dt Rt 2p 10k"), hors3 = [].concat(L("6t 5p Rc Rk"), mesT, aPie);
+    await reprendre(pa, { niveau: "facile", noms: ["Toi", "Merle", "Pie"], E: { nb: 3, scores: [20, 3, 3], manche: 2, premier0: 2, tour: 0, pioche: [], centre: L("5p"), mains: [L("6t"), L("Rc"), L("Rk")], prises: [mesT, TOUTES.filter(c => !hors3.includes(c)), aPie], dernier: 1, donne: 4, phase: "jeu", decompte: null, gagnant: null, coups: 45 } });
+    await aMoi(pa); await toucher(pa, "6t"); await pa.click("#sz-jouer");
+    ok(await attendre(async () => /Fin de la manche 2/.test(await titreFin(pa))) && await dec(pa, "Trèfles", 0) === "5+½" && await dec(pa, "Trèfles", 1) === "5+½" && await dec(pa, "Trèfles", 2) === "3" && await dec(pa, "sz-manche", 0) === "+½" && await dec(pa, "sz-manche", 1) === "+2½" && await dec(pa, "sz-manche", 2) === "+2", "5 trèfles chacun : un demi-point chacun (le troisième, avec 3 trèfles, rien)", await texteFin(pa).catch(() => ""));
+    ok(await dec(pa, "sz-total", 0) === "20½" && await dec(pa, "sz-total", 1) === "5½" && await dec(pa, "sz-total", 2) === "5" && /Égalité aux trèfles : le point est partagé à deux/.test(await texteFin(pa)) && await choixFin(pa) === "Manche suivante" && await sansDebord(pa), "20 et demi : pas encore 21, la partie continue ; le décompte dit que le point est partagé", await texteFin(pa)); await photo(pa, "sz_9_partage_trefles", { fullPage: true });
+    m = await memoire(pa); ok(m.solo.E.scores.join() === "20.5,5.5,5" && m.solo.E.decompte.points.reduce((x, y) => x + y, 0) === 5, "le moteur tient les demi-points exactement : 5 points distribués en tout");
+    await pa.click("#sz-suivante"); await pa.waitForSelector("#sz-main .sz-carte"); await aMoi(pa); ok((await pa.locator('[data-score="0"]').innerText()).replace(/\s+/g, "") === "20½/21" && await sansDebord(pa), "à la table, ma fiche affiche « 20½ / 21 »", await pa.locator('[data-score="0"]').innerText()); await photo(pa, "sz_9_demi_point");
     await reprendre(pa, finA2([20, 19], "2p 10k Ap", "moyen")); await aMoi(pa); await toucher(pa, "6t"); await pa.click("#sz-jouer");
     ok(await attendre(async () => /Fin de la manche 3/.test(await titreFin(pa))) && /Égalité à 21 ou plus : on joue une manche de plus/.test(await texteFin(pa)) && await dec(pa, "sz-total", 0) === "22" && await dec(pa, "sz-total", 1) === "22" && await choixFin(pa) === "Manche suivante", "22 partout : pas de vainqueur, « on joue une manche de plus » (règle provisoire)", await texteFin(pa).catch(() => "")); await photo(pa, "sz_9_egalite", { fullPage: true });
     await pa.click("#sz-suivante"); await pa.waitForSelector("#sz-main .sz-carte"); ok(/Manche 4/i.test(await pa.locator("#sz-titre").innerText()), "la manche de plus se lance");

@@ -217,9 +217,48 @@ ok(fm > 0.7 && dm > 0.55 && df > 0.8, "les niveaux sont rangés par force : moye
 const t0 = Date.now(); E = S.nouvelle({ nb: 4, alea: rnd }); let nC = 0; while (E.phase === "jeu") { const c = S.conseil(S.vue(E, E.tour), "difficile", rnd); S.jouer(E, c.carte, c.prise); nC++; }
 ok((Date.now() - t0) / nC < 20, `le robot difficile répond vite (${((Date.now() - t0) / nC).toFixed(2)} ms par coup)`);
 
+console.log("Nombre de points de la partie (choisi avant de jouer)");
+ok(S.CIBLES.join() === "11,15,21,25" && S.CIBLE === 21, "quatre buts proposés : 11, 15, 21 (le jeu de base) et 25 points");
+ok(S.nouvelle({ nb: 2, alea: rnd }).cible === 21 && S.nouvelle({ nb: 2, cible: 15, alea: rnd }).cible === 15 && S.nouvelle({ nb: 4, cible: 25, alea: rnd }).cible === 25 && S.nouvelle({ nb: 3, cible: 11, alea: rnd }).cible === 11,
+  "une partie neuve se joue en 21 points si rien n'est choisi, sinon dans le nombre choisi");
+ok([10, 12, 0, -15, 100, "15", 15.5, null].every(c => S.nouvelle({ nb: 2, cible: c, alea: rnd }).cible === 21), "un nombre de points qui n'est pas proposé est refusé : la partie se joue en 21");
+ok(S.vainqueur([11, 3], 11) === 0 && S.vainqueur([10.5, 3], 11) === null && S.vainqueur([14.5, 15], 15) === 1 && S.vainqueur([14, 3], 15) === null && S.vainqueur([22, 3], 25) === null && S.vainqueur([24, 26, 25], 25) === 1,
+  "le gagnant se lit sur le but de la partie : 11 suffit en 11 points, 22 ne suffit pas en 25");
+ok(S.vainqueur([15, 15], 15) === null && S.vainqueur([12, 12, 3], 11) === null && S.vainqueur([13, 12], 11) === 0, "à égalité en tête au-dessus du but, quel qu'il soit : une manche de plus ; le plus haut gagne");
+ok(S.vainqueur([20, 3], 12) === null && S.vainqueur([21, 3], 12) === 0 && S.vainqueur([21, 3]) === 0, "sans but valable, la règle de base s'applique : 21 points");
+{ // Des parties entières, robots contre robots, dans chaque nombre de points : elles s'arrêtent au premier décompte où un seul joueur mène au but ou au-dessus, jamais avant.
+  const moyennes = {}; let justes = true, detail = "";
+  S.CIBLES.forEach(cible => { let somme = 0, n = 0;
+    for (let k = 0; k < 40; k++) { const nb = 2 + k % 3, E0 = S.nouvelle({ nb, cible, alea: rnd }); let manches = 0, avant = null;
+      for (;;) {
+        while (E0.phase === "jeu") { const j = E0.tour, c = S.conseil(S.vue(E0, j), ["facile", "moyen", "difficile"][(j + k) % 3], rnd); S.jouer(E0, c.carte, c.prise); }
+        manches++;
+        const m = Math.max(...E0.scores), enTete = E0.scores.filter(x => x === m).length;
+        const doitFinir = m >= cible && enTete === 1;
+        if ((E0.phase === "fin") !== doitFinir || (E0.phase === "fin" && E0.scores[E0.gagnant] !== m) || E0.cible !== cible || S.vue(E0, 0).cible !== cible) { justes = false; detail = `but ${cible}, scores ${E0.scores.join("/")}, phase ${E0.phase}`; }
+        if (avant && Math.max(...avant) >= cible && avant.filter(x => x === Math.max(...avant)).length === 1) { justes = false; detail = `but ${cible} : partie continuée après ${avant.join("/")}`; }
+        if (E0.phase === "fin" || manches > 300) break;
+        avant = E0.scores.slice(); S.mancheSuivante(E0, rnd);
+      }
+      somme += manches; n++; }
+    moyennes[cible] = somme / n; });
+  ok(justes, "160 parties entières (40 par but, de 2 à 4 joueurs) : chacune finit au premier décompte où un seul joueur mène au but ou au-dessus, pas avant" + (detail ? " ; " + detail : ""));
+  ok(moyennes[11] < moyennes[15] && moyennes[15] < moyennes[21] && moyennes[21] < moyennes[25], `plus le but est haut, plus la partie est longue (manches en moyenne : ${S.CIBLES.map(c => `${c} points ${moyennes[c].toFixed(1)}`).join(", ")})`);
+}
+{ const Ec = S.nouvelle({ nb: 2, cible: 25, alea: rnd }); while (Ec.phase === "jeu") { const c = S.coups(Ec)[0]; S.jouer(Ec, c.carte, c.prise); }
+  const copie = (f) => { const x = JSON.parse(JSON.stringify(Ec)); f(x); return x; };
+  ok(Ec.phase === "decompte" && S.etatOk(Ec) && S.etatOk(copie(x => { x.scores = [22, 3]; })) && !S.etatOk(copie(x => { x.scores = [22, 3]; x.cible = 21; })) && !S.etatOk(copie(x => { x.scores = [12, 3]; x.cible = 11; })),
+    "une partie gardée au décompte : 22 points ne finissent pas une partie en 25, mais finissent une partie en 21");
+  ok(!S.etatOk(copie(x => { x.cible = 12; })) && !S.etatOk(copie(x => { x.cible = "21"; })), "une partie gardée avec un but qui n'existe pas n'est pas reprise");
+  const ancienne = copie(x => { delete x.cible; });
+  ok(S.etatOk(ancienne) && S.cibleDe(ancienne) === 21 && S.cibleDe(Ec) === 25 && S.cibleDe(null) === 21 && S.vue(ancienne, 0).cible === 21, "une partie gardée avant ce choix (sans but écrit) se reprend et se joue en 21 points"); }
+
 console.log("Mémoire de l'appareil");
 let M = S.memoire("t");
-ok(M.solo === null && M.reglages.adversaires === 1 && M.reglages.niveau === "moyen" && !M.historique.length && M.bilans.facile.parties === 0, "appareil neuf : pas de partie, un adversaire de niveau moyen proposé, aucun historique");
+ok(M.solo === null && M.reglages.adversaires === 1 && M.reglages.niveau === "moyen" && M.reglages.cible === 21 && !M.historique.length && M.bilans.facile.parties === 0, "appareil neuf : pas de partie, un adversaire de niveau moyen proposé, partie en 21 points, aucun historique");
+S.reglerSolo("t", { cible: 15 }); const c15 = S.memoire("t").reglages.cible; S.reglerSolo("t", { cible: 12 }); S.reglerSolo("t", { cible: "25" });
+ok(c15 === 15 && S.memoire("t").reglages.cible === 15, "le nombre de points choisi est gardé ; un nombre qui n'est pas proposé (12, ou un texte) est ignoré");
+S.reglerSolo("t", { cible: 21 });
 S.reglerSolo("t", { adversaires: 3, niveau: "difficile" }); S.reglerSolo("t", { adversaires: 7, niveau: "expert" });
 ok(S.memoire("t").reglages.adversaires === 3 && S.memoire("t").reglages.niveau === "difficile", "les réglages sont gardés ; une valeur qui n'existe pas est ignorée (jamais plus de 4 joueurs)");
 E = S.nouvelle({ nb: 3, alea: rnd }); for (let i = 0; i < 5; i++) { const c = S.coups(E)[0]; S.jouer(E, c.carte, c.prise); }
@@ -244,6 +283,9 @@ for (let i = 0; i < 30; i++) S.enregistrerPartie("t", { niveau: "facile", noms: 
 ok(S.memoire("t").historique.length === 20 && S.memoire("t").bilans.facile.parties === 30, "l'historique s'arrête aux 20 dernières parties ; les bilans comptent tout");
 stock.quotidien_szpaki_t = "{pas du json"; ok(S.memoire("t").solo === null && S.memoire("t").historique.length === 0, "une mémoire illisible repart de zéro, sans erreur");
 ok(S.memoire("autre").bilans.facile.parties === 0, "chaque profil a sa mémoire");
+delete stock.quotidien_szpaki_h; S.enregistrerPartie("h", { niveau: "moyen", noms: ["Toi", "Zoé"], scores: [15.5, 9], gagnant: 0, manches: 6, cible: 15 }); S.enregistrerPartie("h", { niveau: "moyen", noms: ["Toi", "Zoé"], scores: [3, 22], gagnant: 1, manches: 7 });
+{ const h = S.memoire("h").historique, vieux = JSON.parse(stock.quotidien_szpaki_h); delete vieux.historique[1].cible; stock.quotidien_szpaki_h = JSON.stringify(vieux);
+  ok(h.length === 2 && h[1].cible === 15 && h[0].cible === 21 && S.cibleDe(S.memoire("h").historique[1]) === 21, "l'historique garde le but de chaque partie ; une partie d'avant ce choix compte comme une partie en 21"); }
 
 console.log(`\n${total - echecs}/${total} vérifications réussies`);
 process.exit(echecs ? 1 : 0);

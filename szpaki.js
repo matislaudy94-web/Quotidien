@@ -23,13 +23,16 @@
 //  1. Une carte qui peut prendre prend toujours (on ne peut pas la poser en renonçant à la prise).
 //  2. Personne n'a fait de prise de toute la manche : les cartes du centre ne vont à personne, et personne ne marque
 //     les points « le plus de cartes » et « le plus de trèfles » avec zéro carte.
-//  3. Plusieurs joueurs à 21 ou plus au même décompte : le plus haut score gagne ; à égalité en tête, on joue une
+//  3. Plusieurs joueurs au but (21 points, ou le nombre choisi) ou plus au même décompte : le plus haut score gagne ; à égalité en tête, on joue une
 //     manche de plus.
 //
 // Une carte : un nombre de 0 à 51. Couleur = partie entière de carte / 13 (0 pique, 1 cœur, 2 carreau, 3 trèfle) ;
 // valeur = carte % 13 + 1 (1 : As … 10, 11 : Valet, 12 : Dame, 13 : Roi).
 (function (G) {
   const CIBLE = 21, ONZE = 11, MAIN = 4, NB_CARTES = 52, MIN_JOUEURS = 2, MAX_JOUEURS = 4;
+  // Le nombre de points à atteindre se choisit avant la partie (demande du fondateur, 23/12/2026) : 21 est le jeu de
+  // base, 11 et 15 font des parties courtes, 25 une partie longue. Une partie gardée sans ce choix se joue en 21.
+  const CIBLES = [11, 15, 21, 25], estCible = (x) => CIBLES.includes(x), cibleDe = (E) => E && estCible(E.cible) ? E.cible : CIBLE;
   const VALET = 11, DAME = 12, ROI = 13, TREFLE = 3, DEUX_PIQUE = 1, DIX_CARREAU = 35;
   const COULEURS = ["pique", "cœur", "carreau", "trèfle"], VALEURS = ["", "As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Valet", "Dame", "Roi"];
   const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "moyen", nom: "Moyen" }, { id: "difficile", nom: "Difficile" }];
@@ -95,10 +98,10 @@
     const points = prises.map((p, j) => sixieme(ptsCartes[j] + ptsTrefles[j] + (deux === j ? 1 : 0) + (dix === j ? 1 : 0)));
     return { cartes, trefles, plusCartes, plusTrefles, ptsCartes, ptsTrefles, deux, dix, points };
   }
-  // Le gagnant d'après les scores : celui qui a 21 ou plus ; s'ils sont plusieurs, le plus haut ; null tant que personne
-  // n'y est, ou à égalité en tête (une manche de plus).
-  function vainqueur(scores) {
-    const m = Math.max.apply(null, scores); if (m < CIBLE) return null;
+  // Le gagnant d'après les scores : celui qui a atteint le but (21 si rien n'est dit) ; s'ils sont plusieurs, le plus
+  // haut ; null tant que personne n'y est, ou à égalité en tête (une manche de plus).
+  function vainqueur(scores, cible) {
+    const m = Math.max.apply(null, scores); if (m < (estCible(cible) ? cible : CIBLE)) return null;
     const l = scores.map((s, j) => s === m ? j : -1).filter(j => j >= 0);
     return l.length === 1 ? l[0] : null;
   }
@@ -119,13 +122,13 @@
     E.dernier = null; E.donne = 0; E.decompte = null; E.phase = "jeu";
     distribuer(E); E.tour = premierDe(E);
   }
-  // o : { nb (2 à 4), premier (qui commence la première manche ; tiré au sort sinon), alea, paquet (pour les tests : les
+  // o : { nb (2 à 4), cible (11, 15, 21 ou 25 points ; 21 sinon), premier (qui commence la première manche ; tiré au sort sinon), alea, paquet (pour les tests : les
   // 52 cartes dans l'ordre où elles seront données, centre d'abord, puis 4 cartes à chaque joueur en partant du premier) }.
   function nouvelle(o) {
     o = o || {};
     const nb = Number.isInteger(o.nb) && o.nb >= MIN_JOUEURS && o.nb <= MAX_JOUEURS ? o.nb : MIN_JOUEURS, rnd = o.alea || Math.random;
     const premier = Number.isInteger(o.premier) && o.premier >= 0 && o.premier < nb ? o.premier : Math.min(nb - 1, Math.floor(rnd() * nb));
-    const E = { nb, scores: Array(nb).fill(0), manche: 0, premier0: premier, tour: premier, pioche: [], centre: [], mains: [], prises: [], dernier: null, donne: 0, phase: "jeu", decompte: null, gagnant: null, coups: 0 };
+    const E = { nb, cible: estCible(o.cible) ? o.cible : CIBLE, scores: Array(nb).fill(0), manche: 0, premier0: premier, tour: premier, pioche: [], centre: [], mains: [], prises: [], dernier: null, donne: 0, phase: "jeu", decompte: null, gagnant: null, coups: 0 };
     ouvrirManche(E, paquetOk(o.paquet) ? o.paquet : melanger(paquet(), rnd));
     return E;
   }
@@ -159,7 +162,7 @@
         const d = decompte(E.prises), avant = E.scores.slice();
         E.scores = E.scores.map((s, k) => sixieme(s + d.points[k]));
         E.decompte = Object.assign(d, { avant, apres: E.scores.slice(), manche: E.manche, ramasse: evt.ramasse });
-        E.gagnant = vainqueur(E.scores); E.phase = E.gagnant != null ? "fin" : "decompte";
+        E.gagnant = vainqueur(E.scores, cibleDe(E)); E.phase = E.gagnant != null ? "fin" : "decompte";
         evt.suite = "manche"; evt.decompte = E.decompte; evt.scores = E.scores.slice(); evt.gagnant = E.gagnant;
       }
     }
@@ -177,7 +180,7 @@
   // vues passer). Jamais la main des autres, ni l'ordre de la pioche : les robots ne reçoivent que cela.
   function vue(E, j) {
     return { nb: E.nb, moi: j, main: E.mains[j].slice(), tailles: E.mains.map(m => m.length), centre: E.centre.slice(), prises: E.prises.map(p => p.slice()),
-      scores: E.scores.slice(), pioche: E.pioche.length, tour: E.tour, dernier: E.dernier, manche: E.manche, phase: E.phase };
+      scores: E.scores.slice(), cible: cibleDe(E), pioche: E.pioche.length, tour: E.tour, dernier: E.dernier, manche: E.manche, phase: E.phase };
   }
 
   // ---------- Robots ----------
@@ -191,7 +194,7 @@
     const autresC = Math.max.apply(null, nC.filter((_, j) => j !== moi)), autresT = Math.max.apply(null, nT.filter((_, j) => j !== moi));
     const joue = (mien, autre, reste) => Math.abs(mien - autre) > reste;
     // Près du but (le mien ou celui d'un autre), les deux cartes à 1 point pèsent plus lourd : elles sont sûres.
-    const presse = Math.max.apply(null, V.scores) >= CIBLE - 5 ? 1.3 : 1;
+    const presse = Math.max.apply(null, V.scores) >= (estCible(V.cible) ? V.cible : CIBLE) - 5 ? 1.3 : 1;
     return { carte: joue(nC[moi], autresC, resteC) ? 0.25 : 1, trefle: joue(nT[moi], autresT, resteT) ? 0.2 : 2, special: 13 * presse };
   }
   // Ce que le joueur suivant peut espérer ramasser sur ce centre, d'après les cartes que le robot n'a pas vues
@@ -252,7 +255,7 @@
   const entier = (x, min, max) => Number.isInteger(x) && x >= min && x <= max;
   // Un état de partie relu de l'appareil : rien n'est repris s'il manque une carte ou si une valeur n'a pas de sens.
   function etatOk(E) {
-    if (!E || typeof E !== "object" || !entier(E.nb, MIN_JOUEURS, MAX_JOUEURS) || (E.phase !== "jeu" && E.phase !== "decompte") || E.gagnant != null) return false;
+    if (!E || typeof E !== "object" || !entier(E.nb, MIN_JOUEURS, MAX_JOUEURS) || (E.phase !== "jeu" && E.phase !== "decompte") || E.gagnant != null || (E.cible != null && !estCible(E.cible))) return false;
     const listes = (l) => Array.isArray(l) && l.length === E.nb && l.every(Array.isArray);
     if (!listes(E.mains) || !listes(E.prises) || !Array.isArray(E.pioche) || !Array.isArray(E.centre) || !Array.isArray(E.scores) || E.scores.length !== E.nb) return false;
     if (!E.scores.every(s => estScore(s, 200)) || !entier(E.manche, 1, 500) || !entier(E.premier0, 0, E.nb - 1) || !entier(E.tour, 0, E.nb - 1) || !entier(E.donne, 1, 13) || !entier(E.coups, 0, 100000)) return false;
@@ -260,7 +263,7 @@
     const toutes = E.pioche.concat(E.centre, ...E.mains, ...E.prises);
     if (!paquetOk(toutes) || E.mains.some(m => m.length > MAIN) || E.pioche.length % (MAIN * E.nb)) return false;
     if (E.phase === "jeu") { if (!E.mains[E.tour].length) return false; }
-    else if (E.pioche.length || E.mains.some(m => m.length) || !E.decompte || !Array.isArray(E.decompte.points) || E.decompte.points.length !== E.nb || vainqueur(E.scores) != null) return false;
+    else if (E.pioche.length || E.mains.some(m => m.length) || !E.decompte || !Array.isArray(E.decompte.points) || E.decompte.points.length !== E.nb || vainqueur(E.scores, cibleDe(E)) != null) return false;
     return true;
   }
   const nomOk = (x) => typeof x === "string" && x.length > 0 && x.length <= 24;
@@ -271,22 +274,22 @@
     NIVEAUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0 }; });
     const ok = s && typeof s === "object" && estNiveau(s.niveau) && etatOk(s.E) && Array.isArray(s.noms) && s.noms.length === s.E.nb && s.noms.every(nomOk) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON);
     const historique = (Array.isArray(e.historique) ? e.historique : []).filter(h => h && typeof h === "object" && estNiveau(h.niveau) && Array.isArray(h.scores) && Array.isArray(h.noms) && h.noms.length === h.scores.length && h.noms.every(nomOk) && h.scores.every(x => estScore(x, 200))).slice(0, HISTORIQUE);
-    return { bilans, historique, reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, niveau: estNiveau(r.niveau) ? r.niveau : "moyen" },
+    return { bilans, historique, reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, niveau: estNiveau(r.niveau) ? r.niveau : "moyen", cible: estCible(r.cible) ? r.cible : CIBLE },
       solo: ok ? { niveau: s.niveau, noms: s.noms.slice(), E: JSON.parse(JSON.stringify(s.E)), maj: s.maj || Date.now() } : null };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cleMem(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo ? Object.assign({}, solo, { maj: Date.now() }) : null; });
-  const reglerSolo = (profil, r) => ecrire(profil, e => { if (entier(r.adversaires, 1, MAX_JOUEURS - 1)) e.reglages.adversaires = r.adversaires; if (estNiveau(r.niveau)) e.reglages.niveau = r.niveau; });
+  const reglerSolo = (profil, r) => ecrire(profil, e => { if (entier(r.adversaires, 1, MAX_JOUEURS - 1)) e.reglages.adversaires = r.adversaires; if (estNiveau(r.niveau)) e.reglages.niveau = r.niveau; if (estCible(r.cible)) e.reglages.cible = r.cible; });
   // Une partie finie (ou abandonnée) : le joueur 0 est celui de l'appareil. p : { niveau, noms, scores, gagnant (rang du
-  // gagnant, null après un abandon), manches, abandon }.
+  // gagnant, null après un abandon), manches, abandon, cible (le nombre de points de la partie) }.
   const enregistrerPartie = (profil, p) => ecrire(profil, e => {
     const b = e.bilans[p.niveau]; if (!b) return;
     b.parties++; if (p.gagnant === 0 && !p.abandon) b.victoires++;
-    e.historique = [{ t: Date.now(), niveau: p.niveau, noms: p.noms.slice(), scores: p.scores.slice(), gagnant: p.gagnant == null ? -1 : p.gagnant, manches: p.manches | 0, abandon: !!p.abandon }].concat(e.historique).slice(0, HISTORIQUE);
+    e.historique = [{ t: Date.now(), niveau: p.niveau, noms: p.noms.slice(), scores: p.scores.slice(), gagnant: p.gagnant == null ? -1 : p.gagnant, manches: p.manches | 0, abandon: !!p.abandon, cible: estCible(p.cible) ? p.cible : CIBLE }].concat(e.historique).slice(0, HISTORIQUE);
     e.solo = null;
   });
 
-  G.QuotidienSzpaki = { CIBLE, ONZE, MAIN, NB_CARTES, MIN_JOUEURS, MAX_JOUEURS, VALET, DAME, ROI, TREFLE, DEUX_PIQUE, DIX_CARREAU, COULEURS, VALEURS, NIVEAUX,
+  G.QuotidienSzpaki = { CIBLE, CIBLES, cibleDe, ONZE, MAIN, NB_CARTES, MIN_JOUEURS, MAX_JOUEURS, VALET, DAME, ROI, TREFLE, DEUX_PIQUE, DIX_CARREAU, COULEURS, VALEURS, NIVEAUX,
     couleur, valeur, estFigure, nomCarte, carte, paquet, melanger, options, genre, decompte, vainqueur, premierDe, nouvelle, coups, jouer, mancheSuivante, vue, conseil, etatOk,
     memoire, garderSolo, reglerSolo, enregistrerPartie };
 })(typeof window !== "undefined" ? window : globalThis);

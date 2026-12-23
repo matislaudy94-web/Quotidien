@@ -1853,7 +1853,7 @@
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
   // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
-  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere" };
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -8947,7 +8947,35 @@
         ["Astuces pour débuter", [
           "Commence par un mot qui contient plusieurs voyelles et des lettres courantes (E, A, I, R, S, T, N).",
           "Ne rejoue pas une lettre marquée absente.",
-          "Une lettre « ailleurs » ? Garde-la, mais essaie-la à une autre place."]]] })
+          "Une lettre « ailleurs » ? Garde-la, mais essaie-la à une autre place."]]] }),
+    caches: () => ({ ico: ICO_CACHES, nom: "Mots cachés",
+      but: "Débusquer des mots cachés : un mot court dans un mot plus long, ou des mots dans une grille de lettres mélangées.",
+      blocs: [
+        ["Le mot dans le mot : comment on joue", [
+          "Un mot s'affiche, et une question te dit quoi chercher : un animal, une couleur, une ville…",
+          `Le mot cherché se lit <b>lettre par lettre, d'un seul tenant</b>, à l'intérieur du mot affiché. ${rjEx("dans CHÂTAIGNE se cache un animal, le CHAT. Dans VAGABOND se cache un pays, le GABON.")}`,
+          "Touche sa <b>première lettre</b>, puis sa <b>dernière</b>. Ou glisse le doigt de l'une à l'autre. Ton choix s'écrit sous le mot.",
+          `Touche « Valider ». Attention : tu n'as qu'<b>un seul essai</b> par mot. Le bouton reste éteint tant que tu as choisi moins de ${MC.MIN_LETTRES} lettres.`,
+          "La correction te montre où le mot se cachait, que tu l'aies trouvé ou non."], true],
+        ["Une série", [
+          `<b>${MC.TAILLE_SERIE} mots</b>, de plus en plus difficiles : d'abord cachés au début ou à la fin du mot, puis en plein milieu.`,
+          "Chaque mot de la série a un thème différent.",
+          `Pas de chrono, pas d'XP : un score sur ${MC.TAILLE_SERIE}, et ton record.`]],
+        ["Les accents", [
+          "Ils ne comptent pas : É vaut E, Ç vaut C. Les cases sont écrites sans accent ; la correction rend le mot avec ses accents."]],
+        ["L'indice", [
+          "Bloqué ? « Combien de lettres ? » te donne la longueur du mot caché. Un indice par mot, jamais obligatoire.",
+          "Il ne retire rien à ton score. Il est seulement signalé par une ampoule (💡) dans ton résultat."]],
+        ["La grille de lettres : l'autre façon de jouer", [
+          `Un carré de lettres bien mélangées, où se cachent <b>${MC.MOTS_GRILLE} mots d'un même thème</b>. Leur liste est écrite au-dessus.`,
+          "Les mots se lisent de gauche à droite, de haut en bas ou en diagonale, <b>jamais à l'envers</b>. Deux mots peuvent se croiser.",
+          "Pour entourer un mot : touche sa première lettre puis sa dernière, ou glisse le doigt dessus.",
+          "Le mot trouvé prend une couleur et se coche dans la liste. Un trait qui n'est pas un mot s'efface, sans rien te coûter.",
+          "Aucun essai n'est compté : seul ton <b>temps</b> est donné à la fin, avec ton record."], true],
+        ["Astuces pour débuter", [
+          "Lis le mot lentement, syllabe par syllabe : le mot caché s'entend souvent avant de se voir.",
+          "Regarde d'abord le début et la fin du mot : c'est là que se cachent les plus faciles.",
+          "Dans la grille, cherche une lettre rare du mot (K, Z, X, Q, Y), puis regarde autour d'elle."]]] })
   };
   const boutonRegles = (id) => `<button type="button" class="btn-regles-jeu" data-regles="${id}" aria-haspopup="dialog"><span aria-hidden="true">📖</span> Règles du jeu</button>`;
   // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
@@ -9627,7 +9655,7 @@
   }
   function rendreCachesAccueil() {
     const e = MC.lire(profilDefi()), T = MC.TAILLE_SERIE;
-    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span><h2 class="titre-ecran" style="margin-top:4px">Débusque le mot caché</h2>
+    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span><h2 class="titre-ecran" style="margin-top:4px">Débusque le mot caché</h2>${boutonRegles("caches")}
       <div class="panel" style="margin-top:8px"><h2 style="margin-top:0">Le mot dans le mot</h2>
         <div class="mc-mot mc-ex" style="--n:9" aria-hidden="true">${"CHATAIGNE".split("").map((l, k) => `<span class="mc-l ${k < 4 ? "sel" : ""}">${l}</span>`).join("")}</div>
         <p class="small" style="text-align:center;margin:0 0 12px">Dans CHÂTAIGNE se cache un animal : le <strong>CHAT</strong>.</p>

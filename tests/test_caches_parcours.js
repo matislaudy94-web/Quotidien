@@ -349,6 +349,10 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await pq.locator(`#mg-grille [data-k="${deb(mq)}"]`).tap(); await pq.locator(`#mg-grille [data-k="${bout(mq)}"]`).tap(); await pq.waitForTimeout(60);
     ok((await liste(pq))[0] === "+" + mq.mot && await pq.evaluate(() => document.getElementById("mg-choix").getBoundingClientRect().bottom <= document.getElementById("nav-bas").getBoundingClientRect().top), "au doigt, les petites cases se touchent sans se tromper ; le message reste visible");
     await pq.screenshot({ path: path.join(CAPT, "mc_15_grille_petit_ecran.png") });
+    await pq.click("#btn-regles"); await pq.waitForSelector("#dlg-regles-jeu[open]");
+    ok(await pq.locator("#rj-titre").innerText() === "Mots cachés" && /jamais à l'envers/.test(await pq.locator("#rj-corps").innerText()), "pendant une grille, le « ? » de l'en-tête ouvre les règles de Mots cachés");
+    await pq.click("#dlg-regles-jeu [data-close]"); await pq.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
+    ok((await liste(pq))[0] === "+" + mq.mot && await pq.locator("#mg-grille .mg-c").count() === 64 && await sansDebord(pq), "fenêtre fermée : la grille est toujours là, avec son mot entouré");
     ok((await db()).evenements.filter(e => e.type === "minijeu" && /^grille_/.test(e.donnees.action) && e.participant_id !== D).length === 0, "en démo, la grille n'envoie aucun événement");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript pendant le parcours" + (erreurs.length ? " : " + erreurs.slice(0, 3).join(" | ") : ""));

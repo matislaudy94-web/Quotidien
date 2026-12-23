@@ -12,7 +12,7 @@ let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg); if (!cond) echecs++; };
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
-const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams"];
+const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere"];
 
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
@@ -41,7 +41,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
 
     console.log("1. Nouveau joueur : la grille du jour d'abord, tous les jeux juste dessous");
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
-    ok((await tuiles(page)).join() === ORDRE.join(), "treize tuiles, une par jeu ouvert, dans l'ordre : " + (await tuiles(page)).join(", "));
+    ok((await tuiles(page)).join() === ORDRE.join(), "quatorze tuiles, une par jeu ouvert, dans l'ordre : " + (await tuiles(page)).join(", "));
     ok(await page.locator("#btn-jouer.primary").count() === 1 && await page.locator("#mini-jeux .primary").count() === 0, "le seul bouton vert reste celui de la grille du jour");
     ok(/Une nouvelle grille chaque jour/.test(await page.locator("#carte-jour").innerText()) && /une seule solution/.test(await page.locator("#carte-jour").innerText()), "première visite : la carte du jour explique les règles en entier");
     const txt = async (id) => (await page.locator("#carte-" + id).innerText()).replace(/\s+/g, " ");
@@ -50,7 +50,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     const nav = await haut(page, "#nav-bas");
     ok(await haut(page, "#carte-jour") < await haut(page, "#mini-jeux") && await bas(page, "#carte-defi") <= nav, "la première rangée de tuiles est entière sur le premier écran (bas de la tuile : " + await bas(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
     const tailles = await page.$$eval("#mini-jeux .mini-zone, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 14 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
+    ok(tailles.length === 15 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
     await page.screenshot({ path: path.join(CAPT, "accueil_1_nouveau.png"), fullPage: true });
 
     console.log("2. Chaque tuile ouvre son jeu, le bouton « retour » ramène à l'accueil");
@@ -100,7 +100,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     await page.click("#btn-quitter"); await page.waitForSelector("#accueil-continuer:not(.hidden)"); await page.waitForTimeout(400);
     ok(await page.locator("#accueil-continuer .continuer-vedette").count() === 1 && await page.locator("#accueil-continuer [data-continuer]").count() === 1 && await page.locator("#accueil-continuer .continuer-autres").count() === 0,
       "« Continue à jouer » : un seul jeu mis en avant (" + (await page.locator("#accueil-continuer .continuer-vedette h3").innerText()) + ")");
-    ok((await tuiles(page)).join() === ORDRE.join(), "les treize tuiles sont toujours là, dans le même ordre");
+    ok((await tuiles(page)).join() === ORDRE.join(), "les quatorze tuiles sont toujours là, dans le même ordre");
     ok(await bas(page, "#carte-jour") <= await haut(page, "#accueil-continuer") && await bas(page, "#accueil-continuer") <= await haut(page, "#mini-jeux"), "ordre de la page : carte du jour, jeu mis en avant, tous les jeux");
     await page.screenshot({ path: path.join(CAPT, "accueil_3_grille_faite.png"), fullPage: true });
 
@@ -115,7 +115,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     ok(await page.locator("#carte-jour").isHidden() && await page.locator("#accueil-continuer").isHidden() && await page.locator("#accueil-continuer [data-continuer]").count() === 0,
       "les 3 grilles bonus faites : plus de carte « Grille du jour terminée » ni de « Continue à jouer » sur l'accueil");
     ok((await tuiles(page)).join() === ORDRE.join() && await haut(page, "#mini-jeux") < hautTuilesAvant && await bas(page, "#carte-xp") <= await haut(page, "#mini-jeux"),
-      "les treize tuiles remontent sous la bande du niveau (haut des jeux : " + hautTuilesAvant + " px avant, " + await haut(page, "#mini-jeux") + " px après)");
+      "toutes les tuiles remontent sous la bande du niveau (haut des jeux : " + hautTuilesAvant + " px avant, " + await haut(page, "#mini-jeux") + " px après)");
     const pied = (await page.locator("#accueil-jour-fini").innerText()).replace(/\s+/g, " ");
     ok(/Grilles du jour terminées/.test(pied) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(pied) && /Mon résultat/.test(pied) && await haut(page, "#accueil-jour-fini") >= await bas(page, "#accueil-objectifs"),
       "tout en bas de la page, une ligne : « " + pied + " »");
@@ -171,7 +171,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
       "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
     await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
-    ok((await tuiles(ps)).join() === "expression,intrus,entr", "jeux à plusieurs et Défi éteints : trois tuiles (" + (await tuiles(ps)).join(", ") + ")");
+    ok((await tuiles(ps)).join() === "expression,intrus,entr,mystere", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
     const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
     ok(ongletsRestants.join() === "accueil,progression", "sans jeu à plusieurs ni liste d'amis : deux onglets (" + ongletsRestants.join(", ") + ")");
     await fetch(BASE + "/__test/interrupteurs");
@@ -179,7 +179,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     console.log("10. Démo");
     const { page: pd } = await nouveau();
     await pd.goto(`${BASE}/?demo=1`); await pd.waitForSelector("#carte-jour"); await pd.waitForTimeout(400);
-    ok((await tuiles(pd)).join() === ORDRE.join() && /16 mots, 4 groupes/.test(await pd.locator("#carte-jour").innerText()), "démo : les treize tuiles, la carte de la grille garde ses règles");
+    ok((await tuiles(pd)).join() === ORDRE.join() && /16 mots, 4 groupes/.test(await pd.locator("#carte-jour").innerText()), "démo : les quatorze tuiles, la carte de la grille garde ses règles");
     const avant = (await db()).evenements.length;
     await pd.click("#btn-entr"); await pd.waitForSelector("#btn-entr-continuer");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#ecran-accueil:not(.hidden)");

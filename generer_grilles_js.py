@@ -50,3 +50,12 @@ open("bac_banque.js", "w").write(
     "// Banque du mini-jeu « Petit bac » (vérifiée par verifier_bac.py).\n"
     "window.QUOTIDIEN_BAC = " + json.dumps(bc, ensure_ascii=False, indent=1) + ";\n")
 print("bac_banque.js régénéré :", len(bc["categories"]), "catégories en", len(bc["themes"]), "thèmes (version", str(bc.get("version")) + ")")
+# Mini-jeu « Le mot mystère » (mystere.json) : mots du jour, mots libres et leurs indices, vérifiés par verifier_mystere.py.
+# Le dictionnaire des propositions acceptées (mystere_mots.js) est à part : voir generer_mystere_mots.py.
+my = json.load(open("mystere.json")) if os.path.exists("mystere.json") else {"version": 0, "depart": "2026-12-23", "jour": [], "libres": [], "ajouts": []}
+my.pop("_note", None)
+open("mystere_banque.js", "w").write(
+    "// Fichier généré depuis mystere.json par : python3 generer_grilles_js.py\n"
+    "// Banque du mini-jeu « Le mot mystère » (vérifiée par verifier_mystere.py, relue avant publication).\n"
+    "window.QUOTIDIEN_MYSTERE = " + json.dumps(my, ensure_ascii=False, indent=1) + ";\n")
+print("mystere_banque.js régénéré :", len(my["jour"]), "mots du jour,", len(my["libres"]), "mots libres (version", str(my.get("version")) + ")")

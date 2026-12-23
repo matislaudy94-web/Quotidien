@@ -24,7 +24,8 @@ const JEUX = [
   ["navale", "navale", "Bataille navale", ["5 navires", "porte-avions", "ne se touchent jamais", "Touché-coulé", "À l'eau"]],
   ["dames", "dames", "Dames", ["10 cases sur 10", "Prendre est obligatoire", "rafle", "le plus de pièces", "dernière rangée", "dame"]],
   ["couleur", "couleur", "Passe-couleur", ["bond", "de sa couleur", "pastille", "palier", "étoile"]],
-  ["yams", "yams", "Yams", ["deux relances", "Brelan", "Carré", "Full", "Petite suite", "Grande suite", "Chance", "63 points", "13 tours"]]
+  ["yams", "yams", "Yams", ["deux relances", "Brelan", "Carré", "Full", "Petite suite", "Grande suite", "Chance", "63 points", "13 tours"]],
+  ["mystere", "mystere", "Le mot mystère", ["6 essais", "Bien placée", "Ailleurs", "Absente", "POIRE", "accents", "indice", "mot du jour", "mots libres"]]
 ];
 
 (async () => {
@@ -53,8 +54,10 @@ const JEUX = [
       for (const [tuile, ecran, titre, mots] of JEUX) {
         await page.click("#btn-" + tuile); await page.waitForSelector(`#ecran-${ecran}:not(.hidden)`);
         const bouton = page.locator(`#ecran-${ecran} .btn-regles-jeu`);
-        const boite = await bouton.boundingBox();
-        const unSeul = await bouton.count() === 1 && boite.height >= 44 && await page.locator("#btn-regles").isHidden() && await page.locator("#btn-quitter").isVisible();
+        // Hauteur de mise en page (offsetHeight) : pendant le fondu d'arrivée de l'écran, la boîte mesurée à l'écran peut
+        // valoir 43,99 px (arrondi d'une translation en cours), ce qui faisait échouer la vérification une fois sur dix.
+        const etatB = { nb: await bouton.count(), h: await bouton.evaluate(b => b.offsetHeight), sansAide: await page.locator("#btn-regles").isHidden(), retour: await page.locator("#btn-quitter").isVisible() };
+        const unSeul = etatB.nb === 1 && etatB.h >= 44 && etatB.sansAide && etatB.retour;
         await bouton.click(); await page.waitForSelector("#dlg-regles-jeu[open]");
         const m = await page.evaluate(() => { const d = document.getElementById("dlg-regles-jeu").getBoundingClientRect(), c = document.getElementById("rj-corps"), f = document.querySelector("#dlg-regles-jeu [data-close]").getBoundingClientRect();
           return { titre: document.getElementById("rj-titre").textContent, texte: c.innerText.replace(/\s+/g, " "), but: !!c.querySelector(".rj-but"), blocs: c.querySelectorAll("h3").length, lignes: c.querySelectorAll("li").length,
@@ -62,8 +65,10 @@ const JEUX = [
             large: c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= innerWidth, vide: /undefined|NaN|\[object/.test(c.innerHTML) }; });
         const manquants = mots.filter(x => !m.texte.includes(x));
         ok(unSeul && m.titre === titre && m.but && m.blocs >= 4 && m.lignes >= 10 && !manquants.length && !m.vide,
-          `${titre} : un bouton « Règles du jeu » (44 px), fenêtre au nom du jeu, le but, ${m.blocs} parties, ${m.lignes} lignes${manquants.length ? " ; MANQUE : " + manquants.join(", ") : ""}`);
+          `${titre} : un bouton « Règles du jeu » (44 px), fenêtre au nom du jeu, le but, ${m.blocs} parties, ${m.lignes} lignes${manquants.length ? " ; MANQUE : " + manquants.join(", ") : ""}${unSeul ? "" : " ; BOUTON : " + JSON.stringify(etatB)}${m.titre === titre ? "" : " ; TITRE : " + m.titre}`);
         ok(m.dans && m.fermer && m.defile && m.large, `${titre} : la fenêtre tient dans l'écran, le texte défile dedans, « J'ai compris » reste visible, rien ne dépasse en largeur`);
+        if (tuile === "mystere") ok(await page.locator("#rj-corps .my-case.my-b").count() === 3 && await page.locator("#rj-corps .my-case.my-m").count() === 2 && await page.locator("#rj-corps .my-case.my-a").count() === 3,
+          "Le mot mystère : les trois marques sont dessinées comme dans le jeu, avec un essai d'exemple (PRUNE pour POIRE : 2 bien placées, 1 ailleurs, 2 absentes)");
         if (tuile === "echecs" || tuile === "yams") await page.screenshot({ path: path.join(CAPT, `regles_${tuile}_${device.viewport.width}.png`) });
         await page.click("#dlg-regles-jeu [data-close]"); await page.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
         await page.click("#btn-quitter"); await page.waitForSelector("#ecran-accueil:not(.hidden)");

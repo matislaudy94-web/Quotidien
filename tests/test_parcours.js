@@ -243,8 +243,20 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await pb.waitForTimeout(400);
     const demB = (await db()).evenements.filter(e => e.participant_id === B && e.type === "demande_suivante");
     ok(demB.length === 1 && demB[0].grille === G[0].id && !("via" in demB[0].donnees) && (await pb.locator("#btn-demande").isDisabled()), "« Oui, je veux jouer la prochaine » depuis la fin des grilles bonus : demande enregistrée une fois, rattachée à la grille du jour (" + (demB[0] || {}).grille + ")");
-    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-continuer:not(.hidden)");
-    ok(await pb.locator('#accueil-continuer [data-continuer="bonus"]').count() === 0, "accueil : plus de grille bonus proposée une fois les 3 faites");
+    // Depuis le 23/12/2026 (retour du fondateur) : toutes les grilles du jour faites, la carte du jour et « Continue à
+    // jouer » quittent l'accueil ; une ligne en bas de page garde le compte à rebours et « Mon résultat ».
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-jour-fini:not(.hidden)");
+    ok(await pb.locator("#carte-jour").isHidden() && await pb.locator("#accueil-continuer").isHidden() && await pb.locator("#accueil-continuer [data-continuer]").count() === 0 && await pb.locator("#mini-jeux").isVisible(),
+      "accueil, les 3 grilles bonus faites : plus de carte du jour ni de « Continue à jouer », les jeux restent");
+    const piedB = (await pb.locator("#accueil-jour-fini").innerText()).replace(/\s+/g, " ");
+    ok(/Grilles du jour terminées/.test(piedB) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(piedB) && await pb.locator("#accueil-jour-fini #btn-jouer").count() === 1 && await pb.locator("#btn-jouer").count() === 1
+      && await pb.evaluate(() => document.getElementById("accueil-jour-fini").getBoundingClientRect().top >= document.getElementById("accueil-objectifs").getBoundingClientRect().bottom),
+      "bas de l'accueil : « Grilles du jour terminées », compte à rebours et « Mon résultat » → " + piedB);
+    await pb.reload(); await pb.waitForSelector("#accueil-jour-fini:not(.hidden)");
+    ok(await pb.locator("#carte-jour").isHidden() && await pb.locator("#accueil-continuer").isHidden(), "après rechargement : l'accueil reste sans carte du jour");
+    await pb.click("#accueil-jour-fini #btn-jouer"); await pb.waitForSelector("#fin:not(.hidden)");
+    ok(/Bravo|trouvé|groupes/i.test(await pb.locator("#resume").innerText()) && await pb.locator("#solution .group").count() === 4, "« Mon résultat » rouvre le résultat de la grille du jour, avec sa solution");
+    await pb.click("#btn-quitter"); await pb.waitForSelector("#ecran-accueil:not(.hidden)");
 
     console.log("4. Invitation : un nouveau joueur arrive par le lien de A");
     const { page: pi } = await nouveau({}, true);

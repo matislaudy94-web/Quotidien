@@ -1,7 +1,7 @@
 // Fichier généré depuis mystere.json par : python3 generer_grilles_js.py
 // Banque du mini-jeu « Le mot mystère » (vérifiée par verifier_mystere.py, relue avant publication).
 window.QUOTIDIEN_MYSTERE = {
- "version": 1,
+ "version": 2,
  "depart": "2026-12-23",
  "jour": [
   {
@@ -90,7 +90,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "HORLOGE",
-   "indice": "Elle donne l'heure au mur ou sur un clocher."
+   "indice": "Ses aiguilles tournent au mur ou en haut d'un clocher."
   },
   {
    "mot": "TRAIN",
@@ -126,11 +126,11 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "ZÈBRE",
-   "indice": "Cheval sauvage d'Afrique, à rayures."
+   "indice": "Équidé d'Afrique à rayures noires et blanches."
   },
   {
    "mot": "JOURNAL",
-   "indice": "On y lit les nouvelles du jour."
+   "indice": "On y lit les nouvelles, sur papier ou en ligne."
   },
   {
    "mot": "CHIEN",
@@ -258,11 +258,11 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "NAVIRE",
-   "indice": "Grand bâtiment qui traverse les mers."
+   "indice": "Grand bateau qui traverse les mers."
   },
   {
    "mot": "VILLE",
-   "indice": "Paris, Lyon ou Marseille en sont une."
+   "indice": "Paris, Lyon ou Marseille en est une."
   },
   {
    "mot": "OREILLE",
@@ -334,7 +334,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "REINE",
-   "indice": "Épouse du roi, ou pièce la plus forte aux échecs."
+   "indice": "Souveraine d'un royaume, ou d'une ruche."
   },
   {
    "mot": "NATURE",
@@ -386,7 +386,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "ENFANT",
-   "indice": "Ni bébé, ni adulte."
+   "indice": "Plus un bébé, pas encore un adolescent."
   },
   {
    "mot": "HAMAC",
@@ -394,7 +394,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "LICORNE",
-   "indice": "Cheval de légende à la corne unique."
+   "indice": "Cheval blanc de légende, au front orné d'une pointe torsadée."
   },
   {
    "mot": "GOMME",
@@ -554,7 +554,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "DÉSERT",
-   "indice": "Étendue de sable où il ne pleut presque jamais."
+   "indice": "Étendue aride où il ne pleut presque jamais."
   },
   {
    "mot": "WAGON",
@@ -716,7 +716,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "ENCRE",
-   "indice": "Liquide noir ou bleu de la plume."
+   "indice": "Liquide noir ou bleu qui remplit le stylo."
   },
   {
    "mot": "ÉPICE",
@@ -972,7 +972,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "MOULIN",
-   "indice": "Ses ailes tournent avec le vent pour moudre le grain."
+   "indice": "Ses ailes tournent avec le vent pour écraser le grain."
   },
   {
    "mot": "PLUME",
@@ -1020,7 +1020,7 @@ window.QUOTIDIEN_MYSTERE = {
   },
   {
    "mot": "SORCIER",
-   "indice": "Il jette des sorts avec sa baguette."
+   "indice": "Magicien des contes, avec baguette et grimoire."
   },
   {
    "mot": "POTION",
@@ -1092,63 +1092,130 @@ window.QUOTIDIEN_MYSTERE = {
   }
  ],
  "ajouts": [
+  "APERO",
+  "APEROS",
+  "APPLI",
+  "APPLIS",
   "BAGEL",
   "BAGELS",
   "BLOGS",
+  "BOOMER",
+  "BOOMERS",
   "BROWNIE",
   "BURGER",
   "BURGERS",
+  "CARDIO",
   "CHATBOT",
+  "CHEDDAR",
+  "CHURROS",
+  "COLOC",
+  "COLOCS",
   "COOKIE",
   "COOKIES",
+  "COSPLAY",
   "COVID",
   "CRYPTO",
+  "CUPCAKE",
+  "DECOS",
   "DONUT",
   "DONUTS",
+  "DOUDOU",
+  "DOUDOUS",
   "DRONE",
   "DRONES",
+  "ELECTRO",
   "EMAILS",
   "EMOJI",
   "EMOJIS",
+  "EXPOS",
+  "FALAFEL",
+  "FITNESS",
+  "FLYER",
+  "FLYERS",
+  "GAMER",
+  "GAMERS",
   "GEEKS",
+  "HACKER",
+  "HACKERS",
   "HASHTAG",
+  "HIPSTER",
+  "HOUMOUS",
+  "HYPER",
+  "INFOS",
   "KARAOKE",
   "KEBAB",
   "KEBABS",
+  "KINES",
+  "LABOS",
   "LEGGING",
   "LIKER",
   "LIKES",
+  "LOSER",
+  "LOSERS",
   "MANGA",
   "MANGAS",
+  "MANIF",
+  "MANIFS",
+  "NACHOS",
   "NINJA",
   "NINJAS",
+  "NUGGET",
+  "NUGGETS",
+  "ORDIS",
+  "OTAKU",
+  "PANCAKE",
+  "PANINI",
+  "PANINIS",
+  "PESTO",
   "PIXEL",
   "PIXELS",
   "PODCAST",
+  "RAMEN",
+  "RAMENS",
+  "RANDO",
+  "RANDOS",
+  "RAPPER",
+  "RAPPEUR",
+  "RECUP",
+  "REMIX",
+  "RESTO",
+  "RESTOS",
   "ROLLER",
   "ROLLERS",
-  "SCROLL",
+  "RUNNING",
+  "SEITAN",
   "SELFIE",
   "SELFIES",
+  "SLAMS",
   "SMILEY",
   "SMILEYS",
+  "SNEAKER",
+  "SPOILER",
   "STARTUP",
   "STICKER",
   "STREAM",
+  "SUMOS",
   "SWEAT",
   "SWEATS",
+  "SYMPAS",
   "TACOS",
+  "TCHAT",
+  "TCHATS",
+  "TECHNO",
   "TEXTO",
   "TEXTOS",
   "TOKEN",
   "TOKENS",
   "TONGS",
+  "TREKS",
   "TWEET",
   "TWEETS",
   "VEGAN",
   "VEGANS",
+  "VETOS",
+  "WASABI",
   "WEBCAM",
-  "WIFIS",
+  "WEEKEND",
   "WRAPS",
   "ZUMBA"
  ]

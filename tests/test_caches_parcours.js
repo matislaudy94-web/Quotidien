@@ -55,7 +55,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(400);
     ok(await page.locator("#carte-caches").isVisible() && /Mots cachés/.test(await texte(page, "#carte-caches")) && /6 mots à débusquer/.test(await texte(page, "#carte-caches")), "tuile « Mots cachés · 6 mots à débusquer », sans score tant qu'on n'a pas joué");
     ok(await page.locator("#btn-caches").getAttribute("aria-label") === "Mots cachés : 6 mots à débusquer", "la tuile se lit « Mots cachés : 6 mots à débusquer »");
-    ok((await page.$$eval(".mini-rang.lanceur .mini-jeu:not(.hidden)", t => t.map(x => x.id))).pop() === "carte-caches", "c'est la dernière tuile de l'accueil");
+    ok((await page.$$eval(".mini-rang.lanceur .mini-jeu:not(.hidden)", t => t.map(x => x.id).filter(x => x !== "carte-szpaki"))).pop() === "carte-caches", "c'est la dernière tuile de l'accueil (Szpaki, arrivé après, vient à sa suite)");
     await page.screenshot({ path: path.join(CAPT, "mc_1_accueil.png"), fullPage: true });
     await page.click("#btn-caches"); await page.waitForSelector("#mc-go");
     let t = await texte(page);

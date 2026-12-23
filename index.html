@@ -744,9 +744,9 @@
   .btn-rouge:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
   /* « Quitter » se fait petit (retour du fondateur, 22/12/2026 : « le but, ce n'est pas que les gens quittent »). Il reste
      rouge, sans relief ; sa zone de toucher garde 44 px de haut (::after). « Oui » de la question et « Supprimer » ne changent pas. */
-  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #ec-quitter.btn-rouge, #bn-quitter.btn-rouge, #dm-quitter.btn-rouge, #pc-quitter.btn-rouge, #ym-quitter.btn-rouge, #sz-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
-  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #ec-quitter.btn-rouge::after, #bn-quitter.btn-rouge::after, #dm-quitter.btn-rouge::after, #pc-quitter.btn-rouge::after, #ym-quitter.btn-rouge::after, #sz-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
-  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #ec-quitter.btn-rouge:active, #bn-quitter.btn-rouge:active, #dm-quitter.btn-rouge:active, #pc-quitter.btn-rouge:active, #ym-quitter.btn-rouge:active, #sz-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
+  #btn-quitter.btn-rouge, #defi-abandon.btn-rouge, #bac-quitter.btn-rouge, #ch-quitter.btn-rouge, #p4-quitter.btn-rouge, #ec-quitter.btn-rouge, #bn-quitter.btn-rouge, #dm-quitter.btn-rouge, #pc-quitter.btn-rouge, #ym-quitter.btn-rouge, #sz-quitter.btn-rouge, #bt-quitter.btn-rouge, #dc-quitter.btn-rouge, .ecran .btn-rouge[data-ecran] { position: relative; height: 30px; min-height: 30px; padding: 0 11px; font-size: 12px; font-weight: 700; box-shadow: none; }
+  #btn-quitter.btn-rouge::after, #defi-abandon.btn-rouge::after, #bac-quitter.btn-rouge::after, #ch-quitter.btn-rouge::after, #p4-quitter.btn-rouge::after, #ec-quitter.btn-rouge::after, #bn-quitter.btn-rouge::after, #dm-quitter.btn-rouge::after, #pc-quitter.btn-rouge::after, #ym-quitter.btn-rouge::after, #sz-quitter.btn-rouge::after, #bt-quitter.btn-rouge::after, #dc-quitter.btn-rouge::after, .ecran .btn-rouge[data-ecran]::after { content: ""; position: absolute; inset: -7px -4px; }
+  #btn-quitter.btn-rouge:active, #defi-abandon.btn-rouge:active, #bac-quitter.btn-rouge:active, #ch-quitter.btn-rouge:active, #p4-quitter.btn-rouge:active, #ec-quitter.btn-rouge:active, #bn-quitter.btn-rouge:active, #dm-quitter.btn-rouge:active, #pc-quitter.btn-rouge:active, #ym-quitter.btn-rouge:active, #sz-quitter.btn-rouge:active, #bt-quitter.btn-rouge:active, #dc-quitter.btn-rouge:active, .ecran .btn-rouge[data-ecran]:active { transform: none; box-shadow: none; opacity: .8; }
   #dlg-quitter .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } #dlg-quitter .actions button { min-height: 50px; font-size: 16px; }
   .en-cours-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid #e9e1d0; } .en-cours-ligne:first-of-type { border-top: 0; }
   .en-cours-ligne > span:first-child { flex: 1 1 130px; } .en-cours-ligne small { display: block; } .en-cours-ligne .boutons { display: flex; gap: 8px; align-items: center; }
@@ -1529,6 +1529,52 @@
   /* Très petit écran : le tapis ne garde qu'une rangée tant qu'il n'en faut pas deux, pour que tout tienne sans défiler. */
   @media (max-height: 600px) { .sz-centre { min-height: calc(var(--lc) * 1.4 + 10px); } .sz-joueurs { margin: 4px 0 6px; } }
   @media (prefers-reduced-motion: reduce) { .sz-carte.neuve, .sz-centre .sz-carte.posee, .sz-effet, .sz-effet.valet, .sz-joueur.bosse .sz-stats { animation: none; } .sz-carte, .sz-joueur { transition: none; } }
+  /* ---------- Bataille (le jeu de cartes) ---------- */
+  .mode-badge.bataille { background: #9fd0ff; box-shadow: 0 2px 0 #4f8fd0; }
+  .mini-jeu.azur { background: #9fd0ff; box-shadow: 0 5px 0 #4f8fd0; animation-delay: .3s; }
+  .carte-jeu.azur { --accent: #9fd0ff; --accent-e: #4f8fd0; }
+  .bt-table { position: relative; }
+  /* La barre des parts : la part de cartes de chacun (moi en jaune), et ce qui est en jeu au milieu du tapis. */
+  .bt-parts { display: flex; gap: 2px; height: 12px; margin: 6px 0 8px; border-radius: var(--pill); overflow: hidden; background: rgba(255, 255, 255, .14); }
+  .bt-parts i { flex: 0 0 0; min-width: 3px; transition: flex-grow .3s; } .bt-parts .j0 { background: var(--c0); } .bt-parts .j1 { background: #ff9aa8; } .bt-parts .j2 { background: #7fe0c8; } .bt-parts .j3 { background: #b9a6f5; } .bt-parts .pot { background: rgba(255, 255, 255, .6); }
+  /* Le tapis : les robots en haut (nom, tas, carte retournée), ma carte en bas, ce qui est en jeu entre les deux. */
+  .bt-tapis { padding: 10px 8px 12px; --lc: clamp(54px, 17vw, 72px); }
+  .bt-tapis.n2 { --lc: clamp(60px, 21vw, 86px); }
+  .bt-robots { display: flex; justify-content: space-around; gap: 4px; }
+  .bt-place { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; color: #fff; transition: opacity .2s; } .bt-place.out { opacity: .45; }
+  .bt-qui { display: flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; min-width: 0; } .bt-qui .ch-robot { flex: none; width: 24px; height: 24px; font-size: 14px; }
+  .bt-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 13.5px; } .bt-place.j1 .bt-nom { color: #ffc2ca; } .bt-place.j2 .bt-nom { color: #a9f0df; } .bt-place.j3 .bt-nom { color: #d6caff; }
+  .bt-tas { display: inline-flex; align-items: center; gap: 3px; min-height: 22px; font-family: var(--title); font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .bt-tas span { font-family: var(--text); font-weight: 800; font-size: 12px; color: rgba(255, 255, 255, .85); }
+  .bt-place.bosse .bt-tas, .bt-montas.bosse b { animation: sz-bosse .3s ease-out; }
+  .bt-pose { position: relative; display: flex; align-items: center; justify-content: center; width: var(--lc); height: calc(var(--lc) * 1.4); margin-top: 3px; }
+  .bt-vide { display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 12% / 8.5%; border: 2px dashed rgba(255, 255, 255, .32); }
+  .bt-pose .sz-carte { z-index: 1; transition: filter .15s, transform .15s, box-shadow .15s; }
+  .bt-sous { position: absolute; inset: 0; box-sizing: border-box; border-radius: 12% / 8.5%; background: #4a36b8; border: 2px solid #fffdf6; transform: translate(-7px, -5px) rotate(-8deg); box-shadow: 0 2px 0 rgba(0, 0, 0, .3); }
+  .bt-nb { position: absolute; z-index: 2; right: -10px; bottom: -6px; font-style: normal; font-family: var(--title); font-weight: 700; font-size: 12px; line-height: 1; padding: 3px 6px; border-radius: var(--pill); background: var(--ink); color: #fff; border: 1.5px solid #fff; }
+  .bt-pose.forte .sz-carte { transform: scale(1.06); box-shadow: 0 0 0 2.5px #fff, 0 0 0 5.5px var(--c0), 0 7px 0 rgba(0, 0, 0, .3); }
+  .bt-pose.faible .sz-carte { filter: brightness(.62) saturate(.7); }
+  .bt-neuve { animation: bt-neuve .3s cubic-bezier(.2, .9, .3, 1.15) backwards; } @keyframes bt-neuve { from { transform: rotateY(88deg) scale(.72); opacity: .3; } }
+  .bt-enjeu { margin: 7px 0; min-height: 18px; text-align: center; color: rgba(255, 255, 255, .92); font-weight: 800; font-size: 13px; line-height: 18px; }
+  .bt-moi { display: flex; justify-content: center; }
+  .bt-effet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7; margin: 0; max-width: 94%; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 7px 14px; font-family: var(--title); font-weight: 700; font-size: 16px; line-height: 1.2; text-align: center; white-space: nowrap;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, .32); pointer-events: none; animation: bt-effet .3s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes bt-effet { from { transform: translate(-50%, -50%) scale(.6); opacity: 0; } }
+  .bt-effet.bravo { background: var(--c0); } .bt-effet.bataille { background: var(--ink); color: var(--c0); border: 2.5px solid var(--c0); font-size: 23px; padding: 8px 18px; animation: bt-bataille .55s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes bt-bataille { 0% { transform: translate(-50%, -50%) scale(.4) rotate(-8deg); opacity: 0; } 60% { transform: translate(-50%, -50%) scale(1.14) rotate(3deg); } }
+  /* Mon tas, le bouton et le rythme restent sous le pouce, collés au bas de l'écran. */
+  .bt-bas { position: sticky; bottom: 0; z-index: 3; margin: 8px -14px 0; padding: 10px 14px calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(20, 15, 58, 0) 0, var(--bg2) 14px); }
+  .bt-commande { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding-left: 4px; }
+  .bt-montas { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; --lc: 50px; -webkit-tap-highlight-color: transparent; } .bt-montas:disabled { cursor: default; }
+  .bt-montas .sz-carte { box-shadow: 2px 2px 0 #cfc4f5, 4px 4px 0 #8f7fe0, 4px 8px 0 rgba(0, 0, 0, .3); }
+  .bt-montas b { position: absolute; z-index: 2; right: -12px; top: -9px; display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; box-sizing: border-box; padding: 0 6px; border-radius: var(--pill); background: var(--c0); color: var(--ink); border: 2px solid var(--ink); font-family: var(--title); font-weight: 700; font-size: 14.5px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .bt-montas:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: 8px; }
+  .bt-commande .btn { flex: 1 1 0; min-width: 0; min-height: 54px; }
+  .bt-rythme { justify-content: center; margin: 12px 0 0; } .bt-rythme button { flex: 1 1 0; padding: 6px 8px; }
+  .bt-bilan { font-family: var(--title); font-size: 16px; margin-top: 8px !important; color: var(--ink) !important; }
+  @media (max-width: 360px) { .bt-bas { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; } .bt-tapis { padding-left: 5px; padding-right: 5px; --lc: clamp(50px, 16vw, 60px); } .bt-nom { font-size: 12.5px; } .bt-robots.n4 .ch-robot { display: none; } .bt-commande { gap: 14px; } }
+  @media (max-height: 700px) { .bt-tapis, .bt-tapis.n2 { --lc: clamp(48px, 14.5vw, 58px); padding-top: 8px; padding-bottom: 9px; } .bt-enjeu { margin: 4px 0; } .bt-commande .btn { min-height: 50px; } .bt-rythme { margin-top: 9px; } .bt-rythme button { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .bt-neuve, .bt-effet, .bt-effet.bataille, .bt-place.bosse .bt-tas, .bt-montas.bosse b { animation: none; } .bt-pose .sz-carte, .bt-place, .bt-parts i { transition: none; } }
   /* ---------- Passe-couleur ---------- */
   .mode-badge.couleur { background: #ffb3d1; box-shadow: 0 2px 0 #d66a9c; }
   .mini-jeu.berlingot { background: #ffb3d1; box-shadow: 0 5px 0 #d66a9c; animation-delay: .24s; }
@@ -1681,6 +1727,7 @@
         <div class="mini-jeu tilleul hidden" id="carte-yams"></div>
         <div class="mini-jeu mauve hidden" id="carte-caches"></div>
         <div class="mini-jeu framboise hidden" id="carte-szpaki"></div>
+        <div class="mini-jeu azur hidden" id="carte-bataille"></div>
       </div>
     </div>
     <div class="panel hidden" id="carte-grilles"></div>
@@ -1712,6 +1759,7 @@
   <section id="ecran-mystere" class="ecran hidden" aria-label="Le mot mystère"></section>
   <section id="ecran-caches" class="ecran hidden" aria-label="Mots cachés"></section>
   <section id="ecran-szpaki" class="ecran hidden" aria-label="Szpaki"></section>
+  <section id="ecran-bataille" class="ecran hidden" aria-label="Bataille"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -1945,6 +1993,7 @@
 <script src="caches_banque.js"></script>
 <script src="caches.js"></script>
 <script src="szpaki.js"></script>
+<script src="bataille.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -1966,7 +2015,7 @@
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
   // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
-  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki" };
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki", bataille: "bataille" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -2362,13 +2411,14 @@
     if (nom !== "couleur" && typeof arreterPc === "function") arreterPc();
     if (nom !== "yams" && typeof arreterYm === "function") arreterYm();
     if (nom !== "szpaki" && typeof arreterSz === "function") arreterSz();
+    if (nom !== "bataille" && typeof arreterBt === "function") arreterBt();
     if (nom !== "conv" && typeof fermerConv === "function") fermerConv();
-    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki", "bataille"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", bataille: "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2399,13 +2449,13 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki, bataille) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
     const grilleEnCours = nom === "jeu" && !$("jeu").classList.contains("hidden");
     const racine = ["accueil", "amis", "progression", "stats"].includes(nom);
-    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, #ec-quitter, #bn-quitter, #dm-quitter, #pc-quitter, #ym-quitter, #sz-quitter, [data-ecran])`);
+    const quitterDansLaPage = !!document.querySelector(`#ecran-${nom} .btn-rouge:is(#bac-quitter, #ch-quitter, #p4-quitter, #dc-quitter, #ec-quitter, #bn-quitter, #dm-quitter, #pc-quitter, #ym-quitter, #sz-quitter, #bt-quitter, [data-ecran])`);
     b.classList.toggle("hidden", !(grilleEnCours || (!visiteurDefi && !racine && nom !== "defi-jeu" && nom !== "conv" && !quitterDansLaPage)));
     const texte = grilleEnCours ? "Quitter" : "←", lib = grilleEnCours ? "Quitter la partie" : "Retour";
     if (b.textContent !== texte) { b.textContent = texte; b.classList.toggle("btn-rouge", grilleEnCours); b.setAttribute("aria-label", lib); b.title = lib; }
@@ -2426,7 +2476,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "bataille", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -2498,6 +2548,7 @@
     if (ecranCourant === "yams" && partieYm) { ouvrirYams(); return; }
     if (ecranCourant === "yams" && visiteurYams) { synchroHistorique("yams"); return; }
     if (ecranCourant === "szpaki" && partieSz) { ouvrirSzpaki(); return; } // d'une partie : retour à l'accueil de Szpaki
+    if (ecranCourant === "bataille" && partieBt) { ouvrirBataille(); return; } // d'une partie : retour à l'accueil de la bataille
     naviguer(parentDe(ecranCourant));
   }
 
@@ -2559,6 +2610,7 @@
     if (ecranCourant === "yams" && tableYmEnCours() && partieYm.ouvert && partieYm.moi >= 0 && !partieYm.joueurs[partieYm.moi].abandon)
       return { texte: partieYm.delai > 3600 ? "La partie t'attend : tu as 3 jours pour jouer chacun de tes tours." : "La partie continue sans toi : si tu ne reviens pas à temps, le serveur joue ton tour à ta place.", quitter: quitterTableYm };
     if (ecranCourant === "szpaki" && partieSz && !partieSz.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "bataille" && partieBt && !partieBt.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     return null;
   }
   let suiteConfirmation = null;
@@ -2605,6 +2657,8 @@
     <g transform="rotate(11 32 13)"><rect x="22" y="3" width="20" height="20" rx="5" fill="#ffd23f" stroke="#22184f" stroke-width="2.2"/><circle cx="27.5" cy="8.5" r="2" fill="#22184f"/><circle cx="36.5" cy="8.5" r="2" fill="#22184f"/><circle cx="32" cy="13" r="2" fill="#22184f"/><circle cx="27.5" cy="17.5" r="2" fill="#22184f"/><circle cx="36.5" cy="17.5" r="2" fill="#22184f"/></g></svg>`;
   // Szpaki : une carte penchée qui porte le nombre à atteindre, 11, et un cœur.
   const ICO_SZPAKI = `<svg class="ico-jeu" viewBox="0 0 34 30" aria-hidden="true"><g transform="rotate(-8 17 15)"><rect x="6.5" y="1.8" width="21" height="26.4" rx="4" fill="#fff8ea" stroke="#22184f" stroke-width="2.2"/><text x="17" y="17.5" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="13" fill="#22184f">11</text><path d="M17 25.2c-3.2-2.7-4-4-4-5.2a2.1 2.1 0 0 1 4-.9 2.1 2.1 0 0 1 4 .9c0 1.2-.8 2.5-4 5.2z" fill="#e23a4e"/></g></svg>`;
+  // Bataille : deux cartes égales qui se font face, un Roi noir et un Roi rouge.
+  const ICO_BATAILLE = `<svg class="ico-jeu" viewBox="0 0 34 30" aria-hidden="true"><g font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="12.5" text-anchor="middle"><g transform="rotate(-11 11 15)"><rect x="2.6" y="3.4" width="16.4" height="22.6" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/><text x="10.8" y="19.2" fill="#22184f">R</text></g><g transform="rotate(11 23 15)"><rect x="15" y="3.4" width="16.4" height="22.6" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/><text x="23.2" y="19.2" fill="#e23a4e">R</text></g></g></svg>`;
   const oublierMini = (jeu) => store.del(cleMini(jeu));
   function miniEnCours(jeu) {
     const s = store.get(cleMini(jeu)); if (!s) return null;
@@ -2665,6 +2719,8 @@
     if (my && my.essais.length) l.push({ id: "mystere", ico: ICO_MYSTERE, nom: "Le mot mystère", detail: `mot libre · essai ${my.essais.length + 1}/${MY.ESSAIS}`, reprendre: () => { ouvrirMystere(); lancerMy("libre"); }, supprimer: () => MY.oublierLibre(profilDefi()) });
     const sz = szpakiActif() ? SZX.memoire(profilDefi()).solo : null;
     if (sz) l.push({ id: "szpaki", ico: ICO_SZPAKI, nom: "Szpaki", detail: `contre ${pluriel(sz.E.nb - 1, "robot")} · manche ${sz.E.manche}`, reprendre: () => { ouvrirSzpaki(); lancerSoloSz(true); }, supprimer: () => SZX.garderSolo(profilDefi(), null) });
+    const bt = batailleActif() ? BTX.memoire(profilDefi()).solo : null;
+    if (bt) l.push({ id: "bataille", ico: ICO_BATAILLE, nom: "Bataille", detail: `contre ${pluriel(bt.E.nb - 1, "robot")} · tu as ${pluriel(bt.E.tas[0].length, "carte")}`, reprendre: () => { ouvrirBataille(); lancerSoloBt(true); }, supprimer: () => BTX.garderSolo(profilDefi(), null) });
     const d = cartesActif() ? DCX.lire(profilDefi()).solo : null;
     if (d) l.push({ id: "cartes", ico: ICO_ULTIMO, nom: "Ultimo", detail: `contre ${pluriel(d.sieges.length - 1, "robot")} · manche ${d.etat.manche}`, reprendre: () => { ouvrirCartes(false); lancerSoloDc(true); }, supprimer: () => DCX.garderSolo(profilDefi(), null) });
     const se = echecsActif() ? ECX.memoire(profilDefi()).solo : null;
@@ -7303,6 +7359,306 @@
     setTimeout(() => { if (partieSz !== P) return; const t = $("sz-titre-fin"); if (t) t.focus({ preventScroll: true }); }, 400);
   }
 
+  // ---------- Mini-jeu « Bataille » (le jeu de cartes) ----------
+  // Chacun retourne la carte du dessus de son tas : la plus forte ramasse tout ; à égalité, bataille. Le dernier à avoir
+  // des cartes gagne. De 2 à 4 joueurs : moi et 1 à 3 robots (sans niveau : personne ne choisit rien, c'est du hasard).
+  // Tout se passe dans ce navigateur (bataille.js tient les règles), rien n'est envoyé. Aucune XP, seulement des traces « minijeu ».
+  // partieBt : { noms (le joueur 0, c'est moi), E (l'état du moteur), aff (ce que l'écran montre : pendant une animation,
+  // il a un retournement de retard sur E), rythme ("main", "auto" ou "rapide" ; jamais gardé d'une partie à l'autre),
+  // tours, batailles, serie (ce que j'ai vu de la partie : quand je suis éliminé, les robots la finissent sans moi) }.
+  const BTX = window.QuotidienBataille;
+  let btOuvertTrace = false, partieBt = null;
+  const batailleActif = () => !!BTX && interrupteur(CFG.bataille);
+  const journalBt = (action, donnees) => journalMini("bataille", action, donnees);
+  // Les tests posent window.QuotidienBatailleAlea (tirages choisis, partie jouée sans pauses) et window.QuotidienBataillePaquet
+  // (une fonction qui rend le paquet de la prochaine partie, déjà rangé).
+  const aleaBt = () => (window.QuotidienBatailleAlea || Math.random)();
+  const viteBt = () => !!(window.QuotidienBatailleAlea && window.QuotidienBatailleAlea.vite);
+  const rapideBt = () => !!partieBt && partieBt.rythme === "rapide";
+  const pauseBt = (ms) => pauseCh(viteBt() ? 15 : rapideBt() ? Math.max(40, ms * .2) : ms);
+  const paquetBt = () => typeof window.QuotidienBataillePaquet === "function" ? window.QuotidienBataillePaquet() : null;
+  function arreterBt() { if (partieBt) clearTimeout(partieBt.minuteur); partieBt = null; }
+  // Les robots portent les noms que la tradition donne aux figures des cartes françaises.
+  const ROBOTS_BT = ["Hector", "Lancelot", "Ogier", "Judith", "Rachel", "Argine", "Pallas", "César"];
+  const RYTHMES_BT = [["main", "À la main"], ["auto", "Auto"], ["rapide", "Rapide"]];
+
+  // Les cartes : le jeu dessiné pour Szpaki (mêmes symboles, mêmes couleurs), sans les deux cartes dorées de ce jeu-là.
+  function svgCarteBt(c) {
+    if (c == null) return svgCarteSz(null);
+    const v = BTX.valeur(c), k = BTX.couleur(c), coul = coulSz(k);
+    const coin = `<text x="${v === 10 ? 3.6 : 6.8}" y="19.5" font-size="${v === 10 ? 16.5 : 18}"${v === 10 ? ` letter-spacing="-1.6"` : ""} fill="${coul}">${LETTRE_SZ[v]}</text>${symbSz(k, 6.5, 23, 10.5)}`;
+    return `<svg viewBox="0 0 60 84" aria-hidden="true"><rect x="1.5" y="1.5" width="57" height="81" rx="7" fill="#fffdf6" stroke="#22184f" stroke-width="1.6"/>
+      ${v > 10 ? `<rect x="15" y="22" width="30" height="40" rx="6" fill="${FOND_FIG_SZ[v]}"/><text x="30" y="46" text-anchor="middle" font-size="24" fill="${coul}">${LETTRE_SZ[v]}</text>${symbSz(k, 24, 47.5, 12)}` : symbSz(k, 17, 30, 26)}
+      ${coin}<g transform="rotate(180 30 42)">${coin}</g></svg>`;
+  }
+  // La couleur ne compte pas à la bataille : dans une phrase, une carte se dit par sa valeur (« Roi », « 10 », « As »).
+  const valBt = (c) => BTX.VALEURS[BTX.valeur(c)];
+  const tonBt = (c) => (BTX.valeur(c) === 12 ? "Ta " : "Ton ") + valBt(c), sonBt = (c) => (BTX.valeur(c) === 12 ? "sa " : "son ") + valBt(c);
+  // « Bataille de Rois », « Bataille d'As », « Bataille de 9 ».
+  const deBt = (c) => { const v = BTX.valeur(c); return v === 1 ? "d'As" : v > 10 ? `de ${valBt(c)}s` : `de ${valBt(c)}`; };
+  // « toi et Hector », « Hector, Judith et Ogier ».
+  const listeBt = (l) => { const n = l.map(j => j ? partieBt.noms[j] : "toi"); return n.length > 1 ? n.slice(0, -1).join(", ") + " et " + n[n.length - 1] : n[0] || ""; };
+  const rangBt = (i) => i === 1 ? "1er" : i + "e";
+
+  // ---------- Accueil du jeu : règles, réglages de la partie, historique ----------
+  function ouvrirBataille() {
+    quitterJeuPrincipal(); arreterBt();
+    if (!btOuvertTrace) { btOuvertTrace = true; journalBt("ouverture", {}); }
+    afficherEcran("bataille"); rendreBtAccueil();
+  }
+  const bilanBt = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "pas encore joué";
+  const joueesBt = (ec) => BTX.JEUX.reduce((n, x) => n + ec.bilans[x.id].parties, 0), gagneesBt = (ec) => BTX.JEUX.reduce((n, x) => n + ec.bilans[x.id].victoires, 0);
+  const htmlReglesBt = () => `<ul class="bn-regles">
+    <li>Toutes les cartes sont <strong>distribuées face cachée</strong>. Personne ne regarde son tas.</li>
+    <li>En même temps, chacun <strong>retourne la carte du dessus</strong> de son tas. La <strong>plus forte</strong> ramasse toutes les cartes posées.</li>
+    <li><strong>L'ordre des cartes</strong>, de la plus forte à la plus faible : As ${etiSz(0)}, Roi ${etiSz(25)}, Dame ${etiSz(37)}, Valet ${etiSz(49)}, puis 10, 9, 8… jusqu'au 2. La couleur ne compte pas.</li>
+    <li><strong>Deux cartes égales : bataille !</strong> Les joueurs à égalité posent une carte <strong>face cachée</strong>, puis en retournent une autre. La plus forte ramasse tout, cartes cachées comprises. Encore égalité ? On recommence.</li>
+    <li>Les cartes gagnées vont <strong>sous ton tas</strong>, mélangées.</li>
+    <li>Un joueur qui n'a <strong>plus de cartes</strong> est éliminé. Le <strong>dernier à avoir des cartes</strong> gagne la partie.</li>
+    <li>C'est un <strong>jeu de hasard</strong> : personne ne choisit ses cartes, les robots non plus.</li></ul>`;
+  function rendreBtAccueil() {
+    const ec = BTX.memoire(profilDefi()), el = $("ecran-bataille"), r = ec.reglages, total = joueesBt(ec), rec = ec.records;
+    const desc = { 32: "Du 7 à l'As : une partie rapide, de 2 à 5 minutes le plus souvent.", 52: "Le jeu entier : une partie longue. Le mode « Rapide » retourne les cartes à ta place." };
+    const choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
+    const jour = (t) => { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
+    const records = [rec.serie > 1 ? `${rec.serie} batailles d'affilée` : "", rec.courte ? `victoire la plus rapide : ${pluriel(rec.courte, "retournement")}` : "", rec.longue ? `partie la plus longue : ${pluriel(rec.longue, "retournement")}` : ""].filter(Boolean);
+    barreBac(false);
+    el.innerHTML = `
+      <span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">La plus forte carte ramasse tout</h2>
+      <div class="sz-apercu" aria-hidden="true">${[[6, -2], [23, -1], [37, 0], [51, 1], [0, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteBt(c)}</span>`).join("")}</div>
+      <p class="sous-ecran">Chacun retourne une carte : la plus forte ramasse. Deux cartes égales ? Bataille ! Le dernier à avoir des cartes gagne.</p>${boutonRegles("bataille")}
+      <div class="panel"><h2>${ec.solo ? "Ta partie t'attend" : "Nouvelle partie"}</h2>
+        ${ec.solo ? `<p class="small" style="margin:0 0 4px">${ec.solo.E.jeu} cartes · ${ec.solo.noms.map((n, j) => ec.solo.E.elimines.includes(j) ? "" : `${j ? esc(n) : "toi"} ${ec.solo.E.tas[j].length}`).filter(Boolean).join(" · ")}</p><div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bt-reprendre">Reprendre ma partie</button></div>` : ""}
+        <p class="small" style="margin:0">Nombre de joueurs (toi et des robots 🤖)</p>${choix("bt-nb", [[1, "2 joueurs"], [2, "3 joueurs"], [3, "4 joueurs"]], r.adversaires)}
+        <p class="small" style="margin:8px 0 0">Jeu de cartes</p>${choix("bt-jeu", BTX.JEUX.map(x => [x.id, x.nom]), r.jeu)}
+        <p class="small" id="bt-desc" style="margin:4px 0 0">${desc[r.jeu]} <span id="bt-bilan">${r.jeu} cartes : ${bilanBt(ec.bilans[r.jeu])}.</span></p>
+        <div class="actions-fin"><button class="btn ${ec.solo ? "" : "primary "}btn-large" id="bt-nouvelle">Nouvelle partie</button></div></div>
+      <div class="panel"><details id="bt-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesBt()}</details></div>
+      ${ec.historique.length ? `<div class="panel"><details id="bt-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
+        <p class="small" style="margin:0 0 6px">${BTX.JEUX.map(x => `${x.nom} : ${bilanBt(ec.bilans[x.id])}`).join(" · ")}</p>
+        ${records.length ? `<p class="small" id="bt-records" style="margin:0 0 6px">Records : ${records.join(" · ")}.</p>` : ""}
+        ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.nul ? "Partie nulle" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${h.jeu} cartes · ${pluriel(h.tours, "retournement")} · ${pluriel(h.batailles, "bataille")}<br><span class="small">${h.rangs.map((j, i) => `${i + 1}. ${j ? esc(h.noms[j]) : "Toi"}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
+    const rep = $("bt-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloBt(true));
+    const brancher = (id, f) => el.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(b.dataset.v); el.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    brancher("bt-nb", v => { BTX.reglerSolo(profilDefi(), { adversaires: Number(v) }); });
+    brancher("bt-jeu", v => { const m = BTX.reglerSolo(profilDefi(), { jeu: Number(v) }); $("bt-desc").innerHTML = `${desc[v]} <span id="bt-bilan">${v} cartes : ${bilanBt(m.bilans[v])}.</span>`; });
+    $("bt-nouvelle").addEventListener("click", () => BTX.memoire(profilDefi()).solo ? confirmerDlg("Commencer une nouvelle partie ?", "Ta partie en cours sera abandonnée.", () => lancerSoloBt(false)) : lancerSoloBt(false));
+    brancherNav(el);
+  }
+
+  // ---------- La partie ----------
+  // reprendre : la partie gardée sur l'appareil. Sinon une partie neuve, avec les réglages de l'accueil.
+  function lancerSoloBt(reprendre) {
+    arreterBt(); debloquerSonCh();
+    const ec = BTX.memoire(profilDefi()); let solo = reprendre ? ec.solo : null, neuve = false;
+    if (!solo) {
+      const nb = ec.reglages.adversaires + 1, jeu = ec.reglages.jeu, libres = ROBOTS_BT.slice(), noms = ["Toi"];
+      for (let i = 1; i < nb; i++) noms.push(libres.splice(Math.floor(Math.random() * libres.length), 1)[0]);
+      solo = { noms, E: BTX.nouvelle({ nb, jeu, alea: aleaBt, paquet: paquetBt() }) }; neuve = true;
+      journalBt("solo_debut", { cartes: jeu, joueurs: nb });
+    }
+    const P = partieBt = { noms: solo.noms, E: solo.E, rythme: "main", anim: false, fini: false, abandon: false, suite: false, msg: null, aff: null, minuteur: null, rangs: null, tours: 0, batailles: 0, serie: 0, cartesMoi: 0, neuve };
+    const E = P.E, enLice = E.lice && E.lice.includes(0);
+    garderBt(); P.aff = affBt(E);
+    afficherEcran("bataille"); monterBt();
+    P.msg = neuve ? `Les cartes sont distribuées : ${E.tas[0].length} chacun${E.ecart.length ? `, ${pluriel(E.ecart.length, "carte")} ${E.ecart.length > 1 ? "écartées" : "écartée"}` : ""}. Retourne ta première carte !`
+      : E.lice ? `Bataille en cours entre ${listeBt(E.lice)} : ${pluriel(E.pot.length, "carte")} en jeu.${enLice ? " À toi de retourner." : ""}` : "Ta partie reprend. Retourne ta carte !";
+    rendreBt(); if (neuve) effetCh("pioche");
+  }
+  const garderBt = () => { const P = partieBt; BTX.garderSolo(profilDefi(), { noms: P.noms, E: P.E }); };
+  // Ce que l'écran montre d'un état du moteur : la taille des tas, les cartes posées devant chacun (poses : { carte,
+  // sous (ses cartes déjà posées dessous), neuve }), le nombre de cartes en jeu, les éliminés, ceux qui ont la plus forte carte.
+  const affBt = (E) => ({ tailles: E.tas.map(t => t.length), poses: Array.from({ length: E.nb }, () => null), pot: E.pot.length, elimines: E.elimines.slice(), fortes: [], lice: E.lice ? E.lice.slice() : null, bosse: null });
+  const pretBt = () => { const P = partieBt; return !!P && !P.fini && !P.anim && P.E.phase === "jeu"; };
+
+  function monterBt() {
+    const P = partieBt, el = $("ecran-bataille"); barreBac(true);
+    el.innerHTML = `<div class="ch-entete"><span class="mode-badge bataille" id="bt-titre"></span><span class="ch-entete-actions"><button class="btn-rouge" id="bt-quitter">Quitter</button></span></div>
+      <div id="bt-fin"></div>
+      <div class="bt-table" id="bt-table">
+        <div class="bt-parts" id="bt-parts" role="img"></div>
+        <div class="sz-tapis bt-tapis n${P.E.nb}" id="bt-tapis">
+          <div class="bt-robots n${P.E.nb}" id="bt-robots"></div>
+          <p class="bt-enjeu" id="bt-enjeu"></p>
+          <div class="bt-moi" id="bt-moi"></div>
+          <p class="bt-effet hidden" id="bt-effet" aria-hidden="true"></p>
+        </div>
+        <div class="bt-bas"><p class="sz-msg" id="bt-msg" role="status" aria-live="polite"></p>
+          <div class="bt-commande"><button type="button" class="bt-montas" id="bt-montas"><span class="sz-carte" aria-hidden="true">${svgCarteBt(null)}</span><b data-tas="0"></b></button>
+            <button type="button" class="btn primary btn-large" id="bt-retourner"></button></div>
+          <div class="bac-themes bt-rythme" id="bt-rythme" role="group" aria-label="Rythme de la partie">${RYTHMES_BT.map(([v, lib]) => `<button type="button" data-v="${v}">${lib}</button>`).join("")}</div></div>
+        <div class="ec-outils"><button type="button" class="ec-outil" id="bt-voir-regles" data-regles="bataille" aria-haspopup="dialog">📖 Règles</button><button type="button" class="ec-outil" id="bt-abandon">🏳 Abandonner</button></div>
+      </div>`;
+    $("bt-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : () => ouvrirBataille()));
+    // Mon tas et le bouton font la même chose : retourner ma carte. Pendant une partie automatique, ils me rendent la main.
+    const geste = () => { if (partieBt !== P || P.fini) return; if (P.rythme !== "main") return reglerRythmeBt("main"); tourBt(); };
+    $("bt-montas").addEventListener("click", geste); $("bt-retourner").addEventListener("click", geste);
+    $("bt-rythme").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-v]"); if (b) reglerRythmeBt(b.dataset.v); });
+    $("bt-abandon").addEventListener("click", () => confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieBt !== P || P.fini) return; finirSoloBt(true); montrerFinBt(true); }));
+    window.scrollTo(0, 0);
+  }
+  // « À la main » : je retourne chaque carte. « Auto » et « Rapide » : les cartes se retournent toutes seules.
+  function reglerRythmeBt(v) {
+    const P = partieBt; if (!P || P.fini || !RYTHMES_BT.some(x => x[0] === v)) return; debloquerSonCh();
+    P.rythme = v; clearTimeout(P.minuteur); rendreBt(); planifierBt();
+  }
+  // Le prochain retournement d'une partie automatique. Une fenêtre ouverte (règles, « Quitter ») le fait attendre.
+  function planifierBt() {
+    const P = partieBt; if (!P || P.fini || P.anim || P.rythme === "main" || P.E.phase !== "jeu") return;
+    clearTimeout(P.minuteur);
+    P.minuteur = setTimeout(() => { if (partieBt !== P || ecranCourant !== "bataille") return; if (document.querySelector("dialog[open]")) return planifierBt(); tourBt(); }, viteBt() ? 15 : P.rythme === "rapide" ? 90 : 520);
+  }
+  // Bandeau au milieu du tapis : « Bataille ! ».
+  function effetBt(texte, classe) {
+    const z = $("bt-effet"); if (!z) return;
+    if (!texte) { z.classList.add("hidden"); return; }
+    z.className = "bt-effet hidden" + (classe ? " " + classe : ""); z.textContent = texte; void z.offsetWidth; z.classList.remove("hidden");
+  }
+  function rendreBt() {
+    const P = partieBt; if (!P || !$("bt-tapis")) return;
+    const a = P.aff, E = P.E, nb = E.nb, nom = (j) => j ? esc(P.noms[j]) : "Toi", sorti = (j) => a.elimines.includes(j);
+    $("bt-titre").textContent = `Bataille · ${E.jeu} cartes`;
+    $("bt-table").dataset.anim = P.anim ? "1" : "0";   // un retournement est en cours de dessin (les tests attendent sa fin)
+    // La barre des parts : qui tient combien de cartes (moi en jaune), et ce qui est en jeu au milieu.
+    $("bt-parts").innerHTML = a.tailles.map((n, j) => n ? `<i class="j${j}" style="flex-grow:${n}"></i>` : "").join("") + (a.pot ? `<i class="pot" style="flex-grow:${a.pot}"></i>` : "");
+    $("bt-parts").setAttribute("aria-label", a.tailles.map((n, j) => sorti(j) ? `${nom(j)} : hors jeu` : `${nom(j)} : ${pluriel(n, "carte")}`).join(", ") + (a.pot ? `, en jeu : ${pluriel(a.pot, "carte")}` : ""));
+    // La carte posée devant un joueur : la plus forte est entourée, les autres s'éteignent.
+    const pose = (j) => { const p = a.poses[j], forte = a.fortes.includes(j), faible = a.fortes.length > 0 && !forte;
+      return `<span class="bt-pose${forte ? " forte" : faible ? " faible" : ""}" id="bt-pose-${j}">${p ? `${p.sous ? `<i class="bt-sous" aria-hidden="true"></i>` : ""}<span class="sz-carte${p.neuve ? " bt-neuve" : ""}" data-c="${p.carte}" role="img" aria-label="${nom(j)} : ${BTX.nomCarte(p.carte)}">${svgCarteBt(p.carte)}</span>${p.sous ? `<em class="bt-nb" data-posees="${j}" aria-label="${p.sous + 1} cartes posées">×${p.sous + 1}</em>` : ""}` : `<i class="bt-vide" aria-hidden="true"></i>`}</span>`; };
+    $("bt-robots").innerHTML = P.noms.map((n, j) => j ? `<div class="bt-place j${j}${sorti(j) ? " out" : ""}${a.bosse === j ? " bosse" : ""}${a.lice && a.lice.includes(j) ? " lice" : ""}" id="bt-p-${j}" data-joueur="${j}">
+        <span class="bt-qui"><span class="ch-robot" aria-hidden="true">🤖</span><span class="bt-nom">${esc(n)}</span></span>
+        <span class="bt-tas" id="bt-tas-${j}">${sorti(j) ? `<span data-tas="${j}">hors jeu</span>` : `<i class="dc-dos" aria-hidden="true"></i><b data-tas="${j}" aria-label="${pluriel(a.tailles[j], "carte")}">${a.tailles[j]}</b>`}</span>
+        ${pose(j)}</div>` : "").join("");
+    $("bt-enjeu").textContent = a.pot ? `En jeu : ${pluriel(a.pot, "carte")}` : "";
+    $("bt-moi").innerHTML = pose(0);
+    // Mon tas, le bouton, le rythme.
+    const enLice = !a.lice || a.lice.includes(0), auto = P.rythme !== "main", tas = $("bt-montas");
+    tas.querySelector("b").textContent = a.tailles[0]; tas.classList.toggle("bosse", a.bosse === 0); tas.disabled = P.fini;
+    tas.setAttribute("aria-label", `Ton tas : ${pluriel(a.tailles[0], "carte")}. ${auto ? "Reprendre la main" : "Retourner ma carte"}`);
+    const b = $("bt-retourner"), lib = auto ? "⏸ Reprendre la main" : a.lice ? (enLice ? "Bataille ! Retourner" : "Voir la bataille") : "Retourner ma carte";
+    if (b.textContent !== lib) b.textContent = lib;
+    b.classList.toggle("primary", !auto); b.disabled = P.fini;
+    $("bt-rythme").querySelectorAll("button").forEach(x => { const on = x.dataset.v === P.rythme; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+    const msg = P.msg || "", zm = $("bt-msg"); if (zm.textContent !== msg) zm.textContent = msg;
+    $("bt-abandon").disabled = P.fini;
+  }
+
+  // Une carte vole d'un point à un autre (de : sa place relevée avant de redessiner). Sans animation si le système le demande, ni en partie rapide.
+  function volBt(de, vers, c, ms) {
+    const scene = $("bt-table");
+    if (!scene || !de || !vers || !scene.animate || viteBt() || rapideBt() || matchMedia("(prefers-reduced-motion: reduce)").matches) return pauseBt(ms * .6);
+    const s = scene.getBoundingClientRect(), a = de, b = vers.getBoundingClientRect(), l = 50, el = document.createElement("span");
+    el.className = "sz-carte sz-vol"; el.style.setProperty("--lc", l + "px"); el.innerHTML = svgCarteBt(c);
+    el.style.left = (a.left + a.width / 2 - s.left - l / 2) + "px"; el.style.top = (a.top + a.height / 2 - s.top - l * .7) + "px";
+    scene.appendChild(el);
+    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+    return new Promise(fin => { let fait = false; const oter = () => { if (fait) return; fait = true; el.remove(); fin(); };
+      try { const an = el.animate([{ transform: "translate(0, 0) rotate(-6deg) scale(1)" }, { transform: `translate(${dx}px, ${dy}px) rotate(6deg) scale(.55)`, opacity: .85 }], { duration: ms, easing: "cubic-bezier(.3, .7, .3, 1)", fill: "forwards" }); an.onfinish = oter; an.oncancel = oter; } catch (e) {}
+      setTimeout(oter, ms + 80); });
+  }
+  // Un retournement, demandé par moi ou par la partie automatique : le moteur le joue, la partie est gardée, puis l'écran le montre.
+  async function tourBt() {
+    const P = partieBt; if (!pretBt()) return; debloquerSonCh(); clearTimeout(P.minuteur);
+    const E = P.E, a = P.aff, evt = BTX.retourner(E, aleaBt); if (!evt) return;
+    P.tours = E.tours; P.batailles = E.batailles; P.serie = E.plusLongue; P.cartesMoi = E.tas[0].length;
+    // Je n'ai plus de cartes et des robots jouent encore : ils finissent la partie entre eux, sans rien montrer.
+    if (E.phase === "jeu" && E.elimines.includes(0)) { P.suite = true; BTX.finir(E, aleaBt); }
+    if (E.phase === "fin") finirSoloBt(false); else garderBt();
+    P.anim = true;
+    await montrerTourBt(P, a, evt);
+    if (partieBt !== P || P.abandon) return;
+    P.anim = false; effetBt(null);
+    if (P.fini) return montrerFinBt(true);
+    // L'écran rattrape le moteur : pendant une bataille, les cartes posées restent sur le tapis, celles des joueurs en bataille entourées.
+    const b = affBt(E); if (E.lice) { b.poses = a.poses.map(p => p ? { carte: p.carte, sous: p.sous, neuve: false } : null); b.fortes = E.lice.slice(); } P.aff = b;
+    rendreBt(); planifierBt();
+  }
+  async function montrerTourBt(P, a, evt) {
+    const vivant = () => partieBt === P && ecranCourant === "bataille" && !P.abandon && !!$("bt-tapis");
+    P.aff = a; a.fortes = [];
+    // Un joueur en bataille n'a plus de carte : il la perd.
+    if (evt.forfaits.length) {
+      P.msg = evt.forfaits.map(j => j ? `${P.noms[j]} n'a plus de carte pour la bataille.` : "Tu n'as plus de carte pour la bataille.").join(" "); rendreBt(); effetCh("pas");
+      await pauseBt(1000); if (!vivant()) return;
+    }
+    if (evt.joue.length) {
+      // Les cartes arrivent sur le tapis (en bataille : une carte cachée dessous, puis la carte retournée).
+      evt.joue.forEach(x => { const p = a.poses[x.j], n = x.cachee != null ? 2 : 1; a.tailles[x.j] -= n; a.pot += n; a.poses[x.j] = { carte: x.carte, sous: (p ? p.sous + 1 : 0) + n - 1, neuve: true }; });
+      if (evt.bataille) P.msg = "Une carte cachée, puis une carte retournée…"; else P.msg = "";
+      rendreBt(); effetCh("carte");
+      await pauseBt(evt.bataille ? 620 : 360); if (!vivant()) return;
+      a.poses.forEach(p => { if (p) p.neuve = false; }); a.fortes = evt.fortes.slice();
+      const c = evt.joue.find(x => x.j === evt.fortes[0]).carte;
+      if (evt.egalite) {
+        a.lice = evt.fortes.slice();
+        P.msg = `Bataille ${deBt(c)} entre ${listeBt(evt.fortes)} !${evt.fortes.includes(0) ? "" : " Tu attends la suite."}`; rendreBt();
+        effetBt("Bataille !", "bataille"); effetCh("maison", evt.fortes.includes(0) ? 40 : 0);
+        await pauseBt(1050); if (!vivant()) return;
+      } else {
+        const g = evt.gagnant, n = evt.butin.length;
+        P.msg = g ? `${P.noms[g]} l'emporte avec ${sonBt(c)} et ramasse ${pluriel(n, "carte")}.` : `${tonBt(c)} l'emporte : tu ramasses ${pluriel(n, "carte")}.`; rendreBt();
+        if (evt.bataille) effetBt(g ? `${P.noms[g]} gagne la bataille` : "Tu gagnes la bataille !", g ? "" : "bravo");
+        effetCh(g ? "pas" : "sortie", !g && evt.bataille ? 25 : 0);
+        await pauseBt(evt.bataille ? 1000 : 520); if (!vivant()) return;
+      }
+    } else if (evt.gagnant != null) {
+      // Bataille finie faute de cartes : celui qui peut encore jouer ramasse.
+      const g = evt.gagnant; P.msg = `Plus personne ne peut continuer la bataille contre ${g ? P.noms[g] + ", qui ramasse" : "toi : tu ramasses"} ${pluriel(evt.butin.length, "carte")}.`; rendreBt();
+      effetCh(g ? "pas" : "sortie"); await pauseBt(1100); if (!vivant()) return;
+    } else if (evt.reste) {
+      P.msg = `Plus personne ne peut continuer la bataille : les ${evt.reste} cartes restent en jeu pour le prochain pli.`; a.poses = a.poses.map(() => null); a.fortes = []; a.lice = null; rendreBt();
+      await pauseBt(1400); if (!vivant()) return;
+    }
+    if (evt.gagnant != null) { await ramasserBt(P, a, evt.gagnant, evt.butin.length); if (!vivant()) return; }
+    // Un joueur sans carte quitte la table (moi : c'est la fin de ma partie, l'écran de fin le dit). « Hors jeu » : les
+    // robots portent des prénoms d'hommes et de femmes, le mot ne s'accorde pas.
+    const sortis = evt.elimines.filter(j => j && !a.elimines.includes(j));
+    if (sortis.length && !P.fini) {
+      sortis.forEach(j => a.elimines.push(j)); P.msg = `${listeBt(sortis)} ${sortis.length > 1 ? "n'ont" : "n'a"} plus de cartes : hors jeu.`; rendreBt(); effetCh("defaite");
+      await pauseBt(1100);
+    }
+  }
+  // Les cartes du tapis s'envolent vers le tas du gagnant, dont le compteur monte.
+  async function ramasserBt(P, a, g, n) {
+    const cible = g ? $("bt-tas-" + g) : $("bt-montas"), places = a.poses.map((p, j) => { const e = p && $("bt-pose-" + j); return p && e ? [p.carte, e.getBoundingClientRect()] : null; }).filter(Boolean);
+    a.poses = a.poses.map(() => null); a.pot = 0; a.fortes = []; a.lice = null; rendreBt();
+    await Promise.all(places.map(([c, r], i) => volBt(r, cible, c, 270 + i * 40)));
+    if (partieBt !== P || P.abandon || !$("bt-tapis")) return;
+    a.tailles[g] += n; a.bosse = g; rendreBt(); effetCh("pas"); await pauseBt(140); a.bosse = null;
+  }
+  // La partie est finie (quelqu'un a toutes les cartes, ou je n'en ai plus), ou je l'abandonne : elle entre dans le bilan et l'historique.
+  function finirSoloBt(abandon) {
+    const P = partieBt, E = P.E; if (P.fini) return; P.fini = true; P.abandon = !!abandon; clearTimeout(P.minuteur);
+    if (abandon) { P.tours = E.tours; P.batailles = E.batailles; P.serie = E.plusLongue; P.cartesMoi = E.tas[0].length; }
+    // Classement : après un abandon, je suis dernier de ceux qui jouaient encore.
+    const c = BTX.classement(E); P.rangs = abandon ? c.filter(j => j !== 0 && !E.elimines.includes(j)).concat([0], c.filter(j => j !== 0 && E.elimines.includes(j))) : c;
+    const gagnant = abandon || E.nul ? null : E.gagnant;
+    BTX.enregistrerPartie(profilDefi(), { jeu: E.jeu, noms: P.noms, rangs: P.rangs, gagnant, tours: P.tours, batailles: P.batailles, serie: P.serie, abandon: !!abandon, nul: !abandon && E.nul });
+    journalBt("solo_fin", { cartes: E.jeu, joueurs: E.nb, gagne: gagnant === 0, rang: P.rangs.indexOf(0) + 1, tours: P.tours, batailles: P.batailles, fin: abandon ? "abandon" : E.limite ? "limite" : E.nul ? "nul" : "cartes" });
+  }
+  // Fin de la partie : le gagnant, le classement, ce qui s'est passé. direct : la partie vient de finir sous mes yeux (bruit, confettis).
+  function montrerFinBt(direct) {
+    const P = partieBt, E = P.E, z = $("bt-fin"), g = E.gagnant, gagne = !P.abandon && !E.nul && g === 0, nom = (j) => j ? esc(P.noms[j]) : "Toi";
+    const total = BTX.paquet(E.jeu).length - E.ecart.length, rang = P.rangs.indexOf(0) + 1, mem = BTX.memoire(profilDefi());
+    $("bt-table").classList.add("hidden"); $("bt-titre").textContent = "Partie terminée";
+    const titre = P.abandon ? "Partie abandonnée" : gagne ? "🏆 Tu gagnes la partie !" : E.nul ? "Partie nulle" : `${nom(g)} gagne la partie`;
+    const texte = P.abandon ? `Tu avais ${pluriel(P.cartesMoi, "carte")} sur ${total}.`
+      : E.limite ? `La partie s'est arrêtée après ${E.tours} retournements : ${E.nul ? "les plus gros tas sont à égalité" : "le plus gros tas gagne"}.`
+      : gagne ? `Tu as ramassé les ${total} cartes.` : E.nul ? "Plus personne n'a de carte : personne ne gagne."
+      : E.nb > 2 ? `Tu n'as plus de cartes : tu finis ${rangBt(rang)} sur ${E.nb}.${P.suite ? " Les robots ont fini la partie entre eux." : ""}` : `${nom(g)} a ramassé les ${total} cartes.`;
+    z.innerHTML = `<div class="panel p4-resultat"><h2 id="bt-titre-fin" tabindex="-1">${titre}</h2>
+      <p id="bt-texte-fin">${texte}${E.nb > 2 && !P.abandon ? `<br>${P.rangs.map((j, i) => `${i + 1}. ${nom(j)}`).join(" · ")}` : ""}</p>
+      <p class="bt-bilan" id="bt-stats">${pluriel(P.tours, "retournement")} · ${pluriel(P.batailles, "bataille")}${P.serie > 1 ? ` · ${P.serie} batailles d'affilée` : ""}</p>
+      <p class="small" style="margin-top:6px">${E.jeu} cartes : ${bilanBt(mem.bilans[E.jeu])}</p>
+      <div class="actions-fin"><button class="btn primary btn-large" id="bt-rejouer">Rejouer</button>${rangFin("bt-accueil", "Réglages et historique")}</div></div>`;
+    brancherNav(z);
+    $("bt-rejouer").addEventListener("click", () => lancerSoloBt(false)); $("bt-accueil").addEventListener("click", () => ouvrirBataille());
+    window.scrollTo(0, 0); fermerConfirmation(); barreBac(false);
+    if (!direct) return;
+    if (!P.abandon) { effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis(); }
+    setTimeout(() => { if (partieBt !== P) return; const t = $("bt-titre-fin"); if (t) t.focus({ preventScroll: true }); }, 400);
+  }
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -9475,7 +9831,39 @@
           "Garde ton Valet pour un centre bien garni : il ramasse tout.",
           "Surveille le 2 de pique et le 10 de carreau : un point chacun, sans partage possible.",
           "Avant de poser une carte, regarde ce qu'elle laisse au joueur suivant : un 5 au centre attend un 6.",
-          "En fin de manche, la dernière prise ramasse tout le centre : essaie de la faire."]]] })
+          "En fin de manche, la dernière prise ramasse tout le centre : essaie de la faire."]]] }),
+    bataille: () => ({ ico: ICO_BATAILLE, nom: "Bataille",
+      but: "Ramasser toutes les cartes : le dernier joueur à en avoir gagne la partie.",
+      blocs: [
+        ["Le principe", [
+          "On joue de 2 à 4 joueurs, avec un jeu de <b>52 cartes</b>, ou de <b>32 cartes</b> (du 7 à l'As) pour une partie plus courte.",
+          "Toutes les cartes sont <b>distribuées face cachée</b>, une par une. Chacun garde son tas devant lui, sans le regarder.",
+          "En même temps, chacun <b>retourne la carte du dessus</b> de son tas.",
+          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, mélangées."], true],
+        ["La force des cartes", [
+          "De la plus forte à la plus faible : <b>As</b>, <b>Roi</b>, <b>Dame</b>, <b>Valet</b>, puis 10, 9, 8, 7, 6, 5, 4, 3 et 2.",
+          `La <b>couleur ne compte pas</b> : un Roi de pique et un Roi de cœur sont égaux.${rjEx("un Valet bat un 10. Un As bat un Roi. Un 3 bat un 2.")}`]],
+        ["Bataille !", [
+          "Si les plus fortes cartes sont <b>égales</b>, il y a <b>bataille</b> entre les joueurs à égalité, et seulement eux.",
+          "Chacun d'eux pose <b>une carte face cachée</b>, puis <b>en retourne une autre</b> par-dessus.",
+          `La plus forte de ces nouvelles cartes <b>ramasse tout</b> : les cartes du pli, les cartes cachées et les cartes de la bataille.${rjEx("deux 9. Chacun pose une carte cachée, puis retourne : un Roi et un 4. Le Roi ramasse les 6 cartes.")}`,
+          "Encore égalité ? <b>Nouvelle bataille</b> : une carte cachée, une carte retournée, et ainsi de suite.",
+          "À trois ou quatre, la carte d'un joueur qui n'est pas dans la bataille reste en jeu : elle ira au gagnant de la bataille."]],
+        ["Quand un joueur manque de cartes", [
+          "Un joueur en bataille à qui il ne reste <b>qu'une carte</b> la retourne directement, sans carte cachée.",
+          "S'il ne lui en reste <b>aucune</b>, il perd la bataille : les autres la finissent sans lui.",
+          "Un joueur qui n'a <b>plus de cartes</b> est éliminé."]],
+        ["Comment on gagne", [
+          "Le <b>dernier joueur à avoir des cartes</b> gagne la partie : il les a toutes ramassées.",
+          "Si tu n'as plus de cartes alors que des robots jouent encore, ils finissent la partie entre eux et tu vois le classement."]],
+        ["Avec qui", [
+          "Contre <b>1 à 3 robots</b>. Ils n'ont pas de niveau : à la bataille, <b>personne ne choisit ses cartes</b>, c'est le hasard qui décide.",
+          "Ta partie est gardée 24 heures : tu peux la quitter et la reprendre."]],
+        ["Dans l'appli", [
+          "Touche <b>ton tas</b> ou le bouton <b>« Retourner ma carte »</b>. La plus forte carte est entourée de jaune.",
+          "La barre du haut montre la part de cartes de chacun : la tienne est en jaune.",
+          "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
+          "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] })
   };
   const boutonRegles = (id) => `<button type="button" class="btn-regles-jeu" data-regles="${id}" aria-haspopup="dialog"><span aria-hidden="true">📖</span> Règles du jeu</button>`;
   // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
@@ -9575,6 +9963,10 @@
     if (e11) l.push({ id: "szpaki", couleur: "framboise", ico: ICO_SZPAKI, nom: "Szpaki", neuf: !joueesSz && !e11.solo,
       accroche: "Le jeu du 11 : fais 11 avec les cartes du centre pour les ramasser. Contre 1 à 3 robots, en 21 points.",
       court: e11.solo ? "Partie en cours" : joueesSz ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSz}` : "Fais 11 !", bouton: "Jouer à Szpaki", action: () => ouvrirSzpaki() });
+    const e13 = batailleActif() ? BTX.memoire(profilDefi()) : null, joueesB = e13 ? joueesBt(e13) : 0;
+    if (e13) l.push({ id: "bataille", couleur: "azur", ico: ICO_BATAILLE, nom: "Bataille", neuf: !joueesB && !e13.solo,
+      accroche: "La bataille : chacun retourne une carte, la plus forte ramasse tout. Deux cartes égales ? Bataille ! Contre 1 à 3 robots.",
+      court: e13.solo ? "Partie en cours" : joueesB ? `${pluriel(gagneesBt(e13), "victoire")} sur ${joueesB}` : "Bataille !", bouton: "Jouer à la bataille", action: () => ouvrirBataille() });
     if (sauf) l = l.filter(o => !sauf.includes(o.id));
     // En avant, dans l'ordre : la grille du jour si elle reste à jouer, la grille bonus du jour, le mot mystère du jour s'il
     // reste à trouver, l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
@@ -10702,7 +11094,7 @@
       $("btn-" + id).addEventListener("click", action); return 1;
     };
     const ed = defiActif() ? DF.lire(profilDefi()) : null, ei = intrusActif() ? IN.lire(profilDefi()) : null, exA = exprActif() ? EX.lire(profilDefi()) : null;
-    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null, e6A = echecsActif() ? ECX.memoire(profilDefi()) : null, e7A = navaleActif() ? BN.memoire(profilDefi()) : null, e8A = damesActif() ? DMX.memoire(profilDefi()) : null, e9A = couleurActif() ? PCX.memoire(profilDefi()) : null, e10A = yamsActif() ? YMX.memoire(profilDefi()) : null, e11A = szpakiActif() ? SZX.memoire(profilDefi()) : null, joueesSzA = e11A ? SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].parties, 0) : 0;
+    const ecA = chevauxActif() ? CHX.lire(profilDefi()) : null, ebA = bacActif() ? BAC.lire(profilDefi()) : null, e4A = puissanceActif() ? P4.memoire(profilDefi()) : null, e5A = cartesActif() ? DCX.lire(profilDefi()) : null, e6A = echecsActif() ? ECX.memoire(profilDefi()) : null, e7A = navaleActif() ? BN.memoire(profilDefi()) : null, e8A = damesActif() ? DMX.memoire(profilDefi()) : null, e9A = couleurActif() ? PCX.memoire(profilDefi()) : null, e10A = yamsActif() ? YMX.memoire(profilDefi()) : null, e11A = szpakiActif() ? SZX.memoire(profilDefi()) : null, joueesSzA = e11A ? SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].parties, 0) : 0, e13A = batailleActif() ? BTX.memoire(profilDefi()) : null, joueesBtA = e13A ? joueesBt(e13A) : 0;
     const stE = entrainementActif() && ENTR.grilles.length ? statutsEntr() : [];
     // Entraînement : un exercice laissé en cours se reprend d'un seul geste ; sinon la tuile ouvre le parcours.
     const iE = stE.length ? prochainEntr(stE) : -1, entrEnCours = iE >= 0 && stE[iE] === "en_cours";
@@ -10721,7 +11113,8 @@
       + tuile("couleur", ICO_COULEUR, "Passe-couleur", e9A ? `Niveau ${PCX.niveauOuvert(e9A)} sur ${PCX.NIVEAUX.length} · course à deux` : "", () => ouvrirCouleur(false), !!e9A)
       + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A)
       + tuile("caches", ICO_CACHES, "Mots cachés", cachesActif() ? resumeMc() : "", ouvrirCaches, cachesActif())
-      + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · contre 1 à 3 robots") : "", () => ouvrirSzpaki(), !!e11A);
+      + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · contre 1 à 3 robots") : "", () => ouvrirSzpaki(), !!e11A)
+      + tuile("bataille", ICO_BATAILLE, "Bataille", e13A ? (e13A.solo ? "Partie en cours" : joueesBtA ? `${pluriel(gagneesBt(e13A), "victoire")} sur ${joueesBtA}` : "Contre 1 à 3 robots") : "", () => ouvrirBataille(), !!e13A);
     // Le mot mystère du jour n'est pas une tuile : il a sa carte, juste sous celle de la grille du jour (second rendez-vous
     // de la journée). Un seul bouton vert à la fois : celui de la grille tant qu'elle reste à jouer, puis celui du mot.
     rendreCarteMystere(!DEMO && (!grille || terminee));
@@ -11060,6 +11453,7 @@
     if (nom === "couleur") { ouvrirCouleur(); return; }
     if (nom === "yams") { ouvrirYams(); return; }
     if (nom === "szpaki") { ouvrirSzpaki(); return; }
+    if (nom === "bataille") { ouvrirBataille(); return; }
     if (nom === "amis") { ouvrirAmis(); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.
     if (nom === "parcours" || nom === "badges" || nom === "progression") { cible = cible || (nom === "parcours" ? "niveaux" : nom === "badges" ? "badges" : null); nom = "progression"; rendreProgression(cible); }

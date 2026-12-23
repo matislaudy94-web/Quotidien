@@ -1573,6 +1573,9 @@
   .bt-montas:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: 8px; }
   .bt-commande .btn { flex: 1 1 0; min-width: 0; min-height: 54px; }
   .bt-rythme { justify-content: center; margin: 12px 0 0; } .bt-rythme button { flex: 1 1 0; padding: 6px 8px; }
+  .bt-av { flex: none; display: flex; } .bt-place.absent .bt-av { opacity: .45; }
+  .bt-marque { margin-left: 2px; font-style: normal; font-family: var(--text); font-weight: 800; font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: var(--pill); background: var(--c0); color: var(--ink); } .bt-marque.auto { background: rgba(255, 255, 255, .24); color: #fff; }
+  .bt-delai { height: 5px; margin: 0 0 7px; border-radius: var(--pill); background: rgba(255, 255, 255, .16); overflow: hidden; } .bt-delai i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c0); }
   .bt-bilan { font-family: var(--title); font-size: 16px; margin-top: 8px !important; color: var(--ink) !important; }
   @media (max-width: 360px) { .bt-bas { margin-left: -10px; margin-right: -10px; padding-left: 10px; padding-right: 10px; } .bt-tapis { padding-left: 5px; padding-right: 5px; --lc: clamp(50px, 16vw, 60px); } .bt-nom { font-size: 12.5px; } .bt-robots.n4 .ch-robot { display: none; } .bt-commande { gap: 14px; } }
   @media (max-height: 700px) { .bt-tapis, .bt-tapis.n2 { --lc: clamp(48px, 14.5vw, 58px); padding-top: 8px; padding-bottom: 9px; } .bt-enjeu { margin: 4px 0; } .bt-commande .btn { min-height: 50px; } .bt-rythme { margin-top: 9px; } .bt-rythme button { min-height: 44px; } }
@@ -1960,6 +1963,7 @@
   <p><strong>Duels de dames :</strong> ton pseudo, ton personnage, ta présence sur le duel, vos coups et vos résultats sont visibles par ton adversaire, pendant 30 jours après le dernier coup. Contre le robot, tout reste dans ton navigateur.</p>
   <p><strong>Courses de Passe-couleur :</strong> ton pseudo, ton personnage, ta présence sur la course, ta hauteur, ton temps et vos résultats sont visibles par ton adversaire, pendant 30 jours après la dernière course. Seul (niveaux, défis express), tout reste dans ton navigateur.</p>
   <p><strong>Tables de yams :</strong> ton pseudo, ton personnage, ta présence à la table, tes dés, ta grille et vos résultats sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les dés sont lancés par le serveur. Contre le robot, tout reste dans ton navigateur : rien n'est envoyé.</p>
+  <p><strong>Tables de bataille :</strong> ton pseudo, ton personnage, ta présence à la table, ton nombre de cartes, les cartes retournées et vos victoires sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les cartes sont distribuées et gardées par le serveur. Contre les robots, tout reste dans ton navigateur : rien n'est envoyé.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -2047,12 +2051,13 @@
   const damesParam = (params.get("dames") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const couleurParam = (params.get("couleur") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const yamsParam = (params.get("yams") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const batailleParam = (params.get("bataille") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
-  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de table de cartes ou un lien d'ami (les invités du testeur).
+  // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de table de bataille, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
-  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || batailleParam || amiParam) store.set("quotidien_essai", 1);
   // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
   // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
   if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
@@ -2230,6 +2235,15 @@
       demarrerAmis(); ouvrirTableYm(yamsParam);
       return;
     }
+    // Lien d'une table de bataille : même règle.
+    if (batailleParam && window.QuotidienBataille && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurBataille = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Bataille et amis : ton pseudo, ta présence et tes parties sont visibles par les joueurs de ta table et par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirTableBt(batailleParam);
+      return;
+    }
     // Lien d'une table de « Ultimo » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
@@ -2262,7 +2276,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
@@ -2270,7 +2284,7 @@
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || batailleParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = pParam || store.get("quotidien_pid");
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -2319,7 +2333,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -2420,7 +2434,7 @@
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", bataille: "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: "accueil", bataille: typeof btDepuisAmis !== "undefined" && btDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2507,10 +2521,11 @@
     if (visiteurDames) return "dames";
     if (visiteurCouleur) return "couleur";
     if (visiteurYams) return "yams";
+    if (visiteurBataille) return "bataille";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    return { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil", bataille: btDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
   }
   window.addEventListener("popstate", () => {
     if (ignorerPop) { ignorerPop = false; return; }
@@ -2550,7 +2565,9 @@
     if (ecranCourant === "yams" && partieYm) { ouvrirYams(); return; }
     if (ecranCourant === "yams" && visiteurYams) { synchroHistorique("yams"); return; }
     if (ecranCourant === "szpaki" && partieSz) { ouvrirSzpaki(); return; } // d'une partie : retour à l'accueil de Szpaki
+    if (ecranCourant === "bataille" && tableBt) { quitterTableBt(); return; } // salle d'attente ou partie de table : retour à la conversation, sinon à l'accueil de la bataille
     if (ecranCourant === "bataille" && partieBt) { ouvrirBataille(); return; } // d'une partie : retour à l'accueil de la bataille
+    if (ecranCourant === "bataille" && visiteurBataille) { synchroHistorique("bataille"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -2612,7 +2629,8 @@
     if (ecranCourant === "yams" && tableYmEnCours() && partieYm.ouvert && partieYm.moi >= 0 && !partieYm.joueurs[partieYm.moi].abandon)
       return { texte: partieYm.delai > 3600 ? "La partie t'attend : tu as 3 jours pour jouer chacun de tes tours." : "La partie continue sans toi : si tu ne reviens pas à temps, le serveur joue ton tour à ta place.", quitter: quitterTableYm };
     if (ecranCourant === "szpaki" && partieSz && !partieSz.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
-    if (ecranCourant === "bataille" && partieBt && !partieBt.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "bataille" && tableBtEnJeu() && etatTableBt && etatTableBt.ouvert) return { texte: "La partie continue sans toi : le serveur retourne tes cartes à ta place.", quitter: quitterTableBt };
+    if (ecranCourant === "bataille" && partieBt && partieBt.mode !== "table" && !partieBt.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     return null;
   }
   let suiteConfirmation = null;
@@ -2754,6 +2772,7 @@
   let dmDepuisAmis = false;          // et pour les dames : pareil
   let pcDepuisAmis = false;          // et pour Passe-couleur : pareil
   let ymDepuisAmis = false;          // et pour le yams : pareil
+  let btDepuisAmis = false;          // et pour la bataille : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -3952,11 +3971,11 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS };
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams", bataille: "à la bataille" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS, bataille: ICO_BATAILLE };
   // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
   const JEU_DUEL = { puissance: true, navale: true, dames: true, couleur: true };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", bataille: "joue à la bataille", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", bataille: "bataille", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -3976,7 +3995,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "bataille" ? $("bt-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -4028,10 +4047,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "bataille" && tableBtEnJeu()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code) && !(i.jeu === "bataille" && tableBt && tableBt.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -4039,7 +4058,7 @@
     if (el.dataset.id === cle && !el.classList.contains("hidden")) return;
     el.dataset.id = cle;
     if (inv) {
-      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] || inv.jeu === "yams" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
+      el.innerHTML = `<span class="ico" aria-hidden="true">${ICO_JEU_AMIS[inv.jeu] || "🎮"}</span><p><strong>${esc(inv.de)}</strong> ${JEU_DUEL[inv.jeu] || inv.jeu === "yams" || inv.jeu === "bataille" ? "t'attend" : "t'invite"} ${LIB_JEU_AMIS[inv.jeu] || "à jouer"}.</p>
         <button class="btn primary" id="inv-oui">Rejoindre</button><button class="icon-btn icon-rond" id="inv-non" aria-label="Refuser l'invitation">✕</button>`;
       el.classList.remove("hidden");
       $("inv-oui").addEventListener("click", () => repondreInvitation(inv, true));
@@ -4076,6 +4095,7 @@
     if (jeu === "dames") return rejoindreDuelDm(code, conv);
     if (jeu === "couleur") return rejoindreDuelPc(code, conv);
     if (jeu === "yams") return rejoindreTableYm(code, conv);
+    if (jeu === "bataille") return rejoindreTableBt(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     if (inv.jeu === "cartes") return rejoindreSalonDc(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
@@ -4112,7 +4132,7 @@
     const code = zone.dataset.salon || "", jeu = zone.dataset.jeu || "chevaux";
     zone.querySelectorAll("[data-inviter]").forEach(b => b.addEventListener("click", async () => {
       b.disabled = true;
-      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs" || jeu === "yams") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
+      if (!code) { if (JEU_DUEL[jeu] || jeu === "echecs" || jeu === "yams" || jeu === "bataille") b.disabled = false; return defierAmis([Number(b.dataset.inviter)], jeu); }
       const ok = await inviterAmis([Number(b.dataset.inviter)], jeu, code);
       b.textContent = ok ? "Invité ✓" : "Réessayer"; b.disabled = ok;
     }));
@@ -4128,9 +4148,9 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
     !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }].filter(Boolean);
+    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }, batailleActif() && { id: "bataille", lib: "🂡 Bataille" }].filter(Boolean);
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
-  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams ; demandée d'abord si elle manque.
+  // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams, { jeu, places } à la bataille ; demandée d'abord si elle manque.
   // Aux échecs, duree est { genre, duree } : duel ou tournoi, et le temps par joueur ; demandés d'abord eux aussi.
   async function defierAmis(liens, jeu, conv, duree) {
     if (!amis.profil) return ouvrirAmis();
@@ -4140,15 +4160,16 @@
     if (jeu === "dames" && duree === undefined) return choisirTempsDm(d => defierAmis(liens, jeu, conv, d));
     if (jeu === "couleur" && duree === undefined) return choisirFormatPc(f => defierAmis(liens, jeu, conv, f));
     if (jeu === "yams" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableYm(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
+    if (jeu === "bataille" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableBt(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer", bataille: "bt_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : jeu === "bataille" ? { p_jeu: duree.jeu, p_places: duree.places } : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "bataille" && RAISONS_BT[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "bataille") journalBt("salon_cree", { amis: liens.length, places: duree.places, cartes: duree.jeu }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "bataille") ouvrirTableBt(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -4242,7 +4263,7 @@
     sur("[data-accepter]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.accepter), p_accepter: true }); journalAmis("ajout", { par: "demande" }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     sur("[data-refuser]", async (b) => { b.disabled = true; try { await API.rpc("am_repondre", { p_joueur: joueurDefi(), p_lien: Number(b.dataset.refuser), p_accepter: false }); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     // Un seul jeu disponible : la partie part tout de suite ; sinon on choisit le jeu sous le nom de l'ami.
-    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs" && jeux[0].id !== "yams"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
+    sur("[data-jouer]", (b) => { if (jeux.length === 1) { b.disabled = !JEU_DUEL[jeux[0].id] && jeux[0].id !== "echecs" && jeux[0].id !== "yams" && jeux[0].id !== "bataille"; return defierAmis([Number(b.dataset.jouer)], jeux[0].id); } amis.choix = amis.choix === Number(b.dataset.jouer) ? null : Number(b.dataset.jouer); rendreListeAmis(); });
     sur("[data-jeu]", (b) => { el.querySelectorAll("[data-jeu]").forEach(x => { x.disabled = true; }); defierAmis(amis.choix === "tous" ? enLigne.map(a => a.lien) : [amis.choix], b.dataset.jeu); });
     sur("[data-annuler]", () => { amis.choix = null; rendreListeAmis(); });
     sur("[data-retirer]", async (b) => {
@@ -4297,7 +4318,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur et vos tables de yams se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur, vos tables de yams et de bataille se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -7374,8 +7395,10 @@
   // il a un retournement de retard sur E), rythme ("main", "auto" ou "rapide" ; jamais gardé d'une partie à l'autre),
   // tours, batailles, serie (ce que j'ai vu de la partie : quand je suis éliminé, les robots la finissent sans moi) }.
   const BTX = window.QuotidienBataille;
-  let btOuvertTrace = false, partieBt = null;
-  const batailleActif = () => !!BTX && interrupteur(CFG.bataille);
+  // partieBt : la partie affichée, contre les robots (mode "solo") ou à une table entre amis (mode "table"). tableBt : la
+  // table ouverte { code, conv (conversation d'où elle vient), vientDeCreer }, salle d'attente comprise.
+  let visiteurBataille = false, btOuvertTrace = false, partieBt = null, tableBt = null, etatTableBt = null, sondeBt = null, vueBt = null;
+  const batailleActif = () => !!BTX && (interrupteur(CFG.bataille) || visiteurBataille);
   const journalBt = (action, donnees) => journalMini("bataille", action, donnees);
   // Les tests posent window.QuotidienBatailleAlea (tirages choisis, partie jouée sans pauses) et window.QuotidienBataillePaquet
   // (une fonction qui rend le paquet de la prochaine partie, déjà rangé).
@@ -7384,7 +7407,7 @@
   const rapideBt = () => !!partieBt && partieBt.rythme === "rapide";
   const pauseBt = (ms) => pauseCh(viteBt() ? 15 : rapideBt() ? Math.max(40, ms * .2) : ms);
   const paquetBt = () => typeof window.QuotidienBataillePaquet === "function" ? window.QuotidienBataillePaquet() : null;
-  function arreterBt() { if (partieBt) clearTimeout(partieBt.minuteur); partieBt = null; }
+  function arreterBt() { if (partieBt) clearTimeout(partieBt.minuteur); partieBt = null; clearTimeout(sondeBt); sondeBt = null; tableBt = null; etatTableBt = null; vueBt = null; }
   // Les robots portent les noms que la tradition donne aux figures des cartes françaises.
   const ROBOTS_BT = ["Hector", "Lancelot", "Ogier", "Judith", "Rachel", "Argine", "Pallas", "César"];
   const RYTHMES_BT = [["main", "À la main"], ["auto", "Auto"], ["rapide", "Rapide"]];
@@ -7408,10 +7431,13 @@
   const rangBt = (i) => i === 1 ? "1er" : i + "e";
 
   // ---------- Accueil du jeu : règles, réglages de la partie, historique ----------
-  function ouvrirBataille() {
+  // depuisAmis : même règle que pour le puissance 4 (onglet allumé).
+  function ouvrirBataille(depuisAmis) {
+    if (typeof depuisAmis === "boolean") btDepuisAmis = depuisAmis;
     quitterJeuPrincipal(); arreterBt();
     if (!btOuvertTrace) { btOuvertTrace = true; journalBt("ouverture", {}); }
     afficherEcran("bataille"); rendreBtAccueil();
+    if (amis.profil) { pouls(); planifierPouls(); }
   }
   const bilanBt = (b) => b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "pas encore joué";
   const joueesBt = (ec) => BTX.JEUX.reduce((n, x) => n + ec.bilans[x.id].parties, 0), gagneesBt = (ec) => BTX.JEUX.reduce((n, x) => n + ec.bilans[x.id].victoires, 0);
@@ -7430,16 +7456,22 @@
     const jour = (t) => { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
     const records = [rec.serie > 1 ? `${rec.serie} batailles d'affilée` : "", rec.courte ? `victoire la plus rapide : ${pluriel(rec.courte, "retournement")}` : "", rec.longue ? `partie la plus longue : ${pluriel(rec.longue, "retournement")}` : ""].filter(Boolean);
     barreBac(false);
-    el.innerHTML = `
+    el.innerHTML = `${mentionVisiteurBt()}
       <span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">La plus forte carte ramasse tout</h2>
       <div class="sz-apercu" aria-hidden="true">${[[6, -2], [23, -1], [37, 0], [51, 1], [0, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteBt(c)}</span>`).join("")}</div>
       <p class="sous-ecran">Chacun retourne une carte : la plus forte ramasse. Deux cartes égales ? Bataille ! Le dernier à avoir des cartes gagne.</p>${boutonRegles("bataille")}
-      <div class="panel"><h2>${ec.solo ? "Ta partie t'attend" : "Nouvelle partie"}</h2>
+      <div class="panel"><h2>${ec.solo ? "Ta partie t'attend" : "Contre les robots"}</h2>
         ${ec.solo ? `<p class="small" style="margin:0 0 4px">${ec.solo.E.jeu} cartes · ${ec.solo.noms.map((n, j) => ec.solo.E.elimines.includes(j) ? "" : `${j ? esc(n) : "toi"} ${ec.solo.E.tas[j].length}`).filter(Boolean).join(" · ")}</p><div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bt-reprendre">Reprendre ma partie</button></div>` : ""}
         <p class="small" style="margin:0">Nombre de joueurs (toi et des robots 🤖)</p>${choix("bt-nb", [[1, "2 joueurs"], [2, "3 joueurs"], [3, "4 joueurs"]], r.adversaires)}
         <p class="small" style="margin:8px 0 0">Jeu de cartes</p>${choix("bt-jeu", BTX.JEUX.map(x => [x.id, x.nom]), r.jeu)}
         <p class="small" id="bt-desc" style="margin:4px 0 0">${desc[r.jeu]} <span id="bt-bilan">${r.jeu} cartes : ${bilanBt(ec.bilans[r.jeu])}.</span></p>
         <div class="actions-fin"><button class="btn ${ec.solo ? "" : "primary "}btn-large" id="bt-nouvelle">Nouvelle partie</button></div></div>
+      <div class="panel"><h2>Entre amis</h2>
+        <p class="small" style="margin:0">De 2 à 4 joueurs, chacun sur son téléphone : le serveur distribue les cartes, chacun retourne la sienne. Revanche en un geste : la table compte les victoires.</p>
+        <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="bt-creer">Créer une table</button><button class="btn" id="bt-rejoindre">J'ai un code</button></div></div></div>
+      <div id="bt-form"></div>
+      ${amisActif() ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
+      ${ec.salons.length ? `<div class="panel" id="bt-tables"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
       <div class="panel"><details id="bt-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesBt()}</details></div>
       ${ec.historique.length ? `<div class="panel"><details id="bt-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${BTX.JEUX.map(x => `${x.nom} : ${bilanBt(ec.bilans[x.id])}`).join(" · ")}</p>
@@ -7449,6 +7481,10 @@
     const brancher = (id, f) => el.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(b.dataset.v); el.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
     brancher("bt-nb", v => { BTX.reglerSolo(profilDefi(), { adversaires: Number(v) }); });
     brancher("bt-jeu", v => { const m = BTX.reglerSolo(profilDefi(), { jeu: Number(v) }); $("bt-desc").innerHTML = `${desc[v]} <span id="bt-bilan">${v} cartes : ${bilanBt(m.bilans[v])}.</span>`; });
+    $("bt-creer").addEventListener("click", () => amis.profil ? choisirTableBt(o => defierAmis([], "bataille", null, o)) : formulaireBt("creer"));
+    $("bt-rejoindre").addEventListener("click", () => formulaireBt("rejoindre"));
+    el.querySelectorAll("[data-table]").forEach(b => b.addEventListener("click", () => ouvrirTableBt(b.dataset.table)));
+    const za = $("bt-amis"); if (za) brancherAmisEnLigne(za);
     $("bt-nouvelle").addEventListener("click", () => BTX.memoire(profilDefi()).solo ? confirmerDlg("Commencer une nouvelle partie ?", "Ta partie en cours sera abandonnée.", () => lancerSoloBt(false)) : lancerSoloBt(false));
     brancherNav(el);
   }
@@ -7464,7 +7500,7 @@
       solo = { noms, E: BTX.nouvelle({ nb, jeu, alea: aleaBt, paquet: paquetBt() }) }; neuve = true;
       journalBt("solo_debut", { cartes: jeu, joueurs: nb });
     }
-    const P = partieBt = { noms: solo.noms, E: solo.E, rythme: "main", anim: false, fini: false, abandon: false, suite: false, msg: null, aff: null, minuteur: null, rangs: null, tours: 0, batailles: 0, serie: 0, cartesMoi: 0, neuve };
+    const P = partieBt = { mode: "solo", noms: solo.noms, E: solo.E, rythme: "main", anim: false, fini: false, abandon: false, suite: false, msg: null, aff: null, minuteur: null, rangs: null, tours: 0, batailles: 0, serie: 0, cartesMoi: 0, neuve };
     const E = P.E, enLice = E.lice && E.lice.includes(0);
     garderBt(); P.aff = affBt(E);
     afficherEcran("bataille"); monterBt();
@@ -7490,28 +7526,31 @@
           <div class="bt-moi" id="bt-moi"></div>
           <p class="bt-effet hidden" id="bt-effet" aria-hidden="true"></p>
         </div>
-        <div class="bt-bas"><p class="sz-msg" id="bt-msg" role="status" aria-live="polite"></p>
+        <div class="bt-bas"><div class="bt-delai hidden" id="bt-delai" aria-hidden="true"><i></i></div><p class="sz-msg" id="bt-msg" role="status" aria-live="polite"></p>
           <div class="bt-commande"><button type="button" class="bt-montas" id="bt-montas"><span class="sz-carte" aria-hidden="true">${svgCarteBt(null)}</span><b data-tas="0"></b></button>
             <button type="button" class="btn primary btn-large" id="bt-retourner"></button></div>
-          <div class="bac-themes bt-rythme" id="bt-rythme" role="group" aria-label="Rythme de la partie">${RYTHMES_BT.map(([v, lib]) => `<button type="button" data-v="${v}">${lib}</button>`).join("")}</div></div>
+          <div class="bac-themes bt-rythme" id="bt-rythme" role="group" aria-label="Rythme de la partie">${(P.mode === "table" ? RYTHMES_BT.slice(0, 2) : RYTHMES_BT).map(([v, lib]) => `<button type="button" data-v="${v}">${lib}</button>`).join("")}</div></div>
         <div class="ec-outils"><button type="button" class="ec-outil" id="bt-voir-regles" data-regles="bataille" aria-haspopup="dialog">📖 Règles</button><button type="button" class="ec-outil" id="bt-abandon">🏳 Abandonner</button></div>
       </div>`;
-    $("bt-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : () => ouvrirBataille()));
+    $("bt-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : () => P.mode === "table" ? quitterTableBt() : ouvrirBataille()));
     // Mon tas et le bouton font la même chose : retourner ma carte. Pendant une partie automatique, ils me rendent la main.
-    const geste = () => { if (partieBt !== P || P.fini) return; if (P.rythme !== "main") return reglerRythmeBt("main"); tourBt(); };
+    const geste = () => { if (partieBt !== P || P.fini) return; if (P.rythme !== "main") return reglerRythmeBt("main"); if (P.mode === "table") return P.anim && P.joueurs[0].auto ? reprendreTableBt() : retournerTableBt(); tourBt(); };
     $("bt-montas").addEventListener("click", geste); $("bt-retourner").addEventListener("click", geste);
     $("bt-rythme").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-v]"); if (b) reglerRythmeBt(b.dataset.v); });
-    $("bt-abandon").addEventListener("click", () => confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieBt !== P || P.fini) return; finirSoloBt(true); montrerFinBt(true); }));
+    $("bt-abandon").addEventListener("click", () => P.mode === "table"
+      ? confirmerDlg("Abandonner la partie ?", P.noms.length - P.aff.elimines.length > 2 ? "Tes cartes sont remises en jeu : le gagnant du prochain pli les ramasse." : "Ton adversaire gagne la partie.", () => { if (partieBt !== P || P.fini) return; appelTableBt("bt_abandonner"); })
+      : confirmerDlg("Abandonner la partie ?", "Elle compte comme une défaite.", () => { if (partieBt !== P || P.fini) return; finirSoloBt(true); montrerFinBt(true); }));
     window.scrollTo(0, 0);
   }
   // « À la main » : je retourne chaque carte. « Auto » et « Rapide » : les cartes se retournent toutes seules.
   function reglerRythmeBt(v) {
-    const P = partieBt; if (!P || P.fini || !RYTHMES_BT.some(x => x[0] === v)) return; debloquerSonCh();
+    const P = partieBt; if (!P || P.fini || !RYTHMES_BT.some(x => x[0] === v) || (P.mode === "table" && v === "rapide")) return; debloquerSonCh();
     P.rythme = v; clearTimeout(P.minuteur); rendreBt(); planifierBt();
   }
   // Le prochain retournement d'une partie automatique. Une fenêtre ouverte (règles, « Quitter ») le fait attendre.
   function planifierBt() {
-    const P = partieBt; if (!P || P.fini || P.anim || P.rythme === "main" || P.E.phase !== "jeu") return;
+    const P = partieBt; if (P && P.mode === "table") return planifierTableBt();
+    if (!P || P.fini || P.anim || P.rythme === "main" || P.E.phase !== "jeu") return;
     clearTimeout(P.minuteur);
     P.minuteur = setTimeout(() => { if (partieBt !== P || ecranCourant !== "bataille") return; if (document.querySelector("dialog[open]")) return planifierBt(); tourBt(); }, viteBt() ? 15 : P.rythme === "rapide" ? 90 : 520);
   }
@@ -7523,8 +7562,8 @@
   }
   function rendreBt() {
     const P = partieBt; if (!P || !$("bt-tapis")) return;
-    const a = P.aff, E = P.E, nb = E.nb, nom = (j) => j ? esc(P.noms[j]) : "Toi", sorti = (j) => a.elimines.includes(j);
-    $("bt-titre").textContent = `Bataille · ${E.jeu} cartes`;
+    const a = P.aff, E = P.E, T = P.mode === "table", nom = (j) => j || P.temoin ? esc(P.noms[j]) : "Toi", sorti = (j) => a.elimines.includes(j);
+    $("bt-titre").textContent = `Bataille · ${E.jeu} cartes${T && P.numero > 1 ? ` · partie ${P.numero}` : ""}`;
     $("bt-table").dataset.anim = P.anim ? "1" : "0";   // un retournement est en cours de dessin (les tests attendent sa fin)
     // La barre des parts : qui tient combien de cartes (moi en jaune), et ce qui est en jeu au milieu.
     $("bt-parts").innerHTML = a.tailles.map((n, j) => n ? `<i class="j${j}" style="flex-grow:${n}"></i>` : "").join("") + (a.pot ? `<i class="pot" style="flex-grow:${a.pot}"></i>` : "");
@@ -7532,22 +7571,38 @@
     // La carte posée devant un joueur : la plus forte est entourée, les autres s'éteignent.
     const pose = (j) => { const p = a.poses[j], forte = a.fortes.includes(j), faible = a.fortes.length > 0 && !forte;
       return `<span class="bt-pose${forte ? " forte" : faible ? " faible" : ""}" id="bt-pose-${j}">${p ? `${p.sous ? `<i class="bt-sous" aria-hidden="true"></i>` : ""}<span class="sz-carte${p.neuve ? " bt-neuve" : ""}" data-c="${p.carte}" role="img" aria-label="${nom(j)} : ${BTX.nomCarte(p.carte)}">${svgCarteBt(p.carte)}</span>${p.sous ? `<em class="bt-nb" data-posees="${j}" aria-label="${p.sous + 1} cartes posées">×${p.sous + 1}</em>` : ""}` : `<i class="bt-vide" aria-hidden="true"></i>`}</span>`; };
-    $("bt-robots").innerHTML = P.noms.map((n, j) => j ? `<div class="bt-place j${j}${sorti(j) ? " out" : ""}${a.bosse === j ? " bosse" : ""}${a.lice && a.lice.includes(j) ? " lice" : ""}" id="bt-p-${j}" data-joueur="${j}">
-        <span class="bt-qui"><span class="ch-robot" aria-hidden="true">🤖</span><span class="bt-nom">${esc(n)}</span></span>
-        <span class="bt-tas" id="bt-tas-${j}">${sorti(j) ? `<span data-tas="${j}">hors jeu</span>` : `<i class="dc-dos" aria-hidden="true"></i><b data-tas="${j}" aria-label="${pluriel(a.tailles[j], "carte")}">${a.tailles[j]}</b>`}</span>
-        ${pose(j)}</div>` : "").join("");
+    // Autour du tapis : les robots, ou les amis de la table (leur personnage, « ✓ » quand ils ont touché « Retourner »,
+    // « auto » quand le serveur retourne à leur place).
+    const att = T && !P.fini ? attendusBt(P) : [];
+    $("bt-robots").innerHTML = P.noms.map((n, j) => { if (!j) return ""; const m = T ? P.joueurs[j] : null;
+      const marque = !m || !att.includes(j) ? "" : m.auto ? `<em class="bt-marque auto" data-marque="auto" role="img" aria-label="le serveur retourne ses cartes">auto</em>` : m.pret ? `<em class="bt-marque" data-marque="pret" role="img" aria-label="a retourné">✓</em>` : "";
+      return `<div class="bt-place j${j}${sorti(j) ? " out" : ""}${a.bosse === j ? " bosse" : ""}${a.lice && a.lice.includes(j) ? " lice" : ""}${m && !m.en_ligne ? " absent" : ""}" id="bt-p-${j}" data-joueur="${j}">
+        <span class="bt-qui">${m ? `<span class="bt-av">${htmlAvatarJoueur(m, 24, j)}</span>` : `<span class="ch-robot" aria-hidden="true">🤖</span>`}<span class="bt-nom">${esc(n)}</span></span>
+        <span class="bt-tas" id="bt-tas-${j}">${sorti(j) ? `<span data-tas="${j}">${m && m.abandon ? "abandon" : "hors jeu"}</span>` : `<i class="dc-dos" aria-hidden="true"></i><b data-tas="${j}" aria-label="${pluriel(a.tailles[j], "carte")}">${a.tailles[j]}</b>${marque}`}</span>
+        ${pose(j)}</div>`; }).join("");
     $("bt-enjeu").textContent = a.pot ? `En jeu : ${pluriel(a.pot, "carte")}` : "";
     $("bt-moi").innerHTML = pose(0);
     // Mon tas, le bouton, le rythme.
-    const enLice = !a.lice || a.lice.includes(0), auto = P.rythme !== "main", tas = $("bt-montas");
-    tas.querySelector("b").textContent = a.tailles[0]; tas.classList.toggle("bosse", a.bosse === 0); tas.disabled = P.fini;
+    const enLice = !a.lice || a.lice.includes(0), auto = P.rythme !== "main", tas = $("bt-montas"), b = $("bt-retourner");
+    let lib = auto ? "⏸ Reprendre la main" : a.lice ? (enLice ? "Bataille ! Retourner" : "Voir la bataille") : "Retourner ma carte", bloque = P.fini;
+    if (T) {
+      // À une table : le bouton n'est actif que si mon retournement est attendu et pas encore donné.
+      const aMoi = !P.temoin && att.includes(0), autres = att.filter(j => j && !P.joueurs[j].pret && !P.joueurs[j].auto);
+      if (!auto) lib = sorti(0) || P.temoin ? "Tu regardes la partie" : !aMoi ? "Bataille en cours…" : P.pretMoi ? (autres.length > 1 ? "En attente des autres…" : autres.length ? `En attente de ${P.noms[autres[0]]}…` : "Les cartes arrivent…") : P.joueurs[0].auto ? "Reprendre la main" : a.lice ? "Bataille ! Retourner" : "Retourner ma carte";
+      bloque = P.fini || (!auto && (!aMoi || P.pretMoi));
+      // Le temps qui reste avant que le serveur retourne à la place de ceux qu'on attend encore.
+      const zd = $("bt-delai"), montre = !P.fini && !P.anim && att.some(j => j ? !P.joueurs[j].auto && !P.joueurs[j].pret : !P.pretMoi), cle = montre ? P.coup + ":" + P.cleLimite : "";
+      zd.classList.toggle("hidden", !montre);
+      if (zd.dataset.cle !== cle) { zd.dataset.cle = cle; const i = zd.firstElementChild, reste = Math.max(0, P.limite - performance.now()); if (i.getAnimations) i.getAnimations().forEach(x => x.cancel());
+        if (montre && i.animate) i.animate([{ width: Math.min(100, reste / 100) + "%" }, { width: "0%" }], { duration: Math.max(1, reste), fill: "forwards" }); }
+    }
+    tas.querySelector("b").textContent = a.tailles[0]; tas.classList.toggle("bosse", a.bosse === 0); tas.disabled = bloque;
     tas.setAttribute("aria-label", `Ton tas : ${pluriel(a.tailles[0], "carte")}. ${auto ? "Reprendre la main" : "Retourner ma carte"}`);
-    const b = $("bt-retourner"), lib = auto ? "⏸ Reprendre la main" : a.lice ? (enLice ? "Bataille ! Retourner" : "Voir la bataille") : "Retourner ma carte";
     if (b.textContent !== lib) b.textContent = lib;
-    b.classList.toggle("primary", !auto); b.disabled = P.fini;
+    b.classList.toggle("primary", !auto); b.disabled = bloque;
     $("bt-rythme").querySelectorAll("button").forEach(x => { const on = x.dataset.v === P.rythme; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
     const msg = P.msg || "", zm = $("bt-msg"); if (zm.textContent !== msg) zm.textContent = msg;
-    $("bt-abandon").disabled = P.fini;
+    $("bt-abandon").disabled = P.fini || (T && (P.temoin || sorti(0)));
   }
 
   // Une carte vole d'un point à un autre (de : sa place relevée avant de redessiner). Sans animation si le système le demande, ni en partie rapide.
@@ -7666,6 +7721,285 @@
     setTimeout(() => { if (partieBt !== P) return; const t = $("bt-titre-fin"); if (t) t.focus({ preventScroll: true }); }, 400);
   }
 
+  // ---------- Entre amis : une table de 2 à 4 ----------
+  // Le serveur distribue et garde les cartes (fonctions bt_*, voir README). Chaque joueur attendu touche « Retourner » :
+  // les cartes se retournent quand tous l'ont fait. Passé 10 secondes, le serveur retourne à la place des retardataires
+  // (« auto »), jusqu'à ce qu'ils retouchent le bouton. Revanche en un geste : la table compte les victoires de chacun.
+  // À l'écran, les joueurs sont rangés à partir de moi (rang 0), dans l'ordre des sièges : le tapis sert aux deux modes.
+  const lienTableBt = (code) => location.origin + location.pathname + "?bataille=" + code;
+  const RAISONS_BT = { refuse: "Tu ne peux pas rejoindre cette table.", complet: "Cette table est complète.", en_cours: "Une partie est en cours à cette table : tu pourras t'asseoir dès qu'elle sera finie.", ferme: "Cette table est fermée.",
+    pseudo_pris: "Un joueur de la table a déjà ce pseudo : choisis-en un autre.", inconnu: "Code de table introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de tables créées aujourd'hui sur cet appareil.",
+    seul: "Il faut être au moins deux pour jouer.", hote: "C'est à l'hôte de lancer la partie.", jeu: "Choisis un jeu de 32 ou de 52 cartes.", places: "Une table compte de 2 à 4 joueurs." };
+  const mentionVisiteurBt = () => visiteurBataille ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à la bataille.</p>` : "";
+  // Une partie de table où je tiens encore des cartes : mes retournements sont attendus.
+  const tableBtEnJeu = () => { const P = partieBt; return !!(P && P.mode === "table" && !P.fini && !P.temoin && !P.aff.elimines.includes(0)); };
+  const tableBtEnCours = () => !!(partieBt && partieBt.mode === "table" && !partieBt.fini);
+
+  // Le nombre de joueurs et le jeu de cartes d'une table, choisis en deux gestes avant de la créer. « suite » reçoit
+  // { jeu, places }. places connu (les amis sont déjà choisis) : on ne demande que le jeu de cartes.
+  function choisirTableBt(suite, places) {
+    const annuler = ["Annuler", () => { fermerJoueur(); if (amis.choix !== null) { amis.choix = null; majVuesAmis(); } }];
+    const cartes = (n) => vueJoueur("Quel jeu de cartes ?", `<p>32 cartes (du 7 à l'As) : une partie de quelques minutes. 52 cartes : une partie longue.</p>`,
+      BTX.JEUX.map((x, i) => [x.nom, async () => { $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await suite({ jeu: x.id, places: n }); fermerJoueur(); }, i ? "" : "primary"]).concat([annuler]));
+    if (places) return cartes(places);
+    vueJoueur("Combien de joueurs ?", `<p>La partie commence dès que la table est pleine. Tu pourras aussi la lancer avant, dès que vous êtes deux.</p>`,
+      [2, 3, 4].map((n, i) => [`${n} joueurs`, () => cartes(n), i ? "" : "primary"]).concat([annuler]));
+  }
+  const champPseudoBt = () => `<label class="small" for="bt-champ-pseudo">Ton pseudo (visible par les autres joueurs)</label>
+    <input class="champ" id="bt-champ-pseudo" maxlength="16" autocomplete="nickname" value="${esc((amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "")}" placeholder="Ex. Mat" required>`;
+  function formulaireBt(type) {
+    const zone = $("bt-form"), creer = type === "creer"; let jeu = 32, places = 2;
+    const choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
+    zone.innerHTML = `<div class="panel"><h2>${creer ? "Créer une table" : "Rejoindre une table"}</h2><form id="bt-form-table">
+        ${creer ? `<p class="small" style="margin:0">Nombre de joueurs</p>${choix("bt-places", [[2, "2 joueurs"], [3, "3 joueurs"], [4, "4 joueurs"]], places)}<p class="small" style="margin:8px 0 0">Jeu de cartes</p>${choix("bt-cartes", BTX.JEUX.map(x => [x.id, x.nom]), jeu)}`
+          : `<label class="small" for="bt-champ-code">Code de la table (6 caractères)</label><input class="champ" id="bt-champ-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" style="margin-bottom:10px;text-transform:uppercase" required>`}
+        ${champPseudoBt()}
+        <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">${creer ? "Créer la table" : "Rejoindre"}</button></div><p class="small" id="bt-err" role="alert" style="color:#c0392b"></p></form></div>`;
+    zone.scrollIntoView({ behavior: "smooth", block: "center" });
+    const brancher = (id, f) => zone.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => { f(Number(b.dataset.v)); zone.querySelectorAll(`#${id} button`).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); }));
+    brancher("bt-places", v => { places = v; }); brancher("bt-cartes", v => { jeu = v; });
+    $("bt-form-table").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const pseudo = pseudoPropre($("bt-champ-pseudo").value); if (!pseudo) { $("bt-err").textContent = "Choisis un pseudo."; return; }
+      store.set("quotidien_pseudo", pseudo); const bt = ev.target.querySelector("[type=submit]"), lib = bt.textContent; bt.disabled = true; bt.textContent = "Un instant…";
+      try {
+        const code = creer ? "" : $("bt-champ-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const r = creer ? await API.rpc("bt_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_jeu: jeu, p_places: places }) : await API.rpc("bt_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo });
+        if (!r || !r.ok) throw new Error(RAISONS_BT[r && r.raison] || (creer ? "Création impossible." : "Impossible de rejoindre cette table."));
+        if (creer) journalBt("salon_cree", { places, cartes: jeu }); else if (!r.deja) journalBt("salon_rejoint", {});
+        assurerProfilAmis(pseudo); ouvrirTableBt(creer ? r.code : code, creer);
+      } catch (e) { $("bt-err").textContent = e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."; bt.disabled = false; bt.textContent = lib; }
+    });
+  }
+
+  // Invitation acceptée, en bandeau ou dans une conversation : on entre avec le pseudo du profil, sans formulaire.
+  async function rejoindreTableBt(code, conv) {
+    const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
+    if (pseudo) { try { const r = await API.rpc("bt_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalBt("salon_rejoint", { par: "invitation" }); } catch (e) {} }
+    return ouvrirTableBt(code, false, conv);
+  }
+  async function ouvrirTableBt(code, vientDeCreer, conv) {
+    btDepuisAmis = true; quitterJeuPrincipal(); arreterBt();
+    const D = tableBt = { code: String(code).toUpperCase(), vientDeCreer: !!vientDeCreer, conv: conv || null, charge: false };
+    afficherEcran("bataille"); barreBac(false);
+    $("ecran-bataille").innerHTML = `<span class="mode-badge bataille">Bataille</span><div class="panel"><span class="spin" aria-hidden="true"></span> Chargement de la table…</div>`;
+    if (amis.profil) { pouls(); planifierPouls(); }
+    await rafraichirTableBt(); if (tableBt === D) planifierSondeBt();
+  }
+  // De retour d'une table : la conversation d'où elle vient, sinon l'accueil de la bataille.
+  const quitterTableBt = () => { const c = tableBt && tableBt.conv; if (c && convActif()) ouvrirConv(c); else ouvrirBataille(); };
+  function planifierSondeBt() {
+    clearTimeout(sondeBt); if (!tableBt) return; const D = tableBt;
+    sondeBt = setTimeout(async () => { if (ecranCourant === "bataille" && !document.hidden) await rafraichirTableBt(); if (tableBt === D) planifierSondeBt(); }, tableBtEnCours() ? 900 : 2500);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && tableBt && ecranCourant === "bataille") rafraichirTableBt(); });
+  async function rafraichirTableBt() {
+    const D = tableBt; if (!D || D.charge) return; D.charge = true; let g;
+    try { g = await API.rpc("bt_etat", { p_code: D.code, p_joueur: joueurDefi() }); }
+    catch (e) {
+      if (tableBt !== D) return;
+      if (!etatTableBt) { $("ecran-bataille").innerHTML = `<div class="panel"><h2>Connexion impossible</h2><p>Vérifie ta connexion, puis réessaie.</p><div class="actions-fin"><button class="btn primary btn-large" id="bt-reessayer">Réessayer</button></div></div>`; $("bt-reessayer").addEventListener("click", () => ouvrirTableBt(D.code, D.vientDeCreer, D.conv)); }
+      return;
+    } finally { D.charge = false; }
+    if (tableBt === D && ecranCourant === "bataille") recevoirTableBt(g);
+  }
+  // sur : réponse à un retournement, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
+  function recevoirTableBt(g, sur) {
+    const el = $("ecran-bataille");
+    if (!g || !g.existe) {
+      BTX.oublierSalon(profilDefi(), tableBt.code); arreterBt(); barreBac(false);
+      el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bt-retour">Retour à la bataille</button></div></div>`;
+      $("bt-retour").addEventListener("click", () => ouvrirBataille()); return;
+    }
+    const p = g.partie;
+    if (!p) {   // salle d'attente, ou table dont on n'est pas joueur
+      etatTableBt = g; if (g.membre) { BTX.memoriserSalon(profilDefi(), { code: g.code, titre: "Table en attente" }); publierAvatarSiBesoin(g); }
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres.map(m => [m.pseudo, m.en_ligne]), g.membre, g.ouvert, g.en_cours]);
+      if (sig !== vueBt && !saisie) { vueBt = sig; if (partieBt) clearTimeout(partieBt.minuteur); partieBt = null; rendreAttenteBt(g); }
+      return;
+    }
+    const P = partieBt && partieBt.mode === "table" ? partieBt : null, meme = !!P && P.numero === p.numero;
+    // Réponse partie avant ma dernière action, ou action encore en route : on garde ce qui est à l'écran.
+    if (!sur && P && (P.envoi || p.numero < P.numero || (meme && p.coup < P.coup))) return;
+    etatTableBt = g; vueBt = null; publierAvatarSiBesoin(g);
+    if (!meme) return monterTableBt(g);
+    P.recu = g; if (!P.anim) suivreTableBt();
+  }
+
+  function rendreAttenteBt(g) {
+    const el = $("ecran-bataille"), hote = g.membres.find(m => m.hote) || g.membres[0], nb = g.membres.length, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="bt-retour">${tableBt.conv ? "Retour à la conversation" : "Retour à la bataille"}</button></div>`;
+    barreBac(false);
+    if (!g.membre) {
+      const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
+      el.innerHTML = `${mentionVisiteurBt()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+        <p class="sous-ecran">Une bataille à ${g.max_membres} · ${g.jeu} cartes.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
+        ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_BT[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="bt-form-rejoindre">${champPseudoBt()}
+          <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="bt-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
+      const f = $("bt-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pseudo = pseudoPropre($("bt-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
+        try { const r = await API.rpc("bt_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("bt-err").textContent = RAISONS_BT[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
+          journalBt("salon_rejoint", {}); assurerProfilAmis(pseudo); vueBt = null; if (document.activeElement) document.activeElement.blur(); rafraichirTableBt();
+        } catch (e) { $("bt-err").textContent = "Connexion impossible."; bt.disabled = false; }
+      });
+      on("bt-retour", quitterTableBt); return;
+    }
+    el.innerHTML = `${mentionVisiteurBt()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+      <p class="sous-ecran">Code <strong id="bt-code">${esc(g.code)}</strong> · ${g.jeu} cartes</p>
+      <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="bt-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableBt.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
+        <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que la table est pleine, et chacun a 10 secondes pour retourner sa carte.</p>
+        <details ${tableBt.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableBt(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
+          <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bt-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="bt-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
+      ${amisActif() && !tableBt.conv ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
+    const partager = async () => {
+      const texte = `🃏 BATAILLE — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, ${g.jeu} cartes).\nCode : ${g.code}\n${lienTableBt(g.code)}`;
+      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
+      const c = $("bt-copie-ok"); if (c) c.classList.remove("hidden");
+    };
+    on("bt-partager", partager); brancherAPrevenir(partager); on("bt-retour", quitterTableBt);
+    on("bt-demarrer", () => { debloquerSonCh(); appelTableBt("bt_demarrer", $("bt-demarrer")); });
+    const za = $("bt-amis"); if (za) brancherAmisEnLigne(za);
+    brancherCopie(el);
+  }
+
+  // Les joueurs de la partie, rangés à partir de moi, avec ce que le serveur dit d'eux (cartes, prêt, auto, présence).
+  function majJoueursBt(P, g) {
+    P.joueurs = P.sieges.map((s, j) => g.membres.find(m => m.siege === s) || P.joueurs[j]);
+    P.pretMoi = !P.temoin && !!P.joueurs[0].pret;
+    const p = g.partie; P.tours = p.tours; P.batailles = p.batailles;
+    // L'heure limite du retournement : elle ne bouge que si le serveur en donne une autre (nouveau pli, joueur qui reprend la main).
+    if (p.reste_ms != null) { const lim = performance.now() + p.reste_ms; if (P.coupLimite !== p.coup || Math.abs(lim - P.limite) > 1500) { P.limite = lim; P.coupLimite = p.coup; P.cleLimite++; } }
+  }
+  const affTableBt = (P, g) => { const p = g.partie; return { tailles: P.joueurs.map(m => m.cartes || 0), poses: P.joueurs.map(() => null), pot: p.pot, elimines: P.rangs(p.sortis), fortes: [], lice: p.lice.length ? P.rangs(p.lice) : null, bosse: null }; };
+  // Les joueurs (rangs à l'écran) dont le retournement est attendu.
+  const attendusBt = (P) => { const a = P.aff; return (a.lice || P.noms.map((_, j) => j).filter(j => !a.elimines.includes(j))).filter(j => a.tailles[j] > 0); };
+  // Ce que le serveur dit d'un retournement, traduit pour l'écran : les sièges deviennent des rangs.
+  const evtTableBt = (P, d) => ({ bataille: d.bataille, joue: d.joue.map(x => ({ j: P.rang(x.j), carte: x.carte, cachee: x.cachee ? -1 : null })).filter(x => x.j >= 0).sort((x, y) => x.j - y.j), forfaits: P.rangs(d.forfaits), fortes: P.rangs(d.fortes),
+    egalite: d.egalite, gagnant: d.gagnant == null ? null : P.rang(d.gagnant), butin: { length: d.butin }, reste: d.reste, elimines: P.rangs(d.elimines) });
+
+  // Une partie arrive à l'écran : la première, la revanche, ou celle qu'on retrouve en rouvrant la table.
+  function monterTableBt(g) {
+    const p = g.partie, anc = partieBt && partieBt.mode === "table" ? partieBt : null; if (partieBt) clearTimeout(partieBt.minuteur);
+    const J = g.membres.filter(m => m.joue), k = J.findIndex(m => m.moi), n = J.length, ordre = J.map((_, i) => J[(Math.max(k, 0) + i) % n]);
+    BTX.memoriserSalon(profilDefi(), { code: g.code, titre: "Avec " + (g.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "des amis") });
+    const P = partieBt = { mode: "table", numero: p.numero, coup: p.coup, sieges: ordre.map(m => m.siege), joueurs: ordre, noms: ordre.map(m => m.pseudo), temoin: k < 0, E: { nb: n, jeu: g.jeu, phase: "jeu" },
+      rythme: "main", anim: false, fini: p.gagnant != null, abandon: false, msg: null, aff: null, minuteur: null, envoi: false, reprise: false, pretMoi: false, recu: null, direct: p.gagnant == null, clos: false, tours: p.tours, batailles: p.batailles,
+      limite: 0, coupLimite: -1, cleLimite: 0, sig: "" };
+    // Un siège, une liste de sièges : leur rang à l'écran (moi : 0), dans l'ordre de l'écran.
+    P.rang = (siege) => P.sieges.indexOf(siege); P.rangs = (l) => (l || []).map(P.rang).filter(j => j >= 0).sort((x, y) => x - y);
+    majJoueursBt(P, g); P.aff = affTableBt(P, g);
+    monterBt();
+    if (P.fini) { rendreBt(); return montrerFinTableBt(false); }
+    const a = P.aff;
+    P.msg = a.elimines.includes(0) ? "Tu n'as plus de cartes : tu regardes la fin de la partie."
+      : !p.coup ? `Les cartes sont distribuées : ${a.tailles[0]} chacun${p.ecart ? `, ${pluriel(p.ecart, "carte")} ${p.ecart > 1 ? "écartées" : "écartée"}` : ""}. Retourne ta première carte !`
+      : a.lice ? `Bataille en cours entre ${listeBt(a.lice)} : ${pluriel(a.pot, "carte")} en jeu.${a.lice.includes(0) ? " À toi de retourner." : ""}` : "La partie continue. Retourne ta carte !";
+    rendreBt(); if (anc || !p.coup) effetCh("pioche"); planifierTableBt();
+  }
+  // Le dernier état reçu du serveur passe à l'écran. Un seul retournement d'écart : on le montre carte par carte.
+  // Davantage (le téléphone était ailleurs) : l'écran saute à l'état du serveur.
+  async function suivreTableBt() {
+    const P = partieBt; if (!P || P.mode !== "table" || P.anim || !P.recu) return;
+    const g = P.recu, p = g.partie, d = p.dernier, avant = P.coup, a = P.aff; P.recu = null;
+    majJoueursBt(P, g);
+    if (p.coup === avant) {   // rien de neuf sur le tapis : seulement qui est prêt, qui est là
+      // (Si le serveur ne compte pas comme l'écran, c'est lui qui a raison : les cartes posées restent, le reste est repris.)
+      const b = affTableBt(P, g), compte = (x) => JSON.stringify([x.tailles, x.pot, x.elimines, x.lice]);
+      if (compte(b) !== compte(a)) { if (b.lice && a.lice) { b.poses = a.poses; b.fortes = a.fortes; } P.aff = b; P.sig = ""; }
+      const sig = JSON.stringify([P.joueurs.map(m => [m.pret, m.auto, m.en_ligne]), P.cleLimite]);
+      if (sig !== P.sig) { P.sig = sig; rendreBt(); }
+      if (p.gagnant != null && !P.fini) { P.fini = true; montrerFinTableBt(true); } else if (P.fini) montrerFinTableBt(false);
+      return planifierTableBt();
+    }
+    P.coup = p.coup; P.sig = ""; clearTimeout(P.minuteur);
+    const dedans = !a.elimines.includes(0), fin = p.gagnant != null, suivi = p.coup === avant + 1 && d && d.coup === p.coup && !document.hidden;
+    if (fin) P.fini = true;
+    if (suivi) {
+      P.anim = true;
+      if (d.abandon != null) await montrerAbandonBt(P, a, d); else await montrerTourBt(P, a, evtTableBt(P, d));
+      if (partieBt !== P) return;
+      P.anim = false; effetBt(null);
+    }
+    // L'écran rattrape le serveur : pendant une bataille, les cartes posées restent sur le tapis, celles des joueurs en bataille entourées.
+    const b = affTableBt(P, g);
+    if (b.lice && suivi && d.abandon == null) { b.poses = a.poses.map(p2 => p2 ? { carte: p2.carte, sous: p2.sous, neuve: false } : null); b.fortes = b.lice.slice(); }
+    P.aff = b;
+    if (fin) return montrerFinTableBt(true);
+    if (!suivi) P.msg = b.lice ? `Bataille en cours entre ${listeBt(b.lice)} : ${pluriel(b.pot, "carte")} en jeu.` : "La partie continue.";
+    if (b.elimines.includes(0)) { if (dedans || !suivi) P.msg = P.joueurs[0].abandon ? "Tu as abandonné : tu peux regarder la fin de la partie." : "Tu n'as plus de cartes : tu regardes la fin de la partie."; }
+    else if (P.joueurs[0].auto && P.rythme === "main") P.msg = "Le serveur retourne tes cartes à ta place. Touche « Reprendre la main » pour les retourner toi-même.";
+    rendreBt();
+    if (P.recu) return suivreTableBt();   // un autre état est arrivé pendant le dessin
+    planifierTableBt();
+  }
+  // Un joueur abandonne : il sort du jeu, ses cartes sont remises en jeu.
+  async function montrerAbandonBt(P, a, d) {
+    const j = P.rang(d.abandon); if (j < 0) return;
+    a.tailles[j] = 0; a.pot += d.cartes; if (!a.elimines.includes(j)) a.elimines.push(j);
+    if (a.lice) { a.lice = a.lice.filter(x => x !== j); a.fortes = a.fortes.filter(x => x !== j); if (!a.lice.length) a.lice = null; }
+    P.msg = `${j ? P.noms[j] + " abandonne" : "Tu abandonnes"}${d.fin || !d.cartes ? "." : ` : ${d.cartes > 1 ? `${j ? "ses" : "tes"} ${d.cartes} cartes sont remises` : `${j ? "sa" : "ta"} carte est remise`} en jeu.`}`;
+    rendreBt(); effetCh("defaite"); await pauseBt(d.fin ? 700 : 1300);
+  }
+  // En rythme « Auto », le téléphone touche « Retourner » à ma place dès que mon retournement est attendu.
+  function planifierTableBt() {
+    const P = partieBt; if (!P || P.mode !== "table" || P.fini || P.anim || P.envoi || P.pretMoi || P.temoin || P.rythme !== "auto" || !attendusBt(P).includes(0)) return;
+    clearTimeout(P.minuteur);
+    P.minuteur = setTimeout(() => { if (partieBt !== P || ecranCourant !== "bataille") return; if (document.querySelector("dialog[open]")) return planifierTableBt(); retournerTableBt(); }, viteBt() ? 15 : 520);
+  }
+  // Je touche « Retourner » : le serveur le note, et retourne les cartes si j'étais le dernier attendu.
+  async function retournerTableBt() {
+    const P = partieBt, D = tableBt; if (!P || P.mode !== "table" || P.fini || P.anim || P.envoi || P.pretMoi || P.temoin || !attendusBt(P).includes(0)) return;
+    debloquerSonCh(); clearTimeout(P.minuteur); P.envoi = true; P.pretMoi = true; rendreBt();
+    let r = null;
+    try { r = await API.rpc("bt_retourner", { p_code: D.code, p_joueur: joueurDefi(), p_partie: P.numero, p_coup: P.coup }); } catch (e) {}
+    if (partieBt !== P) return; P.envoi = false;
+    // « retard » : un retournement est passé entre-temps (le serveur a joué pour moi) ; l'état reçu remet l'écran à l'heure.
+    if (r && r.salon) { if (!r.ok && !["retard", "pas_de_partie", "pas_toi"].includes(r.raison)) toastNav(RAISONS_BT[r.raison] || "Action refusée."); return recevoirTableBt(r.salon, true); }
+    P.pretMoi = false; P.sig = ""; rendreBt(); toastNav("Connexion impossible : rien n'est parti."); rafraichirTableBt();
+  }
+  // Le serveur retourne à ma place, et je touche le bouton pendant qu'un pli se dessine : je reprends la main tout de
+  // suite, sans retourner de carte (le coup -1 n'existe pas), pour que le pli suivant m'attende.
+  async function reprendreTableBt() {
+    const P = partieBt, D = tableBt; if (!P || P.mode !== "table" || P.fini || P.temoin || P.reprise) return; P.reprise = true; let r = null;
+    try { r = await API.rpc("bt_retourner", { p_code: D.code, p_joueur: joueurDefi(), p_partie: P.numero, p_coup: -1 }); } catch (e) {}
+    if (partieBt !== P) return; P.reprise = false; if (r && r.salon) recevoirTableBt(r.salon, true);
+  }
+  // Lancer la partie, la revanche, abandonner.
+  async function appelTableBt(nom, b) {
+    const P = partieBt && partieBt.mode === "table" ? partieBt : null, D = tableBt; if (!D) return; if (b) b.disabled = true;
+    try { const r = await API.rpc(nom, { p_code: D.code, p_joueur: joueurDefi(), p_partie: P ? P.numero : 0 }); if (tableBt !== D) return; if (r && r.salon) recevoirTableBt(r.salon, true); if (!r || !r.ok) toastNav(RAISONS_BT[r && r.raison] || "Action impossible."); }
+    catch (e) { toastNav("Connexion impossible."); }
+    if (b && b.isConnected) b.disabled = false;
+  }
+  // Fin d'une partie de table : le gagnant, les victoires de chacun à cette table, la revanche. direct : la partie vient
+  // de finir sous mes yeux (bruit, confettis, trace). L'écran est redessiné quand un compteur ou la table change.
+  function montrerFinTableBt(direct) {
+    const P = partieBt, g = etatTableBt, p = g.partie, z = $("bt-fin"); if (!z) return;
+    const nul = p.gagnant < 0, G = nul ? null : g.membres.find(m => m.siege === p.gagnant) || { pseudo: "?" }, gagne = !!G && !!G.moi, moi = g.membres.find(m => m.moi), attente = g.membres.filter(m => !m.joue).map(m => m.pseudo);
+    const total = P.joueurs.reduce((n, m) => n + (m.cartes || 0), 0);
+    const titre = nul ? "Partie nulle" : gagne ? `🏆 Tu gagnes la partie${p.fin === "abandon" ? " par abandon" : ""} !` : `${esc(G.pseudo)} gagne la partie${p.fin === "abandon" ? " par abandon" : ""}`;
+    const texte = p.fin === "limite" ? `La partie s'est arrêtée après ${p.tours} retournements : ${nul ? "les plus gros tas sont à égalité" : "le plus gros tas gagne"}.` : nul ? "Plus personne n'a de carte : personne ne gagne."
+      : p.fin === "abandon" ? (moi && moi.abandon ? "Tu as abandonné cette partie." : gagne ? "Tu es le dernier à la table." : `${esc(G.pseudo)} est le dernier à la table.`) : gagne ? `Tu as ramassé les ${total} cartes.` : `${esc(G.pseudo)} a ramassé les ${total} cartes.`;
+    const html = `<div class="panel p4-resultat"><h2 id="bt-titre-fin" tabindex="-1">${titre}</h2>
+      <p id="bt-texte-fin">${texte}</p>
+      <p class="bt-bilan" id="bt-stats">${pluriel(p.tours, "retournement")} · ${pluriel(p.batailles, "bataille")}</p>
+      <p class="small" id="bt-victoires" style="margin-top:6px">Victoires à cette table : ${g.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${attente.length ? `<br>${attente.map(esc).join(", ")} ${attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>
+      <div class="actions-fin">${g.ouvert ? `<button class="btn primary btn-large" id="bt-revanche">${moi && moi.joue ? "Revanche" : "Nouvelle partie"}</button>` : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="bt-accueil">${tableBt.conv ? "Retour à la conversation" : "Retour à la bataille"}</button>${boutonAutresJeux()}</div></div>`;
+    if (z.dataset.sig !== html) {
+      z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
+      $("bt-accueil").addEventListener("click", quitterTableBt);
+      const rv = $("bt-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelTableBt("bt_demarrer", rv); });
+    }
+    if (P.clos) return; P.clos = true; P.fini = true; clearTimeout(P.minuteur);
+    $("bt-table").classList.add("hidden"); $("bt-titre").textContent = "Partie terminée";
+    window.scrollTo(0, 0); fermerConfirmation(); barreBac(false);
+    if (!direct || !P.direct) return;   // table rouverte après la fin : ni bruit ni trace
+    if (!P.temoin) journalBt("partie_finie", { gagne, nul, joueurs: P.noms.length, cartes: g.jeu, tours: p.tours, batailles: p.batailles, fin: p.fin || "cartes" });
+    effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
+    setTimeout(() => { if (partieBt !== P) return; const t = $("bt-titre-fin"); if (t) t.focus({ preventScroll: true }); }, 400);
+  }
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -7674,7 +8008,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams", bataille: "Bataille" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie", bataille: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -7838,7 +8172,7 @@
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
     vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams" || x.id === "bataille") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -9864,13 +10198,20 @@
         ["Comment on gagne", [
           "Le <b>dernier joueur à avoir des cartes</b> gagne la partie : il les a toutes ramassées.",
           "Si tu n'as plus de cartes alors que des robots jouent encore, ils finissent la partie entre eux et tu vois le classement."]],
-        ["Avec qui", [
+        ["Contre les robots", [
           "Contre <b>1 à 3 robots</b>. Ils n'ont pas de niveau : à la bataille, <b>personne ne choisit ses cartes</b>, c'est le hasard qui décide.",
           "Ta partie est gardée 24 heures : tu peux la quitter et la reprendre."]],
+        ["Entre amis", [
+          "Crée une <b>table de 2 à 4 joueurs</b> et envoie le lien ou le code, ou invite un ami depuis votre conversation. La partie commence quand la table est pleine ; l'hôte peut la lancer avant.",
+          "Chacun touche <b>« Retourner »</b> : les cartes se retournent <b>quand tout le monde l'a fait</b>. Une coche montre qui a déjà retourné.",
+          "Tu as <b>10 secondes</b>. Passé ce délai, le jeu <b>retourne tes cartes à ta place</b> pour ne pas bloquer les autres, jusqu'à ce que tu touches <b>« Reprendre la main »</b>.",
+          "Si un joueur <b>abandonne</b>, ses cartes sont remises en jeu : le gagnant du pli suivant les ramasse. À deux, l'autre joueur gagne.",
+          "À la fin, <b>« Revanche »</b> relance une partie avec les mêmes joueurs. La table <b>compte les victoires</b> de chacun.",
+          "Tu peux avoir <b>plusieurs tables</b> en même temps : elles sont dans « Mes tables »."]],
         ["Dans l'appli", [
           "Touche <b>ton tas</b> ou le bouton <b>« Retourner ma carte »</b>. La plus forte carte est entourée de jaune.",
           "La barre du haut montre la part de cartes de chacun : la tienne est en jaune.",
-          "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
+          "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> (contre les robots seulement) fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
           "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] })
   };
   const boutonRegles = (id) => `<button type="button" class="btn-regles-jeu" data-regles="${id}" aria-haspopup="dialog"><span aria-hidden="true">📖</span> Règles du jeu</button>`;
@@ -9972,9 +10313,9 @@
       accroche: "Le jeu du 11 : fais 11 avec les cartes du centre pour les ramasser. Contre 1 à 3 robots, en 11, 15, 21 ou 25 points.",
       court: e11.solo ? "Partie en cours" : joueesSz ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSz}` : "Fais 11 !", bouton: "Jouer à Szpaki", action: () => ouvrirSzpaki() });
     const e13 = batailleActif() ? BTX.memoire(profilDefi()) : null, joueesB = e13 ? joueesBt(e13) : 0;
-    if (e13) l.push({ id: "bataille", couleur: "azur", ico: ICO_BATAILLE, nom: "Bataille", neuf: !joueesB && !e13.solo,
-      accroche: "La bataille : chacun retourne une carte, la plus forte ramasse tout. Deux cartes égales ? Bataille ! Contre 1 à 3 robots.",
-      court: e13.solo ? "Partie en cours" : joueesB ? `${pluriel(gagneesBt(e13), "victoire")} sur ${joueesB}` : "Bataille !", bouton: "Jouer à la bataille", action: () => ouvrirBataille() });
+    if (e13) l.push({ id: "bataille", couleur: "azur", ico: ICO_BATAILLE, nom: "Bataille", neuf: !joueesB && !e13.solo && !e13.salons.length,
+      accroche: "La bataille : chacun retourne une carte, la plus forte ramasse tout. Deux cartes égales ? Bataille ! Contre 1 à 3 robots, ou entre amis.",
+      court: e13.solo ? "Partie en cours" : joueesB ? `${pluriel(gagneesBt(e13), "victoire")} sur ${joueesB}` : "Bataille !", bouton: "Jouer à la bataille", action: () => ouvrirBataille(false) });
     if (sauf) l = l.filter(o => !sauf.includes(o.id));
     // En avant, dans l'ordre : la grille du jour si elle reste à jouer, la grille bonus du jour, le mot mystère du jour s'il
     // reste à trouver, l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
@@ -10005,15 +10346,15 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || batailleActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurBataille ? "bataille" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurBataille ? "Retour à la bataille" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null;
-    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, eBt = batailleActif() ? BTX.memoire(profilDefi()) : null;
+    if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !eBt && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
     const parties = (eb ? eb.salons.slice(0, 4).map(x => ({ jeu: "bac", code: x.code, titre: x.titre || x.code })) : [])
@@ -10025,10 +10366,11 @@
       .concat(e7 ? e7.salons.slice(0, 4).map(x => ({ jeu: "navale", code: x.code, titre: x.titre })) : [])
       .concat(e8 ? e8.salons.slice(0, 4).map(x => ({ jeu: "dames", code: x.code, titre: x.titre })) : [])
       .concat(e9 ? e9.salons.slice(0, 4).map(x => ({ jeu: "couleur", code: x.code, titre: x.titre })) : [])
-      .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams" };
+      .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : [])
+      .concat(eBt ? eBt.salons.slice(0, 4).map(x => ({ jeu: "bataille", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams", bataille: "🂡 Bataille" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", eBt && "de la bataille", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => { ouvrirBac(true); formulaireSalon("creer"); } });
@@ -10041,6 +10383,7 @@
     if (e8) cartes.push({ id: "dames-duel", nom: "⚪⚫ Dames", info: "2 joueurs, avec ou sans chrono", action: () => { ouvrirDames(true); $("dm-creer").click(); } });
     if (e9) cartes.push({ id: "couleur-duel", nom: "🔵🟡 Passe-couleur", info: "2 joueurs, course en direct", action: () => { ouvrirCouleur(true); $("pc-creer").click(); } });
     if (e10) cartes.push({ id: "yams-table", nom: "🎲 Yams", info: "2 à 4 joueurs, tranquille ou en direct", action: () => { ouvrirYams(true); $("ym-creer").click(); } });
+    if (eBt) cartes.push({ id: "bataille-table", nom: "🂡 Bataille", info: "2 à 4 joueurs, 32 ou 52 cartes", action: () => { ouvrirBataille(true); $("bt-creer").click(); } });
     el.innerHTML = `<h2 class="titre-ecran">Entre amis</h2>
       <p class="sous-ecran">À plusieurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
       <div class="amis-moi" id="amis-moi">${avatarActif() ? `<div class="av-rond">${htmlAvatar(48)}</div>` : ""}
@@ -10059,7 +10402,7 @@
     rendreListeAmis();
     cartes.forEach(o => $(`jeu-${o.id}-btn`).addEventListener("click", o.action));
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm, bataille: ouvrirTableBt })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -10070,7 +10413,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams, puis les tables de bataille.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -10120,6 +10463,11 @@
           const r = await API.rpc("ym_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalYm("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTableYm(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_YM[r.raison] || "Impossible de rejoindre cette table.");
+        }
+        if (eBt) {
+          const r = await API.rpc("bt_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalBt("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTableBt(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_BT[r.raison] || "Impossible de rejoindre cette table.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre"; }
@@ -11122,7 +11470,7 @@
       + tuile("yams", ICO_YAMS, "Yams", e10A ? (e10A.solo ? "Partie en cours contre le robot" : e10A.record ? `Record : ${e10A.record} points · robot ou amis` : "Contre le robot, ou de 2 à 4 amis") : "", () => ouvrirYams(false), !!e10A)
       + tuile("caches", ICO_CACHES, "Mots cachés", cachesActif() ? resumeMc() : "", ouvrirCaches, cachesActif())
       + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Fais 11 · contre 1 à 3 robots") : "", () => ouvrirSzpaki(), !!e11A)
-      + tuile("bataille", ICO_BATAILLE, "Bataille", e13A ? (e13A.solo ? "Partie en cours" : joueesBtA ? `${pluriel(gagneesBt(e13A), "victoire")} sur ${joueesBtA}` : "Contre 1 à 3 robots") : "", () => ouvrirBataille(), !!e13A);
+      + tuile("bataille", ICO_BATAILLE, "Bataille", e13A ? (e13A.solo ? "Partie en cours" : joueesBtA ? `${pluriel(gagneesBt(e13A), "victoire")} sur ${joueesBtA}` : "Contre des robots, ou de 2 à 4 amis") : "", () => ouvrirBataille(false), !!e13A);
     // Le mot mystère du jour n'est pas une tuile : il a sa carte, juste sous celle de la grille du jour (second rendez-vous
     // de la journée). Un seul bouton vert à la fois : celui de la grille tant qu'elle reste à jouer, puis celui du mot.
     rendreCarteMystere(!DEMO && (!grille || terminee));

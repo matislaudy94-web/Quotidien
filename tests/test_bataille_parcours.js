@@ -79,7 +79,7 @@ const memoire = (page) => page.evaluate(() => JSON.parse(localStorage.getItem(Ob
     const pa = await joueur("Alice");
 
     console.log("1. L'accueil du jeu");
-    ok(/Bataille[\s\S]*Contre 1 à 3 robots/.test(await pa.locator("#carte-bataille").innerText()) && !/navale/i.test(await pa.locator("#carte-bataille").innerText()), "l'accueil a sa tuile « Bataille »", await pa.locator("#carte-bataille").innerText());
+    ok(/Bataille[\s\S]*Contre des robots, ou de 2 à 4 amis/.test(await pa.locator("#carte-bataille").innerText()) && !/navale/i.test(await pa.locator("#carte-bataille").innerText()), "l'accueil a sa tuile « Bataille »", await pa.locator("#carte-bataille").innerText());
     ok(await pa.$$eval(".mini-rang.lanceur .mini-jeu:not(.hidden)", t => { const ids = t.map(x => x.id); return ids.indexOf("carte-bataille") === ids.indexOf("carte-szpaki") + 1; }), "sa tuile vient juste après celle de Szpaki");
     await pa.click("#btn-bataille"); await pa.waitForSelector("#bt-nouvelle"); await pa.waitForTimeout(300); await photo(pa, "bt_1_accueil", { fullPage: true });
     const acc = (await pa.locator("#ecran-bataille").innerText()).replace(/\s+/g, " ");

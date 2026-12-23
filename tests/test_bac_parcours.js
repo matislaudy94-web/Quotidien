@@ -351,6 +351,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await remplir(pb, [ls + "aa", ls + "bb", "", "zzz" + (ls === "Z" ? "" : ""), ls + "cc"]);
     await pb.click("#bac-stop"); await pb.waitForSelector("#bac-rejouer");
     ok(new RegExp(`${ls === "Z" ? 4 : 3}/5 avec la lettre ${ls}`).test(await texte(pb)) && /personne ne valide/.test(await texte(pb)), "solo : score = réponses qui commencent par la lettre, sans validation");
+    ok((await pb.locator("#ecran-bac .actions-fin button").allInnerTexts()).map(t => t.trim()).join(" | ") === "Rejouer | Jouer à plusieurs | Autres jeux", "fin de l'entraînement : rejouer, jouer à plusieurs, ou les autres jeux");
     await pb.screenshot({ path: path.join(CAPT, "bac_6_solo.png"), fullPage: true });
     const tirees = [ls];
     for (let i = 0; i < 3; i++) { // on rejoue : la lettre change à chaque partie, les précédentes sont barrées (même si la partie est abandonnée)

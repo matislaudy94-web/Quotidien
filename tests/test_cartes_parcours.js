@@ -199,6 +199,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     ok(/Victoire/.test(fin) && /3 manches/.test(fin) && /Robo 🤖/.test(fin) && /Classement de la partie/.test(fin) && /1 victoire sur 1 partie/.test(fin), "3 manches gagnées : page de fin avec podium et classement");
     mem = await memoire(pa, A);
     ok(mem.parties === 1 && mem.victoires === 1 && mem.manches === 3 && mem.solo === null && await pa.locator("#nav-bas").isVisible(), "compteurs à jour, plus de partie en cours, la navigation revient");
+    ok((await pa.locator("#dc-fin .actions-fin button").allInnerTexts()).map(t => t.trim()).join(" | ") === "Rejouer | Jouer avec des amis | Autres jeux", "fin de partie : rejouer, jouer avec des amis, ou les autres jeux");
     await pa.waitForTimeout(400); await capture(pa, "cartes_7_podium.png");
     await pa.click("#dc-rejouer"); await pa.waitForSelector("#dc-table .dc-siege");
     ok((await memoire(pa, A)).solo.etat.manche === 1, "« Rejouer » relance une partie avec les mêmes règles");

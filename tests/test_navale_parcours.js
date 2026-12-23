@@ -116,13 +116,18 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     await tirer(pa, touches[16]); await attendre(() => fin(pa)); await pa.waitForTimeout(900); await photo(pa, "bn_6_victoire", { fullPage: true });
     const texteFin = await pa.locator("#bn-fin").innerText();
     ok(/Tu gagnes/.test(await fin(pa)) && /Flotte adverse coulée en 17 tirs/.test(texteFin) && /1 victoire sur 1/.test(texteFin) && await pa.locator("#bn-cible-navires .epave").count() === 5 && !await pa.locator("#bn-feu").isVisible(), "victoire : les cinq navires coulés, bilan du niveau à jour", texteFin);
+    // Fin de partie, la même règle dans tous les jeux : rejouer, le niveau au-dessus, le menu du jeu, les autres jeux.
+    const choixFin = (page) => page.locator("#bn-fin .actions-fin button").allInnerTexts().then(l => l.map(t => t.trim()).join(" | "));
+    ok(await choixFin(pa) === "Passer au niveau intermédiaire | Rejouer | Niveaux et amis | Autres jeux" && await pa.locator("#bn-fin .btn.primary").innerText() === "Passer au niveau intermédiaire" && await sansDebord(pa), "fin gagnée : le niveau au-dessus en avant, puis rejouer, le menu du jeu et les autres jeux", await choixFin(pa));
     await pa.getByRole("button", { name: "Passer au niveau intermédiaire" }).click(); await pa.waitForSelector("#bn-pose"); ok(/intermédiaire/i.test(await pa.locator(".ch-entete").innerText()), "« Passer au niveau intermédiaire » enchaîne sur le placement");
     // La défaite : le robot (expert) n'a plus qu'une case à trouver, au milieu de mon porte-avions.
     const miens = BN.lireFlotte(f).navires, reste = miens[0].cases[2], subis = casesDe(f, true).filter(x => x !== reste), rob = casesDe(R, false);
     await reprendre({ flotte: f, robot: R, niveau: "expert", moi: 1, tirs: code(subis).map((c, k) => c + BN.codeCase(rob[k])).join("") });
     ok(await attendre(async () => /Le robot gagne/.test(await fin(pa))), "l'expert achève le navire qu'il a entamé"); await pa.waitForTimeout(600); await photo(pa, "bn_7_defaite", { fullPage: true });
     ok(/Ta flotte est coulée : il te restait 5 navires à couler/.test(await pa.locator("#bn-fin").innerText()) && await pa.locator("#bn-cible-navires .revele").count() === 5 && await pa.locator("#bn-moi-navires .epave").count() === 5, "défaite : la flotte du robot se montre en entier", await pa.locator("#bn-fin").innerText());
-    await pa.click("#bn-accueil"); ok(/1 victoire sur 1/.test(await pa.locator('[data-niveau="facile"]').innerText()) && /0 victoire sur 1/.test(await pa.locator('[data-niveau="expert"]').innerText()), "le bilan de chaque niveau est tenu");
+    ok(await choixFin(pa) === "Rejouer | Niveaux et amis | Autres jeux" && await pa.locator("#bn-fin .btn.primary").innerText() === "Rejouer", "fin perdue au plus haut niveau : rejouer, le menu du jeu, les autres jeux", await choixFin(pa));
+    await pa.getByRole("button", { name: "Autres jeux" }).click(); await pa.waitForSelector("#ecran-accueil:not(.hidden)"); ok(await pa.locator("#carte-puissance").isVisible() && await pa.locator("#parties-en-cours").count() === 0, "« Autres jeux » ramène à l'accueil des jeux, sans partie en cours"); await pa.click("#btn-navale");
+    ok(/1 victoire sur 1/.test(await pa.locator('[data-niveau="facile"]').innerText()) && /0 victoire sur 1/.test(await pa.locator('[data-niveau="expert"]').innerText()), "le bilan de chaque niveau est tenu");
     // Qui commence alterne : après une partie jouée à ce niveau, c'est au robot.
     await pa.click('[data-niveau="expert"]'); await pret(pa); ok(await attendre(async () => /^Le robot tire en/.test(await msg(pa))) && (await solo()).moi === 1, "une partie sur deux, le robot commence");
     await quitter(pa); await pa.waitForSelector("#ecran-accueil:not(.hidden)"); await pa.click('[data-partie="navale"] [data-supprimer]'); await pa.click("#quitter-oui"); ok(await pa.locator('[data-partie="navale"]').count() === 0, "« Supprimer » l'efface");

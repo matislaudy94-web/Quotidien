@@ -149,6 +149,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     ok(/Victoire/.test(await texte(pa)) && /2\/2 à la maison/.test(await texte(pa)), "le dernier cheval rentre avec le nombre exact : victoire et classement");
     ok(await pa.locator("#ch-plateau").isHidden() && (await pa.locator(".ch-podium .marche").count()) === 2 && /2\/2/.test(await pa.locator("#ch-marche-1").innerText()) && (await pa.locator("#ch-general tr").count()) === 2 && /1 victoire sur 1 partie/.test(await texte(pa)),
       "page de fin à la place du plateau : podium, classement général, bilan des parties rapides");
+    ok((await pa.locator("#ch-fin .actions-fin button").allInnerTexts()).map(t => t.trim()).join(" | ") === "Rejouer | Jouer avec des amis | Autres jeux", "fin de partie : rejouer, jouer avec des amis, ou les autres jeux");
     await pa.click("#ch-voir-plateau"); const revu = await pa.locator("#ch-plateau").isVisible(); await pa.click("#ch-voir-plateau");
     ok(revu && await pa.locator("#ch-plateau").isHidden(), "« Voir le plateau » : la position finale se montre et se cache");
     await pa.waitForTimeout(3000);

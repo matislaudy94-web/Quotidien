@@ -25,7 +25,8 @@ const JEUX = [
   ["dames", "dames", "Dames", ["10 cases sur 10", "Prendre est obligatoire", "rafle", "le plus de pièces", "dernière rangée", "dame"]],
   ["couleur", "couleur", "Passe-couleur", ["bond", "de sa couleur", "pastille", "palier", "étoile"]],
   ["yams", "yams", "Yams", ["deux relances", "Brelan", "Carré", "Full", "Petite suite", "Grande suite", "Chance", "63 points", "13 tours"]],
-  ["mystere", "mystere", "Le mot mystère", ["6 essais", "Bien placée", "Ailleurs", "Absente", "POIRE", "accents", "indice", "mot du jour", "mots libres"]]
+  ["mystere", "mystere", "Le mot mystère", ["6 essais", "Bien placée", "Ailleurs", "Absente", "POIRE", "accents", "indice", "mot du jour", "mots libres"]],
+  ["caches", "caches", "Mots cachés", ["CHÂTAIGNE", "un seul essai", "Valider", "É vaut E", "Combien de lettres", "6 mots d'un même thème", "jamais à l'envers", "temps"]]
 ];
 
 (async () => {

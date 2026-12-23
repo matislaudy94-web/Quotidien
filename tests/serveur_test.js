@@ -404,7 +404,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
 function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
   const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
   db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
-  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
+  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); DAMES.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -497,6 +497,7 @@ Object.assign(F, {
       : p_jeu === "cartes" ? CARTES.ouvert(code, j)
       : p_jeu === "echecs" ? ECHECS.ouvert(code, j)
       : p_jeu === "navale" ? NAVALE.ouvert(code, j)
+      : p_jeu === "dames" ? DAMES.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
     if (db.amis_invitations.filter(i => i.de === j && now.getTime() - t(i.cree_le) < 3600000).length >= 60) return { ok: false, raison: "trop" };
@@ -593,13 +594,15 @@ Object.assign(F, {
 const PUISSANCE = require("./puissance_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- Bataille navale entre amis (sql/2026-12-22_bataille_navale.sql) ----
 const NAVALE = require("./navale_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
+// ---- Dames entre amis (sql/2026-12-23_dames.sql) ----
+const DAMES = require("./dames_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
 const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
-const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE });
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -633,6 +636,9 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/p4_absents") { PUISSANCE.absents(url.searchParams.get("code")); res.end("ok"); return; }
   if (url.pathname === "/__test/bn_temps") { res.end(NAVALE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/bn_absents") { NAVALE.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  if (url.pathname === "/__test/dm_temps") { res.end(DAMES.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/dm_absents") { DAMES.absents(url.searchParams.get("code")); res.end("ok"); return; }
+  if (url.pathname === "/__test/dm_poser") { res.end(DAMES.poser(url.searchParams.get("code"), url.searchParams.get("coups") || "") ? "ok" : "refus"); return; }
   if (url.pathname === "/__test/bn_flottes") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(NAVALE.flottes(url.searchParams.get("code")))); return; }
   // Ultimo : état imposé (corps JSON fusionné dans la manche en cours), horloges avancées, joueurs absents.
   if (url.pathname === "/__test/cartes_etat") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(CARTES.etat(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "inconnu")); return; }

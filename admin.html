@@ -296,6 +296,7 @@
     { nom: "Ultimo", ouvert: mini("cartes", "ouverture"), joue: mini("cartes", "partie_finie", "solo_fin") },
     { nom: "Échecs", ouvert: mini("echecs", "ouverture"), joue: mini("echecs", "partie_finie", "solo_fin") },
     { nom: "Bataille navale", ouvert: mini("navale", "ouverture"), joue: mini("navale", "partie_finie", "solo_fin") },
+    { nom: "Dames", ouvert: mini("dames", "ouverture"), joue: mini("dames", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -458,6 +459,11 @@
       ["Bataille navale : a créé un duel", x => x.ev.some(mini("navale", "salon_cree"))],
       ["Bataille navale : a rejoint le duel d'un ami", x => x.ev.some(mini("navale", "salon_rejoint"))],
       ["Bataille navale : a fini une partie contre un ami", x => x.ev.some(mini("navale", "partie_finie"))],
+      ["Dames : a ouvert le jeu", x => x.ev.some(mini("dames", "ouverture"))],
+      ["Dames : a fini une partie contre le robot", x => x.ev.some(mini("dames", "solo_fin"))],
+      ["Dames : a créé un duel", x => x.ev.some(mini("dames", "salon_cree"))],
+      ["Dames : a rejoint le duel d'un ami", x => x.ev.some(mini("dames", "salon_rejoint"))],
+      ["Dames : a fini une partie contre un ami", x => x.ev.some(mini("dames", "partie_finie"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

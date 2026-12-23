@@ -18,7 +18,7 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8");
   await db.exec("create role anon; create role authenticated;");
   for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", "2026-12-22_puissance4.sql", "2026-12-22_derniere_carte.sql",
-    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_bataille.sql", "2026-12-23_bataille.sql"]) await db.exec(lire(f));
+    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_szpaki.sql", "2026-12-23_bataille.sql", "2026-12-23_bataille.sql"]) await db.exec(lire(f));
   ok(true, "le fichier SQL s'installe après ceux des amis, des conversations et des neuf autres jeux, et se rejoue tel quel");
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz, max_membres int); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz, max_membres int); create table if not exists public.defi_membres (groupe text, joueur text);");
   const un = async (q, p) => (await db.query(q, p)).rows[0].r, admin = async (q) => { await db.exec("reset role"); const r = await db.query(q); await db.exec("set role anon"); return r.rows; };
@@ -210,7 +210,7 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   const Q = (await f("p4_creer", J.A, "Alice", 0)).code, Ym = (await f("ym_creer", J.A, "Alice", 60, 2)).code, Dm = (await f("dm_creer", J.A, "Alice", 0)).code; await f("m_partie", J.A, duo, "yams", Ym);
   ok((await f("am_inviter", J.A, [await lien("A", "Chloé")], "puissance", Q)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "cartes", (await f("dc_creer", J.A, "Alice", "")).code)).envoyees === 1
     && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "echecs", (await f("ec_creer", J.A, "Alice", 0, "duel")).code)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "navale", (await f("bn_creer", J.A, "Alice", 0)).code)).envoyees === 1
-    && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "dames", Dm)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "yams", Ym)).envoyees === 1
+    && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "dames", Dm)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "yams", Ym)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "szpaki", (await f("sz_creer", J.A, "Alice", 60, 2, 11)).code)).envoyees === 1
     && (await f("m_messages", J.B, duo, null, null)).messages.filter(m => m.genre === "partie").pop().salon.duree === 60, "les autres jeux gardent leurs invitations et leur carte");
   const W = (await f("bt_creer", J.C, "Chloé", 32, 3)).code; await f("bt_rejoindre", W, J.A, "Alice"); await f("bt_rejoindre", W, J.B, "Bob");   // table de Chloé où Alice et Bob sont assis
   await f("am_bloquer", J.B, { lien: await lien("B", "Alice") });
@@ -226,17 +226,19 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
 
   console.log("Fonctions partagées avec les autres jeux");
   const corps = (texte, nom) => (texte.match(new RegExp("create or replace function public\\." + nom + "\\([\\s\\S]*?\\nend \\$\\$;")) || [""])[0].split("\n");
-  const avant = lire("2026-12-23_yams.sql"), apres = lire("2026-12-23_bataille.sql"); let intactes = true; const ajouts = [];
+  const avant = lire("2026-12-23_szpaki.sql"), apres = lire("2026-12-23_bataille.sql"); let intactes = true; const ajouts = [];
   for (const nom of ["_conv_salon", "_conv_bilan", "am_inviter", "_amis_bloquer"]) { const a = corps(avant, nom), b = corps(apres, nom); let i = 0; if (a.length < 5) intactes = false;
     for (const l of b) { if (i < a.length && l === a[i]) i++; else ajouts.push(l); } if (i !== a.length) intactes = false; }
-  ok(intactes && ajouts.every(l => !/p4_|bn_|dm_|pc_|ym_|echecs_|cartes_|chevaux_|bac_|defi_/.test(l)) && ajouts.filter(l => /bt_salons/.test(l)).length === 4 && ajouts.length === 11, "les quatre fonctions gardent, ligne pour ligne, les branches des autres jeux ; seules des lignes sur la bataille s'ajoutent", ajouts.length);
+  ok(intactes && ajouts.every(l => !/p4_|bn_|dm_|pc_|ym_|sz_|echecs_|cartes_|chevaux_|bac_|defi_/.test(l)) && ajouts.filter(l => /bt_salons/.test(l)).length === 4 && ajouts.length === 11, "les quatre fonctions gardent, ligne pour ligne, les branches des autres jeux ; seules des lignes sur la bataille s'ajoutent", ajouts.length);
   await db.exec("reset role");
+  let refusSz = ""; try { await db.exec(lire("2026-12-23_szpaki.sql")); } catch (e) { refusSz = e.message; await db.exec("rollback").catch(() => {}); }
+  ok(/bataille/.test(refusSz) && /ne connaît pas/.test(refusSz), "rejouer le fichier de Szpaki après celui-ci s'arrête : il effacerait la bataille", refusSz);
   let refusYm = ""; try { await db.exec(lire("2026-12-23_yams.sql")); } catch (e) { refusYm = e.message; await db.exec("rollback").catch(() => {}); }
-  ok(/bataille/.test(refusYm) && /ne connaît pas/.test(refusYm), "rejouer le fichier du yams après celui-ci s'arrête : il effacerait la bataille", refusYm);
-  await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'bataille', 'tarot'))");
+  ok(/bataille/.test(refusYm) && /szpaki/.test(refusYm) && /ne connaît pas/.test(refusYm), "celui du yams aussi : il effacerait Szpaki et la bataille", refusYm);
+  await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'tarot'))");
   let refus = ""; try { await db.exec(lire("2026-12-23_bataille.sql")); } catch (e) { refus = e.message; await db.exec("rollback").catch(() => {}); }
   ok(/tarot/.test(refus) && /ne connaît pas/.test(refus), "la base connaît un jeu de plus : ce fichier s'arrête au lieu de l'effacer", refus);
   const def = (await db.query("select pg_get_constraintdef(oid) as r from pg_constraint where conname = 'amis_invitations_jeu_check'")).rows[0].r;
-  ok(/tarot/.test(def) && /bataille/.test(def) && /yams/.test(def), "et rien n'a changé dans la base", def);
+  ok(/tarot/.test(def) && /bataille/.test(def) && /szpaki/.test(def) && /yams/.test(def), "et rien n'a changé dans la base", def);
   await db.close(); console.log(`\n${total - echecs}/${total} vérifications réussies`); process.exit(echecs ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

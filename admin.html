@@ -301,7 +301,7 @@
     { nom: "Yams", ouvert: mini("yams", "ouverture"), joue: mini("yams", "partie_finie", "solo_fin") },
     { nom: "Mot mystère", ouvert: mini("mystere", "ouverture"), joue: mini("mystere", "fin") },
     { nom: "Mots cachés", ouvert: mini("caches", "ouverture"), joue: mini("caches", "fin", "grille_fin") },
-    { nom: "Szpaki", ouvert: mini("szpaki", "ouverture"), joue: mini("szpaki", "solo_fin") },
+    { nom: "Szpaki", ouvert: mini("szpaki", "ouverture"), joue: mini("szpaki", "partie_finie", "solo_fin") },
     { nom: "Bataille", ouvert: mini("bataille", "ouverture"), joue: mini("bataille", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
@@ -491,6 +491,9 @@
       ["Szpaki : a ouvert le jeu", x => x.ev.some(mini("szpaki", "ouverture"))],
       ["Szpaki : a lancé une partie contre les robots", x => x.ev.some(mini("szpaki", "solo_debut"))],
       ["Szpaki : a fini une partie contre les robots", x => x.ev.some(mini("szpaki", "solo_fin"))],
+      ["Szpaki : a créé une table", x => x.ev.some(mini("szpaki", "salon_cree"))],
+      ["Szpaki : a rejoint la table d'un ami", x => x.ev.some(mini("szpaki", "salon_rejoint"))],
+      ["Szpaki : a fini une partie entre amis", x => x.ev.some(mini("szpaki", "partie_finie"))],
       ["Bataille : a ouvert le jeu", x => x.ev.some(mini("bataille", "ouverture"))],
       ["Bataille : a lancé une partie contre les robots", x => x.ev.some(mini("bataille", "solo_debut"))],
       ["Bataille : a fini une partie contre les robots", x => x.ev.some(mini("bataille", "solo_fin"))],

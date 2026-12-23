@@ -28,15 +28,15 @@
 -- conversation), am_inviter, _amis_bloquer (un blocage ferme les tables de l'un où l'autre est assis). Leur version de
 -- référence est DÉSORMAIS ICI : rejouer sql/2026-12-21_amis_petits_chevaux.sql, sql/2026-12-22_conversations.sql,
 -- sql/2026-12-22_puissance4.sql, sql/2026-12-22_derniere_carte.sql, sql/2026-12-22_echecs.sql,
--- sql/2026-12-22_bataille_navale.sql, sql/2026-12-23_dames.sql, sql/2026-12-23_passe_couleur.sql ou
--- sql/2026-12-23_yams.sql impose de rejouer ce fichier ensuite. Les branches des autres jeux sont recopiées telles
--- quelles de sql/2026-12-23_yams.sql (appliqué avant celui-ci).
+-- sql/2026-12-22_bataille_navale.sql, sql/2026-12-23_dames.sql, sql/2026-12-23_passe_couleur.sql,
+-- sql/2026-12-23_yams.sql ou sql/2026-12-23_szpaki.sql impose de rejouer ce fichier ensuite. Les branches des autres
+-- jeux sont recopiées telles quelles de sql/2026-12-23_szpaki.sql (appliqué avant celui-ci).
 -- GARDE-FOU : ces quatre fonctions sont réécrites en entier par chaque nouveau jeu. Si la base connaît déjà un jeu que
 -- ce fichier ne connaît pas (ajouté entre-temps par un autre fichier), ce fichier s'arrête sans rien changer, au lieu
 -- d'effacer ce jeu des invitations et des conversations : il faut alors reporter ici les lignes de ce jeu.
 -- Il peut être rejoué tel quel.
 -- Tables illisibles avec la clé publique : tout passe par les fonctions bt_*. L'identifiant d'un joueur ne sort jamais.
--- Retour arrière : remettre les quatre fonctions d'avant (sql/2026-12-23_yams.sql), supprimer bt_* et _bt_*, les lignes
+-- Retour arrière : remettre les quatre fonctions d'avant (sql/2026-12-23_szpaki.sql), supprimer bt_* et _bt_*, les lignes
 -- « bataille » de conv_messages et amis_invitations, remettre les contraintes « jeu », puis supprimer les tables bt_*.
 -- Reproduit par tests/bataille_base.js.
 
@@ -47,7 +47,7 @@ do $$
 declare v_def text; v_inconnus text;
 begin
   for v_def in select pg_catalog.pg_get_constraintdef(c.oid) from pg_catalog.pg_constraint c where c.conname in ('amis_invitations_jeu_check', 'conv_messages_jeu_check') loop
-    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'bataille');
+    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille');
     if v_inconnus is not null then
       raise exception 'Bataille : la base connaît un jeu que ce fichier ne connaît pas (%). Reporter ce jeu dans _conv_salon, _conv_bilan, am_inviter, _amis_bloquer et les deux contraintes « jeu » de ce fichier avant de le rejouer.', v_inconnus;
     end if;
@@ -98,9 +98,9 @@ alter table public.bt_membres enable row level security;
 revoke all on public.bt_salons, public.bt_membres from anon, authenticated;
 
 alter table public.amis_invitations drop constraint if exists amis_invitations_jeu_check;
-alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'bataille'));
+alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille'));
 alter table public.conv_messages drop constraint if exists conv_messages_jeu_check;
-alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'bataille'));
+alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille'));
 
 -- ---------- Cartes ----------
 -- Une carte : 0 à 51 ; valeur = carte % 13 + 1 (1 : As … 13 : Roi). Sa force : l'As bat tout (14), puis Roi (13) … 2.
@@ -450,6 +450,10 @@ begin
     select jsonb_build_object('ouvert', s.expire_le > now(), 'max', s.max_membres, 'nb', count(m.joueur)::int, 'membre', coalesce(bool_or(m.joueur = p_joueur), false),
         'a_moi', s.expire_le > now() and s.partie > 0 and s.gagnant is null and coalesce(bool_or(m.joueur = p_joueur and m.siege = s.tour), false), 'duree', s.delai) into r
     from public.ym_salons s left join public.ym_membres m on m.salon = s.code where s.code = p_code group by s.code;
+  elsif p_jeu = 'szpaki' then   -- « a_moi » : c'est à ce joueur de jouer une carte ; « duree » : secondes pour jouer un tour
+    select jsonb_build_object('ouvert', s.expire_le > now(), 'max', s.max_membres, 'nb', count(m.joueur)::int, 'membre', coalesce(bool_or(m.joueur = p_joueur), false),
+        'a_moi', s.expire_le > now() and s.partie > 0 and s.gagnant is null and s.phase = 'jeu' and coalesce(bool_or(m.joueur = p_joueur and m.joue and not m.abandon and m.siege = s.tour), false), 'duree', s.delai) into r
+    from public.sz_salons s left join public.sz_membres m on m.salon = s.code where s.code = p_code group by s.code;
   elsif p_jeu = 'bataille' then   -- « a_moi » : la partie attend que ce joueur retourne sa carte ; « duree » : secondes pour le faire
     select jsonb_build_object('ouvert', s.expire_le > now(), 'max', s.max_membres, 'nb', count(m.joueur)::int, 'membre', coalesce(bool_or(m.joueur = p_joueur), false),
         'a_moi', s.expire_le > now() and s.partie > 0 and s.gagnant is null
@@ -459,6 +463,7 @@ begin
   return coalesce(r, jsonb_build_object('ouvert', false, 'max', 0, 'nb', 0, 'membre', false));
 end $$;
 -- Bilan d'un salon, pour la carte et le total de la conversation. Dames, Passe-couleur, yams et bataille : parties finies, nulles comprises.
+-- Szpaki : parties finies (il y a toujours un vainqueur).
 create or replace function public._conv_bilan(p_jeu text, p_code text) returns jsonb
 language plpgsql stable set search_path to '' as $$
 declare v_n int; v_scores jsonb;
@@ -502,6 +507,9 @@ begin
   elsif p_jeu = 'yams' then
     select s.partie - case when s.partie > 0 and s.gagnant is null then 1 else 0 end into v_n from public.ym_salons s where s.code = p_code;
     select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.ym_membres where salon = p_code and parties > 0;
+  elsif p_jeu = 'szpaki' then
+    select s.partie - case when s.partie > 0 and s.gagnant is null then 1 else 0 end into v_n from public.sz_salons s where s.code = p_code;
+    select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.sz_membres where salon = p_code and parties > 0;
   elsif p_jeu = 'bataille' then
     select s.partie - case when s.partie > 0 and s.gagnant is null then 1 else 0 end into v_n from public.bt_salons s where s.code = p_code;
     select jsonb_agg(jsonb_build_object('j', joueur, 'p', pseudo, 'v', victoires) order by victoires desc, pseudo) into v_scores from public.bt_membres where salon = p_code and parties > 0;
@@ -526,6 +534,7 @@ begin
     when 'dames' then exists (select 1 from public.dm_membres m join public.dm_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     when 'couleur' then exists (select 1 from public.pc_membres m join public.pc_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     when 'yams' then exists (select 1 from public.ym_membres m join public.ym_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
+    when 'szpaki' then exists (select 1 from public.sz_membres m join public.sz_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     when 'bataille' then exists (select 1 from public.bt_membres m join public.bt_salons s on s.code = m.salon where m.salon = v_code and m.joueur = v_j and s.expire_le > now())
     else false end;
   if not coalesce(v_membre, false) then return jsonb_build_object('ok', false, 'raison', 'salon'); end if;
@@ -543,8 +552,8 @@ begin
 end $$;
 -- Effets d'un blocage : plus d'amitié, de demande ni d'invitation entre les deux ; la cible sort des salons de petits
 -- chevaux et des tables de cartes dont « qui » est l'hôte (le serveur finit de jouer à sa place) ; les duels de
--- puissance 4, de bataille navale, de dames et de Passe-couleur entre les deux se ferment, comme les tables de yams
--- et de bataille tenues par l'un des deux où l'autre est assis.
+-- puissance 4, de bataille navale, de dames et de Passe-couleur entre les deux se ferment, comme les tables de yams,
+-- de Szpaki et de bataille tenues par l'un des deux où l'autre est assis.
 create or replace function public._amis_bloquer(p_qui text, p_cible text, p_pseudo text) returns void
 language plpgsql set search_path to '' as $$
 begin
@@ -563,6 +572,8 @@ begin
     and exists (select 1 from public.pc_membres where salon = s.code and joueur = p_qui) and exists (select 1 from public.pc_membres where salon = s.code and joueur = p_cible);
   update public.ym_salons s set expire_le = now() where s.expire_le > now() and s.hote in (p_qui, p_cible)
     and exists (select 1 from public.ym_membres where salon = s.code and joueur = p_qui) and exists (select 1 from public.ym_membres where salon = s.code and joueur = p_cible);
+  update public.sz_salons s set expire_le = now() where s.expire_le > now() and s.hote in (p_qui, p_cible)
+    and exists (select 1 from public.sz_membres where salon = s.code and joueur = p_qui) and exists (select 1 from public.sz_membres where salon = s.code and joueur = p_cible);
   update public.bt_salons s set expire_le = now() where s.expire_le > now() and s.hote in (p_qui, p_cible)
     and exists (select 1 from public.bt_membres where salon = s.code and joueur = p_qui) and exists (select 1 from public.bt_membres where salon = s.code and joueur = p_cible);
 end $$;

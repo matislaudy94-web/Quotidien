@@ -27,9 +27,12 @@ const marques = (page) => page.$$eval("#bt-robots [data-marque]", l => l.map(e =
 const calme = (page) => page.waitForSelector('#bt-table[data-anim="0"]');
 const retourner = async (page) => { await page.locator("#bt-retourner:not(:disabled)").click(); };
 const fin = (page) => page.locator("#bt-titre-fin").innerText({ timeout: 300 }), texteFin = (page) => page.locator("#bt-fin").innerText();
-// Un pli à une table : chaque téléphone dont le bouton est actif le touche, puis on attend que le serveur ait retourné.
-const pli = async (lire, ...pages) => { const avant = (await lire()).coup;
-  await attendre(async () => { for (const p of pages) { await calme(p); if (await actif(p)) await p.click("#bt-retourner", { timeout: 1000 }).catch(() => {}); } return (await lire()).coup > avant; }); for (const p of pages) await calme(p); };
+// Un pli à une table : chaque téléphone dont le bouton est actif le touche, jusqu'à ce que le serveur ait retourné. Après
+// chaque touche, on attend que le serveur l'ait reçue : sinon un téléphone pourrait toucher une fois de trop, pour le pli d'après.
+const pli = async (lire, ...pages) => { const avant = (await lire()).coup, fait = async () => (await lire()).coup > avant, prets = async () => (await lire()).membres.filter(m => m.pret).length;
+  await attendre(async () => { for (const p of pages) { if (await fait()) return true; await calme(p); if (await fait()) return true;
+    if (await actif(p)) { const n = await prets(); await p.click("#bt-retourner", { timeout: 1000 }).catch(() => {}); await attendre(async () => await fait() || await prets() > n, 3000); } } return fait(); }, 20000);
+  for (const p of pages) await calme(p); };
 const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerTexts().then(l => l.map(t => t.trim()).join(" | "));
 
 (async () => {
@@ -135,13 +138,16 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     // (Le bandeau a pu mettre plus de 10 secondes à arriver : le serveur a alors commencé à retourner pour les deux.)
     const memeTas = (page, moi) => attendre(async () => { const t = await table(C); return await tas(page) === `${t.membres[moi].tas.length} ${t.membres[1 - moi].tas.length}`; });
     ok(/partie 3/i.test(await pb.locator("#bt-titre").innerText()) && await memeTas(pb, 1), "« Ouvrir » ramène Bob dans la troisième partie, telle que le serveur la tient", await tas(pb));
-    await pli(() => table(C), pa, pb); await pli(() => table(C), pa, pb); await pli(() => table(C), pa, pb);
+    // Chacun touche son bouton tant que le serveur retourne à sa place ; puis un pli joué à la main par les deux.
+    await attendre(async () => { const t = await table(C); if (t.membres.every(m => !m.auto)) return true;
+      for (const [p, ps] of [[pa, "Alice"], [pb, "Bob"]]) if (t.membres.find(m => m.pseudo === ps).auto) await p.click("#bt-retourner", { timeout: 1000 }).catch(() => {}); return false; }, 20000);
+    await pli(() => table(C), pa, pb);
     ok((await table(C)).membres.every(m => !m.auto) && await memeTas(pa, 0) && await memeTas(pb, 1), "les deux ont repris la main : plus personne en pilote automatique, les deux écrans d'accord avec le serveur", [await tas(pa), await tas(pb)]);
     await pb.click("#bt-quitter"); ok(/La partie continue sans toi : le serveur retourne tes cartes à ta place/.test(await pb.locator("#quitter-texte").innerText()), "quitter en pleine partie : Bob est prévenu que le serveur jouera pour lui", await pb.locator("#quitter-texte").innerText());
     await pb.click("#quitter-oui"); await pb.waitForSelector("#bt-creer"); await pb.locator("#bt-tables [data-table]").click(); await pb.waitForSelector("#bt-tapis");
     ok(await memeTas(pb, 1), "il revient : la partie est telle que le serveur la tient", await tas(pb));
     // Coupure de réseau : rien ne part, le bouton revient.
-    await calme(pb); coupure = true; await pb.context().setOffline(true); await pb.click("#bt-retourner");
+    await calme(pb); await attendre(async () => await actif(pb) && await lib(pb) === "Retourner ma carte"); coupure = true; await pb.context().setOffline(true); await pb.click("#bt-retourner");
     ok(await attendre(async () => /Connexion impossible/.test(await pb.locator("body > .bulle").innerText({ timeout: 300 }).catch(() => ""))) && await attendre(async () => await actif(pb)), "sans réseau : « Connexion impossible », et le bouton revient");
     await pb.context().setOffline(false); await pb.waitForTimeout(400); coupure = false;
     await pa.click("#bt-abandon"); await pa.click("#quitter-oui"); await attendre(async () => /Bob gagne|Tu gagnes/.test(await fin(pb)));

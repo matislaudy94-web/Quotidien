@@ -64,6 +64,12 @@ window.QUOTIDIEN_CONFIG = {
   // sans lui, seules les parties contre le robot marchent. Le lien d'un duel (?dames=CODE) reste jouable par un visiteur
   // qui ne participe pas au test.
   dames: "tous",
+  // Mini-jeu « Passe-couleur » (jeu d'adresse : une bille bondit à chaque toucher et ne traverse que les obstacles de sa
+  // couleur ; 12 niveaux au chrono, trois défis express, ou une course à deux en direct avec un ami). Mêmes valeurs :
+  // "tous", "essai", "demo" ou "aucun". Les courses entre amis vivent dans les fonctions pc_* : sql/2026-12-23_passe_couleur.sql
+  // doit être appliqué AVANT de publier ; sans lui, seuls les niveaux et les défis en solo marchent. Le lien d'une course
+  // (?couleur=CODE) reste jouable par un visiteur qui ne participe pas au test.
+  couleur: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

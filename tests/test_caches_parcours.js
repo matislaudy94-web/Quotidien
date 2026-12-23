@@ -169,7 +169,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     ok(/Meilleur : 4\/6/.test(await texte(page, "#carte-caches")) && await page.locator('[data-partie="caches"]').count() === 0, "tuile : « Meilleur : 4/6 » ; plus rien dans « Parties en cours »");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.waitForSelector("#ecran-progression:not(.hidden)");
     t = await texte(page, "#ecran-progression");
-    ok(/Œil perçant/.test(t) && /Sans filet/.test(t) && /Chasseur de mots/.test(t) && /Cinquante trouvés/.test(t) && /Grille nettoyée/.test(t) && /Coup d'œil éclair/.test(t) && /mot mystère et les mots cachés/.test(t), "Progression : les 6 trophées de Mots cachés sont listés (à gagner)");
+    ok(/Œil perçant/.test(t) && /Sans filet/.test(t) && /Chasseur de mots/.test(t) && /Cinquante trouvés/.test(t) && /Grille nettoyée/.test(t) && /Coup d'œil éclair/.test(t) && /ainsi que dans Mots cachés/.test(t), "Progression : les 6 trophées de Mots cachés sont listés (à gagner)");
     await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     t = await texte(page, "#ecran-stats");
     ok(/Mots cachés/i.test(t) && /4\/6 Meilleur score/i.test(t) && /67 % Mots trouvés/i.test(t) && /1 série · 4\/6 mots · 1 indice/.test(t), "Statistiques : meilleur score 4/6, 67 % de mots trouvés, 1 série, 1 indice");

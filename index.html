@@ -9777,7 +9777,7 @@
       <div class="panel" style="margin-top:0" id="objectifs">${p.objectifs.map(htmlObjectif).join("")}</div>
       <h2 class="titre-ecran" id="prog-badges">Badges</h2><p class="sous-ecran">${obtenus} sur ${p.badges.length} obtenus, avec la grille ${DEMO ? "de démo" : "du jour"} et l'entraînement (+${PROG.BAREME.badge} XP chacun).</p>
       <div class="grille-badges">${p.badges.map(x => htmlBadge(x, x.obtenu)).join("")}</div>
-      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express, le mot intrus, le mot mystère et les mots cachés. Ils ne rapportent pas d'XP.</p>
+      ${nbTrophees ? `<h2 class="titre-ecran" id="prog-trophees">Trophées des jeux</h2><p class="sous-ecran">Gagnés dans le Défi express, le mot intrus et le mot mystère, ainsi que dans Mots cachés. Ils ne rapportent pas d'XP.</p>
         ${ed ? `<h3 class="titre-stats"><span class="mode-badge defi">Défi express</span></h3><div class="grille-badges">${DF.BADGES.map(x => htmlBadge(x, ed.badges[x.id])).join("")}</div>` : ""}
         ${ei ? `<h3 class="titre-stats"><span class="mode-badge intrus">Le mot intrus</span></h3><div class="grille-badges">${IN.BADGES.map(x => htmlBadge(x, ei.badges[x.id])).join("")}</div>` : ""}
         ${em ? `<h3 class="titre-stats"><span class="mode-badge mystere">Le mot mystère</span></h3><div class="grille-badges">${MY.BADGES.map(x => htmlBadge(x, em.badges[x.id])).join("")}</div>` : ""}

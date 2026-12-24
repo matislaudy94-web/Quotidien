@@ -1855,6 +1855,7 @@
     <div class="continuer hidden" id="accueil-continuer"></div>
     <div id="accueil-en-cours"></div>
     <div class="mini-jeux hidden" id="mini-jeux"></div>
+    <div class="cpt-invite hidden" id="accueil-maj"><p>Une nouvelle version de Quotidien est prête.</p><button class="btn btn-jaune" id="btn-maj">Mettre à jour</button></div>
     <div class="cpt-invite hidden" id="accueil-compte"></div>
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
@@ -6364,6 +6365,21 @@
   rendreSon();
   document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+
+  // ---------- Site gardé sur le téléphone (sw.js, interrupteur « memoire ») ----------
+  // Une fois la page affichée et calme, sw.js en garde une copie complète, jeux compris, ou vérifie s'il y a du neuf.
+  (function garderLeSite() {
+    if (!("serviceWorker" in navigator) || !window.isSecureContext || !window.caches) return;
+    const SW = navigator.serviceWorker, dire = (reg, quoi) => { const s = reg && (reg.active || reg.waiting || reg.installing); if (s) s.postMessage(quoi); };
+    if (CFG.memoire !== "tous") { SW.getRegistration().then(reg => dire(reg, "vider")).catch(() => {}); return; }
+    if (navigator.connection && navigator.connection.saveData) return;   // le joueur économise ses données
+    const preparer = () => SW.register("sw.js").then(() => SW.ready).then(reg => dire(reg, "preparer")).catch(() => {});
+    SW.addEventListener("message", (e) => { if (e.data === "nouvelle-version") $("accueil-maj").classList.remove("hidden"); });
+    $("btn-maj").addEventListener("click", () => { $("btn-maj").disabled = true; location.reload(); });
+    const bientot = () => setTimeout(preparer, 3000);
+    if (document.readyState === "complete") bientot(); else window.addEventListener("load", bientot);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) preparer(); });
+  })();
 
   demarrer();
 </script>

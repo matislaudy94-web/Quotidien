@@ -117,7 +117,7 @@ const memoire = (page) => page.evaluate(() => JSON.parse(localStorage.getItem(Ob
     ok(/Bataille[\s\S]*contre 1 robot · tu as 15 cartes/.test(await pa.locator('[data-partie="bataille"]').innerText()) && /Partie en cours/.test(await pa.locator("#carte-bataille").innerText()), "« Oui » : accueil, « Parties en cours », et la tuile le dit", await pa.locator('[data-partie="bataille"]').innerText());
     await pa.click('[data-partie="bataille"] [data-reprendre]'); await pa.waitForSelector("#bt-retourner");
     ok(await msg(pa) === `Bataille en cours entre toi et ${robot} : 2 cartes en jeu. À toi de retourner.` && await bouton(pa) === "Bataille ! Retourner" && await enjeu(pa) === "En jeu : 2 cartes" && await tas(pa, 0) === 15 && await tas(pa, 1) === 15, "« Reprendre » : la bataille m'attend, avec ses 2 cartes en jeu", await msg(pa));
-    await pa.reload(); await pa.waitForSelector("#btn-bataille"); await pa.click("#btn-bataille");
+    await pa.reload(); await pa.waitForSelector("#btn-bataille"); await pa.click("#btn-bataille"); await pa.waitForSelector("#ecran-bataille:not(.hidden)");
     ok(new RegExp("Ta partie t'attend[\\s\\S]*32 cartes · toi 15 · " + robot + " 15").test(await pa.locator("#ecran-bataille").innerText()) && await pa.locator("#bt-regles[open]").count() === 0, "page rechargée : l'accueil du jeu propose de reprendre", (await pa.locator("#ecran-bataille").innerText()).slice(0, 200));
     await pa.click("#bt-reprendre"); await pa.waitForSelector("#bt-retourner");
     // Pendant la partie : un seul bouton pour sortir (« Quitter », petit et rouge), la flèche « ← » s'efface, le « ? » ouvre les règles du jeu.

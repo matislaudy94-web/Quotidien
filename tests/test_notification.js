@@ -30,7 +30,7 @@ async function testerServiceWorker() {
     clients: { claim: () => Promise.resolve(), liste: [], matchAll() { return Promise.resolve(this.liste); }, openWindow: (u) => { ouvertes.push(u); return Promise.resolve(); } },
   };
   vm.runInNewContext(fs.readFileSync(path.join(RACINE, "sw.js"), "utf8"), { self });
-  ok(!ecoutes.fetch && ecoutes.push && ecoutes.notificationclick, "sw.js : écoute les notifications, n'intercepte aucune requête de la page (pas de « fetch »)");
+  ok(ecoutes.push && ecoutes.notificationclick, "sw.js : écoute les notifications (le site gardé sur le téléphone est vérifié par test_jeux_a_part.js)");
   const lancer = async (nom, ev) => { let p = null; ecoutes[nom]({ ...ev, waitUntil: (x) => { p = x; } }); await p; };
   await lancer("push", { data: { json: () => ({ titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !", p: "abc123" }) } });
   ok(affichees.length === 1 && affichees[0].titre === "La grille du jour t'attend" && affichees[0].body === "4 groupes à trouver. À toi de jouer !" && affichees[0].tag === "grille-du-jour" && affichees[0].data.url === "https://exemple.fr/Quotidien/?p=ABC123&n=1",

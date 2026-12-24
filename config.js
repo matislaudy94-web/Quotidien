@@ -101,6 +101,9 @@ window.QUOTIDIEN_CONFIG = {
   comptes: "tous",
   // Direct entre deux téléphones (direct.js) : "aucun" le coupe, les parties restent alors lues à intervalle régulier.
   direct: "tous",
+  // Site gardé sur le téléphone, pour s'ouvrir aussitôt (sw.js) : "tous" ou "aucun". Sur "aucun", ce qui était gardé est effacé
+  // à la visite suivante et tout repasse par le réseau.
+  memoire: "tous",
   // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par
   // des étoiles) : "tous" = partout où les petits chevaux sont visibles, "aucun" = pas de discussion.
   tchat: "tous",

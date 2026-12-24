@@ -62,7 +62,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(d0.compteurs.perso_avatar === 0, "hors d'un salon, rien n'est envoyé (aucun appel à perso_avatar)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-moi");
     ok(/personnage et ton pseudo/.test(await pa.locator("#amis-moi").innerText()), "onglet Amis : « Les autres joueurs verront ton personnage et ton pseudo »");
-    await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
+    await pa.click("#amis-creer-btn"); await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
     await pa.fill("#bac-champ-pseudo", "Alice"); await pa.fill("#bac-champ-nom", "Les cousins"); await pa.click("#bac-form-salon button[type=submit]"); await pa.waitForSelector("#bac-code");
     const CODE = (await pa.locator("#bac-code").textContent()).trim();
     await pa.waitForSelector(".joueurs .joueur");
@@ -79,7 +79,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     const { page: pb } = await nouveau();
     const avB = await habiller(pb, B, { espece: "humain", tuile: "caramel", coiffure: "longs", cheveux: "bleu", yeux: "grands", costume: "heros", fond: "ciel" });
     await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");
-    await pb.fill("#rejoindre-code", CODE); await pb.fill("#rejoindre-pseudo", "Bob"); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#bac-code");
+    await pb.fill("#rejoindre-code", CODE); await pb.click("#rejoindre-form button[type=submit]"); await pb.fill("#rejoindre-pseudo", "Bob"); await pb.click("#rejoindre-form button[type=submit]"); await pb.waitForSelector("#bac-code");
     const attenduB = await dessinDe(pa, avB, 56), attenduA = await dessinDe(pb, avA, 56);
     const tB = await attendre(async () => { const t = await tuile(pa, "Bob"); return t && t.dessin && sansId(t.dessin) === attenduB ? t : null; });
     ok(!!tB, "Alice voit le personnage de Bob (" + choix(avB) + ")");
@@ -121,8 +121,8 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(d4.bac_membres.find(x => x.pseudo === "Bob").avatar.espece === "renard" && d4.compteurs.perso_avatar === envoisAvant + 1, "un envoi de plus, pas davantage");
 
     console.log("5. Groupe du Défi : mêmes personnages, même présence");
-    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-defi-groupe-btn");
-    await pa.click("#jeu-defi-groupe-btn"); await pa.waitForSelector("#form-groupe");
+    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-creer-btn");
+    await pa.click("#amis-creer-btn"); await pa.click("#jeu-defi-groupe-btn"); await pa.waitForSelector("#form-groupe");
     await pa.fill("#champ-nom", "Les rapides"); await pa.click("#form-groupe button[type=submit]"); await pa.waitForSelector("#g-code");
     const CODEG = (await pa.locator("#g-code").innerText()).trim();
     await pb.click('#nav-bas [data-ecran="amis"]'); await pb.waitForSelector("#rejoindre-form");

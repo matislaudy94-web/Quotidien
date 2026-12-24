@@ -79,8 +79,8 @@ const memoire = (page) => page.evaluate(() => JSON.parse(localStorage.getItem(Ob
     const pa = await joueur("Alice");
 
     console.log("1. L'accueil du jeu");
-    ok(/Bataille[\s\S]*Contre des robots, ou de 2 à 4 amis/.test(await pa.locator("#carte-bataille").innerText()) && !/navale/i.test(await pa.locator("#carte-bataille").innerText()), "l'accueil a sa tuile « Bataille »", await pa.locator("#carte-bataille").innerText());
-    ok(await pa.$$eval(".mini-rang.lanceur .mini-jeu:not(.hidden)", t => { const ids = t.map(x => x.id); return ids.indexOf("carte-bataille") === ids.indexOf("carte-szpaki") + 1; }), "sa tuile vient juste après celle de Szpaki");
+    ok(/Bataille[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-bataille").innerText()) && !/navale/i.test(await pa.locator("#carte-bataille").innerText()), "l'accueil a sa tuile « Bataille »", await pa.locator("#carte-bataille").innerText());
+    ok(await pa.$$eval('[data-rangee="cartes"] .mini-jeu', t => { const ids = t.map(x => x.id); return ids.indexOf("carte-bataille") === ids.indexOf("carte-szpaki") + 1 && ids.indexOf("carte-szpaki") >= 0; }), "sa tuile vient juste après celle de Szpaki, dans la rangée « Jeux de cartes » (accueil par catégories, 24/12/2026)");
     await pa.click("#btn-bataille"); await pa.waitForSelector("#bt-nouvelle"); await pa.waitForTimeout(300); await photo(pa, "bt_1_accueil", { fullPage: true });
     const acc = (await pa.locator("#ecran-bataille").innerText()).replace(/\s+/g, " ");
     ok(/La plus forte carte ramasse tout/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /Deux cartes égales : bataille !/.test(acc) && /face cachée/.test(acc) && /dernier à avoir des cartes gagne/.test(acc) && /jeu de hasard/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5 && await pa.locator("#ecran-bataille .btn-regles-jeu").count() === 1 && await pa.locator("#bt-regles[open]").count() === 1,

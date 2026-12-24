@@ -116,8 +116,10 @@ async function jouer(page, fautes = [], verif) {
     ok(/2 Parties terminées/i.test(st) && /5\/5 Meilleur score/i.test(st) && /90 % Réussite moyenne/i.test(st) && /9\/\d+ Expressions découvertes/i.test(st), "stats : 2 parties, meilleur 5/5, 90 % de réussite, 9 expressions découvertes");
     ok(/0 Grilles terminées/i.test(st), "stats de la grille du jour inchangées (0 grille terminée)");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.waitForSelector("#ecran-progression:not(.hidden)");
+    // Depuis le 24/12/2026, seuls les trois prochains objectifs sont affichés : on déplie « Voir les autres objectifs ».
+    await page.click("#objectifs .repli > summary");
     const pr = await page.locator("#ecran-progression").innerText();
-    ok(/Première expression mystère/.test(pr) && /Sans fausse note/.test(pr), "Progression : objectifs d'Expression mystère");
+    ok(/Première expression mystère/.test(pr) && /Sans fausse note/.test(pr), "Progression : objectifs d'Expression mystère (une fois la liste dépliée)");
 
     console.log("20. Aucun impact sur la grille du jour et les données du test");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#carte-jour");

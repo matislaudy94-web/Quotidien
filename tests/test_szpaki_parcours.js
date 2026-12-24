@@ -87,7 +87,7 @@ const finirManche = async (page) => {
     const pa = await joueur("Alice");
 
     console.log("1. L'accueil du jeu");
-    ok(/Szpaki[\s\S]*Fais 11/.test(await pa.locator("#carte-szpaki").innerText()), "l'accueil a sa tuile « Szpaki »", await pa.locator("#carte-szpaki").innerText());
+    ok(/Szpaki[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-szpaki").innerText()), "l'accueil a sa tuile « Szpaki »", await pa.locator("#carte-szpaki").innerText());
     await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-nouvelle"); await pa.waitForTimeout(300); await photo(pa, "sz_1_accueil", { fullPage: true });
     const acc = await pa.locator("#ecran-szpaki").innerText();
     ok(/Fais 11, ramasse les cartes/.test(acc) && /Nouvelle partie/.test(acc) && /Règles du jeu/.test(acc) && /exactement 11/.test(acc) && /21 points/.test(acc) && /5 points par manche, jamais plus/.test(acc) && /se partagent les points/.test(acc) && await pa.locator(".sz-apercu .sz-carte").count() === 5 && await pa.locator("#ecran-szpaki .btn-regles-jeu").count() === 1, "nom du jeu, cartes en illustration, principe, « Nouvelle partie », règles ouvertes la première fois");

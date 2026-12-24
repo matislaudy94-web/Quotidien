@@ -55,7 +55,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(400);
     ok(await page.locator("#carte-caches").isVisible() && /Mots cachés/.test(await texte(page, "#carte-caches")) && /6 mots à débusquer/.test(await texte(page, "#carte-caches")), "tuile « Mots cachés · 6 mots à débusquer », sans score tant qu'on n'a pas joué");
     ok(await page.locator("#btn-caches").getAttribute("aria-label") === "Mots cachés : 6 mots à débusquer", "la tuile se lit « Mots cachés : 6 mots à débusquer »");
-    ok((await page.$$eval(".mini-rang.lanceur .mini-jeu:not(.hidden)", t => t.map(x => x.id).filter(x => x !== "carte-szpaki" && x !== "carte-bataille"))).pop() === "carte-caches", "c'est la dernière tuile de l'accueil (Szpaki et la bataille, arrivés après, viennent à sa suite)");
+    ok(await page.$$eval('[data-rangee="mots"] .mini-jeu', t => { const ids = t.map(x => x.id); return ids.indexOf("carte-caches") === ids.indexOf("carte-intrus") + 1 && ids.indexOf("carte-intrus") >= 0; }), "sa tuile est dans la rangée « Jeux de mots », juste après le mot intrus (accueil par catégories, 24/12/2026)");
     await page.screenshot({ path: path.join(CAPT, "mc_1_accueil.png"), fullPage: true });
     await page.click("#btn-caches"); await page.waitForSelector("#mc-go");
     let t = await texte(page);
@@ -230,7 +230,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await fetch(BASE + "/__test/interrupteurs?caches=aucun");
     const { page: po } = await nouveau();
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#carte-jour"); await po.waitForTimeout(300);
-    ok(await po.locator("#carte-caches.hidden").count() === 1 && await po.locator("#carte-mystere:not(.hidden)").count() === 1, "« caches: aucun » dans config.js : la tuile disparaît, les autres jeux restent");
+    ok(await po.locator("#carte-caches").count() === 0 && await po.locator("#carte-intrus").count() === 1 && await po.locator("#carte-mystere:not(.hidden)").count() === 1, "« caches: aucun » dans config.js : la tuile disparaît, les autres jeux restent");
     await po.click('#nav-bas [data-ecran="progression"]'); await po.waitForSelector("#ecran-progression:not(.hidden)");
     ok(!/Œil perçant/.test(await texte(po, "#ecran-progression")), "et ses trophées ne sont plus listés");
     await fetch(BASE + "/__test/interrupteurs");

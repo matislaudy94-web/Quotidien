@@ -56,7 +56,7 @@ function positionRafle() { for (;;) { let s = ""; for (;;) { const e = D.lire(s)
     await lier("Alice", "Bob");
 
     console.log("1. Seul contre le robot");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Dames[\s\S]*Contre le robot ou un ami/.test(await pa.locator("#carte-dames").innerText()), "l'accueil a sa tuile « Dames »");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Dames[\s\S]*Seul ou à deux/.test(await pa.locator("#carte-dames").innerText()), "l'accueil a sa tuile « Dames »");
     await pa.click("#btn-dames"); await pa.waitForSelector(".p4-niveaux"); await pa.waitForTimeout(300); await photo(pa, "dm_1_accueil", { fullPage: true });
     ok(await pa.locator("[data-niveau]").count() === 3 && /Facile[\s\S]*Intermédiaire[\s\S]*Expert/.test(await pa.locator(".p4-niveaux").innerText()) && /règles en bref/.test(await pa.locator("#ecran-dames").innerText()) && await sansDebord(pa), "de l'accueil, un geste : les trois niveaux, et les règles en bref");
     await pa.click('[data-niveau="facile"]'); await pa.waitForSelector("#dm-damier.a-toi");
@@ -162,7 +162,7 @@ function positionRafle() { for (;;) { let s = ""; for (;;) { const e = D.lire(s)
     await U.click("#dm-revanche"); await V.waitForSelector("#dm-damier.a-toi"); coupure = true; await V.context().setOffline(true);
     await V.locator('#dm-cases [data-x="31"]').click(); await V.locator('#dm-cases [data-x="27"]').click(); ok(await nbCoups(V) === 1, "hors ligne : le pion avance");
     ok(await attendre(async () => await nbCoups(V) === 0 && /À toi|Tu commences/.test(await msg(V)) && await V.locator('.dm-p[data-x="31"]').count() === 1), "le coup n'est pas parti : il est repris, on peut rejouer"); await V.context().setOffline(false); await jouer(V, "3228"); ok(await attendre(async () => await nbCoups(U) === 1), "le réseau revient : le coup passe"); coupure = false;
-    const pv = await telephone("Visiteur"); await pa.goto(pa.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#jeu-dames-duel-btn"); await bouton(pa, /3 min/).click(); await pa.waitForSelector("#dm-code"); const L = await pa.locator("#dm-code").innerText();
+    const pv = await telephone("Visiteur"); await pa.goto(pa.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#amis-creer-btn"); await pa.click("#jeu-dames-duel-btn"); await bouton(pa, /3 min/).click(); await pa.waitForSelector("#dm-code"); const L = await pa.locator("#dm-code").innerText();
     ok(await pa.locator("#dm-amis").count() === 1 && await pa.locator("#ecran-dames .linkbox input").inputValue() === `${BASE}/?dames=${L}`, "depuis « Créer une partie » : un lien à envoyer, et les amis en ligne à inviter");
     await pv.goto(`${BASE}/?dames=${L}`); await pv.waitForSelector("#dm-champ-pseudo"); await photo(pv, "dm_15_visiteur"); ok(/Alice te défie/.test(await pv.locator("#ecran-dames").innerText()) && !await pv.locator("#nav-bas").isVisible(), "un visiteur ouvre le lien : le défi, rien d'autre");
     await pv.fill("#dm-champ-pseudo", "alice"); await pv.click("#dm-form-rejoindre button"); await attendre(async () => /déjà ce pseudo/.test(await pv.locator("#dm-err").innerText())); await pv.fill("#dm-champ-pseudo", "Zoé"); await pv.click("#dm-form-rejoindre button"); await pv.waitForSelector("#dm-damier");

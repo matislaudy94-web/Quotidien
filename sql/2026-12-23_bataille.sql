@@ -35,6 +35,7 @@
 -- ce fichier ne connaît pas (ajouté entre-temps par un autre fichier), ce fichier s'arrête sans rien changer, au lieu
 -- d'effacer ce jeu des invitations et des conversations : il faut alors reporter ici les lignes de ce jeu.
 -- Il peut être rejoué tel quel.
+-- Appliqué à la base le 24/12/2026 (migrations « bataille_1_tables », « bataille_2_tables_de_jeu », « bataille_3_fonctions_communes »).
 -- Tables illisibles avec la clé publique : tout passe par les fonctions bt_*. L'identifiant d'un joueur ne sort jamais.
 -- Retour arrière : remettre les quatre fonctions d'avant (sql/2026-12-23_szpaki.sql), supprimer bt_* et _bt_*, les lignes
 -- « bataille » de conv_messages et amis_invitations, remettre les contraintes « jeu », puis supprimer les tables bt_*.

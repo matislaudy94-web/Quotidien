@@ -75,7 +75,7 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     await lier("Alice", "Bob"); await lier("Alice", "Chloé");
 
     console.log("1. L'accueil de la bataille propose de jouer entre amis");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Bataille[\s\S]*Contre des robots, ou de 2 à 4 amis/.test(await pa.locator("#carte-bataille").innerText()), "la tuile annonce les deux façons de jouer", await pa.locator("#carte-bataille").innerText());
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Bataille[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-bataille").innerText()), "la tuile annonce qu'on y joue seul ou jusqu'à 4 (même libellé que Szpaki et le yams)", await pa.locator("#carte-bataille").innerText());
     await pa.click("#btn-bataille"); await pa.waitForSelector("#bt-creer"); await pa.waitForTimeout(300); await photo(pa, "bt_amis_1_accueil", { fullPage: true });
     const acc = await pa.locator("#ecran-bataille").innerText();
     ok(/Contre les robots/.test(acc) && /Entre amis[\s\S]*De 2 à 4 joueurs[\s\S]*Revanche en un geste/.test(acc) && await pa.locator("#bt-creer").isVisible() && await pa.locator("#bt-rejoindre").isVisible() && await pa.locator("#bt-tables").count() === 0, "« Contre les robots » et « Entre amis » : créer une table, ou entrer un code");
@@ -211,10 +211,10 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     ok(await attendre(async () => await tas(pa) === "16 16") && (await table(C)).partie === 4 && (await table(T)).partie === 2 && (await table(T)).gagnant === null, "elle rouvre la table de Bob et lance une quatrième partie, pendant que l'autre table continue");
 
     console.log("6. Onglet Amis, interrupteur, traces");
-    await pa.click("#bt-quitter"); await pa.click("#quitter-oui"); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-bataille-table-btn");
-    ok(/Bataille[\s\S]*2 à 4 joueurs, 32 ou 52 cartes/.test(await pa.locator("#ecran-amis").innerText()) && await pa.locator('[data-partie="bataille"]').count() === 2, "l'onglet Amis propose la bataille et liste les deux tables d'Alice");
+    await pa.click("#bt-quitter"); await pa.click("#quitter-oui"); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#amis-creer-btn"); await pa.waitForSelector("#jeu-bataille-table-btn");
+    ok(/Bataille[\s\S]*2 à 4 joueurs/.test(await pa.locator(".mini-jeu", { has: pa.locator("#jeu-bataille-table-btn") }).innerText()) && await pa.locator('[data-partie="bataille"]').count() === 2, "l'onglet Amis propose la bataille et liste les deux tables d'Alice");
     await outil("interrupteurs?bataille=aucun"); await pb.goto(pb.url()); await pb.waitForSelector("#nav-bas:not(.hidden)"); await pb.waitForSelector("#carte-puissance:not(.hidden)");
-    ok(await pb.locator("#carte-bataille").isHidden(), "interrupteur sur « aucun » : la tuile disparaît");
+    ok(!await pb.locator("#carte-bataille").count(), "interrupteur sur « aucun » : la tuile disparaît");
     await pb.click('#nav-bas [data-ecran="amis"]'); ok(await pb.locator("#jeu-bataille-table-btn").count() === 0, "et la bataille n'est plus proposée entre amis");
     const pw = await telephone("Visiteur2"); await pw.goto(`${BASE}/?bataille=${T}`); await pw.waitForSelector("#ecran-bataille:not(.hidden)"); ok(await attendre(async () => /Alice t'invite à sa table|Cette table est complète/.test(await pw.locator("#ecran-bataille").innerText())), "fermé, le lien d'une table reste lisible par un visiteur");
     await outil("interrupteurs");

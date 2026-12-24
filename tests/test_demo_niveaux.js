@@ -44,7 +44,7 @@ const ok = (c, m) => { console.log((c ? "  OK   " : "  ÉCHEC ") + m); if (!c) e
     ok(await p.locator("#mini-jeux").isVisible() && await p.locator("#carte-entr").isVisible() && await p.locator("#carte-defi").isVisible() && await p.locator("#carte-intrus").isVisible(), "accueil : les jeux (Défi express, mot intrus, entraînement) sont visibles");
     ok(ordre[0] < ordre[1] && ordre[1] < ordre[2], "les mini-jeux sont placés juste sous la grille, avant la carte des grilles");
     const hauts = await p.evaluate(() => ["carte-defi", "carte-expression", "carte-intrus", "carte-entr"].map(id => document.getElementById(id).offsetTop));
-    ok(hauts[0] === hauts[1] && hauts[2] === hauts[3] && hauts[2] > hauts[0], "les quatre tuiles de jeux sont rangées en 2 × 2");
+    ok(hauts.every(h => h === hauts[0]) && await p.$$eval('[data-rangee="mots"] .mini-jeu', t => t.length >= 4), "les quatre tuiles sont sur une même rangée, « Jeux de mots » (accueil par catégories, 24/12/2026)");
 
     console.log("2. Réussir la grille 1 : la grille 2 est débloquée et proposée tout de suite");
     await p.click('#carte-grilles [data-grille="g1"]'); await p.waitForSelector(".tile");

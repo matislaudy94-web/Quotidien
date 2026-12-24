@@ -1,6 +1,6 @@
 -- Quotidien — discussion pendant une partie entre amis (23/12/2026).
 --
--- Pendant une partie lancée entre amis, la bulle « 💬 » de l'en-tête ouvre la conversation des joueurs par-dessus le
+-- Pendant une partie lancée entre amis, la bulle « 💬 » ouvre la conversation des joueurs par-dessus le
 -- jeu, sans le quitter. La page sait déjà de quelle conversation il s'agit quand la partie a été créée ou ouverte
 -- depuis cet appareil ; sinon (invitation acceptée depuis le bandeau, code tapé, page rechargée) elle le demande ici.
 --
@@ -8,6 +8,7 @@
 -- récente s'il y en a plusieurs ; id null s'il n'y en a pas. Elle ne lit que les conversations du joueur, n'écrit rien,
 -- ne marque rien comme lu et ne renvoie qu'un numéro de conversation : aucun message, aucun identifiant.
 --
+-- Appliqué à la base le 24/12/2026 (migration « discussion_en_partie »).
 -- UNIQUEMENT DES AJOUTS : un index et une fonction. Aucune table ni fonction existante n'est modifiée.
 -- À jouer après sql/2026-12-22_conversations.sql. Peut être rejoué.
 -- Retour arrière : drop function public.m_de_partie(text, text, text); drop index public.conv_messages_partie;

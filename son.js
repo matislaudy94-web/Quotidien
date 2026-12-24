@@ -1,7 +1,9 @@
 // Son : musique d'ambiance et bruitages (depuis le 21/12/2026).
-// - Deux musiques en boucle : « calme » (menus, grille, mini-jeux) et « express » (partie de Défi express).
-//   Fichiers sons/ambiance.mp3 et sons/express.mp3, téléchargés seulement si la musique est activée, après le
-//   premier toucher (les navigateurs interdisent tout son avant) ; « express » seulement à l'approche d'un Défi.
+// - Des musiques en boucle : « calme » (menus, grille du jour), « express » (partie de Défi express) et, depuis le
+//   24/12/2026, une par jeu (sons/<jeu>.mp3). Un fichier n'est téléchargé que si la musique est activée, après le premier
+//   toucher (les navigateurs interdisent tout son avant), et seulement en entrant dans le jeu ; en attendant qu'il arrive,
+//   la musique calme continue.
+// - Quand un chrono touche à sa fin (pression), la musique du jeu accélère, puis un tic-tac compte les dernières secondes.
 // - Bruitages fabriqués par le navigateur (aucun fichier) : tic-tac des dernières secondes, fin du temps,
 //   bonne et mauvaise réponse, palier, décompte de départ.
 // - Deux réglages gardés sur l'appareil (quotidien_son) : musique, bruitages. Rien n'est envoyé à la base.
@@ -12,13 +14,31 @@
   const CLE = "quotidien_son";
   // debut / fin : bornes de la boucle dans le fichier (secondes) ; fondu : durée du raccord entre la fin et le
   // début ; depart : point de la première lecture ; volume : niveau de la piste ; entree : durée d'apparition.
+  // Musique d'un jeu : boucle calée sur le rythme (début et fin trouvés au même endroit d'une phrase), au même niveau que les autres.
+  const jeu = (nom, debut, fin) => ({ src: `sons/${nom}.mp3`, debut, fin, fondu: 0.2, depart: Math.min(debut, 0.3), volume: 0.6, entree: 1.2 });
   const PISTES = {
     calme: { src: "sons/ambiance.mp3", debut: 3, fin: 44, fondu: 3, depart: 0, volume: 0.7, entree: 1.6 },
     // 20 mesures à 150 à la noire (32,004 s), calées sur les temps forts : la boucle ne casse pas le rythme.
     express: { src: "sons/express.mp3", debut: 0.6, fin: 32.604, fondu: 0.04, depart: 0.58, volume: 0.5, entree: 0.06 },
+    bac: jeu("bac", 5.666, 31.383),
+    bataille: jeu("bataille", 0.325, 20.329),
+    caches: jeu("caches", 0.743, 20.744),
+    cartes: jeu("cartes", 3.019, 25.008),
+    chevaux: jeu("chevaux", 1.950, 28.641),
+    couleur: jeu("couleur", 1.950, 27.445),
+    dames: jeu("dames", 0.743, 23.424),
+    echecs: jeu("echecs", 1.347, 21.630),
+    expression: jeu("expression", 5.805, 25.810),
+    intrus: jeu("intrus", 0.464, 27.393),
+    mystere: jeu("mystere", 3.019, 30.317),
+    navale: jeu("navale", 0.325, 30.309),
+    puissance: jeu("puissance", 1.254, 26.251),
+    szpaki: jeu("szpaki", 0.325, 30.343),
+    yams: jeu("yams", 2.276, 30.025),
   };
   const VOLUME_BRUITAGES = 0.9;
-  const ACCELERATION = 1.08; // musique express un peu plus rapide (et plus aiguë) dans les dernières secondes
+  const ACCELERATION = 1.08; // musique un peu plus rapide (et plus aiguë) dans les dernières secondes
+  const PRESSION_MS = 15000, TIC_MS = 8000; // chrono d'un jeu : la musique accélère, puis le tic-tac commence
 
   // ---------- Réglages ----------
   let memoire = null;
@@ -110,7 +130,7 @@
     const P = pistes[nom], C = PISTES[nom]; if (P.source || !P.tampon) return;
     const t = ctx.currentTime, src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = P.tampon; src.loop = true; src.loopStart = P.boucle.debut; src.loopEnd = P.boucle.fin;
-    src.playbackRate.value = nom === "express" && urgent ? ACCELERATION : 1;
+    src.playbackRate.value = nom !== "calme" && urgent ? ACCELERATION : 1;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(C.volume, t + C.entree);
     src.connect(g); g.connect(busMusique);
     const decalage = P.position != null && P.position < P.boucle.fin ? P.position : C.depart;
@@ -122,17 +142,27 @@
     if (!ctx) return;
     const voulue = reglages.musique ? mode : null;
     if (voulue && !pistes[voulue].tampon) charger(voulue).then(appliquer, () => {});
-    // La piste « express » n'est pas encore arrivée : la musique calme continue en attendant.
-    const jouee = !voulue ? null : pistes[voulue].tampon ? voulue : (voulue === "express" && pistes.calme.source ? "calme" : null);
+    // La piste voulue n'est pas encore arrivée : la musique calme continue en attendant.
+    const jouee = !voulue ? null : pistes[voulue].tampon ? voulue : (pistes.calme.source ? "calme" : null);
     Object.keys(pistes).forEach(n => { if (n !== jouee) couper(n); });
     if (jouee && ctx.state === "running") lancer(jouee);
   }
-  function ambiance(m) { mode = m === "express" ? "express" : m === "calme" ? "calme" : null; if (mode !== "express") urgent = false; appliquer(); }
+  // m : « calme », « express » ou le nom d'un jeu ; null : silence.
+  function ambiance(m) { const avant = mode; mode = m == null ? null : PISTES[m] ? m : "calme"; if (mode !== avant || mode === "calme") { urgent = false; secTic = null; } appliquer(); }
   function preparer(nom) { if (ctx && reglages.musique && PISTES[nom]) charger(nom).catch(() => {}); }
   function urgence(oui) {
     oui = !!oui; if (oui === urgent) return; urgent = oui;
-    const P = pistes.express; if (!ctx || !P.source) return;
+    const P = pistes[mode]; if (mode === "calme" || !P || !ctx || !P.source) return;
     try { P.source.playbackRate.setTargetAtTime(urgent ? ACCELERATION : 1, ctx.currentTime, 0.25); } catch (e) {}
+  }
+
+  // Le chrono d'un jeu : ms = temps qu'il me reste, tant que c'est à moi de jouer ; null dès que ce n'est plus le cas.
+  // court : un temps par tour ; on ne presse alors que dans les 10 dernières secondes, pour ne pas stresser à chaque tour.
+  let secTic = null;
+  function pression(ms, court) {
+    if (ms == null || ms <= 0) { secTic = null; return urgence(false); }
+    const tic = court ? 5000 : TIC_MS; urgence(ms < (court ? 10000 : PRESSION_MS));
+    const s = Math.ceil(ms / 1000); if (ms < tic && s !== secTic) { secTic = s; jouer("tic", s); } else if (ms >= tic) secTic = null;
   }
 
   // ---------- Bruitages ----------
@@ -186,9 +216,9 @@
 
   window.QuotidienSon = {
     reglages: () => ({ musique: reglages.musique, bruitages: reglages.bruitages }),
-    regler, ambiance, preparer, urgence, jouer, debloquer,
+    regler, ambiance, preparer, urgence, pression, jouer, debloquer, jeux: Object.keys(PISTES),
     // Lecture pour les tests automatiques.
     etat: () => ({ contexte: ctx ? ctx.state : null, mode, urgent, musique: Object.keys(pistes).find(n => pistes[n].source) || null,
-      chargees: Object.keys(pistes).filter(n => pistes[n].tampon), vitesse: pistes.express.source ? pistes.express.source.playbackRate.value : null, bruitages: journal.slice() }),
+      chargees: Object.keys(pistes).filter(n => pistes[n].tampon), vitesse: pistes[mode] && pistes[mode].source ? pistes[mode].source.playbackRate.value : null, bruitages: journal.slice() }),
   };
 })();

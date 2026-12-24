@@ -151,7 +151,7 @@ const groupesDefi = (page) => page.evaluate(() => {
     const ticsBac = e.bruitages.filter(b => b.nom === "tic").map(b => b.valeur);
     ok(ticsBac.join() === "10,9,8,7,6,5,4,3,2,1", "petit bac : un tic-tac par seconde de 10 à 1 (" + ticsBac.join(", ") + ")");
     ok(noms(e).slice(-1)[0] === "fin" && noms(e).filter(n => n === "fin").length === 1, "petit bac : bruitage de fin du temps, une seule fois");
-    ok(e.mode === "calme", "petit bac : musique calme (l'express est réservée au Défi)");
+    ok(e.mode === "bac", "petit bac : sa propre musique (l'express est réservée au Défi)");
 
     console.log("8. Fichiers de musique indisponibles : le jeu continue");
     const { page: pd, sons: sd } = await nouveau(devices["iPhone 13"], (page) => page.route("**/sons/**", r => r.abort()));

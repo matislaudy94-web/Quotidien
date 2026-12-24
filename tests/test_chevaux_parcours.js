@@ -368,7 +368,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
       "page de fin chez Bob : podium à trois marches, classement général des 4 joueurs, victoires dans ce salon ; la discussion reste ouverte dessous");
     await pb.waitForTimeout(900); await capture(pb, "chevaux_9_fin_salon.png");
     await pa.click("#ch-vers-attente"); await pa.waitForSelector("#ch-lancer");
-    ok(/Partie 1 : Alice gagne/.test(await texte(pa)) && /Lancer la partie 2/.test(await texte(pa)), "retour au salon : résultat de la partie 1, l'hôte peut lancer la partie 2");
+    ok(/Partie 1 : Alice gagne/.test(await texte(pa)) && /Proposer la partie 2/.test(await texte(pa)), "retour au salon : résultat de la partie 1, l'hôte peut lancer la partie 2");
 
     console.log("7. Visiteur par le lien du salon, liens inconnus, démo, mesures du test");
     const { page: pd } = await nouveau();
@@ -377,7 +377,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pd.fill("#ch-champ-pseudo", "Alice"); await pd.click("#ch-form-rejoindre button[type=submit]");
     await attendre(pd, /déjà pris/);
     await pd.fill("#ch-champ-pseudo", "Dédé"); await pd.click("#ch-form-rejoindre button[type=submit]");
-    await attendre(pd, /lance la partie/);
+    await attendre(pd, /chacun peut proposer la partie suivante/);
     ok((await db()).participants.length === nbParticipants && (await db()).chevaux_membres.filter(x => x.salon === CODE).length === 4, "il rejoint le salon (4/4) sans être inscrit au test");
     const { page: pe } = await nouveau();
     await pe.goto(`${BASE}/?chevaux=${CODE}`); await attendre(pe, /complet/);
@@ -386,7 +386,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pe.click("#ch-retour"); await pe.waitForSelector("#ch-solo");
     ok(await pe.locator("#nav-bas").isHidden(), "lien inconnu : « Salon introuvable », puis accueil des petits chevaux (sans le reste du jeu)");
     // Bouton « retour » du téléphone pendant une partie de salon : on reste dans la partie.
-    await pa.click("#ch-lancer"); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
+    await pa.click("#ch-lancer"); for (const p of [pb, pc, pd]) await p.locator("#ch-revanche", { hasText: "Accepter" }).click(); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
     ok((await pb.locator(".ch-joueur").count()) === 4 && !/🤖/.test(await pb.locator(".ch-joueurs").innerText()), "partie 2 : 4 joueurs, plus de robot (Dédé a pris la place)");
     await pb.goBack(); await pb.waitForSelector("#dlg-quitter[open]");
     ok(/Êtes-vous sûr de quitter/.test(await pb.locator("#dlg-quitter").innerText()), "geste « retour » pendant une partie de salon : la question est posée");

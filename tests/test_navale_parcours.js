@@ -5,7 +5,7 @@
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const PORT = 8807, BASE = `http://localhost:${PORT}`;
+const PORT = 8847, BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
 const BN = (() => { const w = {}; vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "navale.js"), "utf8"), vm.createContext({ window: w, localStorage: { getItem: () => null, setItem() {} } })); return w.QuotidienNavale; })();
 const CAPT = process.env.CAPTURES || path.join(__dirname, "..", "captures_tests");
@@ -197,7 +197,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     const sT = (await db()).bn_membres.filter(m => m.salon === T); ok(sT.every(m => m.parties === 1) && sT.reduce((k, m) => k + m.victoires, 0) === 1, "la partie n'est comptée qu'une fois");
 
     console.log("5. Réseau, liens, codes");
-    await U.click("#bn-revanche"); await pret(U); await pret(V); await V.waitForSelector("#bn-plateau.a-toi"); const fl2 = (await flottes(T)).flottes, cibleV = casesDe(fl2[V === pa ? 1 : 0], false)[3];
+    await U.click("#bn-revanche"); await V.locator("#bn-revanche", { hasText: "Accepter" }).click(); await pret(U); await pret(V); await V.waitForSelector("#bn-plateau.a-toi"); const fl2 = (await flottes(T)).flottes, cibleV = casesDe(fl2[V === pa ? 1 : 0], false)[3];
     coupure = true; await V.context().setOffline(true); await V.click(`#bn-cible [data-x="${cibleV}"]`); await V.click("#bn-tirer");
     ok(new RegExp(`Tir en ${BN.nomCase(cibleV)}`).test(await msg(V)) && await V.locator("#bn-cible .route").count() === 1, "hors ligne : le tir part, la case l'attend");
     ok(await attendre(async () => /Tu commences/.test(await msg(V)) && await V.locator("#bn-cible .route").count() === 0) && (await duel(T)).tirs === "", "le tir n'est pas arrivé : rien n'est marqué, on peut retirer"); await V.context().setOffline(false);

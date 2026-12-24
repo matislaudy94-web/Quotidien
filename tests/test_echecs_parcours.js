@@ -119,7 +119,7 @@ const MAT_SOT = "f2f3 e7e5 g2g4";                      // aux noirs : Dh4 mat
     ok(await attendre(async () => /à toi de commencer/.test(await msg(pb)) && /Bob/.test(await msg(pa))) && (await partiesDe(C)).length === 2, "revanche demandée par les deux : une seule partie, les couleurs s'inversent");
     ok(await pa.locator("#ec-nulle").isDisabled(), "pas de nulle avant un coup de chacun"); await jouer(pb, "e2e4"); await jouer(pa, "e7e5"); await pb.waitForSelector("#ec-damier.a-toi"); await pb.click("#ec-nulle"); await pa.click("#ec-nulle-oui");
     ok(await attendre(async () => /Partie nulle/.test(await fin(pa)) && /Partie nulle/.test(await fin(pb))) && /commun accord/.test(await pa.locator("#ec-fin").innerText()), "nulle acceptée : partie nulle des deux côtés");
-    await pb.click("#ec-revanche"); await pa.waitForSelector("#ec-damier.a-toi"); await jouer(pa, "d2d4"); await pa.click("#ec-abandon"); ok(/Bob la gagne/.test(await pa.locator("#quitter-texte").innerText()), "abandonner demande confirmation"); await pa.click("#quitter-oui");
+    await pb.click("#ec-revanche"); await pa.locator("#ec-revanche", { hasText: "Accepter" }).click(); await pa.waitForSelector("#ec-damier.a-toi"); await jouer(pa, "d2d4"); await pa.click("#ec-abandon"); ok(/Bob la gagne/.test(await pa.locator("#quitter-texte").innerText()), "abandonner demande confirmation"); await pa.click("#quitter-oui");
     ok(await attendre(async () => /Tu gagnes par abandon/.test(await fin(pb)) && /Bob gagne par abandon/.test(await fin(pa))), "abandon : l'autre gagne");
     await pa.click("#ec-signaler"); ok(/Bob/.test(await pa.locator("#joueur-titre").innerText()) && await bouton(pa, /Signaler/).count() >= 1, "« Signaler ou bloquer un joueur » sous la discussion", await pa.locator("#joueur-titre").innerText()); await pa.evaluate(() => document.getElementById("dlg-joueur").close());
     await pa.click("#ec-accueil"); await pa.waitForSelector(".conv-palmares:not(.hidden)"); const pal = await pa.locator("#conv-palmares").innerText();
@@ -137,7 +137,7 @@ const MAT_SOT = "f2f3 e7e5 g2g4";                      // aux noirs : Dh4 mat
     await outil(`echecs_temps?code=${T}&ms=1190000`); await attendre(async () => await pa.locator(".ec-horloge.urgent").count() === 1); await photo(pa, "ec_14_urgent");
     ok(await attendre(async () => /Tu gagnes au temps/.test(await fin(pb)) && /Bob gagne au temps/.test(await fin(pa)), 15000), "à zéro : perdu au temps, des deux côtés");
     const sT = (await db()).echecs_membres.filter(m => m.salon === T); ok(sT.every(m => m.parties === 1) && sT.reduce((n, m) => n + m.victoires, 0) === 1, "la partie n'est comptée qu'une fois");
-    await pb.click("#ec-revanche"); await pb.waitForSelector("#ec-damier.a-toi"); coupure = true; await pb.context().setOffline(true); await toucher(pb, "e2"); await toucher(pb, "e4");
+    await pb.click("#ec-revanche"); await pa.locator("#ec-revanche", { hasText: "Accepter" }).click(); await pb.waitForSelector("#ec-damier.a-toi"); coupure = true; await pb.context().setOffline(true); await toucher(pb, "e2"); await toucher(pb, "e4");
     ok(await attendre(async () => /Les coups joués/.test(await pb.locator("#ec-coups").innerText()) && /à toi de commencer/.test(await msg(pb)), 15000), "hors ligne : le coup n'est pas parti, il est repris"); await pb.context().setOffline(false); await jouer(pb, "e2e4");
     ok(await attendre(async () => /Bob a joué e4/.test(await msg(pa))), "le réseau revient : le coup passe"); coupure = false;
 

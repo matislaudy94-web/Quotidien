@@ -345,12 +345,12 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await aLaMain(pa, [c(V, 5)]); await aLaMain(pb, [c(L, 1), c(L, 2)]); await aLaMain(pc, [c(T, 1), c(T, 2)]); await monTour(pa); await poser(pa, c(V, 5));
     for (const p of [pa, pb, pc]) await p.waitForSelector("#dc-fin .ch-podium", { timeout: 12000 });
     const finA = await pa.locator("#dc-fin").innerText(), finB = await pb.locator("#dc-fin").innerText();
-    ok(/Victoire/.test(finA) && /Alice gagne la partie/.test(finB) && /Victoires à cette table/.test(finB) && /Nouvelle partie/.test(finA) && /Retour à la table/.test(finB), "fin de partie : podium chez tous, victoires de la table, l'hôte peut relancer");
+    ok(/Victoire/.test(finA) && /Alice gagne la partie/.test(finB) && /Victoires à cette table/.test(finB) && /Revanche[\s\S]*Changer les réglages/.test(finA) && /Revanche[\s\S]*Retour à la table/.test(finB), "fin de partie : podium chez tous, victoires de la table, l'hôte peut relancer");
     base = await db();
     ok(base.cartes_membres.filter(m => m.salon === code).every(m => m.parties === 1) && base.cartes_membres.find(m => m.joueur === jA).victoires === 1 && base.cartes_membres.find(m => m.joueur === jB).victoires === 0, "compteurs de la table : 1 partie chacun, 1 victoire pour Alice");
     await pb.waitForTimeout(400); await capture(pb, "cartes_11_podium_amis.png");
     await pa.click("#dc-vers-attente"); await pa.waitForSelector("#dc-lancer");
-    ok(/Partie 1 : Alice gagne/.test(await texte(pa)) && /Lancer la partie 2/.test(await pa.locator("#dc-lancer").innerText()), "retour à la table : le résultat de la partie 1, et la partie 2 à lancer");
+    ok(/Partie 1 : Alice gagne/.test(await texte(pa)) && /Proposer la partie 2/.test(await pa.locator("#dc-lancer").innerText()), "retour à la table : le résultat de la partie 1, et la partie 2 à lancer");
 
     console.log("13. Invitation, signalement, blocage, visiteur, mesures");
     const lien = base.amis_liens[0].id;
@@ -367,7 +367,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await pv.goto(`${BASE}/?cartes=${code}`); await pv.waitForSelector("#dc-form-rejoindre");
     const vis = await pv.locator("body").innerText();
     ok(/Les cousins/.test(vis) && /Ici, tu joues seulement à Ultimo/.test(vis) && await pv.locator("#nav-bas").isHidden() && /Ultimo et amis/.test(await pv.locator("footer").innerText()), "visiteur venu par un lien, sans participer au test : il ne voit que ce jeu");
-    await pv.fill("#dc-champ-pseudo", "Dana"); await pv.click("#dc-form-rejoindre button[type=submit]"); await attendre(pv, /Alice choisit les règles/);
+    await pv.fill("#dc-champ-pseudo", "Dana"); await pv.click("#dc-form-rejoindre button[type=submit]"); await attendre(pv, /Alice peut changer les règles/);
     ok((await db()).cartes_membres.some(m => m.salon === code && m.pseudo === "Dana"), "il rejoint la table avec un pseudo");
     const ev = (await db()).evenements, mini = ev.filter(e => e.type === "minijeu" && (e.donnees || {}).jeu === "cartes"), actions = new Set(mini.map(e => e.donnees.action));
     ok(["ouverture", "solo_debut", "solo_manche", "solo_fin", "salon_cree", "salon_rejoint", "partie_lancee", "manche_finie", "partie_finie"].every(a => actions.has(a)) && mini.every(e => [A, B, C].includes(e.participant_id))

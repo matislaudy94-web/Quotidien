@@ -118,7 +118,7 @@ const jouer = async (page, c) => { await page.waitForSelector("#p4-plateau.a-toi
     const sT = (await db()).p4_membres.filter(m => m.salon === T); ok(sT.every(m => m.parties === 1) && sT.reduce((n, m) => n + m.victoires, 0) === 1, "la partie n'est comptée qu'une fois");
 
     console.log("4. Réseau, liens, codes");
-    await U.click("#p4-revanche"); await V.waitForSelector("#p4-plateau.a-toi"); coupure = true; await V.context().setOffline(true); await V.locator('[data-col="5"]').click(); ok(await jetons(V) === 1, "hors ligne : le jeton tombe");
+    await U.click("#p4-revanche"); await V.locator("#p4-revanche", { hasText: "Accepter" }).click(); await V.waitForSelector("#p4-plateau.a-toi"); coupure = true; await V.context().setOffline(true); await V.locator('[data-col="5"]').click(); ok(await jetons(V) === 1, "hors ligne : le jeton tombe");
     ok(await attendre(async () => await jetons(V) === 0 && /À toi|Tu commences/.test(await msg(V))), "le coup n'est pas parti : il est repris, on peut rejouer"); await V.context().setOffline(false); await jouer(V, 5); ok(await attendre(async () => await jetons(U) === 1), "le réseau revient : le coup passe"); coupure = false;
     const pv = await telephone("Visiteur"); await pa.goto(pa.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#amis-creer-btn"); await pa.click("#jeu-puissance-duel-btn"); await bouton(pa, /3 min/).click(); await pa.waitForSelector("#p4-code"); const L = await pa.locator("#p4-code").innerText();
     ok(await pa.locator("#p4-amis").count() === 1 && await pa.locator("#ecran-puissance .linkbox input").inputValue() === `${BASE}/?puissance=${L}`, "depuis « Créer une partie » : un lien à envoyer, et les amis en ligne à inviter");

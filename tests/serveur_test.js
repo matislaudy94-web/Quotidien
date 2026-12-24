@@ -612,6 +612,8 @@ let baseSansConversations = false, baseSansDiscussion = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
 const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI });
+// ---- Revanche acceptée (sql/2026-12-24_revanche_acceptee.sql) : par-dessus les huit jeux ----
+require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -694,5 +696,6 @@ const serveur = http.createServer((req, res) => {
   res.setHeader("Content-Type", types[path.extname(chemin)] || "application/octet-stream"); res.end(fs.readFileSync(chemin));
 });
 const PORT = Number(process.env.PORT || 8765);
+require("./direct_base.js")(serveur);
 serveur.listen(PORT, () => console.log("serveur de test sur http://localhost:" + PORT));
 module.exports = { CODE };

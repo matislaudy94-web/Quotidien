@@ -4,7 +4,7 @@
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
 const path = require("path");
-const PORT = 8851, BASE = `http://localhost:${PORT}`;
+const PORT = Number(process.env.PORT_TEST) || 8851, BASE = `http://localhost:${PORT}`;
 const G = require(path.join(__dirname, "..", "grilles.json"));
 const CAPT = process.env.CAPTURES || path.join(__dirname, "..", "captures_tests");
 let echecs = 0;
@@ -33,7 +33,7 @@ const sansDebord = (page, e) => page.evaluate((s) => document.documentElement.sc
     const [pa, pb] = await Promise.all([joueur("Alice", devices["iPhone 13"]), joueur("Bob", { ...devices["iPhone SE"], viewport: { width: 320, height: 568 } })]);
 
     console.log("1. Puissance 4 : direct, score, chrono");
-    const C = (await rpc("p4_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_duree: 180 })).code; await rpc("p4_rejoindre", { p_code: C, p_joueur: pb.j, p_pseudo: "Bob" });
+    let C; for (let i = 0; i < 30; i++) { C = (await rpc("p4_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_duree: 180 })).code; await rpc("p4_rejoindre", { p_code: C, p_joueur: pb.j, p_pseudo: "Bob" }); if ((await db()).p4_salons.find(x => x.code === C).premier === 0) break; } // le premier joueur est tiré au sort : ici, Alice
     await Promise.all([pa.goto(`${BASE}/?p=${pa.id}&puissance=${C}`), pb.goto(`${BASE}/?p=${pb.id}&puissance=${C}`)]); await pa.waitForSelector("#p4-plateau.a-toi"); await pb.waitForSelector("#p4-plateau");
     ok(await attendre(async () => (await direct(pa)).pret && (await direct(pb)).pret), "les deux téléphones sont reliés en direct", [await direct(pa), await direct(pb)]);
     const jetons = (p) => p.locator(".p4-jeton").count(), delais = []; let n = 0;
@@ -46,7 +46,7 @@ const sansDebord = (page, e) => page.evaluate((s) => document.documentElement.sc
     console.log("2. Musique du jeu, et fin du temps");
     ok(await attendre(async () => (await son(pa)).musique === "puissance"), "la musique du puissance 4 joue", await son(pa));
     ok(!(await son(pa)).urgent, "loin de la fin du temps : vitesse normale");
-    await fetch(`${BASE}/__test/p4_temps?code=${C}&ms=168000`).catch(() => {}); let presse = await attendre(async () => (await son(pa)).urgent, 4000);
+    await fetch(`${BASE}/__test/p4_temps?code=${C}&ms=168000`).catch(() => {}); let presse = await attendre(async () => { const e = await son(pa); return e.urgent && e.vitesse > 1.02; }, 5000);
     ok(presse && (await son(pa)).vitesse > 1.02 && !(await son(pb)).urgent, "moins de 15 s : la musique accélère chez celui qui joue, pas chez l'autre", await son(pa));
     ok(await attendre(async () => (await son(pa)).bruitages.filter(b => b.nom === "tic").length >= 2, 9000), "dernières secondes : le tic-tac");
     await jouer(pa, pb, 0); await pa.waitForSelector("#p4-revanche");

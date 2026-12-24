@@ -12,7 +12,8 @@
     const q = new URLSearchParams(location.search);
     if (q.get("demo") === "1") return;
     // Même lecture que index.html : lien personnel ?p=… nettoyé, sinon l'identifiant gardé par ce navigateur.
-    let pid = (q.get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
+    // Un compte connecté (compte.js) l'emporte sur l'adresse.
+    let pid = (window.QuotidienCompte && window.QuotidienCompte.pid()) || (q.get("p") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
     if (!pid) { try { pid = JSON.parse(localStorage.getItem("quotidien_pid")); } catch (e) { pid = null; } }
     if (typeof pid !== "string" || !pid) return;
     // Une erreur n'est pas traitée ici : index.html la reçoit en attendant la promesse, comme pour un appel normal.

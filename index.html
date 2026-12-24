@@ -980,6 +980,12 @@
   .amis-liste li.hors .amis-av > :first-child { opacity: .45; filter: grayscale(.7); }
   .amis-liste .btn-options { flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -4px; padding: 0; border: 0; border-radius: var(--pill); background: none; color: var(--ink-soft); font-size: 22px; font-weight: 800; line-height: 1; cursor: pointer; }
   #dlg-joueur .btn { width: 100%; } #dlg-joueur .actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .cpt-invite { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding: 10px 12px; border-radius: var(--r-m, 16px); background: rgba(255,255,255,.08); color: #fff; } .cpt-invite.hidden { display: none; }
+  .cpt-invite p { flex: 1 1 100%; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; } .cpt-invite .btn { flex: 1; min-height: 44px; font-size: 14px; padding: 8px 10px; }
+  .cpt-invite .cpt-non { flex: none; background: none; border: 0; color: #d9d0ff; font: inherit; font-weight: 800; font-size: 13.5px; min-height: 44px; padding: 0 6px; text-decoration: underline; cursor: pointer; }
+  .cpt-champs { display: flex; flex-direction: column; gap: 4px; } .cpt-champs label { font-weight: 800; font-size: 14px; margin-top: 8px; } .cpt-champs .choix-case { margin: 0; }
+  .cpt-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 22px; font-weight: 800; letter-spacing: .04em; text-align: center; padding: 14px 6px; margin: 10px 0; border-radius: 14px; background: #fff6cf; border: 2px dashed #e0b400; user-select: all; -webkit-user-select: all; }
+  #compte-zone .actions { flex-wrap: wrap; } #compte-zone .btn { min-height: 44px; } #compte-zone .cpt-etat { font-size: 14px; margin: 4px 0 10px; }
   #dlg-joueur h2 { overflow-wrap: anywhere; } #dlg-joueur .choix-case { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 15px; cursor: pointer; }
   #dlg-joueur .choix-case input { width: 22px; height: 22px; flex: none; accent-color: var(--ok-edge); } #dlg-joueur .err { color: #c0392b; margin: 8px 0 0; }
   .btn-ecrire { flex: none; width: 44px; height: 44px; margin: 0 -4px; padding: 0; border: 0; border-radius: var(--pill); background: none; font-size: 21px; line-height: 1; cursor: pointer; }
@@ -1844,6 +1850,7 @@
     <div class="continuer hidden" id="accueil-continuer"></div>
     <div id="accueil-en-cours"></div>
     <div class="mini-jeux hidden" id="mini-jeux"></div>
+    <div class="cpt-invite hidden" id="accueil-compte"></div>
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
     <div class="panel" id="accueil-objectifs"></div>
@@ -2064,6 +2071,7 @@
     <li>si tu actives la notification : l'adresse technique que ton navigateur fournit pour t'envoyer ce message, et les jours où il t'a été envoyé. Elle est effacée quand tu désactives la notification ;</li>
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
+  <p><strong>Compte (facultatif) :</strong> si tu en crées un, nous gardons ton nom d'utilisateur, une empreinte de ton mot de passe et de ton code de secours (jamais le mot de passe ni le code eux-mêmes) et une copie de ta progression, de tes records et de tes réglages de jeu, jusqu'à ce que tu supprimes le compte dans l'onglet Progression. Aucune adresse e-mail n'est demandée.</p>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Ton pseudo apparaît à côté de tes réponses aux résultats. Quand tu contestes ou accordes une réponse, les autres joueurs voient seulement combien de joueurs l'ont fait, pas qui. N'écris rien de personnel dans tes réponses.</p>
   <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
@@ -2086,6 +2094,7 @@
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="direct.js"></script>
+<script src="compte.js"></script>
 <script src="demarrage.js"></script>
 <script src="grilles.js"></script>
 <script src="entrainement.js"></script>
@@ -2131,6 +2140,8 @@
   const PROG = window.QuotidienProgression;
   // Son (son.js) : musique d'ambiance et bruitages. Si le fichier manque, le jeu tourne sans son.
   const SON = window.QuotidienSon || { reglages: () => ({ musique: false, bruitages: false }), regler() {}, ambiance() {}, preparer() {}, urgence() {}, jouer() {} };
+  // Compte (compte.js) : sans le fichier, le jeu tourne comme avant, sans compte.
+  const CPT = window.QuotidienCompte || { pret: Promise.resolve(), etat: () => null, pid: () => null };
   const LIB_NIV = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
@@ -2274,6 +2285,7 @@
   }
 
   async function _demarrer() {
+    await CPT.pret; // compte connecté : la dernière version de son profil, 2,5 s au plus (compte.js)
     // Lien de Défi ouvert par quelqu'un qui ne participe pas au test : on ne l'inscrit PAS au test,
     // il joue seulement au Défi (aucune visite, aucun participant créé).
     // Même règle pour le lien d'un salon de petit bac : le visiteur ne voit que le petit bac.
@@ -2399,7 +2411,7 @@
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
     let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
-    let pid = pParam || store.get("quotidien_pid");
+    let pid = CPT.pid() || pParam || store.get("quotidien_pid"); // un compte connecté l'emporte sur un ancien lien personnel
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
     const anticipe = window.QuotidienDemarrage || null; window.QuotidienDemarrage = null;
@@ -4536,6 +4548,66 @@
     catch (e) { dire("Connexion impossible. Vérifie ta connexion puis réessaie."); }
     return null;
   }
+  // ---------- Compte : nom d'utilisateur et mot de passe (compte.js, sql/2026-12-25_comptes.sql) ----------
+  const comptesActif = () => !DEMO && !!window.QuotidienCompte && !!appareilId && interrupteur(CFG.comptes);
+  const RAISONS_CPT = { nom: "Le nom doit faire 3 à 16 caractères : lettres, chiffres, point, tiret ou _ (sans espace).", mdp: "Le mot de passe doit faire au moins 6 caractères.", pris: "Ce nom est déjà pris. Choisis-en un autre.", deja: "Le profil de ce téléphone a déjà un compte. Connecte-toi.",
+    identifiants: "Le nom et le reste ne correspondent pas. Vérifie puis réessaie.", trop_d_essais: "Trop d'essais. Réessaie dans 15 minutes.", taille: "Le profil est trop lourd pour être enregistré.", plus_tard: "Trop de comptes créés en ce moment. Réessaie dans une heure.", session: "Ta session est fermée. Reconnecte-toi.", reseau: "Connexion impossible. Vérifie ta connexion puis réessaie." };
+  function htmlCompte() {
+    const c = CPT.etat();
+    if (!c) return `<div class="panel" id="compte-zone"><h2>Mon compte</h2><p class="cpt-etat">Ta progression n'est gardée que sur ce téléphone. Avec un compte, tu la retrouves partout.</p><div class="actions"><button class="btn primary" type="button" data-compte="creer">Créer mon compte</button><button class="btn" type="button" data-compte="connecter">Se connecter</button></div></div>`;
+    if (c.expire) return `<div class="panel" id="compte-zone"><h2>Mon compte</h2><p class="cpt-etat"><b>${esc(c.nom)}</b> · Ta session est fermée : tes parties ne sont plus enregistrées sur ton compte.</p><div class="actions"><button class="btn primary" type="button" data-compte="connecter">Me reconnecter</button></div></div>`;
+    return `<div class="panel" id="compte-zone"><h2>Mon compte</h2><p class="cpt-etat"><b>${esc(c.nom)}</b> · ${c.probleme === "taille" ? RAISONS_CPT.taille : c.probleme ? "Pas de connexion : l'enregistrement reprendra tout seul." : "Progression enregistrée automatiquement"}</p><div class="actions"><button class="btn" type="button" data-compte="sortir">Se déconnecter</button><button class="btn" type="button" data-compte="supprimer">Supprimer le compte</button></div></div>`;
+  }
+  function rendreInviteCompte() {
+    const el = $("accueil-compte"), c = CPT.etat(), voir = comptesActif() && (c ? c.expire : !store.get("quotidien_compte_plus_tard"));
+    el.classList.toggle("hidden", !voir); if (!voir) { el.innerHTML = ""; return; }
+    el.innerHTML = c ? `<p>Ta session est fermée : tes parties ne sont plus enregistrées sur ton compte.</p><button class="btn primary" type="button" data-compte="connecter">Me reconnecter</button>`
+      : `<p>Garde ta progression, même si tu changes de téléphone.</p><button class="btn primary" type="button" data-compte="creer">Créer un compte</button><button class="btn" type="button" data-compte="connecter">Se connecter</button><button class="cpt-non" type="button" data-compte="plus-tard">Plus tard</button>`;
+  }
+  const majCompte = () => { rendreInviteCompte(); const z = $("compte-zone"); if (z) z.outerHTML = htmlCompte(); };
+  const rouvrirPage = () => { location.href = location.pathname; };
+  // Une fenêtre avec des champs : « action » reçoit leurs valeurs et rend la réponse du serveur ; un refus s'écrit dans la fenêtre.
+  function fenetreCompte(titre, intro, champs, libelle, action, liens) {
+    const agir = async () => {
+      const v = champs.map(c => $(c.id).value), bts = $("joueur-corps").querySelectorAll("button"), dire = (t) => { const e = $("joueur-err"); if (e) { e.textContent = t; e.classList.remove("hidden"); } };
+      const vide = champs.find((c, i) => !v[i].trim()); if (vide) { dire("Remplis tous les champs."); $(vide.id).focus(); return; }
+      bts.forEach(b => { b.disabled = true; }); const r = await action(...v);
+      if (r && !r.ok) { bts.forEach(b => { b.disabled = false; }); dire(RAISONS_CPT[r.raison] || "Action impossible. Réessaie."); }
+    };
+    vueJoueur(titre, `${intro}<div class="cpt-champs">${champs.map(c => `<label for="${c.id}">${c.lib}</label><input class="champ" id="${c.id}" type="${c.mdp ? "password" : "text"}" autocomplete="${c.auto}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="${c.max || 60}" value="${esc(c.val || "")}">${c.aide ? `<span class="small">${c.aide}</span>` : ""}`).join("")}
+      ${champs.some(c => c.mdp) ? `<label class="choix-case"><input type="checkbox" id="cpt-voir"> Voir le mot de passe</label>` : ""}</div>`, [[libelle, agir, "primary"], ...(liens || []), ["Annuler", fermerJoueur]]);
+    champs.forEach(c => $(c.id).addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); agir(); } }));
+    if ($("cpt-voir")) $("cpt-voir").addEventListener("change", (ev) => champs.filter(c => c.mdp).forEach(c => { $(c.id).type = ev.target.checked ? "text" : "password"; }));
+  }
+  const CH_NOM = (val) => ({ id: "cpt-nom", lib: "Nom d'utilisateur", auto: "username", max: 16, val }), CH_MDP = (neuf) => ({ id: "cpt-mdp", lib: neuf ? "Choisis un mot de passe" : "Mot de passe", mdp: true, auto: neuf ? "new-password" : "current-password", aide: neuf ? "6 caractères au moins. N'utilise pas celui d'un autre site." : "" });
+  // Le code de secours ne s'affiche qu'une fois : « suite » n'arrive qu'en touchant « C'est noté ».
+  function montrerSecours(titre, nom, code, suite) {
+    const joli = code.replace(/(.{4})(?=.)/g, "$1-");
+    vueJoueur(titre, `<p>Note ce <b>code de secours</b> : si tu oublies ton mot de passe, lui seul te rendra ton compte. Il ne sera plus affiché.</p><div class="cpt-code" id="cpt-code">${joli}</div>`, [
+      ["Copier le code", async (b) => { try { await navigator.clipboard.writeText(`Quotidien · ${nom} · code de secours : ${joli}`); b.textContent = "Copié ✓"; } catch (e) { b.textContent = "Garde le doigt sur le code pour le copier"; } }], ["C'est noté", () => { fermerJoueur(); suite(); }, "primary"]]);
+  }
+  function creerCompte() {
+    const p = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "", propose = /^[\p{L}\p{N}_.-]{3,16}$/u.test(p) ? p : "";
+    fenetreCompte("Créer mon compte", `<p>Tes amis, tes conversations, tes records et ton niveau y sont rattachés.</p>`, [CH_NOM(propose), CH_MDP(true)], "Créer mon compte", async (nom, mdp) => {
+      const r = await CPT.creer(nom.trim(), mdp); if (r.ok) { majCompte(); montrerSecours("Ton compte est prêt", r.nom, r.secours, () => toastNav("Compte créé ✓")); } return r;
+    }, [["J'ai déjà un compte", () => connecterCompte()]]);
+  }
+  function connecterCompte() {
+    const c = CPT.etat(), garde = !c && progression().xp > 0 ? `<p>Le profil du compte prendra la place de celui de ce téléphone. Celui d'ici est mis de côté : il reviendra si tu te déconnectes.</p>` : "";
+    fenetreCompte("Se connecter", garde, [CH_NOM(c ? c.nom : ""), CH_MDP(false)], "Se connecter", async (nom, mdp) => { const r = await CPT.connecter(nom.trim(), mdp); if (r.ok) rouvrirPage(); return r; },
+      [["Mot de passe oublié", () => fenetreCompte("Mot de passe oublié", `<p>Tape le code de secours reçu à la création du compte, puis choisis un nouveau mot de passe.</p>`, [CH_NOM(($("cpt-nom") || {}).value), { id: "cpt-secours", lib: "Code de secours", auto: "off", max: 20 }, CH_MDP(true)], "Changer le mot de passe",
+        async (nom, code, mdp) => { const r = await CPT.secours(nom.trim(), code, mdp); if (r.ok) { $("dlg-joueur").addEventListener("close", rouvrirPage, { once: true }); montrerSecours("Mot de passe changé", r.nom, r.secours, () => {}); } return r; })]].concat(c ? [] : [["Créer un compte", creerCompte]]));
+  }
+  function sortirCompte(rate) {
+    vueJoueur(rate ? "Dernières parties non enregistrées" : "Se déconnecter ?", rate ? `<p>Pas de connexion : tes dernières parties ne sont pas encore sur ton compte. Si tu te déconnectes maintenant, elles seront perdues.</p>` : `<p>Ton profil reste sur ton compte. Pour le retrouver, il te faudra ton nom d'utilisateur et ton mot de passe.</p>`, [
+      [rate ? "Me déconnecter quand même" : "Se déconnecter", async (b) => { b.disabled = true; if (await CPT.deconnecter(!!rate)) rouvrirPage(); else sortirCompte(true); }, rate ? "" : "primary"], ["Annuler", fermerJoueur]]);
+  }
+  const supprimerCompte = () => fenetreCompte("Supprimer le compte ?", `<p>Le compte et sa copie de tes données sont effacés pour toujours. Ta progression reste sur ce téléphone, et seulement ici.</p>`, [CH_MDP(false)], "Supprimer le compte", async (mdp) => { const r = await CPT.supprimer(mdp); if (r.ok) { fermerJoueur(); majCompte(); toastNav("Ton compte est supprimé."); } return r; });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-compte]"); if (!b) return;
+    ({ creer: creerCompte, connecter: connecterCompte, sortir: () => sortirCompte(false), supprimer: supprimerCompte, "plus-tard": () => { store.set("quotidien_compte_plus_tard", 1); rendreInviteCompte(); toastNav("Tu pourras le créer dans l'onglet Progression."); } })[b.dataset.compte]();
+  });
+
   function ouvrirJoueur(cible, pseudo) {
     const nom = esc(pseudo), c = { ...cible }; delete c.ami; delete c.bloque;
     const actions = [["Signaler", signaler]];
@@ -10732,7 +10804,7 @@
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div><div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div>${comptesActif() ? htmlCompte() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
     const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null;
@@ -11859,6 +11931,7 @@
   }
 
   function rendreAccueil() {
+    rendreInviteCompte();
     const p = progression();
     const b = barreXp(p);
     // Niveau (22/12/2026) : une bande basse, cliquable en entier (elle mène à la progression, comme l'onglet et le
@@ -11991,6 +12064,7 @@
             <button class="av-btn2 jaune" id="av-garder" type="button">Je le garde</button></div></div>`}</div>`
       : `<div class="carte-xp" style="margin-top:4px"><div class="ligne"><div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt">${p.xp} XP</div></div>
         <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${b.pct}"><i style="width:${b.pct}%"></i></div><div class="sous">${b.txt}</div></div>`}
+      ${comptesActif() ? htmlCompte() : ""}
       <nav class="sommaire" aria-label="Sections de la progression">
         <a href="#prog-objectifs" data-saut="prog-objectifs"><b>${faits}/${p.objectifs.length}</b>Objectifs</a>
         <a href="#prog-badges" data-saut="prog-badges"><b>${obtenus}/${p.badges.length}</b>Badges</a>

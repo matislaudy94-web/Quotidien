@@ -27,6 +27,17 @@ const marques = (page) => page.$$eval("#bt-robots [data-marque]", l => l.map(e =
 const calme = (page) => page.waitForSelector('#bt-table[data-anim="0"]');
 const retourner = async (page) => { await page.locator("#bt-retourner:not(:disabled)").click(); };
 const fin = (page) => page.locator("#bt-titre-fin").innerText({ timeout: 300 }), texteFin = (page) => page.locator("#bt-fin").innerText();
+// La bulle « 💬 » de discussion pendant une partie (mêmes contrôles que tests/test_discussion.js) : sa place, et ce qu'elle recouvre.
+const bulle = (page) => page.locator("#btn-discussion:not(.hidden)").count();
+// La bulle n'a que deux places : en bas à droite de l'écran (au-dessus de la barre d'onglets quand elle est là), ou tout
+// en haut de l'écran du jeu, à droite, sur la ligne de son nom (à gauche de « Quitter » pendant une partie).
+const place = (page) => page.evaluate(() => { const e = document.querySelector("#btn-discussion"), b = e.getBoundingClientRect(), n = document.querySelector("#nav-bas"), nav = n.classList.contains("hidden") ? null : n.getBoundingClientRect(), haut = e.classList.contains("en-haut");
+  const q = haut && e.parentNode.querySelector(".btn-rouge"), qr = q ? q.getBoundingClientRect() : null, tete = document.querySelector("header").getBoundingClientRect();
+  return { haut, nav: !!nav, large: document.documentElement.scrollWidth <= innerWidth, rond: Math.round(b.width) >= 40 && Math.round(b.width) === Math.round(b.height), visible: getComputedStyle(e).visibility === "visible",
+    ok: haut ? b.right <= innerWidth && b.left > innerWidth / 2 && b.top >= tete.bottom - 2 && b.top < 150 && (!qr || (b.right <= qr.left && b.bottom > qr.top && b.top < qr.bottom))
+      : b.left > innerWidth / 2 && innerWidth - b.right <= 16 && b.right <= innerWidth && b.bottom <= (nav ? nav.top : innerHeight) && b.top > innerHeight * .6 && Math.round(b.width) >= 48 }; });
+const bienPlacee = (p) => p.ok && p.rond && p.large && p.visible;
+const sousBulle = (page) => page.evaluate(() => { const e = document.querySelector("#btn-discussion"), b = e.getBoundingClientRect(); return [...document.querySelectorAll("main button, main a[href], main input, main select, main textarea, main summary, main [role=button], main .panel, main .titre-ecran, header button, #bt-parts, #bt-tapis, #bt-delai, #bt-msg, #bt-montas, #bt-rythme, #bt-fin")].filter(x => x !== e && x.offsetWidth && x.offsetHeight).filter(x => { const r = x.getBoundingClientRect(); return r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; }).map(x => x.id || x.className || x.tagName); });
 // Un pli à une table : chaque téléphone dont le bouton est actif le touche, jusqu'à ce que le serveur ait retourné. Après
 // chaque touche, on attend que le serveur l'ait reçue : sinon un téléphone pourrait toucher une fois de trop, pour le pli d'après.
 const pli = async (lire, ...pages) => { const avant = (await lire()).coup, fait = async () => (await lire()).coup > avant, prets = async () => (await lire()).membres.filter(m => m.pret).length;
@@ -83,6 +94,11 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     ok(await tas(pa) === "16 16" && await tas(pb) === "16 16" && /Les cartes sont distribuées : 16 chacun\. Retourne ta première carte/.test(await msg(pa)) && await lib(pb) === "Retourner ma carte", "Bob s'assoit : la table est pleine, la partie commence, 16 cartes chacun", [await tas(pa), await msg(pa)]);
     ok(await pa.locator("#bt-robots .bt-nom").innerText() === "Bob" && await pb.locator("#bt-robots .bt-nom").innerText() === "Alice" && await pa.locator("#bt-robots .bt-av svg").count() === 1 && await pa.locator("#bt-robots .ch-robot").count() === 0 && await pa.locator("#bt-rythme button").count() === 2,
       "en face, l'ami et son personnage (pas un robot) ; deux rythmes seulement : à la main, auto");
+    await pa.waitForSelector("#btn-discussion:not(.hidden)"); await pb.waitForSelector("#btn-discussion:not(.hidden)"); await pa.waitForTimeout(500);
+    const bA = await place(pa), bB = await place(pb);
+    ok(bienPlacee(bA) && bienPlacee(bB) && !(await sousBulle(pa)).length && !(await sousBulle(pb)).length, "la table vient d'une conversation : la bulle 💬 est là chez les deux, sans rien recouvrir (cartes, boutons, message), y compris à 320 px", [bA, bB, await sousBulle(pa), await sousBulle(pb)]);
+    ok(bA.haut && bB.haut && await pa.locator(".ch-entete-actions #btn-discussion + #bt-quitter").count() === 1, "à la bataille, le tas et les boutons occupent le bas de l'écran : elle se range en haut, juste à gauche de « Quitter »", [bA.haut, bB.haut]);
+    await photo(pa, "bt_amis_7_bulle"); await photo(pb, "bt_amis_7_bulle_320");
     const t0 = await table(C); ok(t0.membres.every(m => m.tas.length === 16) && new Set(t0.membres[0].tas.concat(t0.membres[1].tas)).size === 32, "le serveur a distribué les 32 cartes");
     const sources = await pa.evaluate(() => JSON.stringify(Object.keys(localStorage).map(k => localStorage.getItem(k))));
     ok(!/"tas"/.test(sources), "les tas ne sont pas sur le téléphone : seul le serveur les connaît");

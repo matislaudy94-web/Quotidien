@@ -446,8 +446,8 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     console.log("8 bis. Un seul onglet Amis : liste, code unique pour les trois jeux, mes parties");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-resume");
-    const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "rejoindre-form", "amis-parties", "amis-creer", "jeu-chevaux-salon-btn"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
-    ok(ordre.every((y, i) => y > 0 && (!i || y > ordre[i - 1])), "ordre : mon personnage, mes amis, rejoindre, mes parties, créer une partie");
+    const ordre = await pa.evaluate(() => ["amis-moi", "amis-zone", "amis-parties", "amis-creer-btn", "rejoindre-form", "amis-ajout"].map(i => document.getElementById(i)).map(e => e ? Math.round(e.getBoundingClientRect().top) : -1));
+    ok(ordre.every((y, i) => y > 0 && (!i || y > ordre[i - 1])), "ordre : mon personnage, mes amis, mes parties, créer une partie, rejoindre, ajouter un ami (remise en ordre du 24/12/2026)");
     ok((await pa.locator("#amis-parties [data-partie=chevaux]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=bac]").count()) >= 1 && (await pa.locator("#amis-parties [data-partie=defi]").count()) >= 1, "« Mes parties » réunit les trois jeux");
     ok(/Un ami t'a donné un code \? Tape-le ici\./.test(await texte(pa, "ecran-amis")) && !/du puissance 4, d'Ultimo/.test(await texte(pa, "ecran-amis")), "« Rejoindre une partie » : une phrase, sans réciter la liste des jeux (elle s'allongeait à chaque jeu)");
     await pa.click("#amis-ajout summary"); await pa.waitForSelector("#amis-champ-code");
@@ -461,7 +461,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pa.fill("#rejoindre-code", "AB12"); await pa.locator("#rejoindre-code").blur();
     await pb.goto("about:blank"); await pa.waitForFunction(() => [...document.querySelectorAll("#amis-zone .amis-liste li")].some(li => /Bob/.test(li.textContent) && /hors ligne/.test(li.textContent)), null, { timeout: 15000 });
     ok(await pa.inputValue("#rejoindre-code") === "AB12", "Bob part : la liste se met à jour sans effacer le code en cours de saisie");
-    await pa.click("#jeu-chevaux-salon-btn"); await pa.waitForSelector("#ch-form-salon");
+    await pa.click("#amis-creer-btn"); await pa.click("#jeu-chevaux-salon-btn"); await pa.waitForSelector("#ch-form-salon");
     ok(await onglet(pa) === "amis" && await pa.locator("#btn-quitter").isVisible(), "« Créer » un salon de petits chevaux depuis Amis : formulaire ouvert, onglet Amis allumé, retour en haut");
     await pa.fill("#ch-champ-nom", "Chez Alice"); await pa.click("#ch-form-salon button[type=submit]"); await pa.waitForSelector("#ch-code");
     const CODE_AMIS = (await pa.locator("#ch-code").innerText()).trim();

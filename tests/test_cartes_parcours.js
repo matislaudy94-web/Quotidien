@@ -222,9 +222,9 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
 
     console.log("8. Table entre amis : créer, rejoindre par lien et par code");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
-    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-cartes-table-btn");
+    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-creer-btn"); await pa.click("#amis-creer-btn"); // « Créer une partie » déplie le choix du jeu (24/12/2026)
     ok(/Ultimo\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /Un ami t'a donné un code \? Tape-le ici/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Ultimo » dans « Créer une partie », et un champ de code (une phrase, sans réciter la liste des jeux depuis le 24/12/2026)");
-    await pa.click("#jeu-cartes-table-btn"); await pa.fill("#dc-champ-nom", "Les cousins"); await pa.fill("#dc-champ-pseudo", "Alice"); await pa.click("#dc-form-salon button[type=submit]");
+    await pa.locator("#jeu-cartes-table-btn").click(); await pa.fill("#dc-champ-nom", "Les cousins"); await pa.fill("#dc-champ-pseudo", "Alice"); await pa.click("#dc-form-salon button[type=submit]");
     await pa.waitForSelector("#dc-lancer");
     const code = (await pa.locator("#dc-code").innerText()).trim();
     ok(/^[A-Z0-9]{6}$/.test(code) && await onglet(pa) === "amis" && /tu es l'hôte/i.test(await texte(pa)) && /Les cousins/.test(await texte(pa)) && (await pa.inputValue('.linkbox input')).endsWith("?cartes=" + code), "table créée : code, lien d'invitation, je suis l'hôte (onglet Amis)");
@@ -233,7 +233,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     ok(/Les cousins/.test(await texte(pb)) && /1\/6 joueurs/.test(await texte(pb)), "par le lien : on voit la table avant d'y entrer");
     await pb.fill("#dc-champ-pseudo", "Bob"); await pb.click("#dc-form-rejoindre button[type=submit]"); await attendre(pb, /Alice choisit les règles et lance la partie/);
     await pc.goto(`${BASE}/?p=${C}`); await pc.waitForSelector("#nav-bas:not(.hidden)"); await pc.click('#nav-bas [data-ecran="amis"]');
-    await pc.fill("#rejoindre-code", code); await pc.fill("#rejoindre-pseudo", "Carl"); await pc.click("#rejoindre-form button[type=submit]"); await attendre(pc, /Alice choisit les règles/);
+    await pc.fill("#rejoindre-code", code); await pc.click("#rejoindre-form button[type=submit]"); await pc.fill("#rejoindre-pseudo", "Carl"); await pc.click("#rejoindre-form button[type=submit]"); await attendre(pc, /Alice choisit les règles/);
     await attendre(pa, /3\/6 joueurs/);
     ok(/Bob/.test(await texte(pa)) && /Carl/.test(await texte(pa)), "l'hôte voit arriver les deux joueurs (un par lien, un par code)");
     await pa.click('[data-reglage="total"] button[data-v="4"]');

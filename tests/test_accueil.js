@@ -85,7 +85,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     console.log("5. Un seul bouton « retour », en haut");
     await page.click('#nav-bas [data-ecran="amis"]'); await page.waitForSelector("#ecran-amis:not(.hidden)");
     ok(await page.locator("#btn-quitter").isHidden() && await page.locator("#btn-regles").isHidden(), "onglet Amis : ni « retour » ni « ? » (les règles de la grille n'ont rien à y faire)");
-    await page.click("#jeu-bac-btn"); await page.waitForSelector("#bac-form-salon");
+    await page.click("#amis-creer-btn"); await page.click("#jeu-bac-btn"); await page.waitForSelector("#bac-form-salon");
     ok(await page.evaluate(() => document.querySelector("#nav-bas button.on").dataset.ecran) === "amis" && await page.locator("#btn-quitter").isVisible(), "« Créer » un salon de petit bac depuis Amis : onglet Amis allumé, bouton « retour »");
     await page.click("#btn-quitter"); await page.waitForSelector("#ecran-amis:not(.hidden)");
     ok(true, "le « retour » ramène à l'onglet Amis (au même jeu ouvert par sa tuile, il ramène à l'accueil)");

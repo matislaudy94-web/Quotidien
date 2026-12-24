@@ -67,7 +67,7 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(await attendre(async () => (await ligne(pa, "#ecran-amis", "Bob")).enLigne === false) && await pa.evaluate(() => Number(getComputedStyle(document.querySelector("#ecran-amis li.hors .amis-av > :first-child")).opacity) < 0.6), "Bob s'en va : pastille grise et personnage estompé");
 
     console.log("2. Petits chevaux : invitation et salle d'attente");
-    await pa.click("#jeu-chevaux-salon-btn"); await pa.click("#ch-creer"); await pa.fill("#ch-champ-pseudo", "Alice"); await pa.click("#ch-form-salon button[type=submit]"); await pa.waitForSelector("#ch-lancer");
+    await pa.click("#amis-creer-btn"); await pa.click("#jeu-chevaux-salon-btn"); await pa.click("#ch-creer"); await pa.fill("#ch-champ-pseudo", "Alice"); await pa.click("#ch-form-salon button[type=submit]"); await pa.waitForSelector("#ch-lancer");
     const CODE = (await pa.locator("#ch-code").innerText()).trim();
     ok(!!await attendre(async () => ((await db()).chevaux_membres.find(x => x.pseudo === "Alice") || {}).avatar), "salon créé : le personnage d'Alice y arrive");
     await pb.goto(`${BASE}/?chevaux=${CODE}`); await pb.waitForSelector("#ch-form-rejoindre");

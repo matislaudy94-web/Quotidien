@@ -54,7 +54,7 @@ const podium = (page) => page.evaluate(() => {
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     const avA = await pa.evaluate((id) => window.QuotidienAvatar.enregistrer(id, { choisi: true, espece: "chat", costume: "pirate", chapeau: "tricorne" }), A);
     await pa.reload(); await pa.waitForSelector("#btn-profil .avatar-svg");
-    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-bac-btn"); await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
+    await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#amis-creer-btn"); await pa.click("#amis-creer-btn"); await pa.click("#jeu-bac-btn"); await pa.waitForSelector("#bac-form-salon");
     await pa.fill("#bac-champ-pseudo", "Alice"); await pa.fill("#bac-champ-nom", "Les six"); await pa.click("#bac-form-salon button[type=submit]"); await pa.waitForSelector("#bac-code");
     const CODE = (await pa.locator("#bac-code").textContent()).trim();
     const AUTRES = { Bob: "joueur-podium-bob0", "Chloé": "joueur-podium-chlo", Dan: "joueur-podium-dan0", Eve: "joueur-podium-eve0" };

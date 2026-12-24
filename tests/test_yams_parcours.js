@@ -180,7 +180,7 @@ const choixFin = (page) => page.locator("#ym-fin .actions-fin button").allInnerT
     ok(/2 parties : toi 2/.test(pal) && /2 parties : toi 2/.test(await pa.locator(".conv-carte").innerText()), "retour à la conversation : le total des parties y est", pal);
 
     console.log("3. Une table à trois : code, lien, départ");
-    await pa.goto(pa.url()); await pb.goto(pb.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#jeu-yams-table-btn"); await pa.waitForTimeout(250);
+    await pa.goto(pa.url()); await pb.goto(pb.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#amis-creer-btn"); await pa.click("#jeu-yams-table-btn"); await pa.waitForTimeout(250);
     ok(/Combien de joueurs/.test(await pa.locator("#joueur-titre").innerText()) && /2 joueurs[\s\S]*3 joueurs[\s\S]*4 joueurs/.test(await pa.locator("#joueur-corps").innerText()), "depuis « Créer une partie » : d'abord le nombre de joueurs", await pa.locator("#joueur-corps").innerText());
     await bouton(pa, /3 joueurs/).click(); ok(/À quel rythme/.test(await pa.locator("#joueur-titre").innerText()), "puis le rythme"); await bouton(pa, /Tranquille/).click(); await pa.waitForSelector("#ym-code"); const T = await pa.locator("#ym-code").innerText();
     ok(/En attente des joueurs \(1\/3\)/.test(await pa.locator("#ecran-yams").innerText()) && /partie tranquille/.test(await pa.locator("#ecran-yams").innerText()) && await pa.locator("#ym-amis").count() === 1 && await pa.locator("#ecran-yams .linkbox input").inputValue() === `${BASE}/?yams=${T}` && /Tu peux quitter cet écran/.test(await pa.locator("#ecran-yams").innerText()),
@@ -218,7 +218,7 @@ const choixFin = (page) => page.locator("#ym-fin .actions-fin button").allInnerT
 
     console.log("4. Onglet « Entre amis », interrupteur, traces");
     await pb.goto(pb.url()); await pb.click('#nav-bas [data-ecran="amis"]');
-    ok(/Yams/.test(await pb.locator("#amis-parties").innerText()) && await pb.locator("#jeu-yams-table-btn").count() === 1 && /Yams[\s\S]*2 à 4 joueurs/.test(await pb.locator(".amis-ligne", { has: pb.locator("#jeu-yams-table-btn") }).innerText()), "« Mes parties » liste les tables de yams, « Créer une partie » propose le yams");
+    ok(/Yams/.test(await pb.locator("#amis-parties").innerText()) && await pb.locator("#jeu-yams-table-btn").count() === 1 && /Yams[\s\S]*2 à 4 joueurs/.test(await pb.locator(".mini-jeu", { has: pb.locator("#jeu-yams-table-btn") }).textContent()), "« Mes parties » liste les tables de yams, « Créer une partie » propose le yams");
     await pb.locator('#amis-parties [data-partie="yams"]').first().click(); await pb.waitForSelector("#ym-des, #ym-code"); ok(true, "une table se rouvre depuis « Mes parties »");
     await outil("interrupteurs?yams=aucun"); await pb.goto(pb.url()); await pb.waitForSelector("#nav-bas:not(.hidden)"); await pb.waitForSelector("#carte-puissance:not(.hidden)");
     ok(await pb.locator("#carte-yams").isHidden() && await pb.evaluate(() => !document.querySelector("#btn-yams")), "interrupteur sur « aucun » : la tuile disparaît");

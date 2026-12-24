@@ -179,7 +179,7 @@ const jouer = async (page, c, prise) => {
     ok(/2 parties/.test(pal) && /2 parties/.test(await pa.locator(".conv-carte").innerText()), "retour à la conversation : le total des parties y est", pal);
 
     console.log("3. Une table à trois : code, lien, ordre des joueurs, abandon");
-    await pa.goto(pa.url()); await pb.goto(pb.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#jeu-szpaki-table-btn"); await pa.waitForTimeout(250);
+    await pa.goto(pa.url()); await pb.goto(pb.url()); await pa.click('#nav-bas [data-ecran="amis"]'); await pa.click("#amis-creer-btn"); await pa.click("#jeu-szpaki-table-btn"); await pa.waitForTimeout(250);
     ok(/Combien de joueurs/.test(await pa.locator("#joueur-titre").innerText()) && /2 joueurs[\s\S]*3 joueurs[\s\S]*4 joueurs/.test(await pa.locator("#joueur-corps").innerText()), "depuis « Créer une partie » : d'abord le nombre de joueurs", await pa.locator("#joueur-corps").innerText());
     await bouton(pa, /3 joueurs/).click(); ok(/À quel rythme/.test(await pa.locator("#joueur-titre").innerText()), "puis le rythme"); await bouton(pa, /Tranquille/).click(); ok(/En combien de points/.test(await pa.locator("#joueur-titre").innerText()), "puis les points"); await bouton(pa, /^21 points/).click();
     await pa.waitForSelector("#sz-code"); const T = await pa.locator("#sz-code").innerText();
@@ -230,7 +230,7 @@ const jouer = async (page, c, prise) => {
 
     console.log("4. Onglet « Entre amis », interrupteur, traces");
     await pb.goto(pb.url()); await pb.click('#nav-bas [data-ecran="amis"]');
-    ok(/Szpaki/.test(await pb.locator("#amis-parties").innerText()) && await pb.locator("#jeu-szpaki-table-btn").count() === 1 && /Szpaki[\s\S]*2 à 4 joueurs/.test(await pb.locator(".amis-ligne", { has: pb.locator("#jeu-szpaki-table-btn") }).innerText()), "« Mes parties » liste les tables de Szpaki, « Créer une partie » propose Szpaki");
+    ok(/Szpaki/.test(await pb.locator("#amis-parties").innerText()) && await pb.locator("#jeu-szpaki-table-btn").count() === 1 && /Szpaki[\s\S]*2 à 4 joueurs/.test(await pb.locator(".mini-jeu", { has: pb.locator("#jeu-szpaki-table-btn") }).textContent()), "« Mes parties » liste les tables de Szpaki, « Créer une partie » propose Szpaki");
     await pb.locator('#amis-parties [data-partie="szpaki"]').first().click(); await pb.waitForSelector("#sz-main, #sz-code, #sz-titre-fin"); ok(await pb.locator('#nav-bas .on').getAttribute("data-ecran") === "amis", "une table se rouvre depuis « Mes parties », onglet « Amis » allumé");
     await outil("interrupteurs?szpaki=aucun"); await pb.goto(pb.url()); await pb.waitForSelector("#nav-bas:not(.hidden)"); await pb.waitForSelector("#carte-puissance:not(.hidden)");
     ok(await pb.locator("#carte-szpaki").isHidden() && await pb.evaluate(() => !document.querySelector("#btn-szpaki")), "interrupteur sur « aucun » : la tuile disparaît");

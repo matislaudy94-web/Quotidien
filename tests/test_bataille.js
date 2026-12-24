@@ -1,6 +1,6 @@
 // BATAILLE (le jeu de cartes) : le moteur (bataille.js) sans navigateur. La force des cartes, la distribution, un pli,
 // la bataille (simple, double, à trois), les joueurs à court de cartes, l'élimination, la fin de partie, les cinq
-// points réglés de façon provisoire, des milliers de parties entières à 2, 3 et 4 joueurs (aucune carte perdue, toutes
+// points que la tradition ne fixe pas, des milliers de parties entières à 2, 3 et 4 joueurs (aucune carte perdue, toutes
 // finies, hasard équitable) et la mémoire de l'appareil.
 // Lancer : node tests/test_bataille.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -136,6 +136,26 @@ E = partie(["9p 2k", "9c 3k"]); E.tours = B.LIMITE - 1; e = B.retourner(E, rnd);
 // « finir » joue la partie jusqu'au bout.
 E = B.nouvelle({ nb: 4, jeu: 32, alea: rnd }); B.finir(E, rnd); ok(E.phase === "fin" && (E.gagnant != null || E.nul) && entier(E) && B.finir(E, rnd) === E, "« finir » mène la partie à son terme (les robots entre eux)", [E.tours, E.gagnant]);
 
+console.log("6 bis. Abandonner (table entre amis)");
+// À trois : les cartes de celui qui abandonne sont remises en jeu, le gagnant du pli suivant les ramasse.
+E = partie(["Rp 2k", "5c 3k", "9t 4k"], 52, true);
+let ea = B.abandonner(E, 2, rnd);
+ok(ea && ea.abandon === 2 && ea.cartes === 2 && !ea.fin && E.tas[2].length === 0 && E.elimines.join() === "2" && E.pot.length === 2 && E.phase === "jeu", "à trois, un joueur abandonne : ses 2 cartes sont remises en jeu, la partie continue", ea);
+let ep = B.retourner(E, rnd);
+ok(ep.gagnant === 0 && ep.butin.length === 4 && E.tas[0].length === 5 && E.pot.length === 0 && ep.joue.length === 2, "le gagnant du pli suivant ramasse aussi ces cartes", [ep.gagnant, ep.butin.length, E.tas.map(t => t.length)]);
+ok(B.abandonner(E, 2, rnd) === null && B.abandonner(E, 7, rnd) === null, "on n'abandonne pas deux fois, ni à une place qui n'existe pas");
+// En pleine bataille : celui qui abandonne sort de la bataille ; s'il n'y reste personne d'autre, elle s'arrête.
+E = partie(["9p 2k Rt", "9c 3k 5t", "4p 6k 7t"], 52, true); B.retourner(E, rnd);
+ok(E.lice.join() === "0,1", "(bataille entre les deux premiers)");
+ea = B.abandonner(E, 1, rnd);
+ok(E.lice.join() === "0" && E.pot.length === 5 && !ea.fin && E.tas[0].length + E.tas[1].length + E.tas[2].length + E.pot.length === 9, "abandon en pleine bataille : il en sort, ses cartes rejoignent les cartes en jeu", [E.lice, E.pot.length]);
+ep = B.retourner(E, rnd);
+ok(ep.bataille && ep.gagnant === 0 && E.tas[0].length === 7 && E.pot.length === 0 && E.lice === null, "celui qui reste en bataille la finit seul et ramasse tout", [ep.gagnant, E.tas.map(t => t.length)]);
+// À deux : l'autre gagne tout de suite, avec toutes les cartes.
+E = partie(["9p 2k", "9c 3k"], 52, true); B.retourner(E, rnd); ea = B.abandonner(E, 0, rnd);
+ok(ea.fin && ea.gagnantPartie === 1 && E.phase === "fin" && E.gagnant === 1 && E.tas[1].length === 4 && E.pot.length === 0 && E.lice === null, "à deux, même en pleine bataille : l'autre gagne et ramasse toutes les cartes", [ea, E.tas.map(t => t.length)]);
+ok(B.abandonner(E, 1, rnd) === null, "une fois la partie finie, plus d'abandon");
+
 console.log("7. Des parties entières : aucune carte perdue, toutes finies, hasard équitable");
 for (const [nb, jeu, parties] of [[2, 32, 1500], [3, 32, 1200], [4, 32, 1200], [2, 52, 700], [3, 52, 500], [4, 52, 500]]) {
   const gains = Array(nb).fill(0), tours = []; let erreur = null, nuls = 0, limites = 0, pasToutes = 0, serie = 0, classementFaux = 0;
@@ -194,6 +214,15 @@ ok(mem.historique.length === 20 && mem.historique[0].tours === 124 && mem.bilans
 stock["quotidien_bataille_" + P] = JSON.stringify(Object.assign(JSON.parse(stock["quotidien_bataille_" + P]), { historique: [{ jeu: 32, noms: ["Toi", "x"], rangs: [0, 5] }, { jeu: 32, noms: ["Toi"], rangs: [0, 1] }, null, { t: 1, jeu: 52, noms: ["Toi", "Ogier"], rangs: [1, 0], gagnant: 1, tours: 5, batailles: 0 }] }));
 ok(B.memoire(P).historique.length === 1 && B.memoire(P).historique[0].noms[1] === "Ogier", "un historique abîmé est nettoyé");
 ok(B.memoire("autre").bilans[32].parties === 0 && B.memoire("autre").historique.length === 0, "chaque profil a sa mémoire");
+// Les tables entre amis : seuls le code et un titre sont gardés, 8 au plus, la plus récente d'abord.
+ok(B.memoire("tables").salons.length === 0, "au début : aucune table gardée");
+B.memoriserSalon("tables", { code: "AAAAAA", titre: "Avec Bob" }); B.memoriserSalon("tables", { code: "BBBBBB", titre: "Avec Chloé" }); B.memoriserSalon("tables", { code: "AAAAAA", titre: "Avec Bob, David" });
+ok(JSON.stringify(B.memoire("tables").salons) === JSON.stringify([{ code: "AAAAAA", titre: "Avec Bob, David" }, { code: "BBBBBB", titre: "Avec Chloé" }]), "une table rouverte remonte en tête, sans doublon ; rien d'autre que le code et le titre", B.memoire("tables").salons);
+for (let i = 0; i < 10; i++) B.memoriserSalon("tables", { code: "T" + i, titre: "" });
+ok(B.memoire("tables").salons.length === 8 && B.memoire("tables").salons[0].code === "T9" && B.memoire("tables").salons[0].titre === "T9", "8 tables au plus ; sans titre, le code en tient lieu");
+B.oublierSalon("tables", "T9"); B.oublierSalon("tables", "inconnu"); ok(B.memoire("tables").salons.length === 7 && B.memoire("tables").salons[0].code === "T8", "une table fermée est oubliée");
+B.reglerSolo("tables", { jeu: 52 }); B.enregistrerPartie("tables", { jeu: 32, noms: ["Toi", "Hector"], rangs: [0, 1], gagnant: 0, tours: 50, batailles: 3, serie: 1 });
+ok(B.memoire("tables").salons.length === 7 && B.memoire("tables").bilans[32].parties === 1, "les tables et les parties contre les robots se gardent côte à côte");
 
 console.log(echecs ? `\n${echecs} ÉCHEC(S) sur ${total} vérifications.` : `\nTout est bon (${total} vérifications).`);
 process.exit(echecs ? 1 : 0);

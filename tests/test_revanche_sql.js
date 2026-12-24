@@ -12,7 +12,7 @@ const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m
   await db.exec("create role anon; create role authenticated; alter default privileges in schema public grant execute on functions to anon;");   // comme sur Supabase
   const RV = "2026-12-24_revanche_acceptee.sql", P4 = "2026-12-22_puissance4.sql";
   for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", P4, "2026-12-22_derniere_carte.sql", "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql",
-    "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_szpaki.sql", RV, RV, P4, "2026-12-23_szpaki.sql", RV]) await db.exec(lire(f));
+    "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_szpaki.sql", "2026-12-23_bataille.sql", RV, RV, "2026-12-23_bataille.sql", RV]) await db.exec(lire(f));
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz); create table if not exists public.defi_membres (groupe text, joueur text);");
   ok(true, "le fichier s'installe après les huit jeux, se rejoue, et se rejoue encore après une réinstallation du puissance 4");
   const un = async (q, p) => (await db.query(q, p)).rows[0].r, admin = async (q) => { await db.exec("reset role"); const r = await db.query(q); await db.exec("set role anon"); return r.rows; };
@@ -55,7 +55,7 @@ const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m
     ok((await f("rv_repondre", jeu, c, J.C, n2, true, null)).raison === "pas_membre", "quelqu'un d'extérieur ne peut pas répondre");
   }
 
-  for (const [jeu, p, creer, fin, t] of [["yams", "ym", () => f("ym_creer", J.A, "Alice", 60, 3), "ym", "ym_membres"], ["szpaki", "sz", () => f("sz_creer", J.A, "Alice", 60, 3, 11), "sz", "sz_membres"]]) {
+  for (const [jeu, p, creer, fin, t] of [["yams", "ym", () => f("ym_creer", J.A, "Alice", 60, 3), "ym", "ym_membres"], ["szpaki", "sz", () => f("sz_creer", J.A, "Alice", 60, 3, 11), "sz", "sz_membres"], ["bataille", "bt", () => f("bt_creer", J.A, "Alice", 32, 3), "bt", "bt_membres"]]) {
     console.log("À trois : " + jeu);
     const cr = await creer(), c = cr.code; if (!c) { ok(false, "création", cr); continue; }
     for (const k of ["B", "C"]) await f(p + "_rejoindre", c, J[k], NOM[k]);

@@ -302,7 +302,7 @@
     { nom: "Mot mystère", ouvert: mini("mystere", "ouverture"), joue: mini("mystere", "fin") },
     { nom: "Mots cachés", ouvert: mini("caches", "ouverture"), joue: mini("caches", "fin", "grille_fin") },
     { nom: "Szpaki", ouvert: mini("szpaki", "ouverture"), joue: mini("szpaki", "partie_finie", "solo_fin") },
-    { nom: "Bataille", ouvert: mini("bataille", "ouverture"), joue: mini("bataille", "solo_fin") },
+    { nom: "Bataille", ouvert: mini("bataille", "ouverture"), joue: mini("bataille", "partie_finie", "solo_fin") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -497,6 +497,9 @@
       ["Bataille : a ouvert le jeu", x => x.ev.some(mini("bataille", "ouverture"))],
       ["Bataille : a lancé une partie contre les robots", x => x.ev.some(mini("bataille", "solo_debut"))],
       ["Bataille : a fini une partie contre les robots", x => x.ev.some(mini("bataille", "solo_fin"))],
+      ["Bataille : a créé une table", x => x.ev.some(mini("bataille", "salon_cree"))],
+      ["Bataille : a rejoint la table d'un ami", x => x.ev.some(mini("bataille", "salon_rejoint"))],
+      ["Bataille : a fini une partie entre amis", x => x.ev.some(mini("bataille", "partie_finie"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

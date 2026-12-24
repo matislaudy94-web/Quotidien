@@ -10,7 +10,8 @@
 // puis en retournent une autre : la plus forte ramasse tout, cartes cachées comprises. Nouvelle égalité : on recommence.
 // Un joueur qui n'a plus de cartes est éliminé ; le dernier qui en a gagne la partie.
 //
-// CINQ POINTS QUE LA TRADITION NE FIXE PAS, réglés ici de façon provisoire et signalés au fondateur (voir README) :
+// CINQ POINTS QUE LA TRADITION NE FIXE PAS, validés par le fondateur le 23/12/2026 (voir README) : ils ne se modifient
+// pas sans son accord.
 //  1. Dans quel ordre les cartes gagnées retournent sous le tas : mélangées. Rangées toujours de la même façon, une
 //     partie peut tourner en rond sans jamais finir ; mélangées, elle finit toujours.
 //  2. Un joueur en bataille à qui il ne reste qu'une carte la retourne directement (sans carte cachée). S'il ne lui en
@@ -117,6 +118,23 @@
     if (E.phase === "fin") { evt.fin = true; evt.gagnantPartie = E.gagnant; evt.nul = E.nul; evt.limite = E.limite; }
     return evt;
   }
+  // Un joueur quitte la partie en cours (table entre amis) : il est hors jeu, ses cartes sont remises en jeu et iront
+  // au gagnant du prochain pli. S'il était en bataille, elle continue sans lui. S'il ne reste qu'un joueur, il gagne et
+  // ramasse tout. Rend { abandon (le joueur), cartes (celles qu'il remet en jeu), elimines, fin, gagnantPartie, nul },
+  // ou null si ce joueur ne jouait plus (rien n'a alors changé).
+  function abandonner(E, j, alea) {
+    if (!E || E.phase !== "jeu" || !entier(j, 0, E.nb - 1) || E.elimines.includes(j)) return null;
+    const evt = { abandon: j, cartes: E.tas[j].length, elimines: [j], fin: false, gagnantPartie: null, nul: false };
+    E.pot.push(...E.tas[j]); E.tas[j] = []; E.elimines.push(j);
+    if (E.lice) { E.lice = E.lice.filter(x => x !== j); if (!E.lice.length) { E.lice = null; E.serie = 0; } }
+    const restants = enJeu(E);
+    if (restants.length <= 1) {
+      E.phase = "fin"; E.lice = null; E.serie = 0;
+      if (restants.length) { E.gagnant = restants[0]; E.tas[E.gagnant].push(...melanger(E.pot, alea || Math.random)); E.pot = []; } else E.nul = true;
+      evt.fin = true; evt.gagnantPartie = E.gagnant; evt.nul = E.nul;
+    }
+    return evt;
+  }
   // Joue la partie jusqu'au bout, sans rien montrer (quand le joueur de l'appareil est éliminé, les robots finissent entre eux).
   function finir(E, alea) { let n = 0; while (E && E.phase === "jeu" && n++ <= LIMITE) retourner(E, alea); return E; }
 
@@ -142,11 +160,14 @@
     JEUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0 }; });
     const ok = s && typeof s === "object" && etatOk(s.E) && !s.E.elimines.includes(0) && Array.isArray(s.noms) && s.noms.length === s.E.nb && s.noms.every(nomOk) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON);
     const historique = (Array.isArray(e.historique) ? e.historique : []).filter(h => h && typeof h === "object" && estJeu(h.jeu) && Array.isArray(h.noms) && h.noms.every(nomOk) && Array.isArray(h.rangs) && h.rangs.length === h.noms.length && h.rangs.every(x => entier(x, 0, h.noms.length - 1))).slice(0, HISTORIQUE);
-    return { bilans, historique, records: { serie: entier(rec.serie, 0, 60) ? rec.serie : 0, courte: entier(rec.courte, 1, LIMITE) ? rec.courte : 0, longue: entier(rec.longue, 1, LIMITE) ? rec.longue : 0 },
+    return { salons: (Array.isArray(e.salons) ? e.salons : []).filter(x => x && typeof x.code === "string" && typeof x.titre === "string").slice(0, 8), bilans, historique, records: { serie: entier(rec.serie, 0, 60) ? rec.serie : 0, courte: entier(rec.courte, 1, LIMITE) ? rec.courte : 0, longue: entier(rec.longue, 1, LIMITE) ? rec.longue : 0 },
       reglages: { adversaires: entier(r.adversaires, 1, MAX_JOUEURS - 1) ? r.adversaires : 1, jeu: estJeu(r.jeu) ? r.jeu : 32 },
       solo: ok ? { noms: s.noms.slice(), E: JSON.parse(JSON.stringify(s.E)), maj: s.maj || Date.now() } : null };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cleMem(profil), JSON.stringify(e)); } catch (x) {} return e; };
+  // Les tables entre amis où l'on s'est assis (la plus récente d'abord) : leur code et un titre, rien d'autre.
+  const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
+  const oublierSalon = (profil, code) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== code); });
   const garderSolo = (profil, solo) => ecrire(profil, e => { e.solo = solo ? Object.assign({}, solo, { maj: Date.now() }) : null; });
   const reglerSolo = (profil, r) => ecrire(profil, e => { if (entier(r.adversaires, 1, MAX_JOUEURS - 1)) e.reglages.adversaires = r.adversaires; if (estJeu(r.jeu)) e.reglages.jeu = r.jeu; });
   // Une partie finie (ou abandonnée) : le joueur 0 est celui de l'appareil. p : { jeu, noms, rangs (le classement : les
@@ -166,6 +187,6 @@
   });
 
   G.QuotidienBataille = { MIN_JOUEURS, MAX_JOUEURS, AS, LIMITE, COULEURS, VALEURS, JEUX,
-    couleur, valeur, force, nomCarte, carte, paquet, melanger, paquetOk, nouvelle, enJeu, classement, retourner, finir, etatOk,
-    memoire, garderSolo, reglerSolo, enregistrerPartie };
+    couleur, valeur, force, nomCarte, carte, paquet, melanger, paquetOk, nouvelle, enJeu, classement, retourner, abandonner, finir, etatOk,
+    memoire, memoriserSalon, oublierSalon, garderSolo, reglerSolo, enregistrerPartie };
 })(typeof window !== "undefined" ? window : globalThis);

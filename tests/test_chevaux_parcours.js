@@ -224,7 +224,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
 
     console.log("5. Partie entre amis en un geste");
     await pa.click("#amis-tous"); await pa.waitForSelector(".amis-choix [data-jeu]");
-    ok((await pa.locator(".amis-choix [data-jeu]").allInnerTexts()).join("|") === "🐴 Petits chevaux|🔤 Petit bac|⚡ Défi express|🃏 Ultimo|♟️ Échecs|🎲 Yams|♠️ Szpaki", "« Partie avec les 2 amis en ligne » : on choisit le jeu (petits chevaux, petit bac, Défi, Ultimo, échecs, yams, Szpaki : les jeux qui se jouent à trois)");
+    ok((await pa.locator(".amis-choix [data-jeu]").allInnerTexts()).join("|") === "🐴 Petits chevaux|🔤 Petit bac|⚡ Défi express|🃏 Ultimo|♟️ Échecs|🎲 Yams|♠️ Szpaki|🂡 Bataille", "« Partie avec les 2 amis en ligne » : on choisit le jeu (petits chevaux, petit bac, Défi, Ultimo, échecs, yams, Szpaki, bataille : les jeux qui se jouent à trois)");
     await pa.click('.amis-choix [data-jeu="chevaux"]'); await pa.waitForSelector("#ch-lancer");
     const CODE = (await pa.locator("#ch-code").innerText()).trim();
     ok(/tu es l'hôte/i.test(await texte(pa)) && /Salon de Alice/.test(await texte(pa)) && (await pa.inputValue("#ecran-chevaux .linkbox input")) === `${BASE}/?chevaux=${CODE}`, "salon créé d'un geste : Alice est l'hôte, lien ?chevaux=CODE");

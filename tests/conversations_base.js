@@ -1,6 +1,6 @@
 // Base simulée des CONVERSATIONS : reproduit sql/2026-12-22_conversations.sql pour tests/serveur_test.js.
 // Les vraies fonctions SQL sont vérifiées à part, sur un Postgres en mémoire, par tests/test_conversations_sql.js.
-module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI }) => {
+module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE }) => {
   db.conv_fils = []; db.conv_membres = []; db.conv_messages = [];
   let seq = 0;
   const iso = () => maintenant().toISOString(), age = (x) => maintenant().getTime() - t(x.cree_le);
@@ -12,9 +12,9 @@ module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBl
   const nettoyer = (x, max) => Array.from(String(x == null ? "" : x).replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim()).slice(0, max).join("");
   const ajouter = (c, j, genre, plus) => { const m = Object.assign({ id: ++seq, conversation: c, joueur: j, pseudo: amProfil(j).pseudo, genre, texte: "", jeu: null, code: null, bilan: null, cree_le: iso() }, plus); db.conv_messages.push(m); return m.id; };
   const cibles = (j, liens) => [...new Set(db.amis_liens.filter(l => (liens || []).includes(l.id) && l.etat === "ok" && (l.a === j || l.b === j)).map(l => l.a === j ? l.b : l.a))];
-  const TABLES = { chevaux: () => [db.chevaux_salons, db.chevaux_membres, "salon"], bac: () => [db.bac_salons, db.bac_membres, "salon"], defi: () => [db.groupes, db.membres, "groupe"], puissance: () => [db.p4_salons, db.p4_membres, "salon"], navale: () => [db.bn_salons, db.bn_membres, "salon"], dames: () => [db.dm_salons, db.dm_membres, "salon"], couleur: () => [db.pc_salons, db.pc_membres, "salon"], yams: () => [db.ym_salons, db.ym_membres, "salon"], szpaki: () => [db.sz_salons, db.sz_membres, "salon"], cartes: () => [db.cartes_salons, db.cartes_membres, "salon"], echecs: () => [db.echecs_salons, db.echecs_membres, "salon"] };
+  const TABLES = { chevaux: () => [db.chevaux_salons, db.chevaux_membres, "salon"], bac: () => [db.bac_salons, db.bac_membres, "salon"], defi: () => [db.groupes, db.membres, "groupe"], puissance: () => [db.p4_salons, db.p4_membres, "salon"], navale: () => [db.bn_salons, db.bn_membres, "salon"], dames: () => [db.dm_salons, db.dm_membres, "salon"], couleur: () => [db.pc_salons, db.pc_membres, "salon"], yams: () => [db.ym_salons, db.ym_membres, "salon"], szpaki: () => [db.sz_salons, db.sz_membres, "salon"], bataille: () => [db.bt_salons, db.bt_membres, "salon"], cartes: () => [db.cartes_salons, db.cartes_membres, "salon"], echecs: () => [db.echecs_salons, db.echecs_membres, "salon"] };
   const salon = (jeu, code, j) => { const [ss, ms, cle] = TABLES[jeu] ? TABLES[jeu]() : [[], [], "salon"], s = ss.find(x => x.code === code); if (!s) return { ouvert: false, max: 0, nb: 0, membre: false };
-    const l = ms.filter(m => m[cle] === code); return Object.assign({ ouvert: t(s.expire_le) > maintenant().getTime(), max: s.max_membres, nb: l.length, membre: l.some(m => m.joueur === j) }, jeu === "puissance" ? PUISSANCE.plus(code, j) : jeu === "echecs" ? ECHECS.plus(code, j) : jeu === "navale" ? NAVALE.plus(code, j) : jeu === "dames" ? DAMES.plus(code, j) : jeu === "couleur" ? COULEUR.plus(code, j) : jeu === "yams" ? YAMS.plus(code, j) : jeu === "szpaki" ? SZPAKI.plus(code, j) : {}); };
+    const l = ms.filter(m => m[cle] === code); return Object.assign({ ouvert: t(s.expire_le) > maintenant().getTime(), max: s.max_membres, nb: l.length, membre: l.some(m => m.joueur === j) }, jeu === "puissance" ? PUISSANCE.plus(code, j) : jeu === "echecs" ? ECHECS.plus(code, j) : jeu === "navale" ? NAVALE.plus(code, j) : jeu === "dames" ? DAMES.plus(code, j) : jeu === "couleur" ? COULEUR.plus(code, j) : jeu === "yams" ? YAMS.plus(code, j) : jeu === "szpaki" ? SZPAKI.plus(code, j) : jeu === "bataille" ? BATAILLE.plus(code, j) : {}); };
   function bilan(jeu, code) {
     const tri = (l) => l.sort((a, b) => b.v - a.v || (a.p < b.p ? -1 : 1));
     if (jeu === "chevaux") { const s = db.chevaux_salons.find(x => x.code === code); if (!s) return null;
@@ -28,6 +28,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBl
     if (jeu === "couleur") return COULEUR.bilan(code);
     if (jeu === "yams") return YAMS.bilan(code);
     if (jeu === "szpaki") return SZPAKI.bilan(code);
+    if (jeu === "bataille") return BATAILLE.bilan(code);
     if (jeu === "dames") { const s = db.dm_salons.find(x => x.code === code); if (!s) return null;
       return { n: s.partie - (s.partie && s.gagnant === null ? 1 : 0), scores: tri(db.dm_membres.filter(m => m.salon === code && m.parties > 0).map(m => ({ j: m.joueur, p: m.pseudo, v: m.victoires }))) }; }
     if (jeu === "navale") { const s = db.bn_salons.find(x => x.code === code); if (!s) return null;
@@ -84,7 +85,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBl
         return { id: x.id, genre: x.genre, moi: x.joueur === j, pseudo: p ? p.pseudo : x.pseudo, membre: o ? o.id : null, texte: x.texte, jeu: x.jeu, code: x.code, t: t(x.cree_le), salon: x.genre === "partie" ? salon(x.jeu, x.code, j) : null, bilan: publicBilan(x.bilan, j) }; });
       if (p_avant != null) return { ok: true, messages: msg };
       const cartes = tous.filter(x => x.genre === "partie" && x.id > m.depuis);
-      const palmares = ["bac", "chevaux", "couleur", "dames", "defi", "echecs", "puissance", "navale", "szpaki", "yams"].map(jeu => { const l = cartes.filter(x => x.jeu === jeu && x.bilan), s = {}; l.forEach(x => x.bilan.scores.forEach(y => { s[y.j] = { pseudo: y.p, moi: y.j === j, v: (s[y.j] ? s[y.j].v : 0) + y.v }; }));
+      const palmares = ["bac", "bataille", "chevaux", "couleur", "dames", "defi", "echecs", "puissance", "navale", "szpaki", "yams"].map(jeu => { const l = cartes.filter(x => x.jeu === jeu && x.bilan), s = {}; l.forEach(x => x.bilan.scores.forEach(y => { s[y.j] = { pseudo: y.p, moi: y.j === j, v: (s[y.j] ? s[y.j].v : 0) + y.v }; }));
         return { jeu, n: l.reduce((a, x) => a + x.bilan.n, 0), scores: Object.values(s).sort((a, b) => b.v - a.v || (a.pseudo < b.pseudo ? -1 : 1)) }; }).filter(x => x.n > 0);
       return { ok: true, id: f.id, duo: !!f.duo, nom: f.nom, ouverte: ouverte(f, j), max: 8, dernier: max, membres: vueMembres(f.id, j), messages: msg,
         parties: cartes.slice(-3).reverse().map(x => ({ id: x.id, salon: salon(x.jeu, x.code, j), bilan: publicBilan(x.bilan, j) })), palmares }; },

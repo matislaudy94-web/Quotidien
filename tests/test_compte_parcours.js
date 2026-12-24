@@ -29,7 +29,7 @@ const lire = (p, k) => p.evaluate((k) => { const t = localStorage.getItem(k); tr
 
     console.log("1. Créer un compte");
     const a = await telephone(devices["iPhone 13"], "?p=" + ids[0]), J = "quotidien_journal_" + ids[0], jour = (n) => ({ grille: "essai-" + n, jour: "2026-12-2" + n, gagne: true, difficulte: "facile", groupes: 4, erreurs: 0, t: n });
-    await poser(a, J, [jour(1)]); await a.reload(); await a.waitForSelector("#accueil-compte .btn"); ok(await tient(a), "l'accueil propose le compte, sans rien imposer"); await photo(a, "1_accueil");
+    await poser(a, J, [jour(1)]); await a.reload(); await a.waitForSelector("#accueil-compte .btn"); ok(await tient(a), "l'accueil propose le compte, sans rien imposer"); await a.locator("#accueil-compte").screenshot({ path: path.join(CAPT, "cpt_1_accueil.png") });
     const joueurA = await lire(a, "quotidien_appareil"), xpA = await a.locator("#carte-xp .xp-txt").innerText();
     await a.click('#accueil-compte [data-compte="creer"]'); await a.fill("#cpt-nom", "ma"); await a.fill("#cpt-mdp", "secret1"); await bouton(a, "Créer mon compte").click(); ok(await attendre(async () => /3 à 16/.test(await a.locator("#joueur-err").innerText())), "nom trop court : la raison est écrite, rien n'est perdu");
     await a.fill("#cpt-nom", "Matis"); await photo(a, "2_creer"); await a.press("#cpt-mdp", "Enter"); await a.waitForSelector("#cpt-code"); const code = await a.locator("#cpt-code").innerText(); await photo(a, "3_secours");

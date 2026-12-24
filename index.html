@@ -448,8 +448,8 @@
   .amis-moi .pill-niveau { flex: none; min-height: 44px; padding: 0 14px; font-size: 13px; }
   .amis-code { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .amis-code label { display: block; margin-bottom: 3px; }
   .amis-code .champ { width: 100%; min-width: 0; } #rejoindre-code { text-transform: uppercase; letter-spacing: .08em; }
-  .panel .btn.btn-jaune { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
-  .panel .btn.btn-jaune:active { box-shadow: 0 1px 0 var(--c0e); }
+  .panel .btn.btn-jaune, .cpt-invite .btn.btn-jaune { background: var(--c0); box-shadow: 0 var(--depth) 0 var(--c0e); font-weight: 700; }
+  .panel .btn.btn-jaune:active, .cpt-invite .btn.btn-jaune:active { box-shadow: 0 1px 0 var(--c0e); }
   /* Joueurs d'un salon ou d'un groupe, vus par les autres : personnage (ou initiale du pseudo), pseudo, présence */
   .joueurs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; }
   .joueur { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; animation: arrivee .35s cubic-bezier(.2,.9,.3,1.3); }

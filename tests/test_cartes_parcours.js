@@ -223,7 +223,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     console.log("8. Table entre amis : créer, rejoindre par lien et par code");
     await pa.goto(`${BASE}/?p=${A}`); await pa.waitForSelector("#nav-bas:not(.hidden)");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.waitForSelector("#jeu-cartes-table-btn");
-    ok(/Ultimo\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /d'Ultimo/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Ultimo » dans « Créer une partie », et le champ de code cite le jeu");
+    ok(/Ultimo\s*2 à 6 joueurs/.test(await pa.locator("#jeu-cartes-table-btn").locator("..").innerText()) && /Un ami t'a donné un code \? Tape-le ici/.test(await pa.locator("#rejoindre-form").locator("..").innerText()), "onglet Amis : ligne « Ultimo » dans « Créer une partie », et un champ de code (une phrase, sans réciter la liste des jeux depuis le 24/12/2026)");
     await pa.click("#jeu-cartes-table-btn"); await pa.fill("#dc-champ-nom", "Les cousins"); await pa.fill("#dc-champ-pseudo", "Alice"); await pa.click("#dc-form-salon button[type=submit]");
     await pa.waitForSelector("#dc-lancer");
     const code = (await pa.locator("#dc-code").innerText()).trim();

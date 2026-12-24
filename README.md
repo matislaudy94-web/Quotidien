@@ -155,6 +155,60 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 - Les tuiles ne sont pas triées par usage : c'est voulu (place fixe), mais le jeu préféré d'un joueur n'est donc pas forcément en premier.
 - Aucun événement n'est ajouté : on ne mesure pas quelle tuile est touchée. L'« ouverture » de chaque jeu, déjà tracée, permet de comparer avant et après.
 
+## Les jeux par catégorie (depuis le 24/12/2026)
+
+**Pourquoi.** Avec seize jeux, la grille à plat « Tous les jeux » ne se lisait plus (aucun ordre, huit rangées) et s'allongeait à chaque nouveau jeu. Demande du fondateur : des catégories, qu'on fait défiler au doigt de gauche à droite, une page par catégorie, et de la place pour les jeux à venir.
+
+**Ce qui a changé sur l'accueil.** « Tous les jeux » est remplacé par **une rangée par catégorie** :
+- **Jeux de mots** : Défi express, Expression mystère, Le mot intrus, Mots cachés, Petit bac, Entraînement ;
+- **Jeux de plateau** : Échecs, Dames, Puissance 4, Bataille navale, Petits chevaux ;
+- **Jeux de cartes** : Ultimo, Szpaki, Bataille ;
+- **Autres jeux** : Yams, Passe-couleur, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
+
+Chaque rangée se fait défiler au doigt. Elle va jusqu'aux bords de l'écran et la largeur des tuiles est calculée pour qu'**une tuile soit toujours coupée à droite** (deux tuiles et demie visibles sur un téléphone) : c'est ce qui montre qu'il y a une suite. À la souris (ordinateur), une fine barre de défilement apparaît. Les tuiles gardent leurs identifiants (`carte-…`, `btn-…`) et leurs couleurs ; la deuxième ligne dit toujours du vrai (record, partie en cours), sinon à combien le jeu se joue, sous une seule forme : « Seul ou à deux », « Seul ou jusqu'à 4 », « 2 à 6 joueurs ».
+
+**« Tout voir »** (à droite du titre, quand la rangée dépasse l'écran) ouvre la **page de la catégorie** (écran `categorie`) : tous ses jeux en tuiles basses sur deux colonnes (trois sur tablette), et, en bas, des boutons vers les autres catégories. La page « Jeux de mots » ajoute le mot mystère, qui a sa carte sur l'accueil et pas de tuile dans la rangée. **Retour** : la flèche « ← » du haut et le geste retour du téléphone ramènent à l'accueil ; un jeu ouvert depuis cette page y ramène (et non à l'accueil), y compris après « Quitter ». Dès qu'on repasse par un onglet (Accueil, Amis, Progression), la catégorie est oubliée.
+
+**« Tes jeux »** : en première rangée, les **quatre derniers jeux ouverts** sur cet appareil, le plus récent d'abord, en raccourcis sur **une seule ligne** : le titre à gauche, les jeux à sa droite (icône et nom, 50 px de haut), à faire défiler jusqu'au bord de l'écran. La rangée n'existe pas pour un nouveau joueur. Les jeux sont notés à l'ouverture de leur écran, d'où qu'on vienne (tuile, onglet Amis, partie en cours), dans `quotidien_jeux_recents` sur l'appareil ; rien n'est envoyé au serveur. C'est la réponse à la limite notée plus haut (« le jeu préféré d'un joueur n'est pas forcément en premier ») : les rangées des catégories, elles, gardent leur place fixe.
+
+**Mesuré** (iPhone 13) : nouveau joueur, haut de la première rangée de tuiles à 545 px (la carte du mot mystère, entière, finit juste au-dessus) ; joueur qui revient, la rangée « Tes jeux » tient en entier sur le premier écran (de 507 à 557 px ; de 547 à 597 px quand la carte du jour affiche encore ses quatre lignes de règles ; barre du bas à 604 px). L'accueil n'est pas plus court qu'avant (quatre rangées de 100 px au lieu de huit de 56 px), mais il ne s'allongera plus avec les prochains jeux.
+
+**Limites.**
+- Dans une rangée, les jeux cachés à droite se voient moins que ceux de gauche : l'ordre des listes compte. « Tout voir » et « Tes jeux » compensent en partie.
+- Aucun événement n'est ajouté : on ne mesure ni les défilements ni « Tout voir ». L'« ouverture » de chaque jeu, déjà tracée, permet de comparer avant et après.
+- « Objectifs en cours » et « Tes derniers résultats » sont toujours en bas de l'accueil, sous les rangées.
+
+## Téléphones et tablettes (depuis le 24/12/2026)
+
+**Constat**, sur des captures des 18 écrans de jeu (grille du jour comprise) à six tailles d'écran : sur téléphone (360 × 640, 390 × 664, 430 × 860), tous les jeux tiennent, sans défilement de côté ; sur tablette (iPad debout 820 × 1106, couché 1180 × 746), **tout restait dans une colonne de 480 px au milieu de l'écran** : un plateau de dames de 450 px sur un écran de 820.
+
+**Ce qui a changé** (feuille de style seulement, plus une ligne pour la main d'Ultimo) :
+- **Largeur de la page** : variable `--col`. Téléphone : 480 px au plus, comme avant. À partir de 600 px de large : jusqu'à **720 px**. Pendant un jeu, la largeur suit aussi la hauteur de l'écran (`100dvh - 330px`, jamais moins de 480 px) : un plateau carré ne doit pas dépasser en bas sur une tablette tenue couchée. Les pages qui se lisent en défilant (accueil, catégorie, Amis, Progression, Statistiques : classe `large` sur `main`) prennent toujours 720 px. La conversation, la bulle de discussion et les grilles de lettres suivent la même variable.
+- **Tablette debout** (au moins 600 px de large et 900 px de haut) : ce qui avait une taille maximale pensée pour un téléphone grandit aussi : tuiles de la grille (104 px de haut), table et cartes d'Ultimo, cartes de Szpaki et de la bataille, dés du yams, cases et clavier du mot mystère, lettres de Mots cachés.
+- **Rien ne change sur téléphone** : toutes ces règles sont derrière une condition de largeur.
+
+**Résultat mesuré** (iPad debout) : la page de jeu passe de 452 à 692 px de large ; tous les jeux tiennent sur un écran sans défiler, sauf le placement de la flotte à la bataille navale (1,12 écran ; il défile aussi sur téléphone).
+
+**Limites.**
+- **Tablette couchée et téléphone couché** : la page reste une colonne (480 px sur un iPad couché, par manque de hauteur). Une vraie mise en page couchée (plateau à gauche, scores et boutons à droite) est un travail jeu par jeu, pas fait.
+- **Passe-couleur** garde sa piste de 440 px : sa taille entre dans les réglages de la course (la même pour les deux joueurs), on n'y touche pas sans rejouer ses tests.
+- Les textes gardent leur taille de téléphone sur tablette.
+- Vérifié dans Chromium (Playwright) aux tailles ci-dessus, pas sur de vrais appareils.
+
+## L'onglet Progression allégé (depuis le 24/12/2026)
+
+**Constat.** Pour un nouveau joueur, la page faisait 6 637 px de haut sur un iPhone 13 (dix écrans) : 11 objectifs, 8 badges et 21 trophées en grandes cartes presque toutes grises, 5 niveaux, puis sept paragraphes sur l'XP. Le mot « Progression » était écrit trois fois de suite (onglet, volet, titre).
+
+**Ce qui a changé** (affichage seulement, rien dans le calcul de l'XP, des objectifs ou des badges) :
+- le titre « Progression » sous le volet du même nom est retiré ;
+- **Objectifs** : les **trois prochains** à faire ; « Voir les n autres objectifs » déplie le reste (à faire plus tard, et déjà réalisés) ;
+- **Badges et trophées** : une grille serrée, quatre par rangée (trois sur un écran de 320 px, six sur tablette), avec l'image et le nom ; une coche verte sur ceux qui sont obtenus. **Un toucher** écrit sous la grille comment l'obtenir et s'il est obtenu (aussi au clavier ; un lecteur d'écran lit le tout sur chaque image) ;
+- **« Comment gagner de l'XP »** : replié, une ligne à toucher.
+
+**Résultat mesuré** (nouveau joueur) : 3 686 px sur un iPhone 13 au lieu de 6 637, 3 277 px sur une tablette.
+
+**Limites.** La liste des niveaux reste longue (cinq cartes). Les trophées des autres jeux (échecs, dames, etc.) n'existent pas : seuls quatre jeux en ont. Le volet Statistiques ne couvre toujours que les jeux de mots.
+
 ## Les règles de chaque jeu (depuis le 23/12/2026)
 
 **Pourquoi.** Retour du fondateur : « expliquer les règles du jeu de tous quand je clique sur un jeu, pour avoir plus d'explications, ou même pour les personnes qui ne connaissent pas ». L'accueil de chaque jeu donnait quatre ou cinq lignes, écrites pour quelqu'un qui connaît déjà le jeu ; les échecs n'en donnaient aucune, le puissance 4 une seule.
@@ -1036,6 +1090,7 @@ Règle : aucune règle de comptabilisation ne change pendant un test. Tout chang
 
 | Date | Changement | Effet sur la lecture des résultats |
 |---|---|---|
+| 24/12/2026 | **Jeux par catégorie, tablettes, Progression allégée** (demande du fondateur ; voir « Les jeux par catégorie », « Téléphones et tablettes » et « La progression du joueur »). Sur l'accueil, une rangée par catégorie à faire défiler au doigt, une page par catégorie (« Tout voir »), une rangée « Tes jeux » (derniers jeux ouverts, gardés sur l'appareil). Sur tablette, la page passe de 480 à 720 px de large. Onglet Progression : trois objectifs visibles, les autres repliés ; badges et trophées en grille serrée, le détail au toucher ; « Comment gagner de l'XP » replié. Onglet Amis : « Rejoindre une partie » ne récite plus la liste des jeux. | Aucun événement ajouté ni retiré, aucune règle de comptage modifiée : seulement l'affichage. L'ordre des jeux sur l'accueil a changé ce jour-là (rangées par catégorie, « Tes jeux » en tête) : comparer les « ouvertures » de chaque jeu avant et après cette date en le sachant. |
 | 23/12/2026 | **Discuter pendant une partie entre amis** (demande du fondateur ; voir « Discuter pendant une partie »). Une bulle 💬 ouvre la conversation par-dessus le jeu dans huit jeux. « Jouer » avec un seul ami pose la partie dans la conversation à deux. Au puissance 4 et à la bataille navale, « Abandonner la partie » passe dans « Quitter ». | Aucune règle de comptage ne change et aucun événement nouveau n'est enregistré. Les événements `conversation_partie` augmentent (les parties lancées avec un seul ami depuis la liste d'amis en créent désormais un, en plus de `invitation_envoyee`). |
 | 23/12/2026 | **Accueil une fois toutes les grilles du jour faites, et règles détaillées de chaque jeu** (retours du fondateur ; voir « L'accueil » et « Les règles de chaque jeu »). La carte « Grille du jour terminée » et « Continue à jouer » quittent l'accueil quand la grille du jour et les trois grilles bonus sont jouées ; « Mon résultat » et le compte à rebours passent en bas de page. Bouton « Règles du jeu » sur l'accueil de chaque jeu ; pendant une partie, le « ? » ouvre les règles du jeu en cours. | Aucun événement ajouté, retiré ou modifié. Deux effets possibles sur les chiffres : (1) après les grilles bonus, l'accueil ne met plus en avant l'entraînement ni un autre jeu : leurs ouvertures depuis l'accueil peuvent baisser à partir de cette date, sans que l'envie de jouer ait changé ; (2) l'événement `regles` ne part plus quand le « ? » est touché sur l'écran d'un jeu (il n'y était visible que pour un joueur arrivé par un lien d'ami ou de salon) : il ouvre alors les règles de ce jeu, sans trace. Sur l'accueil et pendant une grille, `regles` est inchangé. |
 | 22/12/2026 (avant tout test) | **« Rendez-vous demain » après les grilles bonus, et notification de la grille du jour** (retour du fondateur ; voir « Fin de la grille du jour et notification »). Écran de fin de la grille du jour : le résultat puis « Grille bonus 1/3 » ; « Rendez-vous demain » et son bouton passent à la fin de la troisième grille bonus réussie (ils restent sur l'écran de la grille du jour quand il n'y a plus de grille bonus à jouer). Nouveau bouton « Activer la notification » (`notification.js`, `sw.js`, `sql/2026-12-22_notifications.sql`, fonction `notif-quotidien`, interrupteur `notification` à `"essai"` : base et fonction d'envoi en service le 22/12/2026, bouton visible sur les seuls appareils de l'essai). | **Change le produit testé et une mesure.** 1) `demande_suivante` : le bouton n'est plus vu par tous ceux qui terminent la grille du jour, seulement par ceux qui réussissent les trois grilles bonus (ou n'en ont plus) ; le taux baisse mécaniquement et ne se compare pas à celui d'avant. L'événement reste rattaché à la grille du jour ; `via = notification` quand il vient du bouton de notification. 2) Pour les joueurs qui voient le bouton (appareils de l'essai, puis tous quand l'interrupteur passera à `"tous"`, à noter ici ce jour-là) : nouveau type d'événement `notification` (`activee`, `desactivee`, `envoyee`), nouvelle entrée `notification`, nouvelle classe de visite `retour_notification` (prioritaire sur le spontané, après les deux classes de rappel). La notification est un rappel pour R comme pour S : voir « Limites ». Tableau de bord et script d'analyse : colonnes et lignes ajoutées, aucune mesure existante recalculée. |

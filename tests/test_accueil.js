@@ -12,7 +12,9 @@ let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg); if (!cond) echecs++; };
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
-const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "caches", "szpaki", "bataille"];
+// Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
+const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur"] };
+const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
@@ -29,14 +31,14 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
   };
   // Tuiles visibles de l'accueil, dans l'ordre de l'écran : la grille les place dans l'ordre de la page (on ne lit pas
   // leur position, qui bouge pendant l'animation d'arrivée).
-  const tuiles = (p) => p.evaluate(() => [...document.querySelectorAll("#mini-jeux .mini-jeu:not(.hidden)")].map(e => e.id.replace("carte-", "")));
+  const tuiles = (p) => p.evaluate(() => [...document.querySelectorAll('#mini-jeux .mini-jeu[id^="carte-"]')].map(e => e.id.replace("carte-", "")));
   const haut = (p, sel) => p.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().top), sel);
   const bas = (p, sel) => p.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom), sel);
   require("fs").mkdirSync(CAPT, { recursive: true });
   try {
     const cal = {}; G.forEach((g, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + i); cal[new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d)] = g.id; });
     const s = await rpc("a_creer_session", { code: "code-test", p_nom: "Accueil", p_calendrier: cal });
-    const [{ id: A }, { id: B }, { id: C }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 3 });
+    const [{ id: A }, { id: B }, { id: C }, { id: D }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 4 });
     const { page } = await nouveau();
 
     console.log("1. Nouveau joueur : la grille du jour d'abord, tous les jeux juste dessous");
@@ -139,7 +141,8 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
     const cj = (await page.locator("#carte-jour").innerText()).replace(/\s+/g, " ");
     ok(/À jouer/.test(cj) && /16 mots, 4 groupes à retrouver, 4 erreurs permises\./.test(cj) && !/Une nouvelle grille chaque jour|une seule solution/.test(cj), "carte du jour : les règles tiennent en une ligne → " + cj);
-    ok(await bas(page, "#carte-defi") <= await haut(page, "#nav-bas"), "sous les deux cartes du jour, la première rangée de tuiles est entière sur le premier écran (haut de la rangée : " + await haut(page, "#carte-defi") + " px, contre " + hautAvant + " px à la première visite)");
+    // Depuis le 24/12/2026, la première rangée est « Tes jeux » (ce joueur a ouvert des jeux à l'étape 2).
+    ok(await page.locator('#mini-jeux .rangee').first().getAttribute("data-rangee") === "recents" && await bas(page, "#mini-jeux .rangee:first-child .rangee-piste .mini-jeu") <= await haut(page, "#nav-bas") && await page.$eval("#mini-jeux .rangee:first-child", e => { const t = e.querySelector(".rangee-tete").getBoundingClientRect(), p = e.querySelector(".rangee-piste").getBoundingClientRect(), j = e.querySelector(".mini-jeu").getBoundingClientRect(); return p.left >= t.right && p.right >= innerWidth - 1 && p.width >= 240 && j.height >= 48 && getComputedStyle(e.querySelector(".mini-jeu")).backgroundColor !== "rgba(0, 0, 0, 0)"; }), "sous les deux cartes du jour, la première rangée de tuiles (« Tes jeux » : le titre à gauche, les jeux à sa droite jusqu'au bord de l'écran) est entière sur le premier écran (bas de la rangée : " + await bas(page, "#mini-jeux .rangee:first-child .rangee-piste .mini-jeu") + " px, barre du bas : " + await haut(page, "#nav-bas") + " px ; haut de la rangée : " + await haut(page, "#mini-jeux .rangee:first-child .rangee-piste") + " px, contre " + hautAvant + " px à la première visite)");
     await page.click("#btn-jouer"); await page.waitForSelector(".tile");
     await page.locator(".tile").first().click(); await page.waitForTimeout(300);
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
@@ -177,7 +180,7 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
       "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
     await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun&szpaki=aucun&bataille=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
-    ok((await tuiles(ps)).join() === "expression,intrus,entr,caches", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
+    ok((await tuiles(ps)).join() === "expression,intrus,caches,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
     const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
     ok(ongletsRestants.join() === "accueil,progression", "sans jeu à plusieurs ni liste d'amis : deux onglets (" + ongletsRestants.join(", ") + ")");
     await fetch(BASE + "/__test/interrupteurs");
@@ -190,6 +193,69 @@ const ORDRE = ["defi", "expression", "intrus", "entr", "chevaux", "bac", "puissa
     await pd.click("#btn-entr"); await pd.waitForSelector("#btn-entr-continuer");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForSelector("#ecran-accueil:not(.hidden)");
     ok((await db()).evenements.length === avant, "démo : aucun événement envoyé en passant par les tuiles");
+
+    console.log("11. Jeux rangés par catégorie, « Tout voir », « Tes jeux »");
+    const { page: pc } = await nouveau();
+    await pc.goto(`${BASE}/?p=${D}`); await pc.waitForSelector("#carte-jour"); await pc.waitForTimeout(500);
+    const rangees = await pc.$$eval("#mini-jeux .rangee", r => r.map(x => x.dataset.rangee + ":" + [...x.querySelectorAll(".mini-jeu")].map(t => t.id.replace("carte-", "")).join("+")));
+    ok(rangees.join(" | ") === Object.entries(CATEGORIES).map(([c, l]) => c + ":" + l.join("+")).join(" | "), "nouveau joueur : quatre rangées (mots, plateau, cartes, autres), pas de « Tes jeux » → " + rangees.join(" | "));
+    ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
+    const coupe = await pc.evaluate(() => { const p = document.querySelector('[data-rangee="mots"] .rangee-piste'), t = p.querySelectorAll(".mini-jeu")[2].getBoundingClientRect(); return { defile: p.scrollWidth > p.clientWidth + 20, gauche: Math.round(t.left), droite: Math.round(t.right), ecran: innerWidth }; });
+    ok(coupe.defile && coupe.gauche < coupe.ecran - 40 && coupe.droite > coupe.ecran + 20, `la rangée se fait défiler au doigt et la troisième tuile est coupée au bord (de ${coupe.gauche} à ${coupe.droite} px, écran de ${coupe.ecran} px) : on voit qu'il y a une suite`);
+    ok(await pc.locator('[data-rangee="autres"] .rangee-tout').count() === 0 && await pc.locator(".rangee-tout").count() === 3 && await pc.$$eval(".rangee-tout", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (pas sur « Autres jeux », deux tuiles visibles en entier), zone tactile de 44 px");
+    ok(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "les rangées défilent sans faire défiler la page de côté");
+    await pc.click('[data-categorie="mots"]'); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
+    const page7 = await pc.$$eval("#ecran-categorie .mini-jeu", t => t.map(x => x.dataset.jeu));
+    ok(page7.join() === CATEGORIES.mots.concat("mystere").join() && /Jeux de mots/.test(await pc.locator("#ecran-categorie h2").innerText()) && /7 jeux/.test(await pc.locator("#ecran-categorie").innerText()), "« Tout voir » ouvre la page « Jeux de mots » : ses six jeux et le mot mystère → " + page7.join(", "));
+    ok(await pc.locator("#btn-quitter").isVisible() && await pc.locator("#nav-bas button.on").getAttribute("data-ecran") === "accueil" && await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page de catégorie : bouton « retour » en haut, onglet Accueil allumé, pas de défilement de côté");
+    await pc.waitForTimeout(900); await pc.screenshot({ path: path.join(CAPT, "accueil_6_categorie.png") });
+    await pc.click('#ecran-categorie [data-lancer="intrus"]'); await pc.waitForSelector("#ecran-intrus:not(.hidden)");
+    await pc.click("#btn-quitter"); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
+    ok(true, "un jeu ouvert depuis la page de catégorie : « retour » ramène à la catégorie, pas à l'accueil");
+    await pc.click('#ecran-categorie [data-categorie="cartes"]'); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
+    ok((await pc.$$eval("#ecran-categorie .mini-jeu", t => t.map(x => x.dataset.jeu))).join() === CATEGORIES.cartes.join(), "« Autres catégories » : on passe aux jeux de cartes sans repasser par l'accueil");
+    await pc.goBack(); await pc.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "le geste « retour » du téléphone ramène de la catégorie à l'accueil");
+    await pc.click("#btn-intrus"); await pc.waitForSelector("#ecran-intrus:not(.hidden)"); await pc.click("#btn-quitter"); await pc.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(true, "après un passage par l'accueil, le même jeu ouvert par sa tuile ramène à l'accueil");
+    await pc.click("#btn-yams"); await pc.waitForSelector("#ecran-yams:not(.hidden)"); await pc.click("#btn-quitter"); await pc.waitForSelector("#ecran-accueil:not(.hidden)"); await pc.waitForTimeout(300);
+    const recents = await pc.$$eval('[data-rangee="recents"] .mini-jeu', t => t.map(x => x.dataset.recent));
+    ok(recents.join() === "yams,intrus" && await pc.locator("#mini-jeux .rangee").first().getAttribute("data-rangee") === "recents" && (await tuiles(pc)).join() === ORDRE.join(), "« Tes jeux » en première rangée : les derniers jeux ouverts, le plus récent d'abord (" + recents.join(", ") + ") ; les rangées des catégories ne bougent pas");
+    await pc.click('[data-rangee="recents"] [data-lancer="yams"]'); await pc.waitForSelector("#ecran-yams:not(.hidden)");
+    ok(true, "une tuile de « Tes jeux » ouvre son jeu");
+    await pc.click("#btn-quitter"); await pc.waitForSelector("#ecran-accueil:not(.hidden)"); await pc.waitForTimeout(900); // les tuiles arrivent en fondu
+    await pc.screenshot({ path: path.join(CAPT, "accueil_5_categories.png") });
+    await pc.screenshot({ path: path.join(CAPT, "accueil_5b_categories_page.png"), fullPage: true });
+    const { page: pt } = await nouveau({ viewport: { width: 820, height: 1106 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+    await pt.goto(`${BASE}/?p=${D}`); await pt.waitForSelector("#carte-jour"); await pt.waitForTimeout(500);
+    const largT = await pt.evaluate(() => Math.round(document.querySelector("main").getBoundingClientRect().width));
+    ok(largT === 720 && await pt.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "tablette debout (820 px) : la page prend 720 px de large au lieu de 480 (" + largT + " px), sans défilement de côté");
+    await pt.waitForTimeout(900); await pt.screenshot({ path: path.join(CAPT, "accueil_7_tablette.png"), fullPage: true });
+    await pt.click("#btn-dames"); await pt.waitForSelector("#ecran-dames:not(.hidden)");
+    ok(await pt.evaluate(() => Math.round(document.querySelector("main").getBoundingClientRect().width)) === 720, "tablette debout : l'écran d'un jeu prend la même largeur");
+
+    console.log("12. Onglet Progression allégé");
+    const { page: pg } = await nouveau();
+    await pg.goto(`${BASE}/?p=${D}`); await pg.waitForSelector("#carte-jour"); await pg.waitForTimeout(400);
+    await pg.click('#nav-bas [data-ecran="progression"]'); await pg.waitForSelector("#ecran-progression:not(.hidden)"); await pg.waitForTimeout(300);
+    ok(await pg.locator("#ecran-progression > h2.titre-ecran").first().innerText() === "Objectifs", "le titre « Progression » n'est plus répété sous le volet « Progression » : le premier titre est « Objectifs »");
+    const objVus = await pg.locator("#objectifs > .objectif").count(), objReplies = await pg.locator("#objectifs .repli .objectif").count();
+    ok(objVus === 3 && objReplies === 8 && !(await pg.locator("#objectifs .repli").evaluate(d => d.open)) && /Voir les 8 autres objectifs/.test(await pg.locator("#objectifs .repli > summary").innerText()), "objectifs : les trois prochains affichés, les 8 autres repliés (" + objVus + " + " + objReplies + ")");
+    await pg.click("#objectifs .repli > summary");
+    ok(await pg.locator("#objectifs .repli .objectif").first().isVisible() && (await pg.locator("#objectifs .repli > summary").boundingBox()).height >= 44, "un toucher les déplie (ligne de 44 px au moins)");
+    await pg.click("#objectifs .repli > summary");
+    const badges = await pg.$$eval("#ecran-progression .badge", l => l.map(b => { const r = b.getBoundingClientRect(); return { l: r.width, h: r.height, texte: getComputedStyle(b.querySelector("p")).display }; }));
+    ok(badges.length === 29 && badges.every(b => b.l >= 44 && b.h >= 44 && b.texte === "none") && await pg.locator(".badge-detail:visible").count() === 0, "badges et trophées (29) : grille serrée, l'image et le nom seulement, chaque case fait au moins 44 px");
+    await pg.locator("#ecran-progression .badge").nth(1).click();
+    ok(/^Sans-faute · Résoudre une grille sans erreur\. .*À débloquer$/.test((await pg.locator(".badge-detail").first().innerText()).replace(/\s+/g, " ")) && await pg.locator("#ecran-progression .badge.choisi").count() === 1, "un toucher sur un badge écrit sous la grille comment l'obtenir → " + (await pg.locator(".badge-detail").first().innerText()).replace(/\s+/g, " "));
+    const xp = pg.locator("#ecran-progression details.panel.repli");
+    ok(!(await xp.evaluate(d => d.open)) && /Comment gagner de l'XP/.test(await xp.locator("summary").innerText()) && !(await xp.locator("p").first().isVisible()), "« Comment gagner de l'XP » est replié");
+    await xp.locator("summary").click(); ok(await xp.locator("p").first().isVisible(), "et se déplie d'un toucher"); await xp.locator("summary").click();
+    const hautProg = await pg.evaluate(() => document.documentElement.scrollHeight);
+    ok(hautProg < 4200 && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "la page fait moins de 4 200 px de haut pour un nouveau joueur (6 637 px avant) : " + hautProg + " px, sans défilement de côté");
+    await pg.screenshot({ path: path.join(CAPT, "accueil_8_progression.png"), fullPage: true });
+    await pg.setViewportSize({ width: 320, height: 568 }); await pg.waitForTimeout(200);
+    ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await pg.$$eval("#ecran-progression .grille-badges", g => getComputedStyle(g[0]).gridTemplateColumns.split(" ").length) === 3, "petit écran (320 px) : trois badges par rangée, sans défilement de côté");
 
     ok(erreurs.length === 0, "aucune erreur JavaScript" + (erreurs.length ? " → " + erreurs.join(" | ") : ""));
   } catch (e) { console.error(e); echecs++; }

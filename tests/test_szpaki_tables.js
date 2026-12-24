@@ -71,7 +71,7 @@ const jouer = async (page, c, prise) => {
     await lier("Alice", "Bob");
 
     console.log("1. L'accueil de Szpaki propose les tables");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Szpaki[\s\S]*robots ou amis/.test(await pa.locator("#carte-szpaki").innerText()), "la tuile « Szpaki » annonce les robots et les amis", await pa.locator("#carte-szpaki").innerText());
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Szpaki[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-szpaki").innerText()), "la tuile « Szpaki » annonce qu'on y joue seul ou jusqu'à 4 (libellés des tuiles harmonisés le 24/12/2026)", await pa.locator("#carte-szpaki").innerText());
     await pa.click("#btn-szpaki"); await pa.waitForSelector("#sz-creer"); await pa.waitForTimeout(300); await photo(pa, "sz_t1_accueil", { fullPage: true });
     ok(/Entre amis[\s\S]*De 2 à 4 joueurs[\s\S]*personne ne voit la main des autres/.test(await pa.locator("#ecran-szpaki").innerText()) && await pa.locator("#sz-rejoindre").count() === 1 && await pa.locator("#sz-amis").count() === 1 && await pa.locator("#sz-nouvelle").count() === 1 && await sansDebord(pa),
       "sous la partie contre les robots : « Entre amis », avec « Créer une table » et « J'ai un code », et les amis en ligne");

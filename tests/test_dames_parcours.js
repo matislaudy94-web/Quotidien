@@ -56,7 +56,7 @@ function positionRafle() { for (;;) { let s = ""; for (;;) { const e = D.lire(s)
     await lier("Alice", "Bob");
 
     console.log("1. Seul contre le robot");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Dames[\s\S]*Contre le robot ou un ami/.test(await pa.locator("#carte-dames").innerText()), "l'accueil a sa tuile « Dames »");
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Dames[\s\S]*Seul ou à deux/.test(await pa.locator("#carte-dames").innerText()), "l'accueil a sa tuile « Dames »");
     await pa.click("#btn-dames"); await pa.waitForSelector(".p4-niveaux"); await pa.waitForTimeout(300); await photo(pa, "dm_1_accueil", { fullPage: true });
     ok(await pa.locator("[data-niveau]").count() === 3 && /Facile[\s\S]*Intermédiaire[\s\S]*Expert/.test(await pa.locator(".p4-niveaux").innerText()) && /règles en bref/.test(await pa.locator("#ecran-dames").innerText()) && await sansDebord(pa), "de l'accueil, un geste : les trois niveaux, et les règles en bref");
     await pa.click('[data-niveau="facile"]'); await pa.waitForSelector("#dm-damier.a-toi");

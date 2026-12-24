@@ -56,7 +56,7 @@ const choixFin = (page) => page.locator("#ym-fin .actions-fin button").allInnerT
     await lier("Alice", "Bob");
 
     console.log("1. Seul contre le robot");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Yams[\s\S]*Contre le robot, ou de 2 à 4 amis/.test(await pa.locator("#carte-yams").innerText()), "l'accueil a sa tuile « Yams »", await pa.locator("#carte-yams").innerText());
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Yams[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-yams").innerText()), "l'accueil a sa tuile « Yams »", await pa.locator("#carte-yams").innerText());
     await pa.click("#btn-yams"); await pa.waitForSelector(".p4-niveaux"); await pa.waitForTimeout(300); await photo(pa, "ym_1_accueil", { fullPage: true });
     ok(await pa.locator("[data-niveau]").count() === 3 && /Facile[\s\S]*Moyen[\s\S]*Difficile/.test(await pa.locator(".p4-niveaux").innerText()) && /règles en bref/.test(await pa.locator("#ecran-yams").innerText()) && await sansDebord(pa), "de l'accueil, un geste : les trois niveaux, et les règles en bref");
     await pa.click('[data-niveau="facile"]'); await pa.waitForSelector("#ym-lancer");

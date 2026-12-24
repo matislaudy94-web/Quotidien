@@ -99,6 +99,8 @@ window.QUOTIDIEN_CONFIG = {
   // Comptes (nom d'utilisateur et mot de passe, pour retrouver son profil partout) : "tous", "essai" ou "aucun".
   // La base doit avoir reçu sql/2026-12-25_comptes.sql avant. Sur "aucun", plus de panneau ; un compte déjà ouvert continue.
   comptes: "tous",
+  // Direct entre deux téléphones (direct.js) : "aucun" le coupe, les parties restent alors lues à intervalle régulier.
+  direct: "tous",
   // Discussion dans les salons de petits chevaux (les joueurs du salon s'écrivent ; le serveur remplace les insultes par
   // des étoiles) : "tous" = partout où les petits chevaux sont visibles, "aucun" = pas de discussion.
   tchat: "tous",

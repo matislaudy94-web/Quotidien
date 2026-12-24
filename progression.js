@@ -3,7 +3,7 @@
 // une entrée par grille (première partie terminée seulement). Rien n'est stocké en double, donc :
 // - une grille rejouée ne rapporte rien ; - un rechargement ne crédite rien deux fois ;
 // - les objectifs et badges se déduisent des parties, ils ne peuvent pas être « validés » deux fois.
-// Stockage : localStorage du navigateur (pas de compte). La progression ne se synchronise pas entre appareils.
+// Stockage : localStorage du navigateur. Avec un compte (compte.js), une copie suit le joueur d'un appareil à l'autre.
 (function () {
   "use strict";
 

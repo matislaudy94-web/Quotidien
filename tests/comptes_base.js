@@ -6,7 +6,7 @@ module.exports = ({ db, F }) => {
   const session = (c) => { const j = hasard(64, "0123456789abcdef"); S.push({ jeton: j, compte: c.id }); return j; }, non = (raison) => ({ ok: false, raison });
   const de = (j) => { const s = S.find(x => x.jeton === j); return s && C.find(c => c.id === s.compte); }, par = (nom) => C.find(c => c.cle === String(nom || "").trim().toLowerCase());
   const vue = (c) => copie({ nom: c.nom, joueur: c.joueur, participant: c.participant, rev: c.rev, donnees: c.donnees });
-  F.cp_creer = (a) => { const nom = String(a.p_nom || "").trim(); if (!/^[\p{L}\p{N}_.-]{3,16}$/u.test(nom)) return non("nom"); if (String(a.p_mdp || "").length < 6) return non("mdp"); if (!/^[a-zA-Z0-9]{8,40}$/.test(a.p_joueur || "")) return non("appareil");
+  F.cp_creer = (a) => { const nom = String(a.p_nom || "").trim(); if (!/^[\p{L}\p{N}_.-]{3,16}$/u.test(nom)) return non("nom"); if (String(a.p_mdp || "").length < 6) return non("mdp"); if (!/^[a-zA-Z0-9]{4,40}$/.test(a.p_joueur || "")) return non("appareil");
     if (par(nom)) return non("pris"); if (C.some(c => c.joueur === a.p_joueur)) return non("deja");
     const c = { id: ++n, nom, cle: nom.toLowerCase(), mdp: a.p_mdp, secours: code(), joueur: a.p_joueur, participant: a.p_participant || null, donnees: copie(a.p_donnees || {}), rev: 1 }; C.push(c); return { ok: true, jeton: session(c), nom, rev: 1, secours: c.secours }; };
   F.cp_connecter = (a) => { const c = par(a.p_nom); return c && c.mdp === a.p_mdp ? { ok: true, jeton: session(c), ...vue(c) } : non("identifiants"); };

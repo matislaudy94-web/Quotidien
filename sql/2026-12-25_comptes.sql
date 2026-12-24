@@ -67,7 +67,7 @@ declare v_nom text := btrim(coalesce(p_nom, '')); v_id bigint; v_code text := pu
 begin
   if v_nom !~ '^[[:alnum:]_.-]{3,16}$' then return jsonb_build_object('ok', false, 'raison', 'nom'); end if;
   if length(coalesce(p_mdp, '')) < 6 or octet_length(p_mdp) > 72 then return jsonb_build_object('ok', false, 'raison', 'mdp'); end if;
-  if coalesce(p_joueur, '') !~ '^[a-zA-Z0-9]{8,40}$' then return jsonb_build_object('ok', false, 'raison', 'appareil'); end if;
+  if coalesce(p_joueur, '') !~ '^[a-zA-Z0-9]{4,40}$' then return jsonb_build_object('ok', false, 'raison', 'appareil'); end if;
   if octet_length(coalesce(p_donnees, '{}'::jsonb)::text) > 600000 or jsonb_typeof(coalesce(p_donnees, '{}'::jsonb)) <> 'object' then return jsonb_build_object('ok', false, 'raison', 'taille'); end if;
   if exists (select 1 from public.comptes where cle = lower(v_nom)) then return jsonb_build_object('ok', false, 'raison', 'pris'); end if;
   if exists (select 1 from public.comptes where joueur = p_joueur) then return jsonb_build_object('ok', false, 'raison', 'deja'); end if;

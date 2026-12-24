@@ -4561,8 +4561,8 @@
   function rendreInviteCompte() {
     const el = $("accueil-compte"), c = CPT.etat(), voir = comptesActif() && (c ? c.expire : !store.get("quotidien_compte_plus_tard"));
     el.classList.toggle("hidden", !voir); if (!voir) { el.innerHTML = ""; return; }
-    el.innerHTML = c ? `<p>Ta session est fermée : tes parties ne sont plus enregistrées sur ton compte.</p><button class="btn primary" type="button" data-compte="connecter">Me reconnecter</button>`
-      : `<p>Garde ta progression, même si tu changes de téléphone.</p><button class="btn primary" type="button" data-compte="creer">Créer un compte</button><button class="btn" type="button" data-compte="connecter">Se connecter</button><button class="cpt-non" type="button" data-compte="plus-tard">Plus tard</button>`;
+    el.innerHTML = c ? `<p>Ta session est fermée : tes parties ne sont plus enregistrées sur ton compte.</p><button class="btn btn-jaune" type="button" data-compte="connecter">Me reconnecter</button>`
+      : `<p>Garde ta progression, même si tu changes de téléphone.</p><button class="btn btn-jaune" type="button" data-compte="creer">Créer un compte</button><button class="btn" type="button" data-compte="connecter">Se connecter</button><button class="cpt-non" type="button" data-compte="plus-tard">Plus tard</button>`;
   }
   const majCompte = () => { rendreInviteCompte(); const z = $("compte-zone"); if (z) z.outerHTML = htmlCompte(); };
   const rouvrirPage = () => { location.href = location.pathname; };

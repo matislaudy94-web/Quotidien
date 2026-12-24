@@ -1,0 +1,460 @@
+// Règles détaillées de chaque jeu : ce que le joueur voit et touche. Chargé à la demande par index.html (« Jeux chargés à la demande »), dont il partage les noms.
+"use strict";
+
+  // ---------- Règles détaillées de chaque jeu (23/12/2026, retour du fondateur) ----------
+  // « Expliquer les règles de tous les jeux, même pour les personnes qui ne connaissent pas. » L'accueil de chaque jeu
+  // garde ses quelques lignes ; un bouton « Règles du jeu » y ouvre une fenêtre qui reprend tout depuis le début : le but,
+  // le déroulement pas à pas, les points, comment on gagne, des astuces pour débuter. Le « ? » de l'en-tête ouvre la même
+  // fenêtre pendant une partie. Les textes décrivent les règles réellement jouées ici (voir le README de chaque jeu) :
+  // toute règle modifiée dans un jeu est à reporter dans ce bloc. Rien n'est enregistré (aucun événement).
+  // Un bloc = [titre, lignes, numéroté ?]. Les chiffres qui existent ailleurs dans le code sont lus, pas recopiés.
+  const rjEx = (t) => `<span class="rj-ex">Exemple : ${t}</span>`;
+  const REGLES_JEUX = {
+    defi: () => ({ ico: "⚡", nom: "Défi express",
+      but: "Aller le plus loin possible, palier après palier, avant que le chrono tombe à zéro.",
+      blocs: [
+        ["Comment on joue", [
+          `Des mots sont mélangés à l'écran. Ils appartiennent à <b>2, 3 ou 4 catégories</b>.${rjEx("POMME, POIRE, ROUGE, VERT : deux fruits et deux couleurs.")}`,
+          "<b>Touche, l'un après l'autre, les mots d'une même catégorie.</b> Il n'y a rien à valider : dès que le groupe est complet, le jeu vérifie tout seul.",
+          "Quand tous les groupes sont trouvés, le <b>palier</b> est réussi : de nouveaux mots arrivent."], true],
+        ["Le chrono", [
+          "Tu as <b>30 secondes pour toute la partie</b>, pas 30 secondes par palier.",
+          "Chaque groupe trouvé te <b>rend 2 secondes</b>. Chaque erreur t'en <b>retire 2</b>.",
+          "Le chrono ne s'arrête pas si tu quittes l'écran. À zéro, la partie est finie."]],
+        ["Les paliers", [
+          "Ils grandissent : 2 groupes de 2 mots au début, jusqu'à 4 groupes de 3 mots. Il y a 30 paliers.",
+          "Ton score, c'est le <b>nombre de paliers réussis</b>. À égalité, le plus rapide passe devant.",
+          "Les mots sont tirés au hasard : chaque partie est différente."]],
+        ["Avec des amis", [
+          "« Créer un groupe » donne un code à envoyer à tes amis (2 à 6 joueurs).",
+          "À chaque manche, tout le monde joue <b>les mêmes mots, en même temps</b>. Le meilleur marque le plus de points."]],
+        ["Astuces pour débuter", [
+          "Commence par la catégorie que tu reconnais tout de suite : les mots qui restent forment les autres groupes.",
+          "Ne touche pas au hasard : une erreur te coûte autant qu'un groupe te rapporte."]]] }),
+
+    expression: () => ({ ico: "💬", nom: "Expression mystère",
+      but: "Retrouver le mot qui manque dans des expressions françaises.",
+      blocs: [
+        ["Comment on joue", [
+          "Une expression s'affiche avec un <b>trou</b>, par exemple « Avoir la tête dans les ______ ».",
+          "Un <b>indice</b> t'explique ce que l'expression veut dire, et <b>4 mots</b> te sont proposés.",
+          "Touche le mot qui te semble bon : il s'inscrit dans le trou. Tu peux <b>changer d'avis</b> autant que tu veux.",
+          "Touche <b>Valider</b>. Le jeu te dit si c'est juste, te montre l'expression complète, son sens et un exemple."], true],
+        ["Une partie", [
+          `<b>${EX.TAILLE} expressions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : prends ton temps. Une partie dure 2 à 4 minutes.",
+          "Une seule réponse par expression : une fois validée, on ne revient pas en arrière."]],
+        ["Les points", [
+          `Ton score est sur ${EX.TAILLE}, et ton meilleur score est gardé.`,
+          `<b>+${PROG.BAREME.expression} XP</b> pour chaque expression trouvée pour la première fois. La retrouver plus tard ne rapporte plus d'XP.`]],
+        ["Astuces pour débuter", [
+          "Lis bien l'indice : il donne le sens de l'expression, pas le mot.",
+          "Dis l'expression dans ta tête avec chaque proposition : la bonne « sonne » souvent juste."]]] }),
+
+    intrus: () => ({ ico: "🔎", nom: "Le mot intrus",
+      but: "Parmi quatre mots, trouver celui qui ne va pas avec les trois autres.",
+      blocs: [
+        ["Comment on joue", [
+          `<b>4 mots</b> s'affichent. Trois ont un point commun, le quatrième est l'<b>intrus</b>.${rjEx("CHAT, CHIEN, LAPIN, TULIPE. L'intrus est TULIPE : ce n'est pas un animal.")}`,
+          "<b>Touche l'intrus.</b> Attention, la réponse est prise tout de suite : il n'y a pas de deuxième essai.",
+          "Le jeu te dit si c'est juste et t'explique le point commun des trois autres.",
+          "Touche « Question suivante » quand tu es prêt."], true],
+        ["Une série", [
+          `<b>${IN.TAILLE_SERIE} questions</b>, de plus en plus difficiles.`,
+          "Pas de chrono : tu as tout ton temps pour réfléchir."]],
+        ["Les points", [
+          `Un score sur ${IN.TAILLE_SERIE}, ton record, et des trophées à gagner (par exemple en réussissant un sans-faute).`,
+          "Ce jeu ne donne pas d'XP."]],
+        ["Astuces pour débuter", [
+          "Cherche d'abord ce que <b>trois</b> mots ont en commun : l'intrus se montre tout seul.",
+          "Lis la consigne au-dessus des mots. Le point commun n'est pas toujours le sens : c'est parfois la <b>forme</b> du mot (un mot caché dedans, les mêmes lettres dans un autre ordre…)."]]] }),
+
+    bac: () => ({ ico: "🔤", nom: "Petit bac",
+      but: "Trouver, pour chaque colonne, un mot qui commence par la lettre tirée au sort, et marquer plus de points que les autres.",
+      blocs: [
+        ["Avant de jouer", [
+          "Le petit bac se joue <b>à plusieurs, de 2 à 6</b>, chacun sur son téléphone, dans la même pièce ou à distance.",
+          "« Créer un salon » donne un <b>code</b> : envoie-le à tes amis, ils le tapent dans « Rejoindre un salon ».",
+          "Vous choisissez ensemble les <b>colonnes</b> (Prénom, Animal, Métier, Pays, Ville… de 3 à 8). L'hôte choisit le nombre de manches et leur durée.",
+          "La partie démarre quand <b>tout le monde est prêt</b>."], true],
+        ["Une manche", [
+          "Une <b>lettre</b> est tirée au sort : elle s'affiche chez tout le monde en même temps.",
+          `Écris dans chaque colonne <b>un mot qui commence par cette lettre</b>.${rjEx("lettre B. Prénom : Bruno. Animal : Baleine. Pays : Belgique.")}`,
+          "Le premier qui a tout rempli peut dire <b>STOP</b> : il reste alors 3 secondes aux autres. Sinon, la manche s'arrête à la fin du chrono."], true],
+        ["Les points", [
+          "<b>2 points</b> si tu es le seul à avoir écrit ce mot.",
+          "<b>1 point</b> si un autre joueur a écrit le même.",
+          "<b>0 point</b> pour une case vide, une lettre toute seule, ou un mot qui ne commence pas par la lettre.",
+          "Les points se comptent tout seuls. Une réponse te paraît fausse ? Aux résultats, <b>touche-la</b> : elle est annulée si plus de la moitié des autres joueurs la touchent aussi."]],
+        ["Comment on gagne", [
+          "On additionne les points de toutes les manches. À égalité, le plus rapide à écrire passe devant.",
+          "Pas d'amis sous la main ? « S'entraîner seul » te fait jouer contre le chrono."]],
+        ["Astuces pour débuter", [
+          "Cherche des mots <b>originaux</b> : un mot que personne d'autre n'a trouvé vaut le double.",
+          "Remplis d'abord les colonnes faciles, puis reviens sur les autres."]]] }),
+
+    chevaux: () => ({ ico: "🐴", nom: "Petits chevaux",
+      but: "Faire faire le tour du plateau à tous tes chevaux et les rentrer à la maison, au centre, avant les autres joueurs.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun son tour, on <b>lance le dé</b> : touche-le.",
+          "Tes chevaux attendent à l'<b>écurie</b>. Pour en sortir un, il faut faire <b>1 ou 6</b> : il se pose sur ta case de départ.",
+          "Ensuite, un cheval <b>avance du nombre de cases</b> indiqué par le dé, dans le sens du parcours.",
+          "Si plusieurs de tes chevaux peuvent bouger, <b>touche celui que tu veux</b>. S'il n'y en a qu'un, il avance tout seul. Si aucun ne peut bouger, c'est au joueur suivant."], true],
+        ["Rejouer", [
+          "Un <b>6</b> te fait rejouer. Mais trois 6 de suite, et tu passes ton tour.",
+          "Tu rejoues aussi quand tu prends un cheval adverse, et quand un de tes chevaux arrive à la maison."]],
+        ["Prendre un cheval", [
+          "Si ton cheval s'arrête sur la case d'un cheval adverse, celui-ci <b>retourne à son écurie</b> : il lui faudra de nouveau un 1 ou un 6 pour sortir.",
+          "Les cases de départ et les cases à <b>étoile</b> sont des abris : personne n'y est pris."]],
+        ["Rentrer à la maison", [
+          "Après un tour complet du plateau, ton cheval monte dans le <b>couloir de ta couleur</b>. Là, plus personne ne peut le prendre.",
+          "Pour entrer à la maison, il faut faire le <b>nombre exact</b>."]],
+        ["Comment on gagne", [
+          "Le premier qui rentre <b>tous ses chevaux</b> a gagné (2 ou 4 chevaux chacun, selon la partie choisie)."]],
+        ["Avec qui", [
+          "« Partie rapide » : seul contre 1 à 3 robots.",
+          "« Créer un salon » : de 2 à 4 joueurs, chacun sur son téléphone. Les places vides sont tenues par des robots."]],
+        ["Astuces pour débuter", [
+          "Sors plusieurs chevaux : tu auras plus de choix à chaque lancer.",
+          "Un adversaire juste derrière toi ? Arrête-toi sur une case à étoile.",
+          "Un cheval adverse à 6 cases ou moins devant le tien : tu as une chance de le prendre."]]] }),
+
+    puissance: () => ({ ico: ICO_P4, nom: "Puissance 4",
+      but: "Être le premier à aligner 4 jetons de ta couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "Le plateau est debout : <b>7 colonnes</b> et 6 rangées. Tu as une couleur, ton adversaire l'autre.",
+          "Chacun son tour, on lâche <b>un jeton</b> dans une colonne : touche la colonne.",
+          "Le jeton <b>tombe tout en bas</b>, ou se pose sur le dernier jeton de la colonne. On ne choisit pas la hauteur.",
+          "Une colonne pleine ne reçoit plus de jeton."], true],
+        ["Comment on gagne", [
+          "Avec <b>4 jetons de ta couleur alignés</b>, sans trou entre eux : à l'horizontale, à la verticale ou en diagonale.",
+          "Si le plateau est plein sans alignement, c'est un match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux : facile, intermédiaire, expert. Vous commencez chacun une partie sur deux.",
+          "Contre un <b>ami</b>, chacun sur son téléphone : sans chrono (vous jouez quand vous voulez), ou avec 1 à 10 minutes par joueur. Au chrono, celui qui n'a plus de temps a perdu."]],
+        ["Astuces pour débuter", [
+          "Joue plutôt <b>au centre</b> : les colonnes du milieu permettent plus d'alignements.",
+          "Avant chaque coup, regarde si l'adversaire a déjà 3 jetons alignés : si oui, <b>bloque-le</b>.",
+          "Essaie de créer <b>deux menaces à la fois</b> : il ne pourra en parer qu'une.",
+          "Méfie-toi du jeton qui « fait la marche » : ne joue pas sous une case où l'adversaire gagnerait en posant le sien juste au-dessus."]]] }),
+
+    cartes: () => ({ ico: ICO_ULTIMO, nom: "Ultimo",
+      but: "Être le premier à poser toutes ses cartes.",
+      blocs: [
+        ["Comment on joue", [
+          "Chacun reçoit <b>7 cartes</b> (5 ou 9 si on change le réglage). Une carte est retournée au milieu de la table.",
+          "À ton tour, pose une carte de la <b>même famille</b> (Soleil, Vague, Trèfle ou Lune) ou de la <b>même valeur</b> que la carte du dessus : touche-la.",
+          "Tu ne peux rien poser ? <b>Pioche</b> une carte. Si elle peut se poser, tu choisis de la jouer ou de la garder. Puis c'est au joueur suivant."], true],
+        ["Les cartes spéciales", [
+          "<b>Blocage</b> : le joueur suivant passe son tour.",
+          "<b>Demi-tour</b> : le jeu change de sens. À deux joueurs, tu rejoues.",
+          "<b>+2</b> : le joueur suivant pioche 2 cartes et passe son tour.",
+          "<b>Joker</b> : il se pose sur n'importe quelle carte, et tu choisis la famille à suivre.",
+          "<b>Joker +4</b> : pareil, et le joueur suivant pioche 4 cartes et passe son tour."]],
+        ["« Ultimo ! » et « Contre ! »", [
+          "Quand il ne va te rester <b>qu'une seule carte</b>, tu dois l'annoncer : touche « Annoncer « Ultimo ! » » avant de poser ton avant-dernière carte.",
+          "Tu as oublié ? Dis-le vite. Si un autre joueur dit <b>« Contre ! »</b> avant toi, tu pioches 2 cartes.",
+          "Toi aussi, tu peux dire « Contre ! » à un joueur qui a oublié d'annoncer."]],
+        ["Comment on gagne", [
+          "Le premier qui n'a plus de carte gagne la <b>manche</b>.",
+          "Le premier à 3 manches gagne la <b>partie</b> (1, 3, 5 ou 10 manches, au choix)."]],
+        ["Les variantes, au choix avant la partie", [
+          "<b>Cumul</b> : sur un +2 on peut poser un +2 (sur un +4, un +4). Le suivant pioche le total.",
+          "<b>Pioche jusqu'à pouvoir jouer</b>, au lieu d'une seule carte.",
+          "<b>7 et 0</b> : un 7 échange ta main avec le joueur de ton choix ; un 0 fait tourner toutes les mains.",
+          "<b>Sans annonce</b> : pas de « Ultimo ! » à dire."]],
+        ["Avec qui", [
+          "« Partie rapide » : contre 1 à 5 robots.",
+          "« Créer une table » : de 2 à 6 joueurs, chacun sur son téléphone. Personne ne voit les cartes des autres."]],
+        ["Astuces pour débuter", [
+          "Garde tes <b>jokers</b> pour la fin : ils te sortent de n'importe quelle situation.",
+          "Ton voisin n'a plus qu'une ou deux cartes ? Fais-le piocher (+2) ou passer son tour (Blocage)."]]] }),
+
+    echecs: () => ({ ico: "♟️", nom: "Échecs",
+      but: "Mettre le roi adverse « échec et mat » : il est attaqué et n'a plus aucun moyen de s'échapper.",
+      blocs: [
+        ["Le plateau", [
+          "64 cases. Chaque joueur a <b>16 pièces</b> : 1 roi, 1 dame, 2 tours, 2 fous, 2 cavaliers et 8 pions.",
+          "Les <b>blancs commencent</b>. Ensuite, chacun joue un coup à tour de rôle : on ne passe jamais son tour."]],
+        ["Comment bouge chaque pièce", [
+          "<b>Le roi</b> : une seule case, dans toutes les directions.",
+          "<b>La dame</b> : autant de cases qu'elle veut, en ligne droite ou en diagonale. C'est la pièce la plus forte.",
+          "<b>La tour</b> : autant de cases qu'elle veut, tout droit (vers l'avant, l'arrière ou les côtés).",
+          "<b>Le fou</b> : autant de cases qu'il veut, en diagonale. Il reste toute la partie sur la même couleur de case.",
+          "<b>Le cavalier</b> : en « L », deux cases dans un sens puis une sur le côté. C'est la seule pièce qui saute par-dessus les autres.",
+          "<b>Le pion</b> : il avance d'une case, droit devant lui (de deux cases, s'il veut, à son tout premier coup). Il ne recule jamais, et il prend autrement qu'il n'avance : <b>en diagonale</b>, une case devant lui.",
+          "Sauf le cavalier, aucune pièce ne passe par-dessus une autre."]],
+        ["Prendre", [
+          "Une pièce prend en <b>s'arrêtant sur la case</b> d'une pièce adverse : celle-ci quitte le plateau.",
+          "Prendre n'est jamais obligatoire."]],
+        ["Échec, mat et pat", [
+          "<b>Échec</b> : ton roi est attaqué (sa case devient rouge). Tu dois le sauver tout de suite : déplacer le roi, prendre la pièce qui l'attaque, ou placer une pièce entre les deux.",
+          "<b>Échec et mat</b> : le roi est en échec et rien ne peut le sauver. La partie est finie.",
+          "Tu n'as jamais le droit de jouer un coup qui laisse ton propre roi en échec.",
+          "<b>Pat</b> : le joueur qui doit jouer n'est pas en échec, mais n'a plus aucun coup permis. C'est une partie nulle."]],
+        ["Trois coups spéciaux", [
+          "<b>La promotion</b> : un pion qui arrive sur la dernière rangée devient la pièce que tu choisis (presque toujours une dame).",
+          "<b>Le roque</b> : une fois par partie, pour mettre ton roi à l'abri. Le roi fait deux cases vers une tour, et la tour passe de l'autre côté de lui. Il faut que ni le roi ni cette tour n'aient déjà bougé, que les cases entre eux soient vides, et que le roi ne soit pas en échec ni ne traverse une case attaquée. Pour roquer : touche ton roi, puis la case située deux cases à côté.",
+          "<b>La prise en passant</b> : si un pion adverse avance de deux cases et se retrouve juste à côté de ton pion, tu peux le prendre au coup suivant, comme s'il n'avait avancé que d'une case."]],
+        ["Les parties nulles", [
+          "Le pat, plus assez de pièces pour faire mat, la même position trois fois, ou 50 coups de suite sans prise ni coup de pion.",
+          "Contre un ami, on peut aussi proposer la nulle : il accepte ou il refuse."]],
+        ["Dans Quotidien", [
+          "Touche une pièce, puis sa case d'arrivée (ou fais-la glisser).",
+          "Avec « <b>Coups possibles</b> » allumé, toucher une pièce montre où elle peut aller : un point sur les cases libres, un anneau rouge autour des pièces qu'elle peut prendre. C'est le meilleur moyen d'apprendre.",
+          `Seul : <b>${ECX.NB_ROBOTS} robots</b>, du n° 1 (le plus faible, parfait pour débuter) au n° ${ECX.NB_ROBOTS}.`,
+          "Entre amis : un duel à deux, ou un mini-tournoi de 3 à 8 joueurs."]],
+        ["Astuces pour débuter", [
+          "La valeur des pièces : pion 1, cavalier 3, fou 3, tour 5, dame 9. Évite d'échanger une pièce forte contre une plus faible.",
+          "Avant chaque coup, vérifie que la pièce que tu déplaces ne peut pas être prise.",
+          "Au début : avance un pion du centre, sors tes cavaliers et tes fous, puis mets ton roi à l'abri avec le roque."]]] }),
+
+    navale: () => ({ ico: "🚢", nom: "Bataille navale",
+      but: "Couler tous les navires de l'adversaire avant qu'il ne coule les tiens.",
+      blocs: [
+        ["Placer sa flotte", [
+          "Chacun a une <b>grille de 10 cases sur 10</b>, que l'autre ne voit pas.",
+          "Tu y places <b>5 navires</b> : un porte-avions (5 cases), un croiseur (4 cases), deux contre-torpilleurs (3 cases chacun) et un torpilleur (2 cases).",
+          "Un navire se pose à l'horizontale ou à la verticale, jamais en diagonale.",
+          "Deux navires <b>ne se touchent jamais</b>, même par un coin.",
+          "Ici, une flotte est déjà placée au hasard : tu peux jouer tout de suite, déplacer un navire (fais-le glisser, ou touche-le puis touche la case où le mettre ; touche-le encore pour le tourner) ou toucher « Mélanger ». Puis « Flotte prête »."], true],
+        ["Tirer", [
+          "Chacun son tour, on tire sur <b>une case</b> de la grille adverse. Un seul tir par tour, touché ou non.",
+          "Touche une case pour la viser, puis touche-la une seconde fois (ou le bouton « Tirer ») pour tirer : pas de tir parti par erreur.",
+          "<b>« À l'eau »</b> : il n'y a rien sur cette case.",
+          "<b>« Touché »</b> : tu as atteint un morceau de navire.",
+          "<b>« Touché-coulé »</b> : toutes les cases de ce navire sont touchées, il coule.",
+          "Autour d'un navire coulé, les cases s'éteignent toutes seules : il ne peut rien y avoir."]],
+        ["Comment on gagne", [
+          "Le premier qui coule <b>les 5 navires</b> adverses a gagné. Il n'y a pas de match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux. Il ne voit jamais ta flotte : il cherche comme toi.",
+          "Contre un <b>ami</b>, chacun sur son téléphone, sans chrono ou avec 3 à 10 minutes par joueur."]],
+        ["Astuces pour débuter", [
+          "Après un « touché », tire sur les cases voisines (au-dessus, en dessous, à gauche, à droite) pour trouver le sens du navire.",
+          "Pour chercher, tire <b>une case sur deux</b>, comme sur un damier : aucun navire ne peut se cacher entre tes tirs.",
+          "Ne range pas toute ta flotte au même endroit."]]] }),
+
+    dames: () => ({ ico: ICO_DAMES, nom: "Dames",
+      but: "Prendre toutes les pièces de l'adversaire, ou le bloquer pour qu'il ne puisse plus jouer.",
+      blocs: [
+        ["Le damier", [
+          "<b>10 cases sur 10</b>. On ne joue que sur les cases foncées.",
+          "Chacun a <b>20 pions</b>. Les blancs commencent, puis on joue chacun son tour.",
+          "Ton camp est toujours en bas de l'écran."]],
+        ["Avancer", [
+          "Un pion avance d'<b>une case en diagonale</b>, vers l'avant, sur une case libre. Il ne recule pas."]],
+        ["Prendre", [
+          "Une pièce adverse est juste à côté de ton pion, en diagonale, et la case derrière elle est libre ? Ton pion <b>saute par-dessus</b> : elle est prise.",
+          "<b>Prendre est obligatoire.</b> Et pour prendre, un pion peut sauter en avant comme en arrière.",
+          "Si, après une prise, ta pièce peut encore prendre, elle <b>continue dans le même coup</b> : c'est une rafle.",
+          "S'il y a plusieurs prises possibles, tu dois choisir celle qui prend <b>le plus de pièces</b>."]],
+        ["La dame", [
+          "Un pion qui termine son coup sur la <b>dernière rangée</b>, tout en haut, devient une dame : elle porte une couronne.",
+          "La dame glisse d'<b>autant de cases qu'elle veut</b> en diagonale, en avant comme en arrière, et elle prend de loin."]],
+        ["Comment on gagne", [
+          "Quand ton adversaire n'a <b>plus de pièce</b>, ou qu'il ne peut <b>plus bouger</b>.",
+          "La partie est nulle si la même position revient trois fois, ou après 25 coups chacun sans prise ni coup de pion. Contre un ami, on peut aussi proposer la nulle."]],
+        ["Dans Quotidien", [
+          "Les pièces qui peuvent jouer sont <b>entourées de jaune</b>. Quand une prise est possible, ce sont les seules.",
+          "Touche une pièce, puis la case où elle va. Pour une rafle, touche les cases l'une après l'autre.",
+          "Contre le robot (trois niveaux), ou contre un ami, chacun sur son téléphone."]],
+        ["Astuces pour débuter", [
+          "Garde tes pions <b>groupés</b> : un pion isolé se fait prendre.",
+          "Ne vide pas trop vite ta dernière rangée : elle empêche l'adversaire de faire une dame.",
+          "Avant de jouer, vérifie que ton coup n'offre pas une prise… ou une rafle."]]] }),
+
+    couleur: () => ({ ico: ICO_COULEUR, nom: "Passe-couleur",
+      but: "Faire monter la bille jusqu'en haut du parcours, en ne traversant que sa couleur.",
+      blocs: [
+        ["Comment on joue", [
+          "<b>Touche l'écran</b> : la bille fait un bond vers le haut. Si tu ne touches pas, elle retombe. À toi de doser.",
+          "Sur sa route, des <b>obstacles à quatre couleurs</b> tournent ou défilent. La bille ne traverse que la partie <b>de sa couleur</b>.",
+          "Attends que la bonne couleur soit devant la bille, puis passe.",
+          "Une <b>pastille</b> (un losange) donne à la bille une autre couleur : regarde bien laquelle avant l'obstacle suivant.",
+          "La bille touche une autre couleur ? Elle éclate et repart du dernier <b>palier</b> franchi (il y en a un tous les trois obstacles)."], true],
+        ["Si tu distingues mal les couleurs", [
+          "Chaque couleur a aussi son <b>signe</b> (●, ▬, ○ ou ••), dessiné sur la bille, sur les obstacles et sur les pastilles."]],
+        ["Les façons de jouer", [
+          `<b>Les ${PCX.NIVEAUX.length} niveaux</b> : arrive en haut avant la fin du chrono. Une étoile si tu arrives à temps, deux sous le temps cible, trois sous le temps cible et sans aucun choc. Un niveau réussi ouvre le suivant.`,
+          "<b>Les défis express</b> : monte le plus haut possible en 30 ou 60 secondes. « Sans filet » : pas de chrono, mais un seul choc et c'est fini.",
+          "<b>La course contre un ami</b> : le même parcours, en même temps, chacun sur son téléphone. Le premier arrivé gagne, ou le plus haut à la fin du temps."]],
+        ["Astuces pour débuter", [
+          "Rien ne presse : reste sous l'obstacle avec de <b>petits touchers réguliers</b>, et passe quand ta couleur arrive.",
+          "Un seul toucher bien placé vaut mieux que plusieurs coups précipités."]]] }),
+
+    yams: () => ({ ico: ICO_YAMS, nom: "Yams",
+      but: "Faire le plus de points avec cinq dés, en remplissant les 13 cases de ta feuille.",
+      blocs: [
+        ["Un tour", [
+          "Touche « <b>Lancer les dés</b> » : les cinq dés roulent.",
+          "Touche les dés que tu veux <b>garder</b>, puis relance les autres. Tu as droit à <b>deux relances</b> (trois lancers en tout). Tu peux t'arrêter avant.",
+          "Choisis une <b>case libre</b> de ta feuille pour y noter tes dés. Chaque case libre affiche ce que tes dés y vaudraient : touche-la, puis « Noter ».",
+          "Chaque case ne sert <b>qu'une fois</b>. Si tes dés ne vont nulle part, il faut quand même en remplir une : elle vaut 0, elle est barrée."], true],
+        ["Les six cases du haut", [
+          `<b>As, Deux, Trois, Quatre, Cinq, Six</b> : on additionne seulement les dés de cette valeur.${rjEx("avec 4, 4, 4, 2 et 1, la case « Quatre » vaut 12.")}`,
+          "<b>Bonus</b> : avec 63 points ou plus sur ces six cases, tu gagnes 35 points de plus. 63, c'est trois dés de chaque valeur."]],
+        ["Les combinaisons", [
+          "<b>Brelan</b> : 3 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Carré</b> : 4 dés identiques. Il vaut le total des cinq dés.",
+          "<b>Full</b> : 3 dés identiques et 2 autres identiques (5, 5, 5, 2, 2). Il vaut 25.",
+          "<b>Petite suite</b> : 4 dés qui se suivent (2, 3, 4, 5). Elle vaut 30.",
+          "<b>Grande suite</b> : 5 dés qui se suivent (1 à 5, ou 2 à 6). Elle vaut 40.",
+          "<b>Yams</b> : 5 dés identiques. Il vaut 50.",
+          "<b>Chance</b> : n'importe quels dés. Elle vaut leur total."]],
+        ["Comment on gagne", [
+          "Après <b>13 tours</b>, toutes les cases sont remplies : le plus grand total gagne. À égalité, match nul."]],
+        ["Avec qui", [
+          "Contre le <b>robot</b>, à trois niveaux.",
+          "Entre <b>amis</b>, à une table de 2 à 4 joueurs, chacun sur son téléphone. C'est le serveur qui lance les dés : personne ne peut tricher."]],
+        ["Astuces pour débuter", [
+          "Vise le <b>bonus</b> : essaie d'avoir trois dés de chaque valeur dans les cases du haut.",
+          "Garde la <b>Chance</b> pour un tour raté.",
+          "Quand rien ne va, barre une case qui rapporte peu (l'As) ou très difficile (le Yams)."]]] }),
+
+    mystere: () => ({ ico: ICO_MYSTERE, nom: "Le mot mystère",
+      but: `Deviner un mot français de 5, 6 ou 7 lettres en ${MY.ESSAIS} essais au plus.`,
+      blocs: [
+        ["Comment on joue", [
+          "Le nombre de cases te donne la <b>longueur du mot</b> à trouver.",
+          "Écris un mot de cette longueur avec le clavier, puis valide. Ce doit être un <b>vrai mot</b> français.",
+          "Chaque lettre de ton essai reçoit une <b>marque</b>. Sers-toi de ces marques pour ton essai suivant.",
+          `Tu as <b>${MY.ESSAIS} essais</b>. Si tu ne trouves pas, le mot t'est donné à la fin.`], true],
+        ["Les trois marques", [
+          `${htmlCaseMy("A", "b", "rj-case")} <b>Bien placée</b> (carré vert) : la lettre est dans le mot, à cette place.`,
+          `${htmlCaseMy("B", "m", "rj-case")} <b>Ailleurs</b> (rond cerclé d'orange) : la lettre est dans le mot, mais à une autre place.`,
+          `${htmlCaseMy("C", "a", "rj-case")} <b>Absente</b> (carré sombre) : la lettre n'est pas dans le mot.`,
+          `Exemple : le mot à trouver est POIRE, et tu écris PRUNE.<span class="rj-cases">${[["P", "b"], ["R", "m"], ["U", "a"], ["N", "a"], ["E", "b"]].map(([c, m]) => htmlCaseMy(c, m)).join("")}</span><span class="rj-ex">P et E sont à leur place. R est dans le mot, mais pas en deuxième. U et N n'y sont pas.</span>`,
+          "Le clavier garde la marque de chaque lettre déjà essayée.",
+          "Une lettre peut figurer deux fois dans un mot. Elle n'est marquée qu'autant de fois qu'elle s'y trouve."]],
+        ["Les accents", [
+          "Ils ne comptent pas : É vaut E, Ç vaut C. Le mot est rendu avec ses accents à la fin."]],
+        ["L'indice", [
+          `Bloqué ? Après ton ${MY.ESSAIS_AVANT_INDICE}e essai, tu peux toucher « Voir l'indice » : une phrase sur le sens du mot.`,
+          "Ce n'est pas obligatoire, et le résultat dit si tu t'en es servi."]],
+        ["Mot du jour et mots libres", [
+          "<b>Le mot du jour</b> est le même pour tout le monde. Il ne se joue qu'<b>une fois</b> ; un nouveau mot arrive chaque jour à minuit. Quitté en route, il se reprend jusqu'à minuit.",
+          "<b>La série</b> compte les jours de suite où tu as trouvé le mot du jour.",
+          "<b>Les mots libres</b> : autant que tu veux, pour t'entraîner. Ils ne comptent pas pour la série."]],
+        ["Astuces pour débuter", [
+          "Commence par un mot qui contient plusieurs voyelles et des lettres courantes (E, A, I, R, S, T, N).",
+          "Ne rejoue pas une lettre marquée absente.",
+          "Une lettre « ailleurs » ? Garde-la, mais essaie-la à une autre place."]]] }),
+    caches: () => ({ ico: ICO_CACHES, nom: "Mots cachés",
+      but: "Débusquer des mots cachés : un mot court dans un mot plus long, ou des mots dans une grille de lettres mélangées.",
+      blocs: [
+        ["Le mot dans le mot : comment on joue", [
+          "Un mot s'affiche, et une question te dit quoi chercher : un animal, une couleur, une ville…",
+          `Le mot cherché se lit <b>lettre par lettre, d'un seul tenant</b>, à l'intérieur du mot affiché. ${rjEx("dans CHÂTAIGNE se cache un animal, le CHAT. Dans VAGABOND se cache un pays, le GABON.")}`,
+          "Touche sa <b>première lettre</b>, puis sa <b>dernière</b>. Ou glisse le doigt de l'une à l'autre. Ton choix s'écrit sous le mot.",
+          `Touche « Valider ». Attention : tu n'as qu'<b>un seul essai</b> par mot. Le bouton reste éteint tant que tu as choisi moins de ${MC.MIN_LETTRES} lettres.`,
+          "La correction te montre où le mot se cachait, que tu l'aies trouvé ou non."], true],
+        ["Une série", [
+          `<b>${MC.TAILLE_SERIE} mots</b>, de plus en plus difficiles : d'abord cachés au début ou à la fin du mot, puis en plein milieu.`,
+          "Chaque mot de la série a un thème différent.",
+          `Pas de chrono, pas d'XP : un score sur ${MC.TAILLE_SERIE}, et ton record.`]],
+        ["Les accents", [
+          "Ils ne comptent pas : É vaut E, Ç vaut C. Les cases sont écrites sans accent ; la correction rend le mot avec ses accents."]],
+        ["L'indice", [
+          "Bloqué ? « Combien de lettres ? » te donne la longueur du mot caché. Un indice par mot, jamais obligatoire.",
+          "Il ne retire rien à ton score. Il est seulement signalé par une ampoule (💡) dans ton résultat."]],
+        ["La grille de lettres : l'autre façon de jouer", [
+          `Un carré de lettres bien mélangées, où se cachent <b>${MC.MOTS_GRILLE} mots d'un même thème</b>. Leur liste est écrite au-dessus.`,
+          "Les mots se lisent de gauche à droite, de haut en bas ou en diagonale, <b>jamais à l'envers</b>. Deux mots peuvent se croiser.",
+          "Pour entourer un mot : touche sa première lettre puis sa dernière, ou glisse le doigt dessus.",
+          "Le mot trouvé prend une couleur et se coche dans la liste. Un trait qui n'est pas un mot s'efface, sans rien te coûter.",
+          "Aucun essai n'est compté : seul ton <b>temps</b> est donné à la fin, avec ton record."], true],
+        ["Astuces pour débuter", [
+          "Lis le mot lentement, syllabe par syllabe : le mot caché s'entend souvent avant de se voir.",
+          "Regarde d'abord le début et la fin du mot : c'est là que se cachent les plus faciles.",
+          "Dans la grille, cherche une lettre rare du mot (K, Z, X, Q, Y), puis regarde autour d'elle."]]] }),
+    szpaki: () => ({ ico: ICO_SZPAKI, nom: "Szpaki",
+      but: `Ramasser des cartes en faisant 11, pour marquer des points manche après manche : le premier à ${SZX.CIBLE} points gagne.`,
+      blocs: [
+        ["Une manche", [
+          "On joue avec un jeu de <b>52 cartes</b>, de 2 à 4 joueurs. Au début : <b>4 cartes au centre</b>, face visible, et <b>4 cartes par joueur</b>.",
+          "Chacun son tour, on joue <b>une carte</b> de sa main : soit elle ramasse des cartes du centre, soit elle y reste.",
+          "Quand tout le monde a joué ses 4 cartes, chacun en reçoit <b>4 nouvelles</b>. Rien n'est ajouté au centre.",
+          "On continue jusqu'à la fin de la pioche. Le <b>dernier joueur à avoir fait une prise</b> ramasse alors ce qui reste au centre.",
+          "Celui qui commence <b>change à chaque manche</b>."], true],
+        ["Faire 11", [
+          "L'<b>As vaut 1</b>, les cartes de 2 à 10 valent leur nombre.",
+          `Ta carte ramasse une ou plusieurs cartes du centre si, avec elle, elles font <b>exactement 11</b>.${rjEx("un 6 prend un 5. Un 3 prend un 8, ou un 5 et un 3, ou un 2 et deux 3.")}`,
+          "S'il y a <b>plusieurs façons</b> de faire 11, tu en choisis <b>une seule</b> : touche une étiquette, ou les cartes du centre une à une.",
+          "Si rien ne fait 11, ta carte est <b>posée au centre</b>. Une carte qui peut prendre prend toujours.",
+          "Dans l'appli : touche une carte de ta main. Ce qu'elle peut prendre s'allume, et le bouton dit ce qui va se passer."]],
+        ["Les figures", [
+          "<b>Valet</b> : il ramasse <b>toutes les cartes de l'As au 10</b> du centre, d'un coup. Mais s'il y a déjà un Valet au centre, il ne prend que le ou les Valets.",
+          "<b>Dame</b> : elle ne prend que les Dames du centre.",
+          "<b>Roi</b> : il ne prend que les Rois du centre.",
+          "Une figure qui n'a rien à prendre est posée. Les figures ne comptent jamais dans une somme de 11."]],
+        ["Les points d'une manche", [
+          "Le <b>plus de cartes</b> ramassées : 2 points.",
+          "Le <b>plus de trèfles</b> : 1 point.",
+          "Le <b>2 de pique</b> : 1 point. Le <b>10 de carreau</b> : 1 point. Ces deux cartes ont un liseré doré.",
+          "Soit <b>5 points par manche</b>, jamais plus.",
+          `<b>À égalité</b>, les premiers se partagent les points.${rjEx("26 cartes chacun à deux joueurs : 1 point chacun au lieu de 2. Autant de trèfles à deux : un demi-point chacun.")}`]],
+        ["Comment on gagne", [
+          `Les points s'ajoutent de manche en manche. Le premier qui atteint ou dépasse <b>${SZX.CIBLE} points</b> gagne la partie.`,
+          `Avant de commencer, tu peux choisir un autre but : <b>${SZX.CIBLES.filter(c => c !== SZX.CIBLE).join(", ").replace(/, ([^,]*)$/, " ou $1")} points</b>. Le but de la partie en cours est écrit à côté de chaque score.`]],
+        ["Avec qui", [
+          "Contre <b>1 à 3 robots</b>, à trois niveaux. Ils ne voient jamais tes cartes. Ta partie est gardée 24 heures : tu peux la quitter et la reprendre.",
+          "Entre <b>amis</b>, à une table de 2 à 4 joueurs, chacun sur son téléphone. C'est le serveur qui bat et donne les cartes : personne ne voit la main des autres.",
+          "Entre amis, si tu ne joues pas à temps, le serveur joue une carte pour toi. Si tu abandonnes à trois ou quatre, la partie continue sans toi."]],
+        ["Astuces pour débuter", [
+          "Garde ton Valet pour un centre bien garni : il ramasse tout.",
+          "Surveille le 2 de pique et le 10 de carreau : un point chacun, sans partage possible.",
+          "Avant de poser une carte, regarde ce qu'elle laisse au joueur suivant : un 5 au centre attend un 6.",
+          "En fin de manche, la dernière prise ramasse tout le centre : essaie de la faire."]]] }),
+    bataille: () => ({ ico: ICO_BATAILLE, nom: "Bataille",
+      but: "Ramasser toutes les cartes : le dernier joueur à en avoir gagne la partie.",
+      blocs: [
+        ["Le principe", [
+          "On joue de 2 à 4 joueurs, avec un jeu de <b>52 cartes</b>, ou de <b>32 cartes</b> (du 7 à l'As) pour une partie plus courte.",
+          "Toutes les cartes sont <b>distribuées face cachée</b>, une par une. Chacun garde son tas devant lui, sans le regarder.",
+          "En même temps, chacun <b>retourne la carte du dessus</b> de son tas.",
+          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, mélangées."], true],
+        ["La force des cartes", [
+          "De la plus forte à la plus faible : <b>As</b>, <b>Roi</b>, <b>Dame</b>, <b>Valet</b>, puis 10, 9, 8, 7, 6, 5, 4, 3 et 2.",
+          `La <b>couleur ne compte pas</b> : un Roi de pique et un Roi de cœur sont égaux.${rjEx("un Valet bat un 10. Un As bat un Roi. Un 3 bat un 2.")}`]],
+        ["Bataille !", [
+          "Si les plus fortes cartes sont <b>égales</b>, il y a <b>bataille</b> entre les joueurs à égalité, et seulement eux.",
+          "Chacun d'eux pose <b>une carte face cachée</b>, puis <b>en retourne une autre</b> par-dessus.",
+          `La plus forte de ces nouvelles cartes <b>ramasse tout</b> : les cartes du pli, les cartes cachées et les cartes de la bataille.${rjEx("deux 9. Chacun pose une carte cachée, puis retourne : un Roi et un 4. Le Roi ramasse les 6 cartes.")}`,
+          "Encore égalité ? <b>Nouvelle bataille</b> : une carte cachée, une carte retournée, et ainsi de suite.",
+          "À trois ou quatre, la carte d'un joueur qui n'est pas dans la bataille reste en jeu : elle ira au gagnant de la bataille."]],
+        ["Quand un joueur manque de cartes", [
+          "Un joueur en bataille à qui il ne reste <b>qu'une carte</b> la retourne directement, sans carte cachée.",
+          "S'il ne lui en reste <b>aucune</b>, il perd la bataille : les autres la finissent sans lui.",
+          "Un joueur qui n'a <b>plus de cartes</b> est éliminé."]],
+        ["Comment on gagne", [
+          "Le <b>dernier joueur à avoir des cartes</b> gagne la partie : il les a toutes ramassées.",
+          "Si tu n'as plus de cartes alors que des robots jouent encore, ils finissent la partie entre eux et tu vois le classement."]],
+        ["Contre les robots", [
+          "Contre <b>1 à 3 robots</b>. Ils n'ont pas de niveau : à la bataille, <b>personne ne choisit ses cartes</b>, c'est le hasard qui décide.",
+          "Ta partie est gardée 24 heures : tu peux la quitter et la reprendre."]],
+        ["Entre amis", [
+          "Crée une <b>table de 2 à 4 joueurs</b> et envoie le lien ou le code, ou invite un ami depuis votre conversation. La partie commence quand la table est pleine ; l'hôte peut la lancer avant.",
+          "Chacun touche <b>« Retourner »</b> : les cartes se retournent <b>quand tout le monde l'a fait</b>. Une coche montre qui a déjà retourné.",
+          "Tu as <b>10 secondes</b>. Passé ce délai, le jeu <b>retourne tes cartes à ta place</b> pour ne pas bloquer les autres, jusqu'à ce que tu touches <b>« Reprendre la main »</b>.",
+          "Si un joueur <b>abandonne</b>, ses cartes sont remises en jeu : le gagnant du pli suivant les ramasse. À deux, l'autre joueur gagne.",
+          "À la fin, <b>« Revanche »</b> relance une partie avec les mêmes joueurs. La table <b>compte les victoires</b> de chacun.",
+          "Tu peux avoir <b>plusieurs tables</b> en même temps : elles sont dans « Mes tables »."]],
+        ["Dans l'appli", [
+          "Touche <b>ton tas</b> ou le bouton <b>« Retourner ma carte »</b>. La plus forte carte est entourée de jaune.",
+          "La barre du haut montre la part de cartes de chacun : la tienne est en jaune.",
+          "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> (contre les robots seulement) fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
+          "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] })
+  };
+  // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
+  function ouvrirReglesJeu(id) {
+    if (document.querySelector("dialog[open]")) return;
+    if (id === "grille") { $("dlg-regles").showModal(); return; }
+    if (!REGLES_JEUX[id]) return;
+    const r = REGLES_JEUX[id]();
+    $("rj-ico").innerHTML = r.ico; $("rj-titre").textContent = r.nom;
+    $("rj-corps").innerHTML = `<p class="rj-but">🎯 ${r.but}</p>` + r.blocs.map(([titre, lignes, num]) => `<h3>${titre}</h3><${num ? "ol" : "ul"}>${lignes.map(l => `<li>${l}</li>`).join("")}</${num ? "ol" : "ul"}>`).join("");
+    $("dlg-regles-jeu").showModal(); $("rj-corps").scrollTop = 0;
+  }

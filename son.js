@@ -33,6 +33,7 @@
     mystere: jeu("mystere", 3.019, 30.317),
     navale: jeu("navale", 0.325, 30.309),
     puissance: jeu("puissance", 1.254, 26.251),
+    semblant: jeu("mystere", 3.019, 30.317), // même musique que le mot mystère
     szpaki: jeu("szpaki", 0.325, 30.343),
     yams: jeu("yams", 2.276, 30.025),
   };

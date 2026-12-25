@@ -446,7 +446,46 @@
           "Touche <b>ton tas</b> ou le bouton <b>« Retourner ma carte »</b>. La plus forte carte est entourée de jaune.",
           "La barre du haut montre la part de cartes de chacun : la tienne est en jaune.",
           "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> (contre les robots seulement) fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
-          "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] })
+          "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] }),
+    semblant: () => ({ ico: "🎭", nom: "Faux-semblant",
+      but: "Trouver qui n'a pas le même mot que les autres… ou ne pas se faire démasquer.",
+      blocs: [
+        ["Le principe", [
+          "On joue de <b>3 à 10 joueurs</b>, chacun sur son téléphone. L'appli donne à chacun <b>un mot secret</b>.",
+          "Presque tout le monde a <b>le même mot</b>. Un ou plusieurs <b>infiltrés</b> n'ont pas ce mot.",
+          "À chaque tour : chacun donne <b>un indice</b>, on <b>discute</b>, puis on <b>vote</b>. Le joueur le plus désigné sort."], true],
+        ["Les trois rôles", [
+          "Les <b>Initiés</b> ont tous le même mot. Ils cherchent les infiltrés.",
+          `Le <b>Décalé</b> a un mot <b>proche</b>, mais différent.${rjEx("les Initiés ont « Plage », le Décalé a « Piscine ».")}`,
+          "Le <b>Sans-Mot</b> n'a rien. Il le sait, et fait semblant de connaître le mot.",
+          "Si tu as un mot, l'appli <b>ne te dit pas</b> si tu es Initié ou Décalé : à toi de le deviner en écoutant les autres.",
+          "À 3 ou 4 joueurs, il y a un Décalé et pas de Sans-Mot. Dès 5 joueurs, il y a aussi un Sans-Mot. L'hôte peut changer ces nombres : il y a toujours <b>plus d'Initiés que d'infiltrés</b>."]],
+        ["Donner un indice", [
+          `Un seul <b>mot</b> ou une <b>courte expression</b>, en rapport avec ton mot.${rjEx("pour « Plage » : « sable ». C'est clair pour les autres Initiés, mais le Décalé comprend aussi qu'il n'a pas le même mot. « Vacances » en dit moins.")}`,
+          "Ton indice ne doit <b>pas contenir ton mot</b>, ni <b>répéter un indice déjà donné</b> : l'appli le refuse et tu en cherches un autre.",
+          "Le Sans-Mot n'est <b>jamais le premier</b> à parler au premier tour."]],
+        ["Discuter et voter", [
+          "Compare les indices : lequel ne colle pas avec ton mot ?",
+          "Le vote est <b>secret</b>, puis <b>tout se révèle d'un coup</b>. On ne peut pas voter contre soi.",
+          "Le joueur le plus désigné <b>sort</b>. On montre son <b>rôle</b>, jamais son mot. Il regarde la suite sans pouvoir écrire.",
+          "<b>Égalité</b> ? On revote entre les ex æquo. Encore égalité : personne ne sort. Après <b>deux tours de suite sans sortie</b>, un tirage au sort départage les ex æquo."]],
+        ["La dernière chance du Sans-Mot", [
+          "Un Sans-Mot éliminé par le vote a <b>un essai</b> pour trouver le mot des Initiés. S'il trouve, <b>il gagne la manche</b> aussitôt.",
+          "Un pluriel ou une petite faute de frappe sont acceptés."]],
+        ["Comment on gagne", [
+          "Les <b>Initiés</b> gagnent quand <b>tous les infiltrés sont sortis</b>.",
+          "Les <b>infiltrés encore en jeu</b> gagnent quand il ne reste <b>qu'un Initié</b>.",
+          "Points de la manche gagnée : <b>2 points</b> pour chaque Initié, même éliminé ; <b>6 points</b> pour un Sans-Mot ; <b>10 points</b> pour un Décalé. Les perdants ne marquent rien.",
+          "Une partie dure <b>1, 3, 5 ou 10 manches</b>. Le plus de points à la fin gagne."]],
+        ["À distance ou autour de la table", [
+          "<b>À distance</b> : tout s'écrit dans l'appli. Tu as <b>45 secondes</b> pour ton indice, <b>90 secondes</b> pour discuter, <b>30 secondes</b> pour voter et 30 secondes pour l'essai du Sans-Mot.",
+          "<b>Autour de la table</b> : les indices et la discussion se font <b>à voix haute</b>, sans chrono. L'hôte ouvre le vote, et chacun vote sur son téléphone."]],
+        ["Dans l'appli", [
+          "Ton mot est <b>caché</b> : touche la carte pour le voir, touche encore pour le cacher. Il se recache tout seul.",
+          "Crée un <b>salon</b> et envoie le lien ou le code, ou lance une partie depuis une conversation. Elle démarre quand les joueurs connectés sont prêts.",
+          "Un joueur <b>absent</b> ne bloque personne : son tour passe à la fin du chrono. S'il <b>abandonne</b>, il sort de la manche, sans essai.",
+          "Arrivé en cours de manche, tu <b>regardes</b> et tu joues la suivante.",
+          "À la fin, <b>« Revanche »</b> relance une partie quand tous les présents l'acceptent."]]] })
   };
   // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
   function ouvrirReglesJeu(id) {

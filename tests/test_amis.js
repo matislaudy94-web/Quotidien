@@ -67,10 +67,10 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
     ok(hAvant < 1000, "onglet d'un nouveau joueur : moins de 1 000 px de haut (" + hAvant + " px ; 2 575 px avant la remise en ordre)");
     await pa.click("#amis-creer-btn");
     const creer = await pa.$$eval("#amis-creer-choix .creer-cat, #amis-creer-choix .mini-jeu", t => t.map(e => e.classList.contains("creer-cat") ? "[" + e.textContent.trim() + "]" : e.querySelector("h3").textContent.trim() + " : " + e.querySelector(".chiffre").textContent.trim()));
-    ok(creer.join(" | ") === "[Jeux de mots] | Défi express : 2 à 6 joueurs | Petit bac : 2 à 6 joueurs | [Jeux de plateau] | Échecs : Duel ou tournoi | Dames : 2 joueurs | Puissance 4 : 2 joueurs | Bataille navale : 2 joueurs | Petits chevaux : 2 à 4 joueurs | [Jeux de cartes] | Ultimo : 2 à 6 joueurs | Szpaki : 2 à 4 joueurs | Bataille : 2 à 4 joueurs | [Autres jeux] | Yams : 2 à 4 joueurs | Passe-couleur : 2 joueurs",
-      "un toucher déplie les 12 jeux, rangés par catégorie et dans l'ordre de l'accueil → " + creer.join(" | "));
+    ok(creer.join(" | ") === "[Jeux de mots] | Défi express : 2 à 6 joueurs | Petit bac : 2 à 6 joueurs | Faux-semblant : 3 à 10 joueurs | [Jeux de plateau] | Échecs : Duel ou tournoi | Dames : 2 joueurs | Puissance 4 : 2 joueurs | Bataille navale : 2 joueurs | Petits chevaux : 2 à 4 joueurs | [Jeux de cartes] | Ultimo : 2 à 6 joueurs | Szpaki : 2 à 4 joueurs | Bataille : 2 à 4 joueurs | [Autres jeux] | Yams : 2 à 4 joueurs | Passe-couleur : 2 joueurs",
+      "un toucher déplie les 13 jeux, rangés par catégorie et dans l'ordre de l'accueil → " + creer.join(" | "));
     ok(await pa.locator("#amis-creer-btn").getAttribute("aria-expanded") === "true" && await pa.$$eval("#amis-creer-choix .mini-zone", l => l.every(b => b.getBoundingClientRect().height >= 44)) && await pa.locator("#amis-bac-regles").count() === 0 && await pa.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "chaque jeu est une tuile d'au moins 44 px de haut, avec l'icône de l'accueil ; pas de défilement de côté");
-    ok(await pa.$$eval("#amis-creer-choix .mini-jeu .ico", (l) => l.map(i => i.innerHTML).join("")) === await pa.evaluate(() => ["defi", "bac", "echecs", "dames", "puissance", "navale", "chevaux", "cartes", "szpaki", "bataille", "yams", "couleur"].map(j => document.querySelector("#btn-" + j + " .ico").innerHTML).join("")), "les icônes sont exactement celles des tuiles de l'accueil");
+    ok(await pa.$$eval("#amis-creer-choix .mini-jeu .ico", (l) => l.map(i => i.innerHTML).join("")) === await pa.evaluate(() => ["defi", "bac", "semblant", "echecs", "dames", "puissance", "navale", "chevaux", "cartes", "szpaki", "bataille", "yams", "couleur"].map(j => document.querySelector("#btn-" + j + " .ico").innerHTML).join("")), "les icônes sont exactement celles des tuiles de l'accueil");
     await pa.screenshot({ path: path.join(CAPT, "amis_2b_creer.png"), fullPage: true });
     await pa.click("#amis-creer-btn");
     ok(await pa.locator("#amis-creer .mini-jeu:visible").count() === 0 && /Créer une partie/.test(await pa.locator("#amis-creer-btn").innerText()), "un second toucher le replie");
@@ -172,12 +172,12 @@ const sansDebord = (page) => page.evaluate(() => document.documentElement.scroll
 
     console.log("10. Interrupteurs : sans jeu à plusieurs, pas d'onglet Amis");
     const { page: po } = await nouveau();
-    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
+    await po.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",semblant:"aucun",defi:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#nav-bas:not(.hidden)");
     const visibles = await po.$$eval("#nav-bas button", b => b.filter(x => x.offsetParent).map(x => x.dataset.ecran).join());
     ok(visibles === "accueil,progression", "jeux à plusieurs et liste d'amis éteints : deux onglets (" + visibles + ")");
     const { page: pq } = await nouveau();
-    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
+    await pq.route("**/config.js", r => r.fulfill({ contentType: "application/javascript", body: `window.QUOTIDIEN_CONFIG={supabaseUrl:"${BASE}",supabaseKey:"test",bac:"aucun",semblant:"aucun",chevaux:"aucun",amis:"aucun",puissance:"aucun",cartes:"aucun",echecs:"aucun",navale:"aucun",dames:"aucun",couleur:"aucun",yams:"aucun",szpaki:"aucun",bataille:"aucun"};` }));
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#nav-bas:not(.hidden)");
     await pq.click('#nav-bas [data-ecran="amis"]'); await pq.waitForSelector("#rejoindre-form");
     ok(await pq.locator("#jeu-bac-btn").count() === 0 && await pq.locator("#jeu-defi-groupe-btn").count() === 1, "petit bac, petits chevaux et liste d'amis éteints : l'onglet Amis ne propose que le Défi en groupe");

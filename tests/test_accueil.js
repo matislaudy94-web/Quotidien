@@ -13,7 +13,7 @@ const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg);
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 // Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
-const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur"] };
+const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "semblant", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur"] };
 const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {
@@ -178,7 +178,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await ps.click("#btn-defi"); await ps.waitForSelector("#defi-solo");
     ok(!(await ps.evaluate(() => document.documentElement.scrollWidth > innerWidth)) && await ps.evaluate(() => { const h = document.querySelector("header").getBoundingClientRect(); return [...document.querySelectorAll("header button:not(.hidden)")].every(b => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.width >= 44; }) && h.right <= innerWidth; }),
       "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
-    await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun&szpaki=aucun&bataille=aucun");
+    await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun&szpaki=aucun&bataille=aucun&semblant=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
     ok((await tuiles(ps)).join() === "expression,intrus,caches,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
     const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
@@ -206,7 +206,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     ok(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "les rangées défilent sans faire défiler la page de côté");
     await pc.click('[data-categorie="mots"]'); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
     const page7 = await pc.$$eval("#ecran-categorie .mini-jeu", t => t.map(x => x.dataset.jeu));
-    ok(page7.join() === CATEGORIES.mots.concat("mystere").join() && /Jeux de mots/.test(await pc.locator("#ecran-categorie h2").innerText()) && /7 jeux/.test(await pc.locator("#ecran-categorie").innerText()), "« Tout voir » ouvre la page « Jeux de mots » : ses six jeux et le mot mystère → " + page7.join(", "));
+    ok(page7.join() === CATEGORIES.mots.concat("mystere").join() && /Jeux de mots/.test(await pc.locator("#ecran-categorie h2").innerText()) && /8 jeux/.test(await pc.locator("#ecran-categorie").innerText()), "« Tout voir » ouvre la page « Jeux de mots » : ses sept jeux et le mot mystère → " + page7.join(", "));
     ok(await pc.locator("#btn-quitter").isVisible() && await pc.locator("#nav-bas button.on").getAttribute("data-ecran") === "accueil" && await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page de catégorie : bouton « retour » en haut, onglet Accueil allumé, pas de défilement de côté");
     await pc.waitForTimeout(900); await pc.screenshot({ path: path.join(CAPT, "accueil_6_categorie.png") });
     await pc.click('#ecran-categorie [data-lancer="intrus"]'); await pc.waitForSelector("#ecran-intrus:not(.hidden)");

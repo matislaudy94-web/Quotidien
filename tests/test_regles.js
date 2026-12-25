@@ -28,7 +28,8 @@ const JEUX = [
   ["mystere", "mystere", "Le mot mystère", ["6 essais", "Bien placée", "Ailleurs", "Absente", "POIRE", "accents", "indice", "mot du jour", "mots libres"]],
   ["caches", "caches", "Mots cachés", ["CHÂTAIGNE", "un seul essai", "Valider", "É vaut E", "Combien de lettres", "6 mots d'un même thème", "jamais à l'envers", "temps"]],
   ["szpaki", "szpaki", "Szpaki", ["exactement 11", "4 cartes au centre", "Valet", "Dame", "Roi", "plus de trèfles", "2 de pique", "10 de carreau", "5 points par manche", "se partagent", "21 points", "dernier joueur à avoir fait une prise"]],
-  ["bataille", "bataille", "Bataille", ["52 cartes", "32 cartes", "face cachée", "plus forte", "sous son tas", "couleur ne compte pas", "une carte face cachée", "Nouvelle bataille", "ramasse tout", "dernier joueur à avoir des cartes", "1 à 3 robots", "Rapide", "table de 2 à 4 joueurs", "10 secondes", "Reprendre la main", "Revanche", "plusieurs tables"]]
+  ["bataille", "bataille", "Bataille", ["52 cartes", "32 cartes", "face cachée", "plus forte", "sous son tas", "couleur ne compte pas", "une carte face cachée", "Nouvelle bataille", "ramasse tout", "dernier joueur à avoir des cartes", "1 à 3 robots", "Rapide", "table de 2 à 4 joueurs", "10 secondes", "Reprendre la main", "Revanche", "plusieurs tables"]],
+  ["semblant", "semblant", "Faux-semblant", ["3 à 10 joueurs", "Initiés", "Décalé", "Sans-Mot", "indice", "secret", "Égalité", "tirage au sort", "un essai", "qu'un Initié", "2 points", "6 points", "10 points", "45 secondes", "90 secondes", "Autour de la table", "abandonne", "Revanche"]],
 ];
 
 (async () => {

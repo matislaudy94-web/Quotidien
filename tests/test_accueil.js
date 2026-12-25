@@ -56,7 +56,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
       "grille du jour puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
     ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "carte du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
     const tailles = await page.$$eval("#mini-jeux .mini-zone, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 17 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
+    ok(tailles.length === 18 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
     await page.screenshot({ path: path.join(CAPT, "accueil_1_nouveau.png"), fullPage: true });
 
     console.log("2. Chaque tuile ouvre son jeu, le bouton « retour » ramène à l'accueil");

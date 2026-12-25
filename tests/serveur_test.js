@@ -397,6 +397,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
   if (typeof c.lien === "number") { const l = db.amis_liens.find(x => x.id === c.lien && (x.a === j || x.b === j)); o = l && amProfil(l.a === j ? l.b : l.a); moi = amProfil(j); }
   else if (c.jeu === "cartes") return CARTES.cible(j, c);
   else if (c.jeu === "echecs") return ECHECS.cible(j, c);
+  else if (c.jeu === "semblant") return SEMBLANT.cible(j, c);
   else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
     o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
       : db.chevaux_membres.find(m => m.salon === salon && m.pseudo.toLowerCase() === String(c.pseudo || "").trim().toLowerCase()); }
@@ -404,7 +405,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
 function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
   const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
   db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
-  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); DAMES.bloquer(j, cible); COULEUR.bloquer(j, cible); YAMS.bloquer(j, cible); SZPAKI.bloquer(j, cible); BATAILLE.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
+  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); DAMES.bloquer(j, cible); COULEUR.bloquer(j, cible); YAMS.bloquer(j, cible); SZPAKI.bloquer(j, cible); BATAILLE.bloquer(j, cible); SEMBLANT.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -484,7 +485,7 @@ Object.assign(F, {
     if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
     const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
     if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
-      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : c.jeu === "echecs" ? ECHECS.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : c.jeu === "echecs" ? ECHECS.textes(c.salon, c.joueur) : c.jeu === "semblant" ? SEMBLANT.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
     if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
   a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
     cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
@@ -502,6 +503,7 @@ Object.assign(F, {
       : p_jeu === "yams" ? YAMS.ouvert(code, j)
       : p_jeu === "szpaki" ? SZPAKI.ouvert(code, j)
       : p_jeu === "bataille" ? BATAILLE.ouvert(code, j)
+      : p_jeu === "semblant" ? SEMBLANT.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
     if (db.amis_invitations.filter(i => i.de === j && now.getTime() - t(i.cree_le) < 3600000).length >= 60) return { ok: false, raison: "trop" };
@@ -608,15 +610,17 @@ const YAMS = require("./yams_base.js")({ db, F, t, maintenant, amJ, amLien, amBl
 const SZPAKI = require("./szpaki_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- Bataille entre amis (sql/2026-12-23_bataille.sql) ----
 const BATAILLE = require("./bataille_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
+// ---- Faux-semblant entre amis (sql/2026-12-25_faux_semblant.sql) ----
+const SEMBLANT = require("./semblant_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, masquer: TCHAT.masquer });
 // ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
 const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false, baseSansDiscussion = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
 const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
-const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE });
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE, SEMBLANT });
 // ---- Revanche acceptée (sql/2026-12-24_revanche_acceptee.sql) : par-dessus les neuf jeux ----
-require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien });
+require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien, SEMBLANT });
 require("./comptes_base.js")({ db, F });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
@@ -674,6 +678,12 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/bt_poser") { let corps = ""; req.on("data", c => corps += c); req.on("end", () => res.end(BATAILLE.poser(url.searchParams.get("code"), JSON.parse(corps || "{}")) ? "ok" : "refus")); return; }
   if (url.pathname === "/__test/bt_temps") { res.end(BATAILLE.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/bt_absents") { BATAILLE.absents(url.searchParams.get("code"), url.searchParams.get("pseudo")); res.end("ok"); return; }
+  // Faux-semblant : rôles imposés (?roles=0012, dans l'ordre des sièges), chrono avancé, joueurs absents, banque vide, lecture (secrets compris).
+  if (url.pathname === "/__test/fx_roles") { res.end(SEMBLANT.imposer(url.searchParams.get("code"), url.searchParams.get("roles").split("").map(Number)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/fx_temps") { res.end(SEMBLANT.avancer(url.searchParams.get("code"), Number(url.searchParams.get("ms") || 0)) ? "ok" : "inconnu"); return; }
+  if (url.pathname === "/__test/fx_absents") { SEMBLANT.absents(url.searchParams.get("code"), url.searchParams.get("pseudo")); res.end("ok"); return; }
+  if (url.pathname === "/__test/fx_banque") { SEMBLANT.banque(url.searchParams.get("oui") !== "0"); res.end("ok"); return; }
+  if (url.pathname === "/__test/fx_lire") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(SEMBLANT.lire(url.searchParams.get("code")))); return; }
   if (url.pathname === "/__test/bt_lire") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(BATAILLE.lire(url.searchParams.get("code")))); return; }
   if (url.pathname === "/__test/dm_poser") { res.end(DAMES.poser(url.searchParams.get("code"), url.searchParams.get("coups") || "") ? "ok" : "refus"); return; }
   if (url.pathname === "/__test/bn_flottes") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(NAVALE.flottes(url.searchParams.get("code")))); return; }

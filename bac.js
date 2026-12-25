@@ -150,6 +150,6 @@
   }
 
   window.QuotidienBac = { BANQUE, NB_CATEGORIES, DUREES, DUREE_DEFAUT, MAX_REPONSE, LETTRES_MIN, MIN_COLONNES, MAX_COLONNES, MANCHES, MANCHES_DEFAUT,
-    norme, cle, forme, meme, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres, colonnes, lettresPour,
+    norme, sansArticle, cle, forme, meme, commence, lettresDe, tirerManche, tirerLettre, tourDeLettres, colonnes, lettresPour,
     lire, memoriserSalon, oublierSalon, noterLettreSolo, enregistrerSolo };
 })();

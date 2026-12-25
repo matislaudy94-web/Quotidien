@@ -31,7 +31,7 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     await p.click("#btn-quitter"); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil"); ok(true, "« Oui » : accueil");
 
     console.log("2. Mot intrus et Expression mystère");
-    await p.click("#btn-intrus"); ok(await p.locator("#btn-quitter").innerText() === "←" && await p.locator("#btn-quitter").isVisible(), "écran d'un jeu, sans partie en cours : flèche « ← » en haut"); await p.click("#intrus-go"); await p.locator("#ecran-intrus [data-mot]").first().click(); await p.waitForSelector("#intrus-suite");
+    await p.click("#btn-intrus"); await p.waitForSelector("#ecran-intrus:not(.hidden)"); ok(await p.locator("#btn-quitter").innerText() === "←" && await p.locator("#btn-quitter").isVisible(), "écran d'un jeu, sans partie en cours : flèche « ← » en haut"); await p.click("#intrus-go"); await p.locator("#ecran-intrus [data-mot]").first().click(); await p.waitForSelector("#intrus-suite");
     await onglet(p, "progression"); ok(await p.locator("#dlg-quitter[open]").count() === 1, "toucher un autre onglet pendant une partie pose aussi la question");
     await p.click("#quitter-non"); ok(await p.locator("#btn-quitter").isHidden(), "pendant la série : un seul bouton pour sortir, le « Quitter » rouge de la page"); await p.locator("#ecran-intrus .btn-rouge").click(); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");
     await p.click("#btn-expression"); await p.click("#expr-go"); await p.waitForSelector("#expr-valider"); await p.goBack(); await p.click("#quitter-oui"); await visible(p, "#ecran-accueil");

@@ -132,7 +132,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     await pa.click('[data-niveau="expert"]'); await pret(pa); ok(await attendre(async () => /^Le robot tire en/.test(await msg(pa))) && (await solo()).moi === 1, "une partie sur deux, le robot commence");
     await quitter(pa); await pa.waitForSelector("#ecran-accueil:not(.hidden)"); await pa.click('[data-partie="navale"] [data-supprimer]'); await pa.click("#quitter-oui"); ok(await pa.locator('[data-partie="navale"]').count() === 0, "« Supprimer » l'efface");
     await pa.evaluate(([k, fl, r]) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = { flotte: fl, robot: r, tirs: "", niveau: "facile", moi: 0, maj: Date.now() - 25 * 3600000 }; localStorage.setItem(k, JSON.stringify(e)); }, [cle, f, R]); await pa.reload(); await pa.click("#btn-navale");
-    ok(await pa.locator("#bn-reprendre").count() === 0 && await pa.locator("[data-niveau]").count() === 3, "25 heures plus tard, la partie est abandonnée");
+    await pa.waitForSelector("#ecran-navale [data-niveau]"); ok(await pa.locator("#bn-reprendre").count() === 0 && await pa.locator("[data-niveau]").count() === 3, "25 heures plus tard, la partie est abandonnée");
     ok((await db()).bn_salons.length === 0, "contre le robot, rien n'est envoyé au serveur");
 
     console.log("3. Un duel depuis la conversation");

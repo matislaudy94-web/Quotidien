@@ -92,6 +92,10 @@ window.QUOTIDIEN_CONFIG = {
   // contre 1 à 3 robots, avec 32 ou 52 cartes). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Tout se joue sur
   // l'appareil : rien n'est envoyé au serveur, aucun fichier SQL. Pas de partie entre amis pour l'instant.
   bataille: "tous",
+  // Jeu « Faux-semblant » (entre amis seulement, de 3 à 10 joueurs : tous ont le même mot, sauf les infiltrés ; un indice
+  // chacun, une discussion, un vote). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". La base doit avoir reçu
+  // sql/2026-12-25_faux_semblant.sql, puis la banque de mots (dépôt privé quotidien-contenu, dossier faux_semblant).
+  semblant: "essai",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

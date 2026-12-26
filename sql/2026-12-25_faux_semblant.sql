@@ -597,9 +597,15 @@ end $$;
 -- pendant son tour retrouve son temps entier.
 create or replace function public.fx_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, ''))); m public.fx_membres;
+declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, ''))); m public.fx_membres; v_du boolean;
 begin
   select * into m from public.fx_membres where salon = v_code and joueur = v_j;
+  -- Toujours le salon avant ses membres, comme les autres fonctions : sinon deux téléphones qui appellent en même temps se
+  -- bloquent l'un l'autre. Quand rien n'est à faire avancer, le salon n'est pas touché.
+  select case s.phase when 'fin' then false
+      when 'attente' then (select count(*) >= 3 and bool_and(x.pret) from public.fx_membres x where x.salon = s.code and x.vu_le > now() - interval '12 seconds')
+      else coalesce(s.phase_fin <= now(), false) or s.phase_le <= now() - interval '2 hours' end into v_du from public.fx_salons s where s.code = v_code;
+  if v_du then perform 1 from public.fx_salons where code = v_code for update; end if;
   if m.joueur is not null then
     if m.auto then
       perform 1 from public.fx_salons where code = v_code for update;
@@ -608,7 +614,7 @@ begin
     update public.fx_membres set vu_le = now(), auto = false where salon = v_code and joueur = v_j;
     update public.amis_invitations set etat = 'acceptee' where vers = v_j and jeu = 'semblant' and code = v_code and etat = 'envoyee';
   end if;
-  perform public._fx_avancer(v_code);
+  if v_du then perform public._fx_avancer(v_code); end if;
   return public._fx_vue(v_code, v_j);
 end $$;
 -- La revanche acceptée par tous (rv_repondre) : une nouvelle partie, points remis à zéro.

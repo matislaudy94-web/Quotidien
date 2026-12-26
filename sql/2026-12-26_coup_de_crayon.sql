@@ -464,11 +464,15 @@ begin
 end $$;
 create or replace function public.cr_etat(p_code text, p_joueur text) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, '')));
+declare v_j text := left(coalesce(p_joueur, ''), 24); v_code text := upper(btrim(coalesce(p_code, ''))); v_du boolean;
 begin
+  -- Toujours le salon avant ses membres, comme les autres fonctions : sinon deux téléphones qui appellent en même temps se
+  -- bloquent l'un l'autre. Quand rien n'est à faire avancer, le salon n'est pas touché ; ce qui change ici attend l'appel suivant.
+  select public._cr_du(s) into v_du from public.cr_salons s where s.code = v_code;
+  if v_du then perform 1 from public.cr_salons where code = v_code for update; end if;
   update public.cr_membres set vu_le = now() where salon = v_code and joueur = v_j;
   if found then update public.amis_invitations set etat = 'acceptee' where vers = v_j and jeu = 'crayon' and code = v_code and etat = 'envoyee'; end if;
-  perform public._cr_avancer(v_code);
+  if v_du then perform public._cr_avancer(v_code); end if;
   return public._cr_vue(v_code, v_j);
 end $$;
 -- Appelée par rv_repondre quand tout le monde a accepté la revanche.

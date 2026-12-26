@@ -447,6 +447,33 @@
           "La barre du haut montre la part de cartes de chacun : la tienne est en jaune.",
           "<b>« Auto »</b> retourne les cartes à ta place ; <b>« Rapide »</b> (contre les robots seulement) fait de même, bien plus vite. <b>« À la main »</b> te rend la main.",
           "Avec 32 cartes, une partie dure le plus souvent de 2 à 5 minutes. Avec 52 cartes, elle est nettement plus longue."]]] }),
+    crayon: () => ({ ico: "✏️", nom: "Coup de crayon",
+      but: "Faire deviner ton mot en le dessinant, et trouver ceux des autres le plus vite possible.",
+      blocs: [
+        ["Le principe", [
+          "On joue de <b>3 à 8 joueurs</b>, chacun sur son téléphone.",
+          "Chacun dessine <b>à son tour</b>. Les autres voient le dessin <b>en direct</b> et tapent leurs réponses.",
+          "L'hôte choisit si chacun dessine <b>une ou deux fois</b>. L'ordre est tiré au sort."], true],
+        ["Quand tu dessines", [
+          "Tu as <b>15 secondes</b> pour choisir <b>un mot parmi trois</b>. Sans choix de ta part, le premier est pris.",
+          "Tu as ensuite <b>80 secondes</b> pour le dessiner au doigt : 8 couleurs, 3 épaisseurs, une gomme.",
+          "<b>« Annuler »</b> retire ton dernier trait. Touché après <b>« Tout effacer »</b>, il fait revenir le dessin.",
+          "Il est <b>interdit d'écrire</b> le mot, des lettres ou des chiffres. L'appli ne le vérifie pas : jouez le jeu."]],
+        ["Quand tu devines", [
+          "Le <b>nombre de lettres</b> est affiché. Une lettre apparaît à <b>30 secondes</b> de la fin, une deuxième à <b>15 secondes</b> si le mot est assez long.",
+          "Tape <b>autant de réponses</b> que tu veux : une erreur ne coûte rien. Les autres voient tes erreurs.",
+          "<b>« Tu chauffes »</b> : ta réponse est presque bonne. Toi seul le vois, avec ceux qui connaissent déjà le mot.",
+          "Accents, majuscules et pluriels ne comptent pas."]],
+        ["Les points", [
+          `Trouver rapporte de <b>50 à 100 points</b> : plus tu es rapide, plus tu marques.${rjEx("trouvé tout de suite : 100 points. À mi-temps : 75 points.")}`,
+          `Le dessinateur marque jusqu'à <b>80 points</b>, selon la part de joueurs qui trouvent.${rjEx("2 joueurs sur 4 ont trouvé : 40 points.")}`,
+          "Le dessin s'arrête à la fin des 80 secondes, ou dès que tout le monde a trouvé.",
+          "Quand chacun a dessiné, le total le plus haut gagne. En cas d'<b>égalité</b>, la victoire est partagée."]],
+        ["Absents et abandons", [
+          "Un joueur <b>absent</b> passe son tour de dessiner. S'il part en plein dessin, on passe au suivant après 20 secondes.",
+          "Si tu <b>abandonnes</b>, tu regardes la fin de la partie. À moins de 2 joueurs, elle s'arrête, sans gagnant.",
+          "On peut <b>arriver en cours de partie</b> : tu devines aussitôt et tu dessineras à ton tour.",
+          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
     semblant: () => ({ ico: "🎭", nom: "Faux-semblant",
       but: "Trouver qui n'a pas le même mot que les autres… ou ne pas se faire démasquer.",
       blocs: [

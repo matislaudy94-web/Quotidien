@@ -3,10 +3,12 @@
 // RIEN de la partie, seulement « ça a bougé » : chaque téléphone redemande ensuite l'état au serveur, qui reste seul juge.
 // Sans direct (réseau qui le bloque, panne), rien ne casse : les écrans continuent d'interroger le serveur, un peu plus souvent.
 // Ouvert seulement pendant qu'une partie entre amis est affichée.
+// Une exception, le « trait » de Coup de crayon : le dessin lui-même voyage par ici, deux fois par seconde au plus (jamais le
+// mot). Le serveur en garde une copie, qui comble ce qui se perd (voir crayon.js).
 (function () {
   const cfg = window.QUOTIDIEN_CONFIG || {};
   const BATTEMENT_MS = 20000, ATTENTES = [1000, 2000, 5000, 15000, 30000];
-  let ws = null, pret = false, sujet = null, recevoir = null, essais = 0, retour = null, battement = null, ref = 0, repondu = true, recus = 0, envoyes = 0;
+  let ws = null, pret = false, sujet = null, recevoir = null, recevoirTrait = null, essais = 0, retour = null, battement = null, ref = 0, repondu = true, recus = 0, envoyes = 0;
 
   const adresse = () => String(cfg.supabaseUrl || "").replace(/^http/, "ws") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(cfg.supabaseKey || "") + "&vsn=1.0.0";
   const possible = () => cfg.direct !== "aucun" && !!cfg.supabaseUrl && typeof WebSocket !== "undefined";
@@ -35,6 +37,7 @@
       if (m.topic !== mien) return;
       if (m.event === "phx_reply" && m.payload && m.payload.status === "ok") { if (!pret) { pret = true; essais = 0; signaler("bouge"); } return; }   // reconnecté : on a pu manquer un coup
       if (m.event === "phx_reply" || m.event === "phx_error" || m.event === "phx_close") { fermer(); return plusTard(); }
+      if (m.event === "broadcast" && m.payload && m.payload.event === "trait") { if (recevoirTrait) { try { recevoirTrait(m.payload.payload); } catch (e) {} } return; }
       if (m.event === "broadcast" && m.payload) { recus++; signaler(m.payload.event === "message" ? "message" : "bouge"); }
     };
     w.onclose = w.onerror = () => { if (ws !== w) return; fermer(); plusTard(); };
@@ -48,17 +51,19 @@
   }
   function prevenir(quoi) { if (pret && dire(sujet, "broadcast", { type: "broadcast", event: quoi || "bouge", payload: {} })) envoyes++; }
 
+  const envoyerTrait = (d) => pret && dire(sujet, "broadcast", { type: "broadcast", event: "trait", payload: d });
+
   const reveil = () => { if (sujet && !ws && !document.hidden) { clearTimeout(retour); essais = 0; ouvrir(); } };
   document.addEventListener("visibilitychange", reveil); window.addEventListener("online", reveil);
   window.addEventListener("offline", () => { if (ws) fermer(); });
 
   // Toute action de jeu acceptée par le serveur prévient l'autre téléphone ; les simples lectures, non.
   const API = window.QuotidienAPI, brut = API && API.rpc; let apresAction = null;
-  const JEU = /^(p4|bn|dm|ec|pc|ym|sz|bt|fx|c|dc|b|rv)_/, MUET = /_(etat|progres|messages|tchat|lire|creer|signaler|discussion)$/;
+  const JEU = /^(p4|bn|dm|ec|pc|ym|sz|bt|fx|cr|c|dc|b|rv)_/, MUET = /_(etat|progres|messages|tchat|lire|creer|signaler|discussion|tracer|dessin)$/;
   if (brut) API.rpc = async (nom, params) => {
     const r = await brut(nom, params);
     if (r && sujet && (nom === "m_dire" || (JEU.test(nom) && !MUET.test(nom)))) { prevenir(nom === "m_dire" ? "message" : "bouge"); if (apresAction) setTimeout(() => { if (apresAction) apresAction(); }, 0); }
     return r;
   };
-  window.QuotidienDirect = { suivre, prevenir, connecte: () => pret, quandAction: (f) => { apresAction = f; }, etat: () => ({ sujet, pret, recus, envoyes }) };
+  window.QuotidienDirect = { suivre, prevenir, connecte: () => pret, quandAction: (f) => { apresAction = f; }, envoyerTrait, quandTrait: (f) => { recevoirTrait = f; }, etat: () => ({ sujet, pret, recus, envoyes }) };
 })();

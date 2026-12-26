@@ -26,6 +26,7 @@
     cartes: jeu("cartes", 3.019, 25.008),
     chevaux: jeu("chevaux", 1.950, 28.641),
     couleur: jeu("couleur", 1.950, 27.445),
+    crayon: jeu("intrus", 0.464, 27.393), // même musique que le mot intrus
     dames: jeu("dames", 0.743, 23.424),
     echecs: jeu("echecs", 1.347, 21.630),
     expression: jeu("expression", 5.805, 25.810),

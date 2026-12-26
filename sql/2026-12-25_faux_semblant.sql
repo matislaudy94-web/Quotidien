@@ -24,6 +24,8 @@
 -- _rv_etat, rv_repondre (de sql/2026-12-24_revanche_acceptee.sql). Leur version de référence est DÉSORMAIS ICI : rejouer
 -- l'un de ces fichiers, ou celui d'un jeu plus ancien, impose de rejouer celui-ci ensuite.
 -- GARDE-FOU : si la base connaît un jeu que ce fichier ne connaît pas, il s'arrête sans rien changer.
+-- « crayon » (Coup de crayon, 26/12/2026) est admis par les contraintes ; ce jeu ajoute lui-même ses lignes aux fonctions
+-- communes : après avoir rejoué ce fichier-ci, rejouer sql/2026-12-26_coup_de_crayon.sql.
 -- À passer après tous les autres fichiers de jeux, le petit bac (lecture des mots _bac_*) et la revanche. Se rejoue tel quel.
 -- Retour arrière : rejouer les fonctions communes des trois fichiers ci-dessus, supprimer fx_* et _fx_*, les lignes
 -- « semblant » de conv_messages, amis_invitations et revanches, remettre les contraintes « jeu », puis les tables fx_*.
@@ -34,7 +36,7 @@ do $$
 declare v_def text; v_inconnus text;
 begin
   for v_def in select pg_catalog.pg_get_constraintdef(c.oid) from pg_catalog.pg_constraint c where c.conname in ('amis_invitations_jeu_check', 'conv_messages_jeu_check') loop
-    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant');
+    select string_agg(m[1], ', ') into v_inconnus from regexp_matches(v_def, '''([a-z0-9_]+)''', 'g') m where m[1] not in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant', 'crayon');
     if v_inconnus is not null then
       raise exception 'Faux-semblant : la base connaît un jeu que ce fichier ne connaît pas (%). Reporter ce jeu dans les fonctions communes et les deux contraintes « jeu » de ce fichier avant de le rejouer.', v_inconnus;
     end if;
@@ -129,9 +131,9 @@ alter table public.fx_messages enable row level security;
 revoke all on public.fx_mots, public.fx_salons, public.fx_membres, public.fx_indices, public.fx_messages from public, anon, authenticated;
 
 alter table public.amis_invitations drop constraint if exists amis_invitations_jeu_check;
-alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant'));
+alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant', 'crayon'));
 alter table public.conv_messages drop constraint if exists conv_messages_jeu_check;
-alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant'));
+alter table public.conv_messages add constraint conv_messages_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'semblant', 'crayon'));
 
 -- ---------- Règles communes avec semblant.js ----------
 -- [Initiés, Décalés, Sans-Mot] pour n joueurs. Une répartition choisie qui ne va pas pour n (aucun infiltré, ou pas plus

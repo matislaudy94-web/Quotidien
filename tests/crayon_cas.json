@@ -1,0 +1,15 @@
+{
+  "mots": [["Chat", [], 1], ["Maison", [], 1], ["Soleil", [], 1], ["Vélo", ["Bicyclette"], 1], ["Poisson", [], 1], ["Guitare", [], 2], ["Arc-en-ciel", [], 2], ["Éléphant", [], 2], ["Château fort", [], 2], ["Parapluie", [], 2], ["Rendez-vous", [], 3], ["Fil d'attente", [], 3], ["Gravité", [], 3], ["Vertige", [], 3], ["Cauchemar", [], 3]],
+  "juger": [
+    ["chat", "Chat", [], "trouve"], ["  un CHAT ! ", "Chat", [], "trouve"], ["chats", "Chat", [], "trouve"], ["chien", "Chat", [], "non"], ["chat noir", "Chat", [], "proche"], ["chut", "Chat", [], "proche"], ["", "Chat", [], "vide"], ["!!", "Chat", [], "vide"],
+    ["velo", "Vélo", ["Bicyclette"], "trouve"], ["bicyclette", "Vélo", ["Bicyclette"], "trouve"], ["bicylette", "Vélo", ["Bicyclette"], "trouve"], ["moto", "Vélo", ["Bicyclette"], "non"],
+    ["elephant", "Éléphant", [], "trouve"], ["éléfant", "Éléphant", [], "proche"], ["l'éléphant", "Éléphant", [], "trouve"], ["girafe", "Éléphant", [], "non"],
+    ["arc en ciel", "Arc-en-ciel", [], "trouve"], ["arcenciel", "Arc-en-ciel", [], "trouve"], ["ciel", "Arc-en-ciel", [], "proche"], ["arc", "Arc-en-ciel", [], "non"],
+    ["chateau", "Château fort", [], "proche"], ["chateau fort", "Château fort", [], "trouve"], ["gitare", "Guitare", [], "proche"], ["sol", "Soleil", [], "non"], ["ete", "Thé", [], "non"], ["riz", "Riz", [], "trouve"], ["ris", "Riz", [], "non"]
+  ],
+  "cases": [["Chat", [], "____"], ["Arc-en-ciel", [], "___-__-____"], ["Arc-en-ciel", [1, 5], "A__-e_-____"], ["Fil d'attente", [], "___ _'_______"], ["Éléphant", [1], "É_______"]],
+  "ops": [
+    [["t", 0, 0, [0, 0]], true], [["t", 8, 2, [800, 600, 1, 2]], true], [["s", [5, 5]], true], [["a"], true], [["v"], true],
+    [["t", 9, 0, [0, 0]], false], [["t", 0, 3, [0, 0]], false], [["t", 0, 0, [801, 0]], false], [["t", 0, 0, [0, 601]], false], [["t", 0, 0, [1]], false], [["t", 0, 0, []], false], [["s", [1.5, 2]], false], [["s", [-1, 2]], false], [["s", ["1", 2]], false], [["s"], false], [["x"], false], [["a", 1], false], [[], false], ["a", false], [{ "0": "a" }, false], [null, false], [["t", "0", 0, [0, 0]], false], [["s", [1, 2], 3], false]
+  ]
+}

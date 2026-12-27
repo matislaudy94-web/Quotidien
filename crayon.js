@@ -1,6 +1,6 @@
 // Moteur du jeu « Coup de crayon » : le dessin partagé et ce que l'écran calcule. Aucun affichage du jeu ici (voir jeux/crayon.js).
 //
-// Trois à huit joueurs. Un joueur dessine un mot, les autres le devinent. Le serveur garde le mot, juge les réponses et
+// Deux à huit joueurs. Un joueur dessine un mot, les autres le devinent. Le serveur garde le mot, juge les réponses et
 // compte les points (sql/2026-12-26_coup_de_crayon.sql) : ce fichier ne sait rien du mot.
 //
 // LE DESSIN est une suite numérotée d'opérations, la même pour tous les téléphones et pour le serveur :
@@ -11,7 +11,7 @@
 // 3 secondes. Le numéro dit à celui qui regarde s'il lui en manque : il les redemande alors au serveur.
 (function (G) {
   "use strict";
-  const MIN = 3, MAX = 8, MAX_ESSAI = 40, TOURS = [1, 2], LARGEUR = 800, HAUTEUR = 600;
+  const MIN = 2, MAX = 8, MAX_ESSAI = 40, TOURS = [1, 2], LARGEUR = 800, HAUTEUR = 600;
   const NIVEAUX = [{ id: 0, nom: "Tous" }, { id: 1, nom: "Facile" }, { id: 2, nom: "Moyen" }, { id: 3, nom: "Corsé" }];
   const COULEURS = [{ nom: "Noir", c: "#1c1a2e" }, { nom: "Gris", c: "#8a8796" }, { nom: "Marron", c: "#8a5228" }, { nom: "Rouge", c: "#e0342b" }, { nom: "Orange", c: "#ff9416" }, { nom: "Jaune", c: "#ffd21f" }, { nom: "Vert", c: "#2f9e4c" }, { nom: "Bleu", c: "#2f6fe4" }];
   const GOMME = 8, EPAISSEURS = [{ nom: "Fin", e: 6 }, { nom: "Moyen", e: 14 }, { nom: "Épais", e: 34 }];

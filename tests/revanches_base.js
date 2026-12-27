@@ -4,7 +4,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, POKER }
   const RV = db.revanches = [], ici = () => maintenant().getTime();
   const JEUX = {
     puissance: { p: "p4", lancer: "p4_rejouer" }, navale: { p: "bn", lancer: "bn_rejouer" }, dames: { p: "dm", lancer: "dm_rejouer" }, echecs: { p: "echecs", rpc: "ec", lancer: "ec_rejouer" },
-    yams: { p: "ym", lancer: "ym_demarrer" }, szpaki: { p: "sz", lancer: "sz_demarrer" }, bataille: { p: "bt", lancer: "bt_demarrer" }, semblant: { p: "fx", min: 3 }, crayon: { p: "cr", min: 3 }, poker: { p: "pk" }, chevaux: { p: "chevaux", rpc: "c", lancer: "c_lancer" }, cartes: { p: "cartes", rpc: "dc", lancer: "dc_lancer" } };
+    yams: { p: "ym", lancer: "ym_demarrer" }, szpaki: { p: "sz", lancer: "sz_demarrer" }, bataille: { p: "bt", lancer: "bt_demarrer" }, semblant: { p: "fx", min: 3 }, crayon: { p: "cr", min: 2 }, poker: { p: "pk" }, chevaux: { p: "chevaux", rpc: "c", lancer: "c_lancer" }, cartes: { p: "cartes", rpc: "dc", lancer: "dc_lancer" } };
   const code = (c) => String(c == null ? "" : c).toUpperCase().trim();
   function salon(jeu, c) {
     const J = JEUX[jeu]; if (!J) return null; const s = db[J.p + "_salons"].find(x => x.code === code(c)); if (!s) return null;

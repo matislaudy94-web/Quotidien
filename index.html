@@ -3651,7 +3651,7 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   // Partout où l'on choisit à quoi jouer ensemble (sous un ami, dans une conversation, « Créer une partie ») : les mêmes
   // tuiles que sur l'accueil (icône, couleur) avec le nombre de joueurs, par ordre alphabétique.
-  const JOUEURS_JEU = { bac: "2 à 6 joueurs", defi: "2 à 6 joueurs", chevaux: "2 à 4 joueurs", puissance: "2 joueurs", cartes: "2 à 6 joueurs", echecs: "Duel ou tournoi", navale: "2 joueurs", dames: "2 joueurs", couleur: "2 joueurs", yams: "2 à 4 joueurs", szpaki: "2 à 4 joueurs", bataille: "2 à 4 joueurs", semblant: "3 à 10 joueurs", crayon: "3 à 8 joueurs", poker: "1 à 6 joueurs" };
+  const JOUEURS_JEU = { bac: "2 à 6 joueurs", defi: "2 à 6 joueurs", chevaux: "2 à 4 joueurs", puissance: "2 joueurs", cartes: "2 à 6 joueurs", echecs: "Duel ou tournoi", navale: "2 joueurs", dames: "2 joueurs", couleur: "2 joueurs", yams: "2 à 4 joueurs", szpaki: "2 à 4 joueurs", bataille: "2 à 4 joueurs", semblant: "3 à 10 joueurs", crayon: "2 à 8 joueurs", poker: "1 à 6 joueurs" };
   const parNomJeu = (a, b) => NOM_JEU[a.id].localeCompare(NOM_JEU[b.id], "fr");
   const jeuxAmis = () => [["chevaux", chevauxActif], ["bac", () => !visiteurDefi && bacActif()], ["defi", () => !visiteurDefi && defiActif()], ["puissance", puissanceActif], ["cartes", cartesActif], ["echecs", echecsActif], ["navale", navaleActif], ["dames", damesActif],
     ["couleur", couleurActif], ["yams", yamsActif], ["szpaki", szpakiActif], ["bataille", batailleActif], ["semblant", semblantActif], ["crayon", crayonActif], ["poker", pokerActif]].filter(x => x[1]()).map(x => ({ id: x[0] })).sort(parNomJeu);
@@ -4817,7 +4817,7 @@
       accroche: "Tout le monde a le même mot… sauf un. Donne un indice, écoute les autres et démasque l'infiltré. De 3 à 10 amis.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: () => ouvrirSemblant(false) });
     if (crayonActif()) l.push({ id: "crayon", couleur: "craie", ico: "✏️", nom: "Coup de crayon", neuf: !CRX.memoire(profilDefi()).salons.length, ami: true,
-      accroche: "L'un dessine un mot au doigt, les autres le devinent en direct. Plus tu trouves vite, plus tu marques. De 3 à 8 amis.",
+      accroche: "L'un dessine un mot au doigt, les autres le devinent en direct. Plus tu trouves vite, plus tu marques. De 2 à 8 joueurs.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: () => ouvrirCrayon(false) });
     if (pokerActif()) { const e = PKX.memoire(profilDefi()), b = e.bilan;
       l.push({ id: "poker", couleur: "casino", ico: ICO_POKER, nom: "Poker", neuf: !b.parties && !e.solo && !e.salons.length,
@@ -5300,7 +5300,7 @@
       + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Seul ou jusqu'à 4") : "", () => ouvrirSzpaki(false), !!e11A)
       + tuile("bataille", ICO_BATAILLE, "Bataille", e13A ? (e13A.solo ? "Partie en cours" : joueesBtA ? `${pluriel(gagneesBt(e13A), "victoire")} sur ${joueesBtA}` : "Seul ou jusqu'à 4") : "", () => ouvrirBataille(false), !!e13A)
       + tuile("semblant", "🎭", "Faux-semblant", "3 à 10 joueurs", () => ouvrirSemblant(false), semblantActif())
-      + tuile("crayon", "✏️", "Coup de crayon", "3 à 8 joueurs", () => ouvrirCrayon(false), crayonActif())
+      + tuile("crayon", "✏️", "Coup de crayon", "2 à 8 joueurs", () => ouvrirCrayon(false), crayonActif())
       + tuile("poker", ICO_POKER, "Poker", "1 à 6 joueurs", () => ouvrirPoker(false), pokerActif());
     return liste;
   }

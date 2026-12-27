@@ -452,7 +452,7 @@
       but: "Faire deviner ton mot en le dessinant, et trouver ceux des autres le plus vite possible.",
       blocs: [
         ["Le principe", [
-          "On joue de <b>3 à 8 joueurs</b>, chacun sur son téléphone.",
+          "On joue de <b>2 à 8 joueurs</b>, chacun sur son téléphone.",
           "Chacun dessine <b>à son tour</b>. Les autres voient le dessin <b>en direct</b> et tapent leurs réponses.",
           "L'hôte choisit si chacun dessine <b>une ou deux fois</b>. L'ordre est tiré au sort."], true],
         ["Quand tu dessines", [

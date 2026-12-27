@@ -55,9 +55,10 @@ const CAS = JSON.parse(fs.readFileSync(path.join(__dirname, "crayon_cas.json"), 
     const c = await salon(2); ok(/^[A-Z2-9]{6}$/.test(c), "code de 6 caractères", c);
     ok((await f("cr_rejoindre", c, J[2], "alice")).raison === "pseudo_pris" && (await f("cr_rejoindre", c, J[1], "Bob")).deja && (await f("cr_rejoindre", "ZZZZZZ", J[2], "C")).raison === "inconnu", "pseudo déjà pris, déjà membre, code inconnu");
     let g = await etat(c, 3); ok(g.existe && !g.membre && g.manche === null && g.membres.length === 2 && !JSON.stringify(g).includes("appareil-"), "un visiteur voit les joueurs, sans identifiant d'appareil");
-    for (const i of [0, 1]) await f("cr_pret", c, J[i], true); ok((await etat(c, 0)).partie === null, "prêts à deux : il faut être trois");
+    await f("cr_pret", c, J[0], true); ok((await etat(c, 0)).partie === null, "un seul prêt sur deux : on attend");
+    { const seul = await salon(1); await f("cr_pret", seul, J[0], true); ok((await etat(seul, 0)).partie === null, "seul dans le salon : la partie ne part pas"); }
     ok((await f("cr_reglages", c, J[1], { tours: 2 })).raison === "pas_hote" && (await f("cr_reglages", c, J[0], { tours: 3 })).raison === "reglages" && (await f("cr_reglages", c, J[0], { niveau: "x" })).raison === "reglages", "seul l'hôte règle, et seulement des valeurs prévues");
-    await f("cr_rejoindre", c, J[2], "Chloé"); g = (await f("cr_pret", c, J[2], true)).salon; ok(g.partie.numero === 1 && g.manche.phase === "choix" && g.manche.tour === 1 && g.manche.reste_ms > 14000, "tous prêts : la partie part", g.manche); ok((await f("cr_reglages", c, J[0], { niveau: 1 })).raison === "en_cours", "réglages figés pendant la partie");
+    await f("cr_rejoindre", c, J[2], "Chloé"); await f("cr_pret", c, J[1], true); g = (await f("cr_pret", c, J[2], true)).salon; ok(g.partie.numero === 1 && g.manche.phase === "choix" && g.manche.tour === 1 && g.manche.reste_ms > 14000, "tous prêts : la partie part", g.manche); ok((await f("cr_reglages", c, J[0], { niveau: 1 })).raison === "en_cours", "réglages figés pendant la partie");
     const p = await salon(8); ok((await f("cr_rejoindre", p, J[8], "Inès")).raison === "complet", "complet à huit"); }
 
   console.log("Un dessin complet, et le secret");
@@ -93,6 +94,14 @@ const CAS = JSON.parse(fs.readFileSync(path.join(__dirname, "crayon_cas.json"), 
     for (const i of [0, 1]) await f("rv_repondre", "crayon", c, J[i], 1, true, null); ok((await S(c)).phase === "fin", "la revanche attend tout le monde"); const r = await f("rv_repondre", "crayon", c, J[2], 1, true, null); s = await S(c); ok(r.ok && s.partie === 2 && s.phase === "choix" && (await MB(c)).every(x => x.points === 0), "tous d'accord : nouvelle partie, à zéro", [r.raison, s.partie]); ok(s.dessin === 7, "le numéro du dessin ne revient pas en arrière", s.dessin); }
   { const c = await lancee(3, { niveau: 3 }); ok((await etat(c, (await S(c)).dessinateur)).manche.choix.every(x => x.niveau === 3), "niveau choisi : trois mots de ce niveau"); }
   { const ordres = new Set(), aides = new Set(); for (let k = 0; k < 14; k++) { const c = await lancee(3); ordres.add((await S(c)).dessinateur); const s = await choisir(c, 0); aides.add(s.aides.join()); } ok(ordres.size === 3, "le premier à dessiner est tiré au sort"); ok(aides.size > 3, "les lettres montrées aussi"); }
+
+  console.log("À deux");
+  { const c = await lancee(2), vus = []; let s = await S(c); ok(s.phase === "choix" && s.partie === 1, "à deux, la partie part quand les deux sont prêts", s.phase);
+    for (let k = 0; k < 6 && s.phase !== "fin"; k++) { s = await choisir(c); vus.push(s.dessinateur); await essai(c, 1 - s.dessinateur, s.mot); s = await S(c); if (s.phase !== "revele") ok(false, "à deux : le seul à deviner a trouvé, on enchaîne", s.phase); await passer(c); await tous(c, 2); s = await S(c); }
+    const l = await MB(c); ok(vus.length === 2 && vus[0] !== vus[1] && l.every(m => m.points === 180 && m.victoires === 1), "à deux : chacun dessine une fois, 80 points pour le dessin, 100 pour le mot trouvé", [vus, l.map(m => m.points)]);
+    await f("rv_repondre", "crayon", c, J[0], 1, true, null); ok((await S(c)).phase === "fin", "à deux : la revanche attend l'autre"); const r = await f("rv_repondre", "crayon", c, J[1], 1, true, null); ok(r.ok && (await S(c)).partie === 2, "… puis repart", r.raison);
+    await f("cr_abandonner", c, J[0]); ok((await S(c)).phase === "fin", "à deux : un abandon arrête la partie"); }
+  { const vieux = lire(CR); await db.exec("reset role"); const d = (await db.query("select pg_get_functiondef(oid) d from pg_proc where proname = '_rv_salon'")).rows[0].d, trois = d.replace(/(cr_membres'[^\n]*'min', )2\)/, "$13)"); await db.exec(trois); await db.exec(vieux); const e = (await db.query("select pg_get_functiondef(oid) d from pg_proc where proname = '_rv_salon'")).rows[0].d; await db.exec("set role anon"); ok(trois !== d && e === d, "une base installée quand il fallait être trois passe à deux, sans rien d'autre de changé"); }
 
   console.log("Absents, arrivées, abandons");
   { const c = await lancee(4); let s = await S(c); const d = s.dessinateur; await absent(c, d); await passer(c); for (let i = 0; i < 4; i++) if (i !== d) await etat(c, i); s = await S(c); ok(s.phase === "choix" && s.dessinateur !== d, "dessinateur absent au moment de choisir : on passe au suivant"); const e = s.dessinateur; await passer(c); await etat(c, e); s = await S(c); ok(s.phase === "dessin" && s.dessinateur === e && s.mot, "présent mais indécis : le premier mot est pris");

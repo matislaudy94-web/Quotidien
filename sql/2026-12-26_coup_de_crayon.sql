@@ -1,6 +1,6 @@
 -- Quotidien — jeu « Coup de crayon » entre amis (26/12/2026).
 --
--- Un salon (code de 6 caractères), 3 à 8 joueurs. Chacun dessine à son tour, une ou deux fois : le dessinateur choisit un
+-- Un salon (code de 6 caractères), 2 à 8 joueurs. Chacun dessine à son tour, une ou deux fois : le dessinateur choisit un
 -- mot parmi trois, a 80 secondes pour le dessiner, et les autres tapent leurs réponses.
 --
 -- SECRETS. Le mot n'est envoyé qu'au dessinateur, à ceux qui l'ont trouvé, et à tous une fois le dessin fini ; les trois
@@ -242,7 +242,7 @@ end $$;
 create or replace function public._cr_partie(p_code text) returns boolean
 language plpgsql set search_path to '' as $$
 begin
-  if (select count(*) from public.cr_membres where salon = p_code and vu_le > now() - interval '12 seconds') < 3 or (select count(*) from public.cr_mots) < 3 then return false; end if;
+  if (select count(*) from public.cr_membres where salon = p_code and vu_le > now() - interval '12 seconds') < 2 or (select count(*) from public.cr_mots) < 3 then return false; end if;
   update public.cr_salons set partie = partie + 1, tour = 1, complete = false where code = p_code;
   update public.cr_membres m set joue = m.vu_le > now() - interval '12 seconds', pret = false, points = 0, gain = 0, trouve = null, dessins = 0, rang = r.k
     from (select joueur, row_number() over (order by random()) as k from public.cr_membres where salon = p_code) r where m.salon = p_code and m.joueur = r.joueur;
@@ -274,7 +274,7 @@ end $$;
 create or replace function public._cr_du(s public.cr_salons) returns boolean
 language sql stable set search_path to '' as $$
   select case s.phase when 'fin' then false
-    when 'attente' then (select count(*) >= 3 and bool_and(pret) from public.cr_membres where salon = s.code and vu_le > now() - interval '12 seconds')
+    when 'attente' then (select count(*) >= 2 and bool_and(pret) from public.cr_membres where salon = s.code and vu_le > now() - interval '12 seconds')
     else s.phase_fin <= now() or (s.phase = 'dessin' and (
       exists (select 1 from public.cr_membres where salon = s.code and siege = s.dessinateur and (not joue or vu_le < now() - interval '20 seconds'))
       or (exists (select 1 from public.cr_membres where salon = s.code and trouve is not null)
@@ -530,13 +530,15 @@ $b$),
     (7, 'am_signaler', $a$               union all   -- depuis une conversation$a$, $b$               union all
                select id, texte from public.cr_essais where p_cible ->> 'jeu' = 'crayon' and texte is not null and salon = c ->> 'salon' and joueur = c ->> 'joueur'
                union all   -- depuis une conversation$b$),
-    (8, '_rv_salon', $a$    when 'semblant' then$a$, $b$    when 'crayon' then v_table := 'cr_membres'; select jsonb_build_object('partie', partie, 'finie', phase = 'fin', 'hote', hote, 'min', 3) into r from public.cr_salons where code = p_code;
+    (8, '_rv_salon', $a$    when 'semblant' then$a$, $b$    when 'crayon' then v_table := 'cr_membres'; select jsonb_build_object('partie', partie, 'finie', phase = 'fin', 'hote', hote, 'min', 2) into r from public.cr_salons where code = p_code;
     when 'semblant' then$b$),
     (9, '_rv_etat', $a$ when 'semblant' then$a$, $b$ when 'crayon' then public._cr_vue(p_code, p_joueur) when 'semblant' then$b$),
     (10, 'rv_repondre', $a$ when 'semblant' then public._fx_relancer$a$, $b$ when 'crayon' then public._cr_relancer(v_code, v_j, p_partie::int) when 'semblant' then public._fx_relancer$b$),
     (11, 'rv_repondre', $a$ when 'semblant' then perform$a$, $b$ when 'crayon' then perform public._cr_prevenir(v_code, v_j); when 'semblant' then perform$b$)
   ) t(n, f, a, b) order by n loop
     select pg_catalog.pg_get_functiondef(p.oid) into strict d from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = v.f;
+    -- Jusqu'au 27/12/2026, il fallait être trois : une base installée avant cette date passe à deux.
+    if v.n = 8 and position(replace(v.b, '''min'', 2)', '''min'', 3)') in d) > 0 then execute replace(d, replace(v.b, '''min'', 2)', '''min'', 3)'), v.b); continue; end if;
     if position(v.b in d) > 0 then continue; end if;   -- déjà fait
     if (length(d) - length(replace(d, v.a, ''))) <> length(v.a) then raise exception 'Coup de crayon : texte attendu absent ou en double dans % (%). Rejouer sql/2026-12-25_faux_semblant.sql, puis ce fichier.', v.f, v.n; end if;
     execute replace(d, v.a, v.b);

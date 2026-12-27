@@ -96,13 +96,13 @@ window.QUOTIDIEN_CONFIG = {
   // chacun, une discussion, un vote). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". La base doit avoir reçu
   // sql/2026-12-25_faux_semblant.sql, puis la banque de mots (dépôt privé quotidien-contenu, dossier faux_semblant).
   semblant: "essai",
-  // Jeu « Coup de crayon » (entre amis seulement, de 3 à 8 joueurs : l'un dessine un mot au doigt, les autres le devinent en
+  // Jeu « Coup de crayon » (entre amis seulement, de 2 à 8 joueurs : l'un dessine un mot au doigt, les autres le devinent en
   // direct). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". La base doit avoir reçu sql/2026-12-26_coup_de_crayon.sql,
   // puis la banque de mots (dépôt privé quotidien-contenu, dossier coup_de_crayon).
-  crayon: "essai",
+  crayon: "tous",
   // Jeu « Poker » (Texas Hold'em en jetons fictifs, de 1 à 6 joueurs : contre des robots, ou à une table entre amis). Mêmes
   // valeurs : "tous", "essai", "demo" ou "aucun". Pour les tables entre amis, la base doit avoir reçu sql/2026-12-27_poker.sql.
-  poker: "essai",
+  poker: "tous",
   // Liste d'amis (qui est en ligne, demandes, invitations en un geste) : "tous", "essai", "demo" ou "aucun". Sur "aucun",
   // plus aucun signe de vie n'est envoyé et la liste disparaît de l'onglet Amis ; les jeux continuent de marcher par lien et
   // par code. À garder sur la même valeur que « chevaux ».

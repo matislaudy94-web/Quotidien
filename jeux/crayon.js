@@ -1,5 +1,5 @@
 // Coup de crayon : le code du jeu, chargé quand on l'ouvre (voir « Jeux chargés à la demande » dans index.html).
-// Entre amis seulement, de 3 à 8 joueurs. Le serveur tient tout : le mot, les réponses, l'ordre, les points et les chronos.
+// Entre amis seulement, de 2 à 8 joueurs. Le serveur tient tout : le mot, les réponses, l'ordre, les points et les chronos.
 // Ce téléphone ne reçoit le mot que si son joueur dessine ou l'a trouvé. Le dessin passe par le direct (direct.js, évènement
 // « trait ») et par une copie sur le serveur : voir crayon.js.
   let ticCr = null, vueCr = null, secCr = 0, forceCr = 0, podiumCr = null;
@@ -213,7 +213,7 @@
       let corps;
       if (phase === "attente") {
         const attendus = g.membres.filter(x => !x.moi && x.en_ligne && !x.pret).map(x => `<strong>${esc(x.pseudo)}</strong>`), enLigne = g.membres.filter(x => x.en_ligne || x.moi).length;
-        const lancer = !g.ouvert ? "" : `<div class="panel" id="cr-lancement"><h2>La partie</h2>${enLigne < CRX.MIN ? `<button class="btn primary btn-large" disabled>Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">Il faut au moins ${CRX.MIN} joueurs dans le salon : ${enLigne > 1 ? "encore un ami" : "invite deux amis"}.</p>`
+        const lancer = !g.ouvert ? "" : `<div class="panel" id="cr-lancement"><h2>La partie</h2>${enLigne < CRX.MIN ? `<button class="btn primary btn-large" disabled>Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">Il faut au moins ${CRX.MIN} joueurs dans le salon : invite un ami.</p>`
           : moi.pret ? `<p style="margin:0" id="cr-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attendus.length ? `En attente de ${listeCr(attendus)}.` : "La partie démarre…"}</p><div class="actions" style="margin-top:10px"><button class="btn" id="cr-pas-pret">Annuler</button></div>`
           : `<button class="btn primary btn-large" id="cr-pret">Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">La partie démarre quand tous les joueurs connectés sont prêts.</p>`}</div>`;
         const zone = zoneAmisSalon("cr-amis", "crayon", g);
@@ -231,7 +231,7 @@
       on("cr-pret", () => gesteCr("cr_pret", { p_pret: true }, $("cr-pret")).then(refusCr)); on("cr-pas-pret", () => gesteCr("cr_pret", { p_pret: false }, $("cr-pas-pret")).then(refusCr));
       on("cr-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
       const partager = async () => {
-        const texte = `✏️ COUP DE CRAYON — ${moi.pseudo || hote.pseudo} t'invite : l'un dessine, les autres devinent ! (3 à 8 joueurs)\nCode : ${g.code}\n${lienCr(g.code)}`;
+        const texte = `✏️ COUP DE CRAYON — ${moi.pseudo || hote.pseudo} t'invite : l'un dessine, les autres devinent ! (2 à 8 joueurs)\nCode : ${g.code}\n${lienCr(g.code)}`;
         try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
         const c = $("cr-copie-ok"); if (c) c.classList.remove("hidden");
       };

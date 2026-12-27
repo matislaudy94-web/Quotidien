@@ -59,7 +59,7 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
   const partie = async () => {
     const [pa, pb, pd] = await Promise.all([joueur("Alice"), joueur("Bob", petit), joueur("Dany", tablette)]);
     console.log("1. L'accueil, le salon, les réglages");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Coup de crayon[\s\S]*3 à 8 joueurs/.test(await pa.locator("#carte-crayon").innerText()), "la tuile est sur l'accueil"); ok(await pa.locator('[data-rangee="autres"] #carte-crayon').count() === 1 && await pa.locator('[data-rangee="mots"] #carte-crayon').count() === 0, "… dans « Autres jeux »"); await pa.locator("#carte-crayon").scrollIntoViewIfNeeded(); await photo(pa, "cr_0_tuile", { fullPage: false });
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Coup de crayon[\s\S]*2 à 8 joueurs/.test(await pa.locator("#carte-crayon").innerText()), "la tuile est sur l'accueil"); ok(await pa.locator('[data-rangee="autres"] #carte-crayon').count() === 1 && await pa.locator('[data-rangee="mots"] #carte-crayon').count() === 0, "… dans « Autres jeux »"); await pa.locator("#carte-crayon").scrollIntoViewIfNeeded(); await photo(pa, "cr_0_tuile", { fullPage: false });
     await pa.click("#btn-crayon"); await pa.waitForSelector("#cr-creer"); await pa.waitForTimeout(500); await photo(pa, "cr_1_accueil"); await pa.click("#cr-creer"); await pa.waitForSelector("#cr-code"); const code = (await pa.locator("#cr-code").innerText()).replace(/\s/g, "");
     ok(/^[A-Z0-9]{6}$/.test(code), "un salon créé en un geste, avec son code", code); ok(await pa.locator("#cr-lancement button").isDisabled(), "seul, impossible de lancer");
     await pb.fill("#rejoindre-code", code); await pb.locator("#rejoindre-code").press("Enter"); await pb.waitForSelector("#cr-codebox");
@@ -138,6 +138,14 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
     await tb.click("#cr-quitter"); await tb.click("#quitter-oui"); await tb.waitForSelector("#cr-creer"); ok(await tb.evaluate(() => window.verrous) === 0, "partie quittée : l'écran peut s'éteindre"); await Promise.all([ta, tb, tc, td].map(p => p.context().close()));
   };
 
+  // ---------- À deux ----------
+  const duo = async () => {
+    const [da, dbb] = await Promise.all([joueur("Lou"), joueur("Max", petit)]), code = (await rpc("cr_creer", { p_joueur: (await profil("Lou")).joueur, p_pseudo: "Lou" })).code;
+    await da.evaluate((x) => entrerPartie("crayon", x), code); await da.waitForSelector("#cr-code"); ok(/au moins 2 joueurs[^.]*invite un ami/.test(await da.locator("#cr-attente").innerText()), "seul : il manque un ami, c'est dit");
+    await dbb.evaluate((x) => entrerPartie("crayon", x), code); await dbb.waitForSelector("#cr-codebox"); await outil(`cr_ordre?code=${code}`); await pret([da, dbb]); await da.locator("[data-choix]").first().click(); await da.waitForSelector("#cr-outils .cr-couleurs"); await maison(da);
+    ok(await pareils(da, dbb), "à deux : la partie part et le dessin arrive"); let S = await phase(code, "dessin"); await repondre(dbb, S.mot); await phase(code, "revele"); await outil(`cr_temps?code=${code}&ms=9000`); await phase(code, "choix"); await dbb.locator("[data-choix]").first().click(); S = await phase(code, "dessin"); await repondre(da, S.mot); await phase(code, "revele"); await outil(`cr_temps?code=${code}&ms=9000`); await phase(code, "fin");
+    ok(await attendre(async () => da.locator("#dlg-podium[open]").count()), "à deux : après un dessin chacun, le podium"); await photo(dbb, "cr_d1_podium_320", { fullPage: false }); await da.keyboard.press("Escape"); await photo(da, "cr_d2_fin"); await Promise.all([da, dbb].map(p => p.context().close()));
+  };
   const eteint = async () => {
     const p = await telephone("Éteint", undefined, false), [{ id }] = await rpc("a_creer_participants", { code: "code-test", p_session: session.id, n: 1 }); await p.goto(`${BASE}/?p=${id}`); await p.waitForSelector("#nav-bas:not(.hidden)"); await p.waitForTimeout(500);
     ok(!(await p.locator("#btn-crayon, #carte-crayon").count()) || await p.locator("#btn-crayon").isHidden(), "interrupteur « essai » : invisible pour un joueur ordinaire"); await p.context().close();
@@ -145,7 +153,7 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
   try {
     const cal = {}; G.forEach((gr, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + i); cal[new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d)] = gr.id; });
     await outil("interrupteurs?crayon=essai"); session = await rpc("a_creer_session", { code: "code-test", p_nom: "Crayon", p_calendrier: cal });
-    const nom = { partie, conversation, terrain, eteint }, choix = process.argv[2] ? [nom[process.argv[2]]] : Object.values(nom);
+    const nom = { partie, conversation, terrain, duo, eteint }, choix = process.argv[2] ? [nom[process.argv[2]]] : Object.values(nom);
     for (const r of await Promise.allSettled(choix.map(f => f()))) if (r.status === "rejected") { ok(false, "parcours interrompu : " + String(r.reason && r.reason.stack).slice(0, 900)); let k = 0; for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(CAPT, `cr_echec_${k++}.png`) }).catch(() => {}); }
     ok(!erreurs.length, "aucune erreur dans les pages", erreurs.slice(0, 4));
   } finally { await browser.close(); srv.kill(); }

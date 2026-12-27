@@ -122,6 +122,13 @@
     </section>
 
     <section>
+      <h2>Quiz éclair : questions signalées</h2>
+      <p class="muted">Un joueur a touché « Un problème avec cette question ? ». Vérifie la source, puis garde la question ou retire-la. Retirer une question retire son thème des parties, jusqu'à ce qu'elle soit remise ou corrigée dans la banque.</p>
+      <p id="quiz-banque" class="muted"></p>
+      <div class="scroll"><table id="tab-quiz"></table></div>
+    </section>
+
+    <section>
       <h2>Grilles servies par le serveur</h2>
       <p class="muted">Grilles gardées dans la base, jamais envoyées en entier au navigateur des joueurs (voir README, « Grille servie par le serveur »). Elles ne sont jouées que si le calendrier de la session les référence (« Modifier le calendrier ») <strong>et</strong> si <span class="k">grilleServeur</span> vaut <span class="k">true</span> dans config.js.</p>
       <div id="gs-liste" class="note"></div>
@@ -197,7 +204,7 @@
     try { const r = await API.rpc("a_grilles_serveur", { code: CODE }); GS = Array.isArray(r) ? r.filter(g => g && typeof g.id === "string" && Array.isArray(g.groupes)) : []; GS_OK = true; }
     catch (e) { GS = []; GS_OK = false; }
     $("nb-grilles").textContent = GRILLES.length + suiteServeur().length;
-    rendreGrillesServeur(); await chargerSignalements();
+    rendreGrillesServeur(); await chargerSignalements(); await chargerQuiz();
     const s = sessions.find(x => x.id === sessionId);
     if (!s) { $("info-session").textContent = "Créez une session pour commencer."; D = null; rendreTout(); return; }
     $("s-calendrier").value = JSON.stringify(s.calendrier);
@@ -230,6 +237,19 @@
       <td>${esc(x.de)}${x.par > 1 ? ` <span class="muted">(${Number(x.par)} joueurs en tout)</span>` : ""}</td><td>${esc(LIB_MOTIF[x.motif] || x.motif)}</td><td>${(Array.isArray(x.messages) ? x.messages : []).map(esc).join("<br>") || "–"}</td>
       <td><button class="mini sec" data-traite="${Number(x.id)}" data-v="${x.traite ? "" : "1"}">${x.traite ? "Rouvrir" : "Traité"}</button></td></tr>`).join("");
     el.querySelectorAll("[data-traite]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; try { await API.rpc("a_signalement_traite", { code: CODE, p_id: Number(b.dataset.traite), p_traite: b.dataset.v === "1" }); } catch (e) {} chargerSignalements(); }));
+  }
+
+  const LIB_MOTIF_QUIZ = { fausse: "Réponse fausse", ambigue: "Plusieurs réponses possibles", ecrite: "Bonne réponse refusée", niveau: "Mauvais niveau" };
+  async function chargerQuiz() {
+    const el = $("tab-quiz"); let r;
+    try { r = await API.rpc("a_quiz", { code: CODE }); } catch (e) { r = null; }
+    if (!r || !Array.isArray(r.signalements)) { $("quiz-banque").textContent = ""; el.innerHTML = `<tr><td class="muted">Indisponible (fonction absente de la base ou connexion coupée).</td></tr>`; return; }
+    $("quiz-banque").textContent = `En service : ${Number(r.themes)} thèmes complets et ${Number(r.nombres)} questions « au plus près ».`;
+    if (!r.signalements.length) { el.innerHTML = `<tr><td class="muted">Aucune question signalée.</td></tr>`; return; }
+    el.innerHTML = `<tr><th>Thème</th><th>Question</th><th>Réponse</th><th>Signalée</th><th>Réussie</th><th>Source</th><th></th></tr>` + r.signalements.map(x => `<tr${x.traite ? ' class="muted"' : ""}><td>${esc(x.theme)}${x.niveau ? ` (${Number(x.niveau)})` : ""}</td><td>${esc(x.question)}</td><td><strong>${esc(x.reponse)}</strong></td>
+      <td>${Object.entries(x.motifs || {}).map(([m, n]) => `${esc(LIB_MOTIF_QUIZ[m] || m)} : ${Number(n)}`).join("<br>")}</td><td>${x.posee ? `${Number(x.reussie)} sur ${Number(x.posee)}` : "–"}</td><td>${/^https:\/\//.test(x.lien || "") ? `<a href="${esc(x.lien)}" target="_blank" rel="noopener noreferrer">${esc(x.source)}</a>` : esc(x.source || "–")}</td>
+      <td><button class="mini sec" data-quiz="${Number(x.ref)}" data-sorte="${esc(x.sorte)}" data-v="1">${x.actif ? "Garder" : "Remettre"}</button>${x.actif ? ` <button class="mini sec" data-quiz="${Number(x.ref)}" data-sorte="${esc(x.sorte)}" data-v="">Retirer</button>` : ""}</td></tr>`).join("");
+    el.querySelectorAll("[data-quiz]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; try { await API.rpc("a_quiz_traiter", { code: CODE, p_sorte: b.dataset.sorte, p_ref: Number(b.dataset.quiz), p_actif: b.dataset.v === "1" }); } catch (e) {} chargerQuiz(); }));
   }
 
   $("btn-copier-message").addEventListener("click", async (e) => {
@@ -305,6 +325,7 @@
     { nom: "Bataille", ouvert: mini("bataille", "ouverture"), joue: mini("bataille", "partie_finie", "solo_fin") },
     { nom: "Faux-semblant", ouvert: mini("semblant", "ouverture"), joue: mini("semblant", "manche_jouee") },
     { nom: "Coup de crayon", ouvert: mini("crayon", "ouverture"), joue: mini("crayon", "partie_jouee") },
+    { nom: "Quiz éclair", ouvert: mini("quiz", "ouverture"), joue: mini("quiz", "partie_jouee") },
     { nom: "Poker", ouvert: mini("poker", "ouverture"), joue: mini("poker", "solo_fin", "partie_jouee") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
@@ -511,6 +532,12 @@
       ["Coup de crayon : a créé un salon", x => x.ev.some(mini("crayon", "salon_cree"))],
       ["Coup de crayon : a rejoint le salon d'un ami", x => x.ev.some(mini("crayon", "salon_rejoint"))],
       ["Coup de crayon : a joué au moins une partie", x => x.ev.some(mini("crayon", "partie_jouee"))],
+      ["Quiz éclair : a ouvert le jeu", x => x.ev.some(mini("quiz", "ouverture"))],
+      ["Quiz éclair : a lancé une partie seul", x => x.ev.some(mini("quiz", "solo_lance"))],
+      ["Quiz éclair : a créé un salon", x => x.ev.some(mini("quiz", "salon_cree"))],
+      ["Quiz éclair : a rejoint le salon d'un ami", x => x.ev.some(mini("quiz", "salon_rejoint"))],
+      ["Quiz éclair : a joué au moins une partie", x => x.ev.some(mini("quiz", "partie_jouee"))],
+      ["Quiz éclair : a fini une partie", x => x.ev.some(mini("quiz", "partie_finie"))],
       ["Poker : a ouvert le jeu", x => x.ev.some(mini("poker", "ouverture"))],
       ["Poker : a lancé une partie contre les robots", x => x.ev.some(mini("poker", "solo_debut"))],
       ["Poker : a fini une partie contre les robots", x => x.ev.some(mini("poker", "solo_fin"))],

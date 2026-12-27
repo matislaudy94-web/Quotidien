@@ -399,6 +399,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
   else if (c.jeu === "echecs") return ECHECS.cible(j, c);
   else if (c.jeu === "semblant") return SEMBLANT.cible(j, c);
   else if (c.jeu === "crayon") return CRAYON.cible(j, c);
+  else if (c.jeu === "quiz") return QUIZ.cible(j, c);
   else if (c.jeu === "poker") return POKER.cible(j, c);
   else { salon = String(c.salon || "").toUpperCase().trim(); moi = db.chevaux_membres.find(m => m.salon === salon && m.joueur === j); if (!moi) return null;
     o = typeof c.message === "number" ? db.chevaux_messages.find(x => x.salon === salon && x.id === c.message)
@@ -407,7 +408,7 @@ function amCible(j, c) { c = c || {}; let o = null, salon = null, moi = null;
 function amBloquer(j, cible, pseudo) { const b = db.amis_blocages.find(x => x.qui === j && x.cible === cible); if (b) b.pseudo = pseudo; else db.amis_blocages.push({ id: ++amisSeq, qui: j, cible, pseudo, cree_le: maintenant().toISOString() });
   const paire = (x, y) => (x === j && y === cible) || (x === cible && y === j);
   db.amis_liens = db.amis_liens.filter(l => !paire(l.a, l.b)); db.amis_invitations = db.amis_invitations.filter(i => !paire(i.de, i.vers));
-  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); DAMES.bloquer(j, cible); COULEUR.bloquer(j, cible); YAMS.bloquer(j, cible); SZPAKI.bloquer(j, cible); BATAILLE.bloquer(j, cible); SEMBLANT.bloquer(j, cible); CRAYON.bloquer(j, cible); POKER.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
+  PUISSANCE.bloquer(j, cible); NAVALE.bloquer(j, cible); DAMES.bloquer(j, cible); COULEUR.bloquer(j, cible); YAMS.bloquer(j, cible); SZPAKI.bloquer(j, cible); BATAILLE.bloquer(j, cible); SEMBLANT.bloquer(j, cible); CRAYON.bloquer(j, cible); QUIZ.bloquer(j, cible); POKER.bloquer(j, cible); CARTES.bloquer(j, cible); db.chevaux_membres = db.chevaux_membres.filter(m => !(m.joueur === cible && chSalon(m.salon).hote === j)); }
 const chSalon = (code) => db.chevaux_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 const chEnCours = (s) => !!s.etat && s.etat.gagnant == null;
 function chAgir(s, pion, auto) {
@@ -487,7 +488,7 @@ Object.assign(F, {
     if (!["insultes", "pseudo", "autre"].includes(p_motif)) return { ok: false, raison: "motif" };
     const recents = db.signalements.filter(x => x.de === j && now.getTime() - t(x.cree_le) < 86400000), deja = recents.some(x => x.cible === c.joueur);
     if (!deja) { if (recents.length >= 20) return { ok: false, raison: "trop" };
-      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : c.jeu === "echecs" ? ECHECS.textes(c.salon, c.joueur) : c.jeu === "semblant" ? SEMBLANT.textes(c.salon, c.joueur) : c.jeu === "crayon" ? CRAYON.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
+      db.signalements.push({ id: ++amisSeq, de: j, de_pseudo: c.mon_pseudo, cible: c.joueur, pseudo: c.pseudo, motif: p_motif, salon: c.salon, messages: typeof p_cible.conversation === "number" ? CONV.textes(j, p_cible, c.joueur) : c.jeu === "cartes" ? CARTES.textes(c.salon, c.joueur) : c.jeu === "echecs" ? ECHECS.textes(c.salon, c.joueur) : c.jeu === "semblant" ? SEMBLANT.textes(c.salon, c.joueur) : c.jeu === "crayon" ? CRAYON.textes(c.salon, c.joueur) : c.jeu === "quiz" ? QUIZ.textes(c.salon, c.joueur) : db.chevaux_messages.filter(x => x.salon === c.salon && x.joueur === c.joueur).slice(-10).map(x => x.texte), cree_le: now.toISOString(), traite_le: null }); }
     if (p_bloquer) amBloquer(j, c.joueur, c.pseudo); return { ok: true, pseudo: c.pseudo, deja }; },
   a_signalements({ code }) { admin(code); return db.signalements.slice().sort((a, b) => !!a.traite_le - !!b.traite_le || b.id - a.id).slice(0, 200).map(x => ({ id: x.id, le: x.cree_le, motif: x.motif, pseudo: x.pseudo,
     cible: require("crypto").createHash("md5").update(x.cible).digest("hex").slice(0, 6), de: x.de_pseudo, salon: x.salon, messages: x.messages, traite: !!x.traite_le, par: new Set(db.signalements.filter(y => y.cible === x.cible).map(y => y.de)).size })); },
@@ -507,6 +508,7 @@ Object.assign(F, {
       : p_jeu === "bataille" ? BATAILLE.ouvert(code, j)
       : p_jeu === "semblant" ? SEMBLANT.ouvert(code, j)
       : p_jeu === "crayon" ? CRAYON.ouvert(code, j)
+      : p_jeu === "quiz" ? QUIZ.ouvert(code, j)
       : p_jeu === "poker" ? POKER.ouvert(code, j)
       : p_jeu === "puissance" && PUISSANCE.ouvert(code, j);
     if (!membre) return { ok: false, raison: "salon" };
@@ -618,6 +620,8 @@ const BATAILLE = require("./bataille_base.js")({ db, F, t, maintenant, amJ, amLi
 const SEMBLANT = require("./semblant_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, masquer: TCHAT.masquer });
 // ---- Coup de crayon entre amis (sql/2026-12-26_coup_de_crayon.sql) ----
 const CRAYON = require("./crayon_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, masquer: TCHAT.masquer });
+// ---- Quiz éclair (sql/2026-12-27_quiz_eclair.sql) ----
+const QUIZ = require("./quiz_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, masquer: TCHAT.masquer });
 // ---- Poker entre amis (sql/2026-12-27_poker.sql) ----
 const POKER = require("./poker_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- « Ultimo » entre amis (sql/2026-12-22_derniere_carte.sql) ----
@@ -626,9 +630,9 @@ const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, 
 let baseSansConversations = false, baseSansDiscussion = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
 const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
-const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE, SEMBLANT, CRAYON, POKER });
+const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE, SEMBLANT, CRAYON, QUIZ, POKER });
 // ---- Revanche acceptée (sql/2026-12-24_revanche_acceptee.sql) : par-dessus les neuf jeux ----
-require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, POKER });
+require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, QUIZ, POKER });
 require("./comptes_base.js")({ db, F });
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".webmanifest": "application/manifest+json" };
 const serveur = http.createServer((req, res) => {
@@ -689,6 +693,9 @@ const serveur = http.createServer((req, res) => {
   // Poker : horloges avancées, paquet choisi (?p=0,1,2…, vide : au hasard), places dans l'ordre, joueurs absents, lecture (cartes comprises).
   if (url.pathname.startsWith("/__test/pk_")) { const code = url.searchParams.get("code"), q = url.pathname.slice(11); if (q === "temps") POKER.avancer(code, Number(url.searchParams.get("ms") || 0)); if (q === "paquet") POKER.paquet(url.searchParams.get("p") ? url.searchParams.get("p").split(",").map(Number) : null); if (q === "ordre") POKER.ordre(url.searchParams.get("oui") !== "0"); if (q === "absents") POKER.absents(code, url.searchParams.get("pseudo"));
     if (q === "lire") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(POKER.lire(code))); } else res.end("ok"); return; }
+  // Quiz éclair : banque servie dans l'ordre ou retirée, chrono avancé, joueurs absents, lecture (réponses comprises).
+  if (url.pathname.startsWith("/__test/qz_")) { const code = url.searchParams.get("code"), q = url.pathname.slice(11), oui = url.searchParams.get("oui") !== "0"; if (q === "ordre") QUIZ.ordre(oui); if (q === "vide") QUIZ.vider(oui); if (q === "temps") QUIZ.avancer(code, Number(url.searchParams.get("ms") || 0)); if (q === "absents") QUIZ.absents(code, url.searchParams.get("pseudo"));
+    if (q === "lire") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(QUIZ.lire(code))); } else res.end("ok"); return; }
   // Coup de crayon : dessiner dans l'ordre des sièges, chrono avancé, joueurs absents, copie du dessin en panne, lecture (mot compris).
   if (url.pathname.startsWith("/__test/cr_")) { const code = url.searchParams.get("code"), q = url.pathname.slice(11); if (q === "ordre") CRAYON.ordre(code); if (q === "temps") CRAYON.avancer(code, Number(url.searchParams.get("ms") || 0)); if (q === "absents") CRAYON.absents(code, url.searchParams.get("pseudo")); if (q === "panne") CRAYON.panne(url.searchParams.get("oui") !== "0");
     if (q === "lire") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(CRAYON.lire(code))); } else res.end("ok"); return; }

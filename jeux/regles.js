@@ -476,6 +476,33 @@
           "Si tu <b>abandonnes</b>, tu regardes la fin de la partie. À moins de 2 joueurs, elle s'arrête, sans gagnant.",
           "On peut <b>arriver en cours de partie</b> : tu devines aussitôt et tu dessineras à ton tour.",
           "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
+    quiz: () => ({ ico: "🧠", nom: "Quiz éclair",
+      but: "Te noter au plus juste sur chaque thème, réussir ta question, et finir avec le plus de points.",
+      blocs: [
+        ["Le principe", [
+          "Un <b>thème</b> s'affiche. <b>Avant de voir la question</b>, tu te donnes une note de <b>1 à 10</b>.",
+          "Tu reçois alors la question de <b>ce niveau</b> : la 1 est à la portée de tous, la 10 est faite pour les passionnés.",
+          `Bonne réponse : tu marques <b>autant de points que ta note</b>. Mauvaise réponse : zéro, mais tu ne perds rien.${rjEx("tu te mets 7 et tu réponds juste : 7 points.")}`], true],
+        ["Seul, chacun pour soi ou en équipes", [
+          "<b>Seul</b> : le chrono ne tourne que pendant une question. Entre deux, tu prends ton temps, et tu reprends la partie quand tu veux.",
+          "<b>Chacun pour soi</b> : de 2 à 12 joueurs, chacun sur son téléphone, sur le même thème.",
+          "<b>En équipes</b> : de 2 à 4 équipes. Chacun propose, puis le <b>porte-parole</b> valide. Il change à chaque manche."]],
+        ["Répondre", [
+          "Tu as <b>20 secondes</b> pour te noter et <b>45 secondes</b> pour répondre. En temps tranquille : 40 et 75.",
+          "Sans note de ta part, ce sera <b>5</b>. À la fin du temps, ce que tu as écrit part tout seul.",
+          "Les accents, les majuscules et les petites fautes ne comptent pas.",
+          `<b>« Voir 4 réponses »</b> : la bonne est dedans, mais la question ne vaut plus que <b>la moitié</b>.${rjEx("une question à 7 rapporte alors 4 points.")}`]],
+        ["Les manches spéciales", [
+          "Toutes les quatre manches, <b>« Au plus près »</b> : tout le monde cherche le même nombre. Le plus proche marque <b>5 points</b>, et <b>10</b> s'il tombe pile dessus. Seul, il faut être à moins de 20 %.",
+          "La <b>dernière manche compte double</b>."]],
+        ["Une réponse comptée fausse à tort ?", [
+          "Touche <b>« Ma réponse était bonne »</b>. Si plus de la moitié des autres joueurs l'acceptent, tu as tes points. Seul, on te croit sur parole.",
+          "Après chaque question, la <b>source</b> est affichée. Si une question te paraît fausse ou mal posée, <b>signale-la</b>."]],
+        ["Absents, retards et fin", [
+          "Un joueur absent est attendu jusqu'à la fin du temps, jamais plus. On peut <b>arriver en cours de partie</b>, avec 0 point.",
+          "Si tu <b>abandonnes</b>, tu regardes la fin. Quand il ne reste qu'un joueur ou qu'une équipe, la partie s'arrête, sans gagnant.",
+          "Le total le plus haut gagne. En cas d'<b>égalité</b>, la victoire est partagée.",
+          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée. Les thèmes déjà joués passent après les autres."]]] }),
     poker: () => ({ ico: ICO_POKER, nom: "Poker",
       but: "Gagner tous les jetons de la table, avec la meilleure main… ou en faisant croire que tu l'as.",
       blocs: [

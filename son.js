@@ -35,6 +35,7 @@
     navale: jeu("navale", 0.325, 30.309),
     poker: jeu("cartes", 3.019, 25.008), // même musique qu'Ultimo
     puissance: jeu("puissance", 1.254, 26.251),
+    quiz: jeu("expression", 5.805, 25.810), // même musique que l'expression mystère
     semblant: jeu("mystere", 3.019, 30.317), // même musique que le mot mystère
     szpaki: jeu("szpaki", 0.325, 30.343),
     yams: jeu("yams", 2.276, 30.025),

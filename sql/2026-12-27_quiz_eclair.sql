@@ -553,7 +553,7 @@ begin
     else
       if c.aide then select * into q from public.qz_questions where id = c.question; end if;
       if s.nombre is not null and v <> '' then v := coalesce(public._qz_nombre(v)::text, '?'); end if;
-      v_non := case when c.repondu_le is not null then 'deja' when s.nombre is null and c.note is null then 'attends' when v = '?' then 'nombre' when v = '' and coalesce(p_valider, false) then 'vide'
+      v_non := case when c.repondu_le is not null then 'deja' when s.nombre is null and c.note is null then 'attends' when s.nombre is not null and v = '?' then 'nombre' when v = '' and coalesce(p_valider, false) then 'vide'
         when c.aide and v <> '' and not v = any(q.fausses || q.reponse) then 'choix' end;
     end if;
     if v_non is null and coalesce(p_valider, false) and c.porte is distinct from m.siege then v_non := 'porte'; end if;

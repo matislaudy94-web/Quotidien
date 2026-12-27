@@ -243,7 +243,7 @@ from (select string_to_array(l, '|') as c from regexp_split_to_table(btrim($pays
 159|Espagne|de l'Espagne|Madrid|eu|1|32|Barcelone,Séville
 160|États-Unis|des États-Unis|Washington|am|1|94,148|New York,Los Angeles
 161|Mexique|du Mexique||am|1|173,72|
-162|Îles Marshall|des Îles Marshall|Majuro|oc|3|111,147|
+162|Îles Marshall|des Îles Marshall||oc|3|111,147|
 163|Suriname|du Suriname|Paramaribo|am|3|140,166|
 164|Mozambique|du Mozambique|Maputo|af|3|144,138|Beira
 165|Liban|du Liban|Beyrouth|mo|1|194,96|Tripoli,Tyr

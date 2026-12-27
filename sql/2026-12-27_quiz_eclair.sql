@@ -525,7 +525,13 @@ begin
   update public.qz_salons set complete = p_complete, finies = finies + p_complete::int where code = p_code;
   perform public._qz_phase(p_code, 'fin', null);
 end $$;
--- Le pays suivant d'une manche éclair : jamais deux fois dans la partie, de plus en plus dur dans la série, le moins vu d'abord.
+-- Combien des joueurs de la partie ont déjà eu ce thème, ce nombre ou ce pays, et quand pour la dernière fois : ce qui est neuf
+-- pour tous sort d'abord ; quand tout a été vu, ce qui remonte au plus loin.
+create or replace function public._qz_deja(p_code text, p_sorte text, p_ref int, out nb int, out le timestamptz)
+language sql stable set search_path to '' as $$
+  select count(*)::int, max(v.vu_le) from public.qz_vus v join public.qz_membres m on m.joueur = v.joueur where m.salon = p_code and m.joue and v.sorte = p_sorte and v.ref = p_ref
+$$;
+-- Le pays suivant d'une manche éclair : jamais deux fois dans la partie, neuf d'abord, de plus en plus dur dans la série.
 -- Les fausses propositions : drapeaux qui se ressemblent ou villes pièges, puis des voisins de la même zone.
 create or replace function public._qz_eclair(p_code text) returns void
 language plpgsql set search_path to '' as $$
@@ -533,8 +539,7 @@ declare s public.qz_salons; y public.qz_pays; v_drap boolean; v_plus int; v_n in
 begin
   select * into s from public.qz_salons where code = p_code; v_drap := s.eclair ->> 'g' = 'drapeaux'; v_plus := case when v_drap then 0 else 1000 end; v_n := s.serie + 1;
   select p.* into y from public.qz_pays p where case when v_drap then p.drapeau else p.capitale is not null end
-    order by p.id + v_plus = any(s.eclairs), abs(p.niveau - (array[1, 2, 2, 3, 3])[v_n]),
-      (select count(*) from public.qz_vus v join public.qz_membres m on m.joueur = v.joueur where m.salon = p_code and m.joue and v.sorte = 'eclair' and v.ref = p.id + v_plus), random() limit 1;
+    order by p.id + v_plus = any(s.eclairs), (public._qz_deja(p_code, 'eclair', p.id + v_plus)).nb, abs(p.niveau - (array[1, 2, 2, 3, 3])[v_n]), (public._qz_deja(p_code, 'eclair', p.id + v_plus)).le nulls first, random() limit 1;
   -- Une capitale se demande dans les deux sens, sauf si son nom trahit le pays (Bissau, Alger).
   v_s := case when v_drap then 'drapeau' when random() < 0.5 or position(public._bac_norme(y.capitale) in public._bac_norme(y.nom)) > 0 or position(public._bac_norme(y.nom) in public._bac_norme(y.capitale)) > 0
     or left(public._bac_norme(y.capitale), 4) = left(public._bac_norme(y.nom), 4) then 'capitale' else 'pays' end;
@@ -552,7 +557,8 @@ begin
     eclair = jsonb_build_object('g', s.eclair ->> 'g', 's', v_s, 'p', y.id, 'r', v_bonne, 'c', (select jsonb_agg(c order by random()) from unnest(v_fausses || v_bonne) c)) where code = p_code;
   perform public._qz_phase(p_code, 'question', case when s.calme then 18 else 10 end);
 end $$;
--- La manche suivante. Le thème : jamais sorti dans cette partie, le moins vu par les joueurs, dans la famille la moins servie.
+-- La manche suivante. Le thème : jamais sorti dans cette partie, neuf pour les joueurs (sinon le plus ancien), dans la famille la
+-- moins servie. Un nombre déjà vu ne revient pas avant 60 jours : un thème prend sa place.
 create or replace function public._qz_suivante(p_code text) returns void
 language plpgsql set search_path to '' as $$
 declare s public.qz_salons; v_theme int; v_nombre int; v_manche int; v_eclair text; v_milieu boolean;
@@ -568,12 +574,14 @@ begin
   v_eclair := case when s.jeu <> 'tout' then s.jeu when v_manche % 6 = 3 then case when (s.partie + v_manche / 6) % 2 = 1 then 'drapeaux' else 'capitales' end end;
   if v_eclair is null and v_manche % 4 = 0 and v_manche < s.nb_manches then
     select n.id into v_nombre from public.qz_nombres n where n.actif and n.famille = any(s.familles) and not n.id = any(s.nombres)
-      order by (select count(*) from public.qz_vus v join public.qz_membres m on m.joueur = v.joueur where m.salon = p_code and m.joue and v.sorte = 'nombre' and v.ref = n.id), random() limit 1;
+      and coalesce((public._qz_deja(p_code, 'nombre', n.id)).le < now() - interval '60 days', true)
+      order by (public._qz_deja(p_code, 'nombre', n.id)).nb, random() limit 1;
   end if;
   if v_eclair is null and v_nombre is null then
     select t.id into v_theme from public.qz_themes t where t.id in (select public._qz_tirables(s.familles))
       order by (select count(*) from unnest(s.themes) x where x = t.id),
-        (select count(*) from public.qz_vus v join public.qz_membres m on m.joueur = v.joueur where m.salon = p_code and m.joue and v.sorte = 'theme' and v.ref = t.id),
+        (public._qz_deja(p_code, 'theme', t.id)).nb,
+        (public._qz_deja(p_code, 'theme', t.id)).le nulls first,
         (select count(*) from unnest(s.themes) x join public.qz_themes u on u.id = x where u.famille = t.famille), random() limit 1;
     if v_theme is null then perform public._qz_finir(p_code, false); return; end if;   -- banque retirée en pleine partie
   end if;

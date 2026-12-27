@@ -172,7 +172,7 @@
   // niveau null : reprendre la partie gardée sur l'appareil. On commence une partie sur deux.
   function lancerSoloP4(niveau) {
     arreterP4(); debloquerSonCh();
-    const ec = P4.memoire(profilDefi()), solo = niveau ? { coups: "", niveau, moi: ec.bilans[niveau].parties % 2 } : ec.solo; if (!solo) return rendreP4Accueil();
+    const ec = P4.memoire(profilDefi()), solo = niveau ? { coups: "", niveau, moi: quiCommence("puissance", 2) } : ec.solo; if (!solo) return rendreP4Accueil();
     if (niveau) journalP4("solo_debut", { niveau });
     partieP4 = { mode: "solo", coups: solo.coups, niveau: solo.niveau, moi: solo.moi, affiche: "", reflechit: false, siege: 0, direct: true, gagnant: null, fin: null };
     P4.garderSolo(profilDefi(), { coups: solo.coups, niveau: solo.niveau, moi: solo.moi });

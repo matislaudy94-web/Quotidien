@@ -154,9 +154,9 @@
           "<b>Joker</b> : il se pose sur n'importe quelle carte, et tu choisis la famille à suivre.",
           "<b>Joker +4</b> : pareil, et le joueur suivant pioche 4 cartes et passe son tour."]],
         ["« Ultimo ! » et « Contre ! »", [
-          "Quand il ne va te rester <b>qu'une seule carte</b>, tu dois l'annoncer : touche « Annoncer « Ultimo ! » » avant de poser ton avant-dernière carte.",
-          "Tu as oublié ? Dis-le vite. Si un autre joueur dit <b>« Contre ! »</b> avant toi, tu pioches 2 cartes.",
-          "Toi aussi, tu peux dire « Contre ! » à un joueur qui a oublié d'annoncer."]],
+          "Dès que tu as posé ton avant-dernière carte, il ne t'en reste <b>qu'une</b> : touche vite <b>« Dire « Ultimo ! » »</b>.",
+          "Si un autre joueur dit <b>« Contre ! »</b> avant toi, tu pioches 2 cartes.",
+          "Toi aussi, tu peux dire « Contre ! » à un joueur qui n'a pas encore parlé. Dès que le joueur suivant a joué, c'est trop tard."]],
         ["Comment on gagne", [
           "Le premier qui n'a plus de carte gagne la <b>manche</b>.",
           "Le premier à 3 manches gagne la <b>partie</b> (1, 3, 5 ou 10 manches, au choix)."]],
@@ -362,7 +362,8 @@
           "Bloqué ? « Combien de lettres ? » te donne la longueur du mot caché. Un indice par mot, jamais obligatoire.",
           "Il ne retire rien à ton score. Il est seulement signalé par une ampoule (💡) dans ton résultat."]],
         ["La grille de lettres : l'autre façon de jouer", [
-          `Un carré de lettres bien mélangées, où se cachent <b>${MC.MOTS_GRILLE} mots d'un même thème</b>. Leur liste est écrite au-dessus.`,
+          `Un carré de lettres bien mélangées, où se cachent <b>${MC.MOTS_GRILLE} mots d'un même thème</b>. Tu choisis le thème, ou le hasard.`,
+          "<b>La liste des mots</b> est écrite au-dessus de la grille. Ou plus corsé, <b>des indices seulement</b> : « Le roi de la savane », à toi de penser à LION. Le nombre de lettres est donné ; touche un indice pour voir la première lettre.",
           "Les mots se lisent de gauche à droite, de haut en bas ou en diagonale, <b>jamais à l'envers</b>. Deux mots peuvent se croiser.",
           "Pour entourer un mot : touche sa première lettre puis sa dernière, ou glisse le doigt dessus.",
           "Le mot trouvé prend une couleur et se coche dans la liste. Un trait qui n'est pas un mot s'efface, sans rien te coûter.",

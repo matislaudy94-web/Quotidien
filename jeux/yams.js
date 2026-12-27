@@ -200,7 +200,7 @@
   function lancerSoloYm(niveau) {
     arreterYm(); debloquerSonCh();
     const ec = YMX.memoire(profilDefi()); let solo = ec.solo;
-    if (niveau) { const E = YMX.nouvelle(2, ec.bilans[niveau].parties % 2); solo = { niveau, grilles: E.grilles, tour: E.tour, des: E.des, lancers: E.lancers }; journalYm("solo_debut", { niveau }); }
+    if (niveau) { const E = YMX.nouvelle(2, quiCommence("yams", 2)); solo = { niveau, grilles: E.grilles, tour: E.tour, des: E.des, lancers: E.lancers }; journalYm("solo_debut", { niveau }); }
     if (!solo) return rendreYmAccueil();
     partieYm = { mode: "solo", niveau: solo.niveau, E: { grilles: solo.grilles, tour: solo.tour, des: solo.des, lancers: solo.lancers }, moi: 0, gagnant: null, fin: null, direct: true, envoi: false, garde: aucunYm(), choix: null, dernier: null };
     suivreSoloYm(); garderSoloYm(); monterYm(); tourRobotYm();

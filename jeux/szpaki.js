@@ -307,7 +307,7 @@
     if (!solo) {
       const nb = ec.reglages.adversaires + 1, niveau = ec.reglages.niveau, libres = ROBOTS_SZ.slice(), noms = ["Toi"];
       for (let i = 1; i < nb; i++) noms.push(libres.splice(Math.floor(Math.random() * libres.length), 1)[0]);
-      solo = { niveau, noms, E: SZX.nouvelle({ nb, cible: ec.reglages.cible, premier: ec.bilans[niveau].parties % nb, alea: aleaSz, paquet: paquetSz() }) }; neuve = true;
+      solo = { niveau, noms, E: SZX.nouvelle({ nb, cible: ec.reglages.cible, premier: quiCommence("szpaki", nb), alea: aleaSz, paquet: paquetSz() }) }; neuve = true;
       journalSz("solo_debut", { niveau, joueurs: nb, cible: solo.E.cible });
     }
     const P = partieSz = { table: false, moi: 0, niveau: solo.niveau, noms: solo.noms, E: solo.E, carte: null, opts: [], sel: [], anim: false, robot: false, fini: false, abandon: false, msg: null, aff: null };
@@ -512,7 +512,7 @@
   }
   function mancheSuivanteSz() {
     const P = partieSz; if (!P || P.fini || P.E.phase !== "decompte") return; debloquerSonCh();
-    SZX.mancheSuivante(P.E, aleaSz, paquetSz()); garderSz();
+    SZX.mancheSuivante(P.E, aleaSz, paquetSz()); aCommence("szpaki", SZX.premierDe(P.E)); garderSz();
     $("sz-fin").innerHTML = ""; $("sz-table").classList.remove("hidden"); barreBac(true);
     P.anim = false; P.aff = affSz(P.E); annoncerDonneSz(); window.scrollTo(0, 0); tourRobotSz();
   }

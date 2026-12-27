@@ -1260,6 +1260,8 @@
   .rv.recue { padding: 12px; border-radius: var(--r-m); background: #fff3c4; box-shadow: inset 0 0 0 2px var(--c0); } .ch-page-fin .actions-fin > .rv:not(.recue) .rv-msg { color: #fff; }
   .annonce-msg { position: fixed; z-index: 12; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(calc(100vw - 24px), 430px); min-height: 54px; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 0; border-radius: var(--r-m); background: #fff; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 6px 22px rgba(0,0,0,.4); cursor: pointer; animation: fondu-msg .2s ease-out; }
   .annonce-msg .ico { flex: none; font-size: 22px; } .annonce-msg .t { flex: 1; min-width: 0; } .annonce-msg b, .annonce-msg small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .annonce-msg b { font-size: 15px; } .annonce-msg small { font-size: 13.5px; font-weight: 600; }
+  .annonce-msg.en-jeu { pointer-events: none; top: calc(env(safe-area-inset-top) + 4px); min-height: 0; padding: 6px 12px; border-radius: var(--pill); width: auto; max-width: min(calc(100vw - 16px), 430px); }
+  .annonce-msg.en-jeu .ico { font-size: 16px; } .annonce-msg.en-jeu .t { display: flex; gap: 6px; align-items: baseline; } .annonce-msg.en-jeu b { flex: none; max-width: 45%; font-size: 14px; } .annonce-msg.en-jeu small { flex: 0 1 auto; min-width: 0; font-size: 14px; }
   @keyframes fondu-msg { from { opacity: 0; } }
   /* ---------- Puissance 4 ---------- */
   .mode-badge.puissance { background: #b9a6f5; box-shadow: 0 2px 0 #7d68c9; }
@@ -1430,6 +1432,24 @@
   .mg-liste li { background: rgba(255,255,255,.14); color: #fff; border-radius: var(--pill); padding: 4px 11px; font-family: var(--title); font-weight: 600; font-size: 14.5px; letter-spacing: .04em; }
   .mg-liste li.trouve { color: var(--ink); text-decoration: line-through; text-decoration-thickness: 2px; }
   #mg-choix { margin: 4px 0 0; min-height: 1.3em; }
+  /* Sans la liste : les indices, sur deux colonnes ; chacun se touche (il montre sa première lettre). */
+  .mg-liste.indices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .mg-liste.indices li { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; border-radius: 12px; font-family: inherit; letter-spacing: 0; }
+  .mg-liste.indices li.trouve { font-family: var(--title); letter-spacing: .04em; }
+  .mg-liste.indices button { width: 100%; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; padding: 3px 7px; cursor: pointer; }
+  .mg-liste.indices i { font-style: normal; font-weight: 800; color: var(--c0); white-space: nowrap; letter-spacing: .04em; }
+  /* Les indices prennent plus de place que la liste : les cases s'ajustent à la hauteur, pour tout voir sans défiler. */
+  @media (max-width: 599px) { .mg-grille.avec-indices { --c: min(42px, calc((min(100vw, var(--col)) - 44px - 21px) / 8), max(28px, calc((100svh - 354px) / 8))); margin: 6px auto; } }
+  #mg-themes i { font-style: normal; }
+  /* Le choix du jeu, en haut de l'accueil de Mots cachés. */
+  .mc-jeux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+  .mc-jeu { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 3px solid transparent; border-radius: var(--r-m); background: rgba(255,255,255,.14); color: #fff; font: inherit; padding: 12px 8px; cursor: pointer; }
+  .mc-jeu b { font-family: var(--title); font-size: 17px; line-height: 1.15; } .mc-jeu small { font-size: 13px; font-weight: 700; }
+  .mc-jeu.on { background: #fff; color: var(--ink); border-color: var(--c0); }
+  .mc-mini { flex: 1; display: grid; grid-template-columns: repeat(var(--n), auto); gap: 2px; align-content: center; min-height: 58px; }
+  .mc-mini i { font-style: normal; font-family: var(--title); font-weight: 700; font-size: 11px; line-height: 17px; width: 14px; text-align: center; border-radius: 4px; background: var(--cream); color: var(--ink); box-shadow: 0 0 0 1px rgba(34,24,79,.12); } .mc-mini i.s { background: var(--c0); }
+  .mc-titre { font-weight: 800; margin: 0; }
+  @media (max-width: 350px) { .mc-mini i { width: 12px; font-size: 10px; } .mc-jeu b { font-size: 15.5px; } .mg-liste.indices button { font-size: 12.5px; padding: 3px 5px; } }
   @media (max-width: 350px) { .mg-liste li { font-size: 13px; padding: 3px 9px; } #mg-choix { font-size: 13.5px; } }
   @media (prefers-reduced-motion: reduce) { .mg-c.rate { animation: none; } }
   /* ---------- Le mot mystère ---------- */
@@ -2326,6 +2346,12 @@
     set(k, v) { const t = JSON.stringify(v); try { localStorage.setItem(k, t); delete memoire[k]; } catch (e) { memoire[k] = t; } },
     del(k) { delete memoire[k]; try { localStorage.removeItem(k); } catch (e) {} },
   };
+
+  // Seul contre des robots : le siège qui commence (0 : le joueur) avance d'un cran à chaque partie lancée, même si celle
+  // d'avant a été abandonnée ou jouée à un autre niveau. defaut : pour la toute première partie. Entre amis, c'est le serveur.
+  const cleCommence = () => "quotidien_commence_" + profilDefi();
+  function aCommence(jeu, siege) { const e = store.get(cleCommence()), o = e && typeof e === "object" && !Array.isArray(e) ? e : {}; o[jeu] = siege; store.set(cleCommence(), o); return siege; }
+  function quiCommence(jeu, nb, defaut = 0) { const e = store.get(cleCommence()), d = e ? e[jeu] : null; return aCommence(jeu, Number.isInteger(d) && d >= 0 ? (d + 1) % nb : defaut); }
 
   // ---------- Paramètres d'URL ----------
   const params = new URLSearchParams(location.search);
@@ -4233,7 +4259,10 @@
     const vieux = document.querySelector(".annonce-msg"); if (vieux) vieux.remove();
     const d = c.dernier || {}, b = document.createElement("button"); b.type = "button"; b.className = "annonce-msg"; b.setAttribute("role", "status");
     b.innerHTML = `<span class="ico" aria-hidden="true">💬</span><span class="t"><b>${esc(c.duo ? d.pseudo || titreConv(c) : titreConv(c))}</b><small>${c.duo ? "" : esc(d.pseudo) + " : "}${esc(d.texte || "Nouveau message")}</small></span>`;
-    b.addEventListener("click", () => { b.remove(); ouvrirConv(c.id); }); document.body.appendChild(b); effetCh("reaction"); setTimeout(() => b.remove(), 5000);
+    // Pendant une partie : une ligne tout en haut, qu'on lit sans pouvoir la toucher (un doigt qui joue ne quitte pas la partie) ;
+    // la pastille de l'onglet Amis garde le message pour après.
+    if (occupePourInvitation()) { b.classList.add("en-jeu"); b.tabIndex = -1; } else b.addEventListener("click", () => { b.remove(); ouvrirConv(c.id); });
+    (document.querySelector("dialog[open]") || document.body).appendChild(b); effetCh("reaction"); setTimeout(() => b.remove(), 5000);
   }
   function recevoirNonLus(brut, liste) {
     let n = brut; (liste || []).forEach(c => { if (c.non_lus && venantDetreLue(c.id)) { n -= c.non_lus; c.non_lus = 0; } });
@@ -4242,9 +4271,9 @@
     const enJeu = liste ? suivreBulleJeu() : 0;   // messages déjà annoncés par la bulle de la partie affichée
     // La carte d'une partie arrive avec son invitation : le bandeau l'annonce déjà, pas besoin de le dire deux fois.
     const invNeuves = (amis.invitations || []).filter(i => !invAnnoncees.has(i.id)); invNeuves.forEach(i => invAnnoncees.add(i.id));
-    // Pas d'annonce au démarrage, ni pendant une partie, ni quand la liste ou la conversation est sous les yeux.
+    // Pas d'annonce au démarrage, ni quand la liste ou la conversation est sous les yeux.
     const neuf = aAnnoncer || (avant !== null && n - enJeu - invNeuves.length > avant); aAnnoncer = false;
-    if (convActif() && neuf && n > 0 && ecranCourant !== "amis" && ecranCourant !== "conv" && !(convOuverte && convOuverte.feuille) && !occupePourInvitation()) {
+    if (convActif() && neuf && n > 0 && ecranCourant !== "amis" && ecranCourant !== "conv" && !(convOuverte && convOuverte.feuille)) {
       const c = liste && liste.filter(x => x.non_lus && x.dernier && !x.dernier.moi && x.dernier.genre === "texte").sort((a, b) => b.dernier.t - a.dernier.t)[0];
       if (c) annoncerMessage(c); else if (!liste) { aAnnoncer = true; setTimeout(pouls, 0); }   // la réponse courte ne dit pas qui écrit : on le demande
     }

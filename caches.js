@@ -134,6 +134,8 @@
     }
     return null;
   }
+  // L'indice d'un mot de la grille (« Le roi de la savane » pour LION), pour jouer sans la liste des mots.
+  const indiceGrille = (themeId, mot) => { const t = THEMES[themeId]; return (t && t.indices && t.indices[mot]) || ""; };
   // Le thème de la prochaine grille : un thème pas encore joué tant qu'il en reste.
   function choisirTheme(dejaJoues, graine) {
     const rnd = aleatoire(graine == null ? (Math.random() * 2 ** 32) >>> 0 : graine), vus = new Set(dejaJoues || []);
@@ -229,7 +231,7 @@
     store.set(cle(profil), e);
     return { nouveauRecord, badges: gagnes, etat: e };
   }
-  const textePartageGrille = (themeNom, nb, duree_s) => `QUOTIDIEN · Mots cachés, la grille « ${themeNom} » : ${nb} mots débusqués en ${duree(duree_s)}`;
+  const textePartageGrille = (themeNom, nb, duree_s, indices) => `QUOTIDIEN · Mots cachés, la grille « ${themeNom} »${indices ? ", avec les indices seulement" : ""} : ${nb} mots débusqués en ${duree(duree_s)}`;
 
   // Texte à partager : le score et une ligne de pastilles (✅ trouvé, 💡 trouvé avec l'indice, ❌ raté). Aucun mot n'y figure.
   function textePartage(reponses, total) {
@@ -238,5 +240,5 @@
   }
 
   window.QuotidienCaches = { BANQUE, THEMES, TAILLE_SERIE, MIN_LETTRES, COMPOSITION, BADGES, sansAccents, position, decouper, juger, tirerSerie, lire, enregistrerSerie, textePartage, aleatoire,
-    COTE, MOTS_GRILLE, SENS, THEMES_GRILLE, INTERDITS, compter, motsDeGrille, creerGrille, choisirTheme, chemin, aimanter, casesDuMot, jugerGrille, enregistrerGrille, textePartageGrille, duree };
+    COTE, MOTS_GRILLE, SENS, THEMES_GRILLE, INTERDITS, compter, motsDeGrille, creerGrille, indiceGrille, choisirTheme, chemin, aimanter, casesDuMot, jugerGrille, enregistrerGrille, textePartageGrille, duree };
 })();

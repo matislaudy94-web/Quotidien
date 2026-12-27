@@ -120,11 +120,11 @@ const auMilieuDuTapis = (page) => page.evaluate(() => { const z = document.getEl
     await poser(pa, 100); await pa.click('#dc-choix [data-famille="2"]');
     await attendre(pa, /Joker : tu demandes Trèfle/); await monTour(pa);
     ok((await pa.locator("#dc-defausse .dc-demande svg").count()) === 1 && /Famille demandée : Trèfle/.test(await pa.getAttribute("#dc-defausse", "aria-label")) && /Trèfle/.test(await pa.locator("#dc-msg").innerText()) && (await jouables(pa)).join() === String(c(T, 9)), "je demande Trèfle : une médaille Trèfle sur le joker, la phrase le dit, seul mon Trèfle se pose");
-    ok(/Annoncer « Ultimo ! »/.test(await pa.locator("#dc-annonce").innerText()) && await pa.getAttribute("#dc-annonce", "aria-pressed") === "false", "deux cartes en main : le bouton d'annonce apparaît");
-    // Posée sans annoncer : pas de pénalité d'office. Je peux encore le dire, tant que personne ne m'a contrée.
+    ok((await main(pa)).length === 2 && await pa.getByText("Ultimo !").filter({ visible: true }).count() === 0, "deux cartes en main : rien à annoncer avant de poser");
+    // « Ultimo ! » se dit une fois l'avant-dernière carte posée : tant que je ne l'ai pas dit, on peut me contrer.
     await poser(pa, c(T, 9)); await pa.waitForSelector("#dc-tard");
-    ok(/Dire « Ultimo ! »/.test(await pa.locator("#dc-tard").innerText()) && /Tu n'as pas annoncé ta dernière carte : dis « Ultimo ! »/.test(await pa.locator("#dc-msg").innerText()) && (await main(pa)).length === 1 && (await memoire(pa, A)).solo.etat.oubli === 0,
-      "posée sans annoncer : aucune carte de pénalité, un bouton rouge me laisse le dire avant d'être contrée");
+    ok(/Dire « Ultimo ! »/.test(await pa.locator("#dc-tard").innerText()) && /Plus qu'une carte : dis « Ultimo ! » avant qu'on te contre/.test(await pa.locator("#dc-msg").innerText()) && (await main(pa)).length === 1 && (await memoire(pa, A)).solo.etat.oubli === 0,
+      "avant-dernière carte posée : un bouton rouge « Dire « Ultimo ! » », à toucher avant qu'on me contre");
     await pa.click("#dc-tard"); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
     ok(/Ultimo !/.test(await pa.locator("#dc-effet").innerText()) && (await pa.locator("#dc-tard").count()) === 0 && (await memoire(pa, A)).solo.etat.oubli === null, "dite après coup, à temps : je suis à l'abri");
     await monTour(pa);
@@ -164,12 +164,10 @@ const auMilieuDuTapis = (page) => page.evaluate(() => { const z = document.getEl
 
     console.log("5. Partie rapide : annonce, manche gagnée, manche suivante");
     await reprendre(pa, etat([[c(V, 5), c(V, 6)], [c(L, 1), c(L, 2), c(L, 3)]], c(V, 3)));
-    await monTour(pa); await pa.click("#dc-annonce");
-    ok(await pa.getAttribute("#dc-annonce", "aria-pressed") === "true" && /annoncé ✓/.test(await pa.locator("#dc-annonce").innerText()), "j'annonce « Ultimo ! » avant de poser");
-    await poser(pa, c(V, 5)); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
+    await monTour(pa); await poser(pa, c(V, 5)); await pa.click("#dc-tard"); await pa.waitForSelector("#dc-effet.bravo:not(.hidden)");
     ok(/Ultimo !/.test(await pa.locator("#dc-effet").innerText()), "l'annonce s'affiche sur le tapis");
     await monTour(pa);
-    ok((await main(pa)).length === 1 && (await pa.locator("#dc-annonce").count()) === 0, "aucune pénalité : il me reste une carte");
+    ok((await main(pa)).length === 1 && (await pa.locator("#dc-tard").count()) === 0, "aucune pénalité : il me reste une carte");
     await poser(pa, c(V, 6)); await pa.waitForSelector("#dc-suite");
     let bilan = await pa.locator("#dc-bilan").innerText();
     ok(/Manche 1 pour toi/.test(bilan) && /Robo 🤖/.test(bilan) && (await pa.locator("#dc-bilan .dc-reste .dc-carte").count()) === 4 && /Manche 2/.test(await pa.locator("#dc-suite").innerText()), "manche gagnée : le bilan montre les cartes restées à l'adversaire et propose la manche 2");

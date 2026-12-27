@@ -275,7 +275,7 @@
     if (!solo) {
       const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo")) || "Toi", noms = [];
       for (let i = 0; i < ec.adversaires; i++) noms.push(CHX.nomRobot(Math.random, [pseudo].concat(noms)));
-      const etat = CHX.creer({ joueurs: ec.adversaires + 1, nb: ec.nb, premier: Math.floor(Math.random() * (ec.adversaires + 1)) });
+      const etat = CHX.creer({ joueurs: ec.adversaires + 1, nb: ec.nb, premier: quiCommence("chevaux", ec.adversaires + 1, Math.floor(Math.random() * (ec.adversaires + 1))) });
       solo = { etat, sieges: etat.places.map((place, i) => i === 0 ? { place, pseudo, bot: false, moi: true } : { place, pseudo: noms[i - 1], bot: true, moi: false }), lancers: 0 };
       journalCh("solo_debut", { joueurs: ec.adversaires + 1, chevaux: ec.nb });
     }

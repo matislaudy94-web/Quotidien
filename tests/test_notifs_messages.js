@@ -33,6 +33,12 @@ const attendre = async (f, ms = 13000) => { const fin = Date.now() + ms; for (;;
     await pb.waitForTimeout(4000); ok(await pastille().count() === 0, "elle ne revient pas pendant que le serveur se met à jour"); await pb.unrouteAll({ behavior: "ignoreErrors" });
     await dire("Alors ?"); await attendre(async () => /Alors/.test(await pb.locator("#conv-fil").innerText())); ok(await pastille().count() === 0 && await pb.locator(".annonce-msg").count() === 0, "conversation ouverte : le message suivant s'affiche, sans pastille ni bandeau");
     await pb.click("#conv-retour"); await pb.waitForSelector("[data-conv]"); await pb.waitForTimeout(2500); ok(await pastille().count() === 0 && !await pb.locator("[data-conv] .nb, [data-conv].neuf").count(), "de retour dans la liste : plus rien en gras");
+    // Pendant une partie : Bob est sur la grille du jour. Le message passe en haut, sans gêner ni quitter le jeu.
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.evaluate(() => { const b = document.querySelector("#btn-jouer, #carte-jour button"); b.click(); }); await pb.waitForSelector("#jeu:not(.hidden)");
+    await dire("Tu joues ? J'ai gagné ma partie de dames contre Zoé"); await pb.waitForSelector(".annonce-msg", { timeout: 25000 }); await pb.waitForTimeout(350);
+    const enJeu = await pb.locator(".annonce-msg").evaluate(e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { cl: e.classList.contains("en-jeu"), touche: e.contains(x), h: r.height, g: r.left, d: r.right, t: e.innerText }; });
+    ok(enJeu.cl && !enJeu.touche && enJeu.h <= 44 && enJeu.g >= 0 && enJeu.d <= 320 && /Alice[\s\S]*Tu joues/.test(enJeu.t), "pendant la grille du jour : une ligne en haut dit qui écrit et quoi, et laisse passer les doigts", enJeu); await pb.screenshot({ path: path.join(CAPT, "msg_3_en_jeu.png") });
+    await pb.locator(".annonce-msg").waitFor({ state: "detached", timeout: 9000 }); ok(await pb.locator("#jeu:not(.hidden)").count() === 1 && await pastille().innerText() === "1", "au bout de quelques secondes elle s'en va, la partie n'a pas bougé, la pastille attend");
     ok(erreurs.length === 0, "aucune erreur", erreurs.slice(0, 3));
   } catch (e) { console.log("  ÉCHEC (exception) " + e.message.split("\n").slice(0, 4).join(" / ") + (e.stack.match(/messages\.js:\d+/) || "")); echecs++; }
   await browser.close(); srv.kill(); console.log(echecs ? `\n${echecs} échec(s)` : "\nTout est bon"); process.exit(echecs ? 1 : 0);

@@ -188,7 +188,7 @@
     if (!niveau) { if (!s) return rendreBnAccueil();
       partieBn = { mode: "solo", phase: "tirs", flotte: s.flotte, robot: s.robot, tirs: s.tirs, camps: s.camps, niveau: s.niveau, moi: s.moi, gagnant: null, fin: null, direct: true };
       BN.garderSolo(profilDefi(), { flotte: s.flotte, robot: s.robot, tirs: s.tirs, camps: s.camps, niveau: s.niveau, moi: s.moi }); monterBn(); return tourRobotBn(); }
-    partieBn = { mode: "solo", phase: "placement", placement: placementBn(), choisi: null, niveau, moi: ec.bilans[niveau].parties % 2, tirs: "", camps: "0", gagnant: null, fin: null, direct: true };
+    partieBn = { mode: "solo", phase: "placement", placement: placementBn(), choisi: null, niveau, moi: quiCommence("navale", 2), tirs: "", camps: "0", gagnant: null, fin: null, direct: true };
     monterBn();
   }
   // Le robot ne connaît que ses propres tirs et leurs résultats (lectureBn().ses) : jamais ma flotte.

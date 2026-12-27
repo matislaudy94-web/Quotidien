@@ -8,28 +8,52 @@
     if (!cachesOuvertTrace) { cachesOuvertTrace = true; journalMini("caches", "ouverture"); }
     partieCaches = null; grilleMc = null; rendreCachesAccueil(); afficherEcran("caches");
   }
+  // Ce que le joueur a choisi la dernière fois : le jeu (« mot » : le mot dans le mot, « grille »), le thème de la grille (null :
+  // au hasard) et s'il joue sans la liste des mots, avec des indices.
+  const cleChoixMc = () => "quotidien_caches_choix_" + profilDefi();
+  function choixMc(neuf) {
+    const e = store.get(cleChoixMc()) || {}, c = { jeu: e.jeu === "grille" || (!e.jeu && miniEnCours("cachesgrille") && !miniEnCours("caches")) ? "grille" : "mot", theme: MC.THEMES_GRILLE.some(t => t.id === e.theme) ? e.theme : null, indices: e.indices === true };
+    if (neuf) { Object.assign(c, neuf); store.set(cleChoixMc(), c); }
+    return c;
+  }
   function rendreCachesAccueil() {
-    const e = MC.lire(profilDefi()), T = MC.TAILLE_SERIE;
-    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span><h2 class="titre-ecran" style="margin-top:4px">Débusque le mot caché</h2>${boutonRegles("caches")}
-      <div class="panel" style="margin-top:8px"><h2 style="margin-top:0">Le mot dans le mot</h2>
+    const e = MC.lire(profilDefi()), T = MC.TAILLE_SERIE, C = choixMc(), grille = C.jeu === "grille", enCours = { mot: miniEnCours("caches"), grille: miniEnCours("cachesgrille") };
+    const carte = (id, nom, dessin, info) => `<button type="button" class="mc-jeu${C.jeu === id ? " on" : ""}" id="mc-jeu-${id}" aria-pressed="${C.jeu === id}">${dessin}<b>${nom}</b><small>${enCours[id] ? "Partie en cours" : info}</small></button>`;
+    const mini = (lettres, sel, n) => `<span class="mc-mini" style="--n:${n}" aria-hidden="true">${lettres.split("").map((l, k) => `<i class="${sel.includes(k) ? "s" : ""}">${l}</i>`).join("")}</span>`;
+    const pilule = (attr, v, courant, lib) => `<button type="button" data-${attr}="${v}" class="${courant ? "on" : ""}" aria-pressed="${courant}">${lib}</button>`;
+    const panneauMot = () => `<div class="panel" id="mc-panneau"><h2 style="margin-top:0">Le mot dans le mot</h2>
         <div class="mc-mot mc-ex" style="--n:9" aria-hidden="true">${"CHATAIGNE".split("").map((l, k) => `<span class="mc-l ${k < 4 ? "sel" : ""}">${l}</span>`).join("")}</div>
         <p class="small" style="text-align:center;margin:0 0 12px">Dans CHÂTAIGNE se cache un animal : le <strong>CHAT</strong>.</p>
-        <ul class="regles-defi">
+        <div class="actions-fin">${enCours.mot ? `<button class="btn primary btn-large" id="mc-reprendre">Reprendre ma série</button><button class="btn btn-large" id="mc-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="mc-go">Commencer la série</button>`}</div>
+        <ul class="regles-defi" style="margin-top:14px">
         <li>Un mot court se cache dans un mot plus long : un <strong>animal</strong>, une <strong>couleur</strong>, une <strong>ville</strong>… La question te dit quoi chercher.</li>
         <li>Touche sa <strong>première lettre</strong>, puis sa <strong>dernière</strong> (ou glisse le doigt de l'une à l'autre), et valide. <strong>Un seul essai</strong> par mot.</li>
         <li>Le mot caché se lit lettre par lettre, d'un seul tenant. <strong>Les accents ne comptent pas</strong> : É = E, Ç = C.</li>
-        <li>Une série = <strong>${T} mots</strong>, de plus en plus difficiles. Pas de chrono, pas d'XP : un score sur ${T}, ton record et des trophées.</li></ul>
-        <div class="actions-fin">${miniEnCours("caches") ? `<button class="btn primary btn-large" id="mc-reprendre">Reprendre ma série</button><button class="btn btn-large" id="mc-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="mc-go">Commencer la série</button>`}</div></div>
-      <div class="panel"><h2 style="margin-top:0">La grille</h2>
-        <ul class="regles-defi">
-        <li>Un carré de lettres <strong>bien mélangées</strong> : <strong>${MC.MOTS_GRILLE} mots d'un même thème</strong> s'y cachent. Leur liste est donnée.</li>
+        <li>Une série = <strong>${T} mots</strong>, de plus en plus difficiles. Pas de chrono, pas d'XP : un score sur ${T}, ton record et des trophées.</li></ul></div>`;
+    const panneauGrille = () => `<div class="panel" id="mc-panneau"><h2 style="margin-top:0">La grille</h2>
+        <p class="mc-titre" id="mg-t-mots">Pour trouver les ${MC.MOTS_GRILLE} mots</p>
+        <div class="bac-themes" id="mg-indices" role="group" aria-labelledby="mg-t-mots">${pilule("indices", 0, !C.indices, "La liste des mots")}${pilule("indices", 1, C.indices, "Des indices seulement")}</div>
+        <p class="small" id="mg-explique" style="margin:4px 0 12px">${C.indices ? "Les mots ne sont pas donnés. « Le roi de la savane » : à toi de penser à LION, puis de le trouver. Bloqué ? Touche un indice : il donne la première lettre." : "Les mots à trouver sont écrits au-dessus de la grille."}</p>
+        <p class="mc-titre" id="mg-t-theme">Le thème</p>
+        <div class="bac-themes" id="mg-themes" role="group" aria-labelledby="mg-t-theme">${pilule("theme", "", !C.theme, "🎲 Au hasard")}${MC.THEMES_GRILLE.map(t => pilule("theme", t.id, C.theme === t.id, `<i aria-hidden="true">${t.icone}</i> ${esc(t.nom)}`)).join("")}</div>
+        <div class="actions-fin" style="margin-top:14px">${enCours.grille ? `<button class="btn primary btn-large" id="mg-reprendre">Reprendre ma grille</button><button class="btn btn-large" id="mg-go">Nouvelle grille</button>` : `<button class="btn primary btn-large" id="mg-go">Jouer une grille</button>`}</div>
+        <ul class="regles-defi" style="margin-top:14px">
+        <li>Un carré de lettres <strong>bien mélangées</strong> : <strong>${MC.MOTS_GRILLE} mots d'un même thème</strong> s'y cachent.</li>
         <li>Ils se lisent de gauche à droite, de haut en bas ou en diagonale, <strong>jamais à l'envers</strong>.</li>
-        <li>Entoure-les un par un : touche la première et la dernière lettre, ou glisse le doigt. Aucun essai n'est compté ; ton <strong>temps</strong> est donné à la fin.</li></ul>
-        <div class="actions-fin">${miniEnCours("cachesgrille") ? `<button class="btn primary btn-large" id="mg-reprendre">Reprendre ma grille</button><button class="btn btn-large" id="mg-go">Nouvelle grille</button>` : `<button class="btn primary btn-large" id="mg-go">Jouer une grille</button>`}</div></div>
+        <li>Entoure-les un par un : touche la première et la dernière lettre, ou glisse le doigt. Aucun essai n'est compté ; ton <strong>temps</strong> est donné à la fin.</li></ul></div>`;
+    $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés</span><h2 class="titre-ecran" style="margin-top:4px">À quoi veux-tu jouer ?</h2>${boutonRegles("caches")}
+      <div class="mc-jeux" role="group" aria-label="Choisis ton jeu">${carte("mot", "Le mot dans le mot", mini("CHATAIGNE", [0, 1, 2, 3], 9), `${T} mots à débusquer`)}${carte("grille", "La grille", mini("LUNEIKAOSRTN", [0, 4, 8], 4), `${MC.MOTS_GRILLE} mots mêlés`)}</div>
+      ${grille ? panneauGrille() : panneauMot()}
       <div class="carte-xp"><div class="ligne"><div class="niv">${e.meilleur != null ? `${e.meilleur}<small>/${T}</small>` : "– <small>pas encore de score</small>"}</div><div class="xp-txt">Meilleur score</div></div>
         <div class="sous">${e.series} série${e.series > 1 ? "s" : ""} jouée${e.series > 1 ? "s" : ""}${e.repondues ? ` · ${Math.round(100 * e.bonnes / e.repondues)} % de mots trouvés` : ""} · ${MC.BANQUE.questions.length} mots dans la banque<br>${e.grilles ? `${e.grilles} grille${e.grilles > 1 ? "s" : ""} finie${e.grilles > 1 ? "s" : ""} · record : ${MC.duree(e.meilleurTemps)}` : "Aucune grille finie pour l'instant"}</div></div>`;
-    $("mc-go").addEventListener("click", lancerCaches); if ($("mc-reprendre")) $("mc-reprendre").addEventListener("click", () => reprendreMini("caches"));
-    $("mg-go").addEventListener("click", lancerGrilleMc); if ($("mg-reprendre")) $("mg-reprendre").addEventListener("click", reprendreGrilleMc);
+    const clic = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    // Changer un choix redessine l'écran sans le faire bouger, et rend la main au bouton touché.
+    const choisir = (neuf, sel) => { const y = window.scrollY; choixMc(neuf); rendreCachesAccueil(); window.scrollTo(0, y); const b = document.querySelector("#ecran-caches " + sel); if (b) b.focus({ preventScroll: true }); };
+    ["mot", "grille"].forEach(j => clic("mc-jeu-" + j, () => choisir({ jeu: j }, "#mc-jeu-" + j)));
+    document.querySelectorAll("#mg-indices [data-indices]").forEach(b => b.addEventListener("click", () => choisir({ indices: b.dataset.indices === "1" }, `[data-indices="${b.dataset.indices}"]`)));
+    document.querySelectorAll("#mg-themes [data-theme]").forEach(b => b.addEventListener("click", () => choisir({ theme: b.dataset.theme || null }, `[data-theme="${b.dataset.theme}"]`)));
+    clic("mc-go", lancerCaches); clic("mc-reprendre", () => reprendreMini("caches"));
+    clic("mg-go", lancerGrilleMc); clic("mg-reprendre", reprendreGrilleMc);
     brancherNav($("ecran-caches"));
   }
   function lancerCaches() {
@@ -63,7 +87,7 @@
       if (k < 0 || (k === glisseMc.depart && !glisseMc.bouge)) return;
       glisseMc.bouge = true; choisirMc({ a: glisseMc.depart, b: k });
     });
-    const finGlisse = () => setTimeout(() => { glisseMc = null; }, 0); // après le « click » qui suit le lever du doigt
+    const finGlisse = () => { const g = glisseMc; setTimeout(() => { if (glisseMc === g) glisseMc = null; }, 0); }; // après le « click » qui suit le lever du doigt, sans toucher au geste suivant
     zone.addEventListener("pointerup", finGlisse); zone.addEventListener("pointercancel", finGlisse);
     zone.addEventListener("click", (e) => { const k = rang(e.target); if (k < 0 || (glisseMc && glisseMc.bouge)) return; toucherMc(k); });
     $("mc-effacer").addEventListener("click", () => choisirMc(null));
@@ -148,11 +172,11 @@
     window.scrollTo(0, 0);
   }
   function lancerGrilleMc() {
-    const e = MC.lire(profilDefi()), theme = MC.choisirTheme(e.themesGrille), G = theme && MC.creerGrille(theme);
+    const e = MC.lire(profilDefi()), C = choixMc(), theme = C.theme || MC.choisirTheme(e.themesGrille), G = theme && MC.creerGrille(theme);
     if (!G) { rendreCachesAccueil(); return; }
-    grilleMc = { grille: G, serie: G.mots, i: 0, reponses: [], debut: Date.now() };
+    grilleMc = { grille: G, serie: G.mots, i: 0, reponses: [], debut: Date.now(), indices: C.indices, lettres: [] };
     garderMini("cachesgrille", grilleMc);
-    journalMini("caches", "grille_debut", { theme: G.theme });
+    journalMini("caches", "grille_debut", C.indices ? { theme: G.theme, indices: true } : { theme: G.theme });
     rendreGrilleMc();
   }
   // Remet la grille gardée en route ; la pause ne compte pas dans le temps.
@@ -168,17 +192,17 @@
     return G.lettres.split("").map((l, k) => balise === "span" ? `<span class="mg-c ${teinte[k] != null ? "trouve t" + teinte[k] : ""}">${l}</span>`
       : `<button class="mg-c ${teinte[k] != null ? "trouve t" + teinte[k] : ""}" data-k="${k}" aria-label="Ligne ${Math.floor(k / G.cote) + 1}, colonne ${k % G.cote + 1} : ${l}${teinte[k] != null ? ", déjà entourée" : ""}">${l}</button>`).join(""); };
   function rendreGrilleMc() {
-    const P = grilleMc, G = P.grille; partieCaches = null; glisseMg = null; P.sel = null;
-    $("ecran-caches").innerHTML = `<div class="defi-tete"><div><span class="mode-badge caches">Mots cachés · la grille</span><div class="palier"><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} <small id="mg-compte"></small></div></div></div>
-      <ul class="mg-liste" id="mg-liste" aria-label="Les mots à trouver"></ul>
-      <div class="mg-grille" id="mg-grille" role="group" aria-label="Grille de ${G.cote} lettres sur ${G.cote}">${htmlCasesMg(P)}</div>
+    const P = grilleMc, G = P.grille; partieCaches = null; glisseMg = null; P.sel = null; if (!Array.isArray(P.lettres)) P.lettres = [];
+    $("ecran-caches").innerHTML = `<div class="defi-tete"><div>${P.indices ? "" : `<span class="mode-badge caches">Mots cachés · la grille</span>`}<div class="palier"><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} <small id="mg-compte"></small></div></div></div>
+      <ul class="mg-liste${P.indices ? " indices" : ""}" id="mg-liste" aria-label="${P.indices ? "Les indices : touche un indice pour voir la première lettre" : "Les mots à trouver"}"></ul>
+      <div class="mg-grille${P.indices ? " avec-indices" : ""}" id="mg-grille" role="group" aria-label="Grille de ${G.cote} lettres sur ${G.cote}">${htmlCasesMg(P)}</div>
       <p class="mc-choix" id="mg-choix" aria-live="polite">Touche la première lettre d'un mot, puis la dernière. Ou glisse le doigt dessus.</p>
       <div class="actions" style="margin-top:6px"><button class="btn-rouge" data-ecran="accueil">Quitter</button></div>`;
     const zone = $("mg-grille");
     const rang = (el) => { const b = el && el.closest ? el.closest(".mg-c") : null; return b && zone.contains(b) ? +b.dataset.k : -1; };
     const lever = () => {
       if (glisseMg && glisseMg.bouge && P.sel && !P.fini) { const { a, b } = P.sel; if (a !== b) tenterMg(a, b); }
-      setTimeout(() => { glisseMg = null; }, 0); // après le « click » qui suit le lever du doigt
+      const g = glisseMg; setTimeout(() => { if (glisseMg === g) glisseMg = null; }, 0); // après le « click » qui suit le lever du doigt
     };
     zone.addEventListener("pointerdown", (e) => { const k = rang(e.target); glisseMg = k < 0 ? null : { depart: k, bouge: false };
       if (glisseMg) { window.addEventListener("pointerup", lever, { once: true }); window.addEventListener("pointercancel", lever, { once: true }); } });
@@ -190,16 +214,22 @@
       glisseMg.bouge = true; P.sel = { a: glisseMg.depart, b: MC.aimanter(glisseMg.depart, k) }; peindreGrilleMc();
     });
     zone.addEventListener("click", (e) => { const k = rang(e.target); if (k < 0 || (glisseMg && glisseMg.bouge)) return; toucherMg(k); });
+    // Un indice touché montre la première lettre du mot (sans pénalité).
+    $("mg-liste").addEventListener("click", (e) => { const b = e.target.closest("[data-mot]"); if (!b || P.fini) return; const k = Number(b.dataset.mot); if (P.lettres.includes(k)) return;
+      P.lettres.push(k); garderMini("cachesgrille", P); vibrer(8); peindreGrilleMc(); const n = document.querySelector(`#mg-liste [data-mot="${k}"]`); if (n) n.focus({ preventScroll: true }); });
     peindreGrilleMc();
     brancherNav($("ecran-caches"));
     window.scrollTo(0, 0);
   }
+  // Sans la liste : l'indice et le nombre de lettres ; touché, il montre aussi la première lettre.
+  const htmlIndiceMg = (P, m, k) => { const vue = P.lettres.includes(k), n = m.lettres.length, t = MC.indiceGrille(P.grille.theme, m.mot);
+    return `<li><button type="button" data-mot="${k}" aria-label="${esc(t)}, ${n} lettres${vue ? `, commence par ${m.lettres[0]}` : ""}">${esc(t)} <i aria-hidden="true">${vue ? `${m.lettres[0]}${"·".repeat(n - 1)}` : `(${n})`}</i></button></li>`; };
   // Met à jour les couleurs sans reconstruire la grille : mots entourés (une couleur par mot, la même dans la liste), sélection en cours.
   function peindreGrilleMc() {
     const P = grilleMc, G = P.grille, teinte = {}, sel = new Set(P.sel ? MC.chemin(P.sel.a, P.sel.b) || [P.sel.a] : []);
     P.reponses.forEach(k => MC.casesDuMot(G.mots[k]).forEach(c => { if (teinte[c] == null) teinte[c] = k; }));
     document.querySelectorAll("#mg-grille .mg-c").forEach((b, k) => { b.className = "mg-c" + (teinte[k] != null ? " trouve t" + teinte[k] : "") + (sel.has(k) ? " sel" : ""); });
-    $("mg-liste").innerHTML = G.mots.map((m, k) => P.reponses.includes(k) ? `<li class="trouve t${k}" aria-label="${esc(m.mot)}, trouvé"><span aria-hidden="true">✓ </span>${esc(m.mot)}</li>` : `<li>${esc(m.mot)}</li>`).join("");
+    $("mg-liste").innerHTML = G.mots.map((m, k) => P.reponses.includes(k) ? `<li class="trouve t${k}" aria-label="${esc(m.mot)}, trouvé"><span aria-hidden="true">✓ </span>${esc(m.mot)}</li>` : P.indices ? htmlIndiceMg(P, m, k) : `<li>${esc(m.mot)}</li>`).join("");
     $("mg-compte").textContent = `${P.reponses.length} / ${G.mots.length}`;
   }
   // Première case touchée : le début. Deuxième, si elle est alignée avec la première : le trait est jugé. Sinon on repart de cette case.
@@ -223,17 +253,17 @@
     }
     vibrer([30, 30, 30]); SON.jouer("faux"); peindreGrilleMc();
     r.cases.forEach(c => { const el = document.querySelector(`#mg-grille [data-k="${c}"]`); if (el) { el.classList.add("rate"); setTimeout(() => el.classList.remove("rate"), 420); } });
-    $("mg-choix").textContent = deja ? "Ce mot est déjà entouré." : "Ce n'est pas un mot de la liste.";
+    $("mg-choix").textContent = deja ? "Ce mot est déjà entouré." : P.indices ? "Ce n'est pas un des mots à trouver." : "Ce n'est pas un mot de la liste.";
   }
   function finGrilleMc(P) {
     if (!P || P.fini) return; P.fini = true; oublierMini("cachesgrille");
     const G = P.grille, duree_s = Math.max(1, Math.round(((P.termine || Date.now()) - P.debut) / 1000));
     const res = MC.enregistrerGrille(profilDefi(), { theme: G.theme, duree_s });
-    journalMini("caches", "grille_fin", { theme: G.theme, mots: G.mots.length, duree_s });
+    journalMini("caches", "grille_fin", Object.assign({ theme: G.theme, mots: G.mots.length, duree_s }, P.indices ? { indices: true, lettres: P.lettres.length } : {}));
     if (ecranCourant !== "caches" || grilleMc !== P) return; // quittée pendant la courte attente : le résultat est enregistré, l'écran n'est pas repris
     $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés · la grille</span>
       <div class="panel" style="text-align:center"><h2 class="titre-victoire gagne" style="margin:4px 0">Grille finie !</h2>
-        <p><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} : ${G.mots.length} mots débusqués en <strong>${MC.duree(duree_s)}</strong>.</p>
+        <p><span aria-hidden="true">${G.icone}</span> ${esc(G.themeNom)} : ${G.mots.length} mots débusqués en <strong>${MC.duree(duree_s)}</strong>${P.indices ? ", sans la liste" : ""}.</p>
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : `<p class="small" style="margin:6px 0 0">Ton record : ${MC.duree(res.etat.meilleurTemps)}</p>`}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="mg-grille mini" aria-hidden="true">${htmlCasesMg(P, "span")}</div>
@@ -243,7 +273,7 @@
     confettis(); SON.jouer("victoire");
     $("mg-rejouer").addEventListener("click", lancerGrilleMc);
     $("mg-partager").addEventListener("click", async () => {
-      const m = await partagerScore(MC.textePartageGrille(G.themeNom, G.mots.length, duree_s), $("mg-partage-ok"));
+      const m = await partagerScore(MC.textePartageGrille(G.themeNom, G.mots.length, duree_s, P.indices), $("mg-partage-ok"));
       journalMini("caches", "grille_partage", { methode: m }); });
     brancherNav($("ecran-caches"));
     window.scrollTo(0, 0);

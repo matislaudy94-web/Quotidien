@@ -20,6 +20,8 @@ Contrôles bloquants :
   de 3 à 8 lettres, en MAJUSCULES, sans doublon, tous présents dans le lexique du thème ; assez de mots de 4 à 7 lettres
   (12 au moins) pour que deux grilles de suite ne se ressemblent pas. Les grilles elles-mêmes sont fabriquées par
   caches.js au moment de jouer, et contrôlées là (voir tests/test_caches.js).
+- mode « des indices » de la grille : chaque mot a son indice (champ « indices » du thème), de 40 caractères au plus,
+  sans le mot lui-même et jamais deux fois le même dans un thème.
 Contrôle facultatif : avec « --liste chemin/index.json » (la liste « an-array-of-french-words », voir
 generer_mystere_mots.py), chaque mot et chaque mot caché doit exister dans cette liste (sauf les mots cachés des
 thèmes marqués « noms_propres » : villes et pays).
@@ -130,6 +132,13 @@ def main():
             if i in lex_n and lex_n[i].get(n) != str(w): err.append(f"thème {i}, grille : « {w} » n'est pas dans le lexique du thème (ou y est écrit autrement)")
         if sum(1 for n in vus if 4 <= len(n) <= 7) < 12: err.append(f"thème {i}, grille : moins de 12 mots de 4 à 7 lettres")
         nb_grille += len(vus)
+        # Mode « des indices, sans la liste » : une phrase courte par mot, qui ne contient pas le mot.
+        ind = t.get("indices")
+        if not isinstance(ind, dict) or set(ind) != set(mots): err.append(f"thème {i}, grille : il faut un indice pour chaque mot, et pour eux seuls : {sorted(set(ind or {}) ^ set(mots))}"); continue
+        for w, s in ind.items():
+            if not isinstance(s, str) or not 5 <= len(s.strip()) <= 40: err.append(f"thème {i} : indice de {w} : 5 à 40 caractères"); continue
+            if sans_accents(w) in re.findall("[A-Z]+", sans_accents(s)): err.append(f"thème {i} : l'indice de {w} donne le mot")
+            if list(ind.values()).count(s) > 1: err.append(f"thème {i} : l'indice de {w} sert deux fois")
     par_theme = Counter(q.get("theme") for q in qs)
     for i in themes:
         if par_theme[i] < 5: err.append(f"thème {i} : seulement {par_theme[i]} questions (5 au moins)")

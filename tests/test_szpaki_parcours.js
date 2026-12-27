@@ -248,7 +248,7 @@ const finirManche = async (page) => {
       const mm = await memoire(pb), tot = mm.solo.E.prises.reduce((n, p) => n + p.length, 0);
       ok(tot === 52 && mm.solo.E.nb === adv + 1 && mm.solo.E.decompte.points.every(x => x >= 0 && x <= 5) && await pb.locator(".sz-feuille thead th").count() === adv + 1 && await sansDebord(pb), `${nom} : décompte à ${adv + 1} colonnes, 52 cartes ramassées, rien ne dépasse`, [tot, await hors(pb)]); await photo(pb, `sz_13_decompte_${adv + 1}_320`, { fullPage: true });
       const idx = (mm.solo.E.premier0 + mm.solo.E.manche) % mm.solo.E.nb;
-      ok((await texteFin(pb)).includes(idx ? mm.solo.noms[idx] + " commencera" : "Tu commenceras") && idx === 1, `${nom} : le premier joueur de la manche suivante est annoncé`, await texteFin(pb));
+      ok((await texteFin(pb)).includes(idx ? mm.solo.noms[idx] + " commencera" : "Tu commenceras"), `${nom} : le premier joueur de la manche suivante est annoncé`, await texteFin(pb));
       await quitter(pb); await pb.waitForSelector("#btn-szpaki"); await pb.click("#btn-szpaki"); await pb.waitForSelector("#sz-nouvelle");
     }
     // Aucune prise de toute la manche : en vrai, c'est presque impossible ; le test fabrique donc un état où personne n'a

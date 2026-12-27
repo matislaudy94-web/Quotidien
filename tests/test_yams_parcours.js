@@ -109,14 +109,17 @@ const choixFin = (page) => page.locator("#ym-fin .actions-fin button").allInnerT
     ok(await attendre(async () => /Égalité|Le robot gagne/.test(await fin(pa))) && await remplies(pa, 1) === 13, "au robot de noter sa dernière case : il le fait seul, et la partie se termine", await fin(pa).catch(() => ""));
     await pa.getByRole("button", { name: "Autres jeux" }).click(); await pa.waitForSelector("#ecran-accueil:not(.hidden)"); ok(await pa.locator("#carte-puissance").isVisible() && await pa.locator("#parties-en-cours").count() === 0 && /Record : 202 points/.test(await pa.locator("#carte-yams").innerText()), "« Autres jeux » ramène à l'accueil des jeux, sans partie en cours ; la tuile garde le record"); await pa.click("#btn-yams");
     ok(/Ton record : 202 points/.test(await pa.locator("#ecran-yams").innerText()) && /1 victoire sur 1/.test(await pa.locator('[data-niveau="facile"]').innerText()), "l'accueil du yams rappelle le record et le bilan de chaque niveau");
-    // Deuxième partie au niveau facile : le robot commence. Puis l'abandon.
+    // La partie du niveau moyen a compté aussi : la main tourne d'une partie à l'autre, pas niveau par niveau.
+    const commence = () => pa.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith("quotidien_commence_")))).yams); ok(await commence() === 1, "deux parties lancées, à deux niveaux différents : j'ai commencé la première, le robot la deuxième");
+    await pa.evaluate(() => { const k = Object.keys(localStorage).find(x => x.startsWith("quotidien_commence_")); localStorage.setItem(k, '{"yams":0}'); });
+    // Celle d'après, au niveau facile : le robot commence. Puis l'abandon.
     await pa.click('[data-niveau="facile"]'); ok(await attendre(async () => await remplies(pa, 1) === 1 && await pa.locator("#ym-lancer").count() === 1 && await remplies(pa, 0) === 0), "une partie sur deux, c'est le robot qui commence");
     await pa.click("#ym-abandon"); ok(/Le robot la gagne/.test(await pa.locator("#quitter-texte").innerText()), "contre le robot aussi, on peut abandonner : confirmation"); await pa.click("#quitter-oui");
     ok(await attendre(async () => /Le robot gagne par abandon/.test(await fin(pa))) && /1 victoire sur 2/.test(await texteFin(pa)) && await choixFin(pa) === "Rejouer | Essayer le niveau moyen | Niveaux et amis | Autres jeux", "abandon : la partie est comptée perdue ; le niveau au-dessus reste proposé", await texteFin(pa));
     await pa.click("#ym-accueil"); await pa.click('[data-niveau="difficile"]'); await attendre(async () => await pa.locator("#ym-lancer").count() === 1); await quitter(pa); await pa.waitForSelector("#parties-en-cours");
     await pa.click('[data-partie="yams"] [data-supprimer]'); await pa.click("#quitter-oui"); ok(await pa.locator('[data-partie="yams"]').count() === 0, "« Supprimer » efface la partie gardée");
     await pa.evaluate((k) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = { niveau: "facile", grilles: [Array(13).fill(-1), Array(13).fill(-1)], tour: 0, des: [], lancers: 0, maj: Date.now() - 25 * 3600000 }; localStorage.setItem(k, JSON.stringify(e)); }, cle); await pa.reload(); await pa.click("#btn-yams");
-    ok(await pa.locator("#ym-reprendre").count() === 0 && await pa.locator("[data-niveau]").count() === 3, "25 heures plus tard, la partie est abandonnée");
+    await pa.waitForSelector("#ecran-yams [data-niveau]"); ok(await pa.locator("#ym-reprendre").count() === 0 && await pa.locator("[data-niveau]").count() === 3, "25 heures plus tard, la partie est abandonnée");
     ok((await db()).ym_salons.length === 0, "contre le robot, rien n'est envoyé au serveur");
 
     console.log("2. Une table à deux depuis la conversation");

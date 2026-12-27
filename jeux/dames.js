@@ -177,7 +177,7 @@
   // niveau null : reprendre la partie gardée sur l'appareil. On a les blancs (qui commencent) une partie sur deux.
   function lancerSoloDm(niveau) {
     arreterDm(); debloquerSonCh();
-    const ec = DMX.memoire(profilDefi()), solo = niveau ? { coups: "", niveau, moi: ec.bilans[niveau].parties % 2 } : ec.solo; if (!solo) return rendreDmAccueil();
+    const ec = DMX.memoire(profilDefi()), solo = niveau ? { coups: "", niveau, moi: quiCommence("dames", 2) } : ec.solo; if (!solo) return rendreDmAccueil();
     if (niveau) journalDm("solo_debut", { niveau });
     partieDm = { mode: "solo", coups: solo.coups, niveau: solo.niveau, moi: solo.moi, reflechit: false, direct: true, gagnant: null, fin: null };
     DMX.garderSolo(profilDefi(), { coups: solo.coups, niveau: solo.niveau, moi: solo.moi });

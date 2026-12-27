@@ -84,7 +84,7 @@
   const VARIANTES_DC = [["cumul", "Cumul des +2 et des +4", "Un +2 se pose sur un +2, un +4 sur un +4 : le premier qui ne peut pas renchérir pioche le tout."],
     ["pioche", "Piocher jusqu'à pouvoir jouer", "Sans carte à poser, on pioche jusqu'à en tirer une qui se pose. Les manches sont plus longues."],
     ["sept", "Le 7 échange, le 0 fait tourner", "Un 7 : tu échanges ta main avec le joueur de ton choix. Un 0 : chaque main passe au joueur suivant."],
-    ["annonce", "« Ultimo ! » et « Contre ! »", "Dis « Ultimo ! » quand il ne te reste qu'une carte. Si tu oublies, le premier qui dit « Contre ! » te fait piocher 2 cartes."]];
+    ["annonce", "« Ultimo ! » et « Contre ! »", "Dis « Ultimo ! » dès que tu as posé ton avant-dernière carte. Si quelqu'un dit « Contre ! » avant toi, tu pioches 2 cartes."]];
   const choixDc = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
   const htmlReglesDc = (r) => `<p class="bac-famille">Manches à gagner pour remporter la partie</p>${choixDc("but", [1, 3, 5, 10], r.but, v => v)}
     <p class="bac-famille">Cartes par joueur</p>${choixDc("main", [5, 7, 9], r.main, v => v)}
@@ -115,7 +115,7 @@
       <div class="panel"><ul class="regles-defi">
         <li>À ton tour, pose une carte de la <strong>même famille</strong> (Soleil, Vague, Trèfle, Lune) ou de la <strong>même valeur</strong> que celle du dessus. Un joker se pose toujours.</li>
         <li>Rien à poser ? <strong>Pioche</strong> une carte : si elle se pose, tu peux la jouer tout de suite.</li>
-        <li>Quand il ne te reste qu'une carte, annonce-la : <strong>« Ultimo ! »</strong>. Oublié ? Dis-le vite : tant que personne n'a rejoué, n'importe qui peut dire <strong>« Contre ! »</strong> et te faire piocher 2 cartes.</li>
+        <li>Dès que tu as posé ton avant-dernière carte, dis vite <strong>« Ultimo ! »</strong> : tant que tu ne l'as pas dit et que personne n'a rejoué, n'importe qui peut dire <strong>« Contre ! »</strong> et te faire piocher 2 cartes.</li>
         <li>Le premier qui n'a <strong>plus de carte</strong> gagne la manche. Le premier à <strong>${r.but === 1 ? "1 manche" : r.but + " manches"}</strong> gagne la partie.</li></ul>
         <details><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les cartes spéciales</summary>
           <div class="dc-legende"><span class="paire">${htmlCarteDc(19)}</span><p><strong>Blocage</strong> : le joueur suivant passe son tour.</p>
@@ -374,7 +374,7 @@
     if (!solo) {
       const nb = ec.adversaires + 1, pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo")) || "Toi", noms = [];
       for (let i = 0; i < ec.adversaires; i++) noms.push(nomRobotDc([pseudo].concat(noms)));
-      const r = DCX.donner({ nb, regles: ec.regles, paquet: DCX.paquetEquilibre(Math.random, nb, ec.regles.main), premier: Math.floor(Math.random() * nb), graine: DCX.tirerGraine(Math.random) });
+      const r = DCX.donner({ nb, regles: ec.regles, paquet: DCX.paquetEquilibre(Math.random, nb, ec.regles.main), premier: quiCommence("cartes", nb, Math.floor(Math.random() * nb)), graine: DCX.tirerGraine(Math.random) });
       solo = { etat: r.etat, sieges: Array.from({ length: nb }, (_, i) => i === 0 ? { pseudo, bot: false, moi: true } : { pseudo: noms[i - 1], bot: true, moi: false }), coups: 0 }; donne = r.evt;
       journalDc("solo_debut", Object.assign({ joueurs: nb }, ec.regles));
     }
@@ -394,7 +394,7 @@
   }
   function mancheSuivanteSoloDc() {
     const P = partieDc; if (!P || P.mode !== "solo" || P.anim || P.solo.gagnant == null || P.solo.champion != null) return;
-    const r = DCX.mancheSuivante(P.solo, DCX.paquetEquilibre(Math.random, P.solo.nb, P.solo.regles.main));
+    const r = DCX.mancheSuivante(P.solo, DCX.paquetEquilibre(Math.random, P.solo.nb, P.solo.regles.main)); aCommence("cartes", r.etat.premier);
     P.solo = r.etat; P.cible = DCX.vue(r.etat, 0); P.vu = r.etat.n; P.file.push(DCX.vueEvt(r.evt, 0));
     DCX.garderSolo(profilDefi(), { etat: r.etat, sieges: P.sieges, coups: P.coups });
     viderFileDc();
@@ -618,9 +618,9 @@
       return;
     }
     if (!aMoi) { P.choix = null; rendreMainDc(); zone.innerHTML = htmlAlerteDc(v); brancherAlerteDc();
-      msgDc(v.oubli != null && v.oubli === P.moi ? "Tu n'as pas annoncé ta dernière carte : dis « Ultimo ! » avant qu'on te contre !" : `C'est à ${siege.pseudo} de jouer${v.cumul ? ` (+${v.cumul} en attente)` : ""}…`); return; }
-    // Le tour vient d'arriver chez moi : un petit signal, utile quand on regarde ailleurs. L'annonce repart de zéro.
-    if (P.sonTour !== v.n) { P.sonTour = v.n; P.annonce = false; if (P.dernierJ !== j) effetCh("tour", 30); }
+      msgDc(v.oubli != null && v.oubli === P.moi ? "Plus qu'une carte : dis « Ultimo ! » avant qu'on te contre !" : `C'est à ${siege.pseudo} de jouer${v.cumul ? ` (+${v.cumul} en attente)` : ""}…`); return; }
+    // Le tour vient d'arriver chez moi : un petit signal, utile quand on regarde ailleurs.
+    if (P.sonTour !== v.n) { P.sonTour = v.n; if (P.dernierJ !== j) effetCh("tour", 30); }
     if (P.attente) { rendreMainDc(); return; }
     const possibles = DCX.coupsVue(v, P.moi), tiree = v.ma_piochee;
     if (P.choix && !possibles.includes(P.choix.carte)) P.choix = null;
@@ -639,17 +639,15 @@
       msgDc(P.choix.type === "famille" ? "Joker : choisis la famille que le suivant devra poser." : "Ton 7 : choisis le joueur avec qui échanger ta main.");
       return;
     }
-    const annoncer = v.regles.annonce && v.main.length === 2 && possibles.length > 0;
     const plus = DCX.valeur(v.dessus) === 14 ? "+4" : "+2";
     if (tiree != null) msgDc(`Tu as pioché ${laCarteDc(tiree)} : ${DCX.valeur(tiree) >= 13 ? "il" : "elle"} se pose. Tu ${DCX.valeur(tiree) >= 13 ? "le" : "la"} joues ?`);
     else if (v.cumul) msgDc(possibles.length ? `+${v.cumul} en attente : pose un ${plus} pour renchérir, ou pioche les ${v.cumul} cartes.` : `Tu n'as pas de ${plus} : pioche les ${v.cumul} cartes.`);
     else msgDc(possibles.length ? `À toi : pose ${besoinDc(v)}.` : "Aucune de tes cartes ne se pose : pioche.");
-    zone.innerHTML = `${htmlAlerteDc(v)}${annoncer ? `<button type="button" class="btn btn-large dc-annonce" id="dc-annonce" aria-pressed="${P.annonce ? "true" : "false"}">${P.annonce ? "« Ultimo ! » annoncé ✓" : "Annoncer « Ultimo ! »"}</button>` : ""}
+    zone.innerHTML = `${htmlAlerteDc(v)}
       ${tiree != null ? `<div class="rangee"><button type="button" class="btn primary" id="dc-jouer-tiree">${htmlCarteDc(tiree)}Jouer</button><button type="button" class="btn" id="dc-garder">Garder</button></div>`
         : `<button type="button" class="btn${possibles.length ? "" : " primary"} btn-large" id="dc-btn-piocher">${v.cumul ? `Piocher les ${v.cumul} cartes` : "Piocher une carte"}</button>`}`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     brancherAlerteDc();
-    on("dc-annonce", () => { P.annonce = !P.annonce; debloquerSonCh(); if (P.annonce) effetCh("alerte", 20); rendreControlesDc(); });
     on("dc-jouer-tiree", () => toucherCarteDc(tiree)); on("dc-garder", () => envoyerDc({ a: "passer" })); on("dc-btn-piocher", piocherDc);
     if (pile && tiree == null) { pile.disabled = false; pile.classList.toggle("a-toi", !possibles.length); pile.setAttribute("aria-label", v.cumul ? `Piocher les ${v.cumul} cartes` : "Piocher une carte"); }
   }
@@ -675,7 +673,7 @@
   function jouerDc(carte, choix) {
     const P = partieDc; if (!monTourDc()) return;
     const v = P.cible; P.choix = null;
-    envoyerDc({ a: "jouer", carte, choix, annonce: v.main.length === 2 && (!!P.annonce || !v.regles.annonce) });
+    envoyerDc({ a: "jouer", carte, choix, annonce: v.main.length === 2 && !v.regles.annonce });   // « Ultimo ! » se dit une fois la carte posée : les autres ont leur chance de contrer
   }
   function piocherDc() { const P = partieDc; if (!monTourDc() || P.cible.ma_piochee != null) return; P.choix = null; envoyerDc({ a: "piocher" }); }
   // hors : « Ultimo ! » dite après coup ou « Contre ! », permis hors de son tour tant qu'un oubli est en cours.

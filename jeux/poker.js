@@ -120,7 +120,7 @@
     const m = PKX.memoire(profilDefi()); let s = reprendre ? m.solo : null, evts = [];
     if (!s) {
       const nb = m.reglages.adversaires + 1, libres = ROBOTS_PK.slice(), noms = ["Toi"]; while (noms.length < nb) noms.push(libres.splice(Math.floor(Math.random() * libres.length), 1)[0]);
-      const r = PKX.distribuer(PKX.nouvelle({ nb, vitesse: m.reglages.vitesse, humains: noms.map((_, i) => !i), graine: 1 + Math.floor(Math.random() * 2147483640), donneur: Math.floor(Math.random() * nb) }), paquetPk());
+      const r = PKX.distribuer(PKX.nouvelle({ nb, vitesse: m.reglages.vitesse, humains: noms.map((_, i) => !i), graine: 1 + Math.floor(Math.random() * 2147483640), donneur: quiCommence("poker", nb, Math.floor(Math.random() * nb)) }), paquetPk());
       s = { noms, E: r.etat, force: m.reglages.force }; evts = r.evts; journalPk("solo_debut", { joueurs: nb, vitesse: m.reglages.vitesse, niveau: s.force });
     }
     const P = partiePk = { mode: "solo", noms: s.noms, joueurs: null, E: s.E, force: s.force, A: null, cible: null, file: [], anim: false, fini: false, gestes: {}, gagnants: null, relance: null, limite: null, numero: 0, minuteur: null };

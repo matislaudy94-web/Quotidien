@@ -59,10 +59,11 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await page.screenshot({ path: path.join(CAPT, "mc_1_accueil.png"), fullPage: true });
     await page.click("#btn-caches"); await page.waitForSelector("#mc-go");
     let t = await texte(page);
-    ok(/Débusque le mot caché/.test(t) && /Un seul essai par mot/.test(t) && /Les accents ne comptent pas : É = E, Ç = C/.test(t) && /Une série = 6 mots/.test(t) && /pas d'XP/.test(t), "règles : un seul essai, les accents ne comptent pas, 6 mots, pas d'XP");
+    ok(/À quoi veux-tu jouer/i.test(t) && /Un seul essai par mot/.test(t) && /Les accents ne comptent pas : É = E, Ç = C/.test(t) && /Une série = 6 mots/.test(t) && /pas d'XP/.test(t), "règles : un seul essai, les accents ne comptent pas, 6 mots, pas d'XP");
     ok((await page.$$eval(".mc-mot.mc-ex .mc-l", x => x.map(b => b.textContent + (b.classList.contains("sel") ? "*" : "")).join(""))) === "C*H*A*T*AIGNE" && /Dans CHÂTAIGNE se cache un animal : le CHAT/.test(t), "un exemple montre le CHAT de CHÂTAIGNE, lettres relevées");
     ok(/pas encore de score/i.test(t) && new RegExp(`0 série jouée · ${B.questions.length} mots dans la banque`).test(t) && await page.locator("#mc-reprendre").count() === 0, "pas encore de score ; la taille de la banque est annoncée");
     ok(await page.locator("#btn-quitter").innerText() === "←" && await page.locator("#btn-quitter").isVisible() && await page.locator('#nav-bas [data-ecran="accueil"].on').count() === 1, "flèche « ← » en haut, onglet Accueil allumé");
+    ok(await page.getAttribute("#mc-jeu-mot", "aria-pressed") === "true" && await page.getAttribute("#mc-jeu-grille", "aria-pressed") === "false" && await page.locator("#mg-go").count() === 0, "en haut, le choix du jeu : « Le mot dans le mot » (choisi au départ) ou « La grille »");
     ok(await sansDebord(page), "écran des règles sans défilement horizontal");
     await page.screenshot({ path: path.join(CAPT, "mc_2_regles.png"), fullPage: true });
     ok((await evts()).map(e => e.donnees.action).join() === "ouverture", "événement « ouverture » envoyé une fois");
@@ -128,7 +129,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await lettre(page, q.d);
     ok((await classes(page)).replace(/-/g, "") === "sel", "après un glissé, un toucher recommence la sélection à cette lettre");
     await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move((a.x + b.x) / 2, a.y, { steps: 4 }); await page.mouse.move(a.x, a.y, { steps: 4 }); await page.mouse.up();
-    ok((await texte(page, "#mc-choix")) === `${norm(q.cache)} · ${norm(q.cache).length} lettres`, "à la souris aussi, bouton enfoncé, de droite à gauche");
+    ok((await texte(page, "#mc-choix")) === `${norm(q.cache)} · ${norm(q.cache).length} lettres`, "à la souris aussi, bouton enfoncé, de droite à gauche", [await texte(page, "#mc-choix"), await classes(page), q, a, b]);
     await page.click("#mc-valider"); await page.waitForSelector("#mc-suite");
     ok(/Bien vu/.test(await texte(page, "#mc-retour")), "la sélection glissée est validée : juste");
     await page.locator("#ecran-caches .btn-rouge").click(); await page.waitForSelector("#dlg-quitter[open]");
@@ -246,10 +247,11 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     const milieu = async (pp, k) => { const o = await pp.locator(`#mg-grille [data-k="${k}"]`).boundingBox(); return { x: o.x + o.width / 2, y: o.y + o.height / 2 }; };
     const evg = async (id) => (await db()).evenements.filter(e => e.participant_id === id && e.type === "minijeu" && e.donnees.jeu === "caches" && /^grille_/.test(e.donnees.action));
     await pg.goto(`${BASE}/?p=${D}`); await pg.waitForSelector("#carte-jour"); await pg.waitForTimeout(400);
-    await pg.click("#btn-caches"); await pg.waitForSelector("#mg-go");
+    await pg.click("#btn-caches"); await pg.click("#mc-jeu-grille"); await pg.waitForSelector("#mg-go");
     t = await texte(pg);
-    ok(/Le mot dans le mot/i.test(t) && /La grille/i.test(t) && /6 mots d'un même thème/.test(t) && /jamais à l'envers/.test(t) && /Aucun essai n'est compté/.test(t) && /Aucune grille finie/.test(t), "l'écran du jeu présente les deux modes ; la grille : 6 mots d'un thème, jamais à l'envers, aucun essai compté");
+    ok(/Le mot dans le mot/i.test(t) && /La grille/i.test(t) && /6 mots d'un même thème/.test(t) && /jamais à l'envers/.test(t) && /Aucun essai n'est compté/.test(t) && /Aucune grille finie/.test(t), "« La grille » choisie, son panneau remplace l'autre : 6 mots d'un thème, jamais à l'envers, aucun essai compté");
     ok(/Jouer une grille/.test(await texte(pg, "#mg-go")) && await pg.locator("#mg-reprendre").count() === 0 && await sansDebord(pg), "bouton « Jouer une grille », pas encore de grille à reprendre");
+    ok(await pg.locator("#mg-themes button").count() === B.themes.length + 1 && await pg.getAttribute('#mg-themes [data-theme=""]', "aria-pressed") === "true" && await pg.getAttribute('[data-indices="0"]', "aria-pressed") === "true" && await pg.locator("#mg-themes button, #mg-indices button").evaluateAll(l => l.every(b => b.getBoundingClientRect().height >= 44)), "avant de lancer : la liste des mots ou des indices seulement, et le thème (« Au hasard » au départ)");
     await pg.screenshot({ path: path.join(CAPT, "mc_11_deux_modes.png"), fullPage: true });
     await pg.click("#mg-go"); await pg.waitForSelector("#mg-grille");
     let PG = await gardee(pg, D), GR = PG.grille, L = await lettresEcran(pg);
@@ -340,7 +342,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     console.log("12. La grille sur petit écran (320 × 568)");
     const { page: pq } = await nouveau({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 13"].userAgent });
     await pq.goto(`${BASE}/?demo=1`); await pq.waitForSelector("#carte-jour"); await pq.waitForTimeout(300);
-    await pq.click("#btn-caches"); await pq.click("#mg-go"); await pq.waitForSelector("#mg-grille");
+    await pq.click("#btn-caches"); await pq.click("#mc-jeu-grille"); ok(await sansDebord(pq), "les choix tiennent en largeur sur 320 px"); await pq.click("#mg-go"); await pq.waitForSelector("#mg-grille");
     geoG = await pq.evaluate(() => { const c = [...document.querySelectorAll("#mg-grille .mg-c")].map(b => b.getBoundingClientRect()), g = document.getElementById("mg-grille").getBoundingClientRect(), li = document.getElementById("mg-liste").getBoundingClientRect(), nav = document.getElementById("nav-bas").getBoundingClientRect();
       return { larg: Math.min(...c.map(o => o.width)), gauche: g.left, droite: g.right, bas: g.bottom, hautListe: li.top, nav: nav.top || innerHeight, w: innerWidth }; });
     ok(geoG.larg >= 30 && geoG.gauche >= 0 && geoG.droite <= 320 && await sansDebord(pq), `cases de ${geoG.larg.toFixed(1)} px de côté, grille dans l'écran de 320 px`);
@@ -354,6 +356,27 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await pq.click("#dlg-regles-jeu [data-close]"); await pq.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
     ok((await liste(pq))[0] === "+" + mq.mot && await pq.locator("#mg-grille .mg-c").count() === 64 && await sansDebord(pq), "fenêtre fermée : la grille est toujours là, avec son mot entouré");
     ok((await db()).evenements.filter(e => e.type === "minijeu" && /^grille_/.test(e.donnees.action) && e.participant_id !== D).length === 0, "en démo, la grille n'envoie aucun événement");
+
+    console.log("13. La grille sans la liste : un thème choisi, des indices");
+    for (const [nom, options] of [["petit écran", { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 13"].userAgent }], ["iPhone 13", devices["iPhone 13"]]]) {
+      const { page: pi } = await nouveau(options), mots = (g) => g.mots.map(m => m.mot);
+      await pi.goto(`${BASE}/?demo=1`); await pi.waitForSelector("#carte-jour"); await pi.waitForTimeout(300); await pi.click("#btn-caches"); await pi.click("#mc-jeu-grille");
+      await pi.click('[data-indices="1"]'); await pi.click('[data-theme="animaux"]');
+      ok(await pi.getAttribute('[data-indices="1"]', "aria-pressed") === "true" && await pi.getAttribute('[data-theme="animaux"]', "aria-pressed") === "true" && /Les mots ne sont pas donnés/.test(await texte(pi, "#mg-explique")), `${nom} : « Des indices seulement » et le thème Animaux sont choisis`);
+      await pi.screenshot({ path: path.join(CAPT, `mc_16_choix_${options.viewport.width}.png`), fullPage: true });
+      await pi.click("#mg-go"); await pi.waitForSelector("#mg-grille"); const I = await gardee(pi, "demo"), G = I.grille, th = B.themes.find(x => x.id === "animaux"), ecran = async () => (await pi.locator("#ecran-caches").innerText()) + (await pi.locator("#mg-liste").innerHTML());
+      let tx = await ecran(); ok(G.theme === "animaux" && I.indices === true && mots(G).every(m => tx.includes(th.indices[m].replace("&", "&amp;")) && !new RegExp("(^|[^A-ZÀ-Ü])" + m + "([^A-ZÀ-Ü]|$)").test(tx)), `${nom} : six indices du thème choisi, et aucun des mots n'est écrit`);
+      const m0 = G.mots[0]; ok(new RegExp(`\\(${m0.lettres.length}\\)`).test(await texte(pi, '#mg-liste [data-mot="0"]')), "chaque indice donne le nombre de lettres");
+      const geo = await pi.evaluate(() => { const g = document.getElementById("mg-grille").getBoundingClientRect(), c = document.getElementById("mg-choix").getBoundingClientRect(), l = document.getElementById("mg-liste").getBoundingClientRect(), nav = document.getElementById("nav-bas").getBoundingClientRect(); return { l: l.top, g: g.bottom, c: c.bottom, nav: nav.top || innerHeight, page: document.documentElement.scrollHeight, h: innerHeight, coupe: [...document.querySelectorAll("#mg-liste button")].some(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) }; });
+      ok(!geo.coupe && await sansDebord(pi) && geo.g <= geo.nav, `${nom} : les indices sont lisibles en entier, avec la grille entière, sans faire défiler`, geo); await pi.screenshot({ path: path.join(CAPT, `mc_17_indices_${options.viewport.width}.png`), fullPage: options.viewport.width < 350 });
+      await pi.click('#mg-liste [data-mot="0"]'); ok(new RegExp(m0.lettres[0] + "·{" + (m0.lettres.length - 1) + "}").test(await texte(pi, '#mg-liste [data-mot="0"]')) && (await gardee(pi, "demo")).lettres.join() === "0", "un indice touché montre la première lettre, et c'est gardé");
+      await kase(pi, deb(m0)); await kase(pi, bout(m0)); await pi.waitForTimeout(60); ok((await liste(pi))[0] === "+" + m0.mot, "le mot trouvé remplace son indice, coché");
+      if (options.viewport.width < 350) { await pi.context().close(); continue; }
+      await pi.screenshot({ path: path.join(CAPT, "mc_18_indices_un_mot.png") });
+      await pi.reload(); await pi.waitForSelector("#carte-jour"); await pi.click("#btn-caches"); ok(await pi.getAttribute('[data-indices="1"]', "aria-pressed") === "true" && await pi.getAttribute('[data-theme="animaux"]', "aria-pressed") === "true", "page rechargée : mes choix sont retenus"); await pi.click("#mg-reprendre"); await pi.waitForSelector("#mg-grille");
+      ok(await pi.locator("#mg-liste button").count() === 5 && (await liste(pi))[0] === "+" + m0.mot, "reprise : toujours les indices, un mot trouvé");
+      for (const m of G.mots.slice(1)) { await kase(pi, deb(m)); await kase(pi, bout(m)); } await pi.waitForSelector("#mg-rejouer"); ok(/sans la liste/.test(await texte(pi)), "fin : le temps, « sans la liste »");
+    }
 
     ok(erreurs.length === 0, "aucune erreur JavaScript pendant le parcours" + (erreurs.length ? " : " + erreurs.slice(0, 3).join(" | ") : ""));
   } catch (e) { console.log("  ÉCHEC exception : " + (e && e.stack || e)); echecs++; }

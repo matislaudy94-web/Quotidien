@@ -35,7 +35,7 @@
     <li>Au début d'une manche : <strong>4 cartes au centre</strong>, face visible, et <strong>4 cartes par joueur</strong>. Chacun joue <strong>une carte</strong> à son tour.</li>
     <li><strong>Faire 11.</strong> Une carte de l'As (1) au 10 ramasse une ou plusieurs cartes du centre qui font <strong>exactement 11</strong> avec elle : un 6 prend un 5, un 3 prend un 5 et un 3. S'il y a plusieurs façons, tu en choisis une seule.</li>
     <li><strong>Valet</strong> ${etiSz(10)} : il ramasse <strong>toutes les cartes de l'As au 10</strong> du centre. S'il y a déjà un Valet au centre, il ne prend que le ou les Valets.</li>
-    <li><strong>Dame</strong> ${etiSz(24)} : elle ne prend que les Dames. <strong>Roi</strong> ${etiSz(51)} : il ne prend que les Rois.</li>
+    <li><strong>Dame</strong> ${etiSz(24)} : elle prend une seule Dame. <strong>Roi</strong> ${etiSz(51)} : il prend un seul Roi.</li>
     <li>Une carte qui ne peut rien prendre est <strong>posée au centre</strong>. Une carte qui peut prendre prend toujours.</li>
     <li>Quand tout le monde a joué ses 4 cartes, chacun en reçoit <strong>4 nouvelles</strong> (rien de plus au centre), jusqu'à la fin de la pioche.</li>
     <li>À la fin de la manche, le <strong>dernier joueur à avoir fait une prise</strong> ramasse ce qui reste au centre.</li>
@@ -377,7 +377,7 @@
       const cls = `sz-carte${sel ? " choisie" : ""}${pren ? " prenable" : choisie ? " hors" : ""}${a.posee === c ? " posee" : ""}${a.neuves ? " neuve" : ""}`;
       return plusieurs && pren ? `<button type="button" class="${cls}" style="--i:${i}" data-c="${c}" aria-pressed="${!!sel}" aria-label="${nomCarteSz(c)}">${svgCarteSz(c)}</button>` : `<span class="${cls}" style="--i:${i}" data-c="${c}" role="img" aria-label="${nomCarteSz(c)}${pren ? " : sera ramassée" : ""}">${svgCarteSz(c)}</span>`; }).join("")
       : `<p class="sz-vide">Le centre est vide.</p>`);
-    // Les façons de faire 11, quand il y en a plusieurs.
+    // Les façons de prendre, quand il y en a plusieurs (faire 11 ; choisir sa Dame ou son Roi).
     majZoneSz("sz-options", plusieurs ? P.opts.map((o, i) => { const on = cleSz(o) === cleSz(P.sel);
       return `<button type="button" class="sz-option${on ? " on" : ""}" data-o="${i}" aria-pressed="${on}" aria-label="Prendre ${o.map(nomCarteSz).join(" et ")}">${o.map(etiSz).join(`<i>+</i>`)}</button>`; }).join("") : "");
     // Ma main.
@@ -392,10 +392,10 @@
       } else if (pretSz()) {
         const g = SZX.genre(c, P.sel);
         actions = `<button class="btn primary btn-large" id="sz-jouer">${g === "valet" ? "Ramasser" : "Prendre"} ${pluriel(n, "carte")}</button>`;
-        msg = g === "onze" ? `${[c].concat(P.sel).map(x => SZX.valeur(x)).join(" + ")} = 11 : tu peux prendre.` : g === "valet" ? `Ton Valet ramasse ${n > 1 ? `les ${n} cartes` : "la carte"} de l'As au 10.` : g === "valets" ? "Un Valet est au centre : ton Valet ne prend que les Valets." : g === "dames" ? `Ta Dame prend ${n > 1 ? "les Dames" : "la Dame"} du centre.` : `Ton Roi prend ${n > 1 ? "les Rois" : "le Roi"} du centre.`;
+        msg = g === "onze" ? `${[c].concat(P.sel).map(x => SZX.valeur(x)).join(" + ")} = 11 : tu peux prendre.` : g === "valet" ? `Ton Valet ramasse ${n > 1 ? `les ${n} cartes` : "la carte"} de l'As au 10.` : g === "valets" ? "Un Valet est au centre : ton Valet ne prend que les Valets." : g === "dames" ? `Ta Dame prend ${leSz(P.sel[0])}.` : `Ton Roi prend ${leSz(P.sel[0])}.`;
       } else {
-        actions = `<button class="btn btn-large" id="sz-jouer" disabled>Choisis les cartes à prendre</button>`;
-        msg = n ? `${[c].concat(P.sel).map(x => SZX.valeur(x)).join(" + ")} = ${somme} : il manque ${SZX.ONZE - somme}.` : `${pluriel(P.opts.length, "façon")} de faire 11 avec ${leSz(c)} : choisis-en une.`;
+        actions = `<button class="btn btn-large" id="sz-jouer" disabled>${v === SZX.DAME ? "Choisis la Dame à prendre" : v === SZX.ROI ? "Choisis le Roi à prendre" : "Choisis les cartes à prendre"}</button>`;
+        msg = v === SZX.DAME ? `${P.opts.length} Dames au centre : la tienne n'en prend qu'une, touche-la.` : v === SZX.ROI ? `${P.opts.length} Rois au centre : le tien n'en prend qu'un, touche-le.` : n ? `${[c].concat(P.sel).map(x => SZX.valeur(x)).join(" + ")} = ${somme} : il manque ${SZX.ONZE - somme}.` : `${pluriel(P.opts.length, "façon")} de faire 11 avec ${leSz(c)} : choisis-en une.`;
       }
     } else if (!msg && !P.fini && P.E.phase === "jeu") msg = aMoi ? "À toi : choisis une carte de ta main." : P.envoi ? "Un instant…" : P.E.tour ? `${P.noms[P.E.tour]} réfléchit…` : "";
     majZoneSz("sz-actions", actions);

@@ -1,4 +1,4 @@
-// SZPAKI entre amis : les vraies fonctions SQL (sql/2026-12-23_szpaki.sql) sur un Postgres en mémoire.
+// SZPAKI entre amis : les vraies fonctions SQL (sql/2026-12-23_szpaki.sql, puis sql/2026-12-27_regles_navale_szpaki_bataille.sql : une Dame ou un Roi à la fois) sur un Postgres en mémoire.
 // Prises permises et décompte comparés au moteur du navigateur (szpaki.js), parties entières jouées coup par coup des
 // deux côtés, mains cachées, coups refusés, délai passé (le serveur joue), manche suivante, fin de partie, revanche,
 // abandon, conversation, blocage, droits, garde-fou des fonctions partagées.
@@ -10,15 +10,15 @@ global.window = {}; global.localStorage = { getItem: () => null, setItem() {} };
 let g = 11; const rnd = () => { g = (g * 1103515245 + 12345) % 2147483648; return g / 2147483648; };
 const tri = (l) => l.slice().sort((a, b) => a - b), cle = (l) => tri(l).join(","), six = (x) => Math.round(x * 6), canon = (x) => Array.isArray(x) ? x.map(canon) : x && typeof x === "object" ? Object.keys(x).sort().reduce((o, k) => { o[k] = canon(x[k]); return o; }, {}) : x, meme = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
 const tab = (l) => `'{${l.join(",")}}'`;
+const { FICHIERS } = require("./sql_tous.js");
 (async () => {
   let PGlite;
   try { ({ PGlite } = require("@electric-sql/pglite")); }
   catch (e) { console.log("Postgres en mémoire absent : npm install --no-save @electric-sql/pglite (dans tests/), puis relancer."); process.exit(2); }
   const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8");
   await db.exec("create role anon; create role authenticated;");
-  for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", "2026-12-22_puissance4.sql", "2026-12-22_derniere_carte.sql",
-    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_szpaki.sql", "2026-12-23_szpaki.sql"]) await db.exec(lire(f));
-  ok(true, "le fichier SQL s'installe après ceux des amis, des conversations et des neuf autres jeux, et se rejoue tel quel");
+  for (const f of [...FICHIERS, FICHIERS[FICHIERS.length - 1]]) await db.exec(lire(f));
+  ok(true, "tous les fichiers SQL des amis et de leurs jeux s'installent dans l'ordre, et le dernier (règles du 27/12/2026) se rejoue tel quel");
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz); create table if not exists public.defi_membres (groupe text, joueur text);");
   const un = async (q, p) => (await db.query(q, p)).rows[0].r, admin = async (q) => { await db.exec("reset role"); const r = await db.query(q); await db.exec("set role anon"); return r.rows; };
   const f = (nom, ...a) => un(`select public.${nom}(${a.map((_, i) => "$" + (i + 1)).join(",")}) as r`, a);
@@ -37,7 +37,7 @@ const tab = (l) => `'{${l.join(",")}}'`;
   ok(meme(await opt([17, 30, 28, 41, 1, 13], 5), ["1,28", "1,41", "17", "30"].sort()) && meme(await opt([28, 13, 1, 0], 7), ["0,1", "1,13", "28"].sort()) && meme(await opt([17, 12, 24], 0), []) && meme(await opt([], 5), []),
     "un 6 fait 11 avec un 5, ou avec 3 + 2 ; un 8 avec un 3, ou avec 2 + As : chaque façon est une prise, les figures ne comptent pas dans une somme");
   ok(meme(await opt([3, 17, 24, 12], 23), ["3,17"]) && meme(await opt([3, 17, 10, 24], 23), ["10"]) && meme(await opt([24, 12], 23), []), "un Valet ramasse toutes les cartes de l'As au 10 ; s'il y a un Valet au centre, il ne prend que lui ; rien à prendre sinon");
-  ok(meme(await opt([24, 37, 12, 3], 50), ["24,37"]) && meme(await opt([24, 37, 12, 3], 25), ["12"]) && meme(await opt([12, 3], 50), []) && meme(await opt([24, 3], 25), []), "une Dame ne prend que les Dames, un Roi que les Rois");
+  ok(meme(await opt([24, 37, 12, 3], 50), ["24", "37"]) && meme(await opt([24, 37, 12, 3], 25), ["12"]) && meme(await opt([12, 3], 50), []) && meme(await opt([24, 3], 25), []), "une Dame prend une Dame (au choix s'il y en a deux), un Roi un Roi, et rien d'autre");
 
   await db.exec("set role anon");
   const J = { A: "appareil-alice", B: "appareil-bob-1", C: "appareil-chloe", D: "appareil-david" }, code = {};
@@ -101,8 +101,8 @@ const tab = (l) => `'{${l.join(",")}}'`;
   ok(r.ok && meme(r.salon.partie.centre, [12]) && moi(r.salon).prises === 6 && meme(r.salon.partie.journal[2].p, [0, 17, 28]), "le Valet ramasse l'As, le 5 et le 3 ; le Roi reste au centre", r.salon.partie);
   ok(!JSON.stringify((await etat(Sx, T)).partie.journal).includes("50") && meme((await etat(Sx, T)).partie.journal, r.salon.partie.journal), "les deux joueurs voient les mêmes cartes jouées (jamais celles qui sont encore en main)");
   await poser(T, { centre: [10, 3, 24, 37, 12], tour: sP, mains: mains([49, 50, 25, 19], [0, 13, 2, 20]), pioche: B0.s.pioche });
-  ok((await jouer(P, T, 49, [3])).raison === "prise" && (await jouer(P, T, 49, [3, 10])).raison === "prise" && (await jouer(P, T, 50, [24])).raison === "prise" && (await jouer(P, T, 25, [])).raison === "prise_obligatoire" && (await jouer(P, T, 19, [3])).ok,
-    "Valet au centre : un Valet ne prend que lui ; une Dame prend toutes les Dames ; un Roi qui peut prendre un Roi le prend ; 7 + 4 = 11");
+  ok((await jouer(P, T, 49, [3])).raison === "prise" && (await jouer(P, T, 49, [3, 10])).raison === "prise" && (await jouer(P, T, 50, [24, 37])).raison === "prise" && (await jouer(P, T, 50, [])).raison === "prise_obligatoire" && (await jouer(P, T, 25, [])).raison === "prise_obligatoire" && (await jouer(P, T, 19, [3])).ok,
+    "Valet au centre : un Valet ne prend que lui ; une Dame ne prend pas deux Dames ; un Roi qui peut prendre un Roi le prend ; 7 + 4 = 11");
 
   console.log("Délai passé : le serveur joue la carte");
   await poser(T, { centre: [17, 2], tour: sS, mains: mains([49, 50, 25], [5, 7, 12, 0]), pioche: B0.s.pioche });
@@ -153,9 +153,9 @@ const tab = (l) => `'{${l.join(",")}}'`;
     "23 contre 22 : les deux ont passé 21, le plus haut score gagne (règle provisoire)", r.salon.partie);
   ok((await jouer(P, T, 5, [])).raison === "pas_de_partie" && (await f("sz_abandonner", T, J[Sx], 1)).salon.partie.gagnant === sP && (await f("sz_suite", T, J[Sx], 1, r.salon.partie.manche)).salon.partie.phase === "fin" && (await etat("A", T)).membres.every(m => m.parties === 1), "la partie finie ne bouge plus, et n'est comptée qu'une fois");
   const bil = await f("m_messages", J.A, duo, null, null); ok(bil.messages.find(m => m.genre === "partie").bilan.n === 1 && bil.palmares[0].jeu === "szpaki" && bil.palmares[0].n === 1 && (await carte("A")).a_moi === false, "le résultat est dans la conversation", bil.palmares);
-  const premier1 = (await base(T)).s.premier0, r1 = await f("sz_demarrer", T, J[Sx], 1), r2 = await f("sz_demarrer", T, J[P], 1);
-  ok(r1.ok && r1.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r1.salon.partie.tour === 1 - premier1 && r1.salon.partie.manche === 1 && r1.salon.partie.decompte === null && r1.salon.membres.every(m => m.score === 0 && m.joue && !m.auto && m.cartes === 4),
-    "revanche : une seule partie démarre même si les deux la demandent ; scores à zéro, l'autre joueur commence", r1.salon.partie);
+  const premier1 = (await base(T)).s.premier0, r0 = await f("sz_demarrer", T, J[Sx], 1), r1 = await f("sz_demarrer", T, J[P], 1), r2 = await f("sz_demarrer", T, J[Sx], 1);
+  ok(r0.salon.partie.numero === 1 && r1.ok && r1.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r1.salon.partie.tour === 1 - premier1 && r1.salon.partie.manche === 1 && r1.salon.partie.decompte === null && r1.salon.membres.every(m => m.score === 0 && m.joue && !m.auto && m.cartes === 4),
+    "revanche : elle part quand les deux l'ont acceptée, une seule fois ; scores à zéro, l'autre joueur commence", r1.salon.partie);
   const Tc = (await f("sz_creer", J.A, "Alice", 30, 2, 11)).code; await f("sz_rejoindre", Tc, J.B, "Bob"); const sPc = (await etat("A", Tc)).partie.tour;
   if (sPc !== sP) await admin(`update public.sz_salons set premier0 = ${sP}, tour = ${sP} where code = '${Tc}'`);
   r = await finManche(Tc, [8 * 6, 9 * 6 + 3]);
@@ -240,8 +240,9 @@ const tab = (l) => `'{${l.join(",")}}'`;
   ok(r.salon.partie.phase === "fin" && r.salon.partie.gagnant === t0 && r.salon.partie.fin === "score" && r.salon.membres.find(m => m.siege === t0).victoires === 1 && r.salon.membres.find(m => m.siege === sAb).victoires === 0 && r.salon.membres.every(m => m.parties === 1),
     "22 points : le premier des joueurs restés à atteindre le but gagne, même derrière le joueur parti", r.salon.partie);
   ok((await f("sz_rejoindre", U, J.D, "David")).ok && (await etat("D", U)).partie.gagnant === t0 && moi(await etat("D", U)).joue === false && meme((await etat("D", U)).partie.main, []), "entre deux parties, la quatrième place se prend ; le nouveau n'a pas joué la partie finie");
-  r = await f("sz_demarrer", U, J.D, 1); ok(r.salon.partie.numero === 2 && r.salon.partie.nb === 4 && r.salon.membres.length === 4 && r.salon.membres.every(m => m.joue && !m.abandon && m.cartes === 4 && m.score === 0) && r.salon.partie.pioche === 32 && (await f("sz_rejoindre", U, J.D, "David")).deja
-    && (await f("sz_rejoindre", U, "appareil-emile", "Émile")).raison === "complet", "n'importe quel joueur lance la suivante : tout le monde rejoue, à quatre (32 cartes à la pioche) ; un cinquième ne peut pas s'asseoir", r.salon.partie);
+  for (const k of ["D", "A", "B", "C"]) if ((r = await f("sz_demarrer", U, J[k], 1)).salon.partie.numero === 2) break;
+  ok(r.salon.partie.numero === 2 && r.salon.partie.nb === 4 && r.salon.membres.length === 4 && r.salon.membres.every(m => m.joue && !m.abandon && m.cartes === 4 && m.score === 0) && r.salon.partie.pioche === 32 && (await f("sz_rejoindre", U, J.D, "David")).deja
+    && (await f("sz_rejoindre", U, "appareil-emile", "Émile")).raison === "complet", "tous acceptent la suivante : tout le monde rejoue, à quatre (32 cartes à la pioche) ; un cinquième ne peut pas s'asseoir", r.salon.partie);
   const V = (await f("sz_creer", J.A, "Alice", 30, 3, 15)).code; await f("sz_rejoindre", V, J.B, "Bob"); const avantPlein = (await etat("A", V)).partie; await f("sz_rejoindre", V, J.C, "Chloé"); r = await etat("C", V);
   ok(avantPlein === null && r.partie.numero === 1 && r.delai === 30 && r.cible === 15 && proche(r.partie.reste_ms, 30000), "table de trois en éclair : la partie commence toute seule à l'arrivée du troisième, 30 secondes par tour", r.partie);
   const v0 = r.partie.tour, cV = r.partie.coup; r = await f("sz_abandonner", V, J[CLE[v0]], 1);
@@ -261,7 +262,7 @@ const tab = (l) => `'{${l.join(",")}}'`;
     && (await f("m_messages", J.B, duo, null, null)).messages.filter(m => m.genre === "partie").pop().salon.duree === 60, "les autres jeux gardent leurs invitations et leur carte");
   const W = (await f("sz_creer", J.C, "Chloé", 60, 3, 21)).code; await f("sz_rejoindre", W, J.A, "Alice"); await f("sz_rejoindre", W, J.B, "Bob");   // table de Chloé où Alice et Bob sont assis
   await f("am_bloquer", J.B, { lien: await lien("B", "Alice") });
-  ok((await etat("A", T)).ouvert === false && (await etat("A", U)).ouvert === false && (await f("sz_demarrer", T, J.A, 2)).raison === "ferme" && (await f("sz_jouer", U, J.A, 2, 1, 0, [])).raison === "ferme" && (await etat("B", X)).ouvert === true
+  ok((await etat("A", T)).ouvert === false && (await etat("A", U)).ouvert === false && !(await f("sz_demarrer", T, J.A, 2)).lancee && !(await f("sz_demarrer", T, J.B, 2)).lancee && (await f("sz_jouer", U, J.A, 2, 1, 0, [])).raison === "ferme" && (await etat("B", X)).ouvert === true
     && (await etat("A", I)).ouvert === true && (await etat("A", W)).ouvert === true && (await f("dm_etat", Dm, J.A)).ouvert === true, "bloquer ferme les tables d'Alice où Bob est assis ; pas la table qu'elle a créée seule, ni celle d'une amie commune, ni son duel de dames");
   ok((await f("sz_rejoindre", I, J.B, "Bob")).raison === "refuse", "et Bob ne peut plus s'asseoir à une table d'Alice");
   const interdit = async (q) => { try { await db.query(q); return false; } catch (e) { return /permission denied/.test(e.message); } };
@@ -281,7 +282,7 @@ const tab = (l) => `'{${l.join(",")}}'`;
   ok(/szpaki/.test(refusYm) && /ne connaît pas/.test(refusYm), "rejouer le fichier du yams après celui-ci s'arrête : il effacerait Szpaki", refusYm);
   await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'tarot'))");
   let refus = ""; try { await db.exec(lire("2026-12-23_szpaki.sql")); } catch (e) { refus = e.message; await db.exec("rollback").catch(() => {}); }
-  ok(/tarot/.test(refus) && /ne connaît pas/.test(refus), "la base connaît un jeu de plus : ce fichier s'arrête au lieu de l'effacer", refus);
+  ok( /ne connaît pas/.test(refus), "la base connaît des jeux de plus : ce fichier s'arrête au lieu de les effacer", refus);
   const def = (await db.query("select pg_get_constraintdef(oid) as r from pg_constraint where conname = 'amis_invitations_jeu_check'")).rows[0].r;
   ok(/tarot/.test(def) && /szpaki/.test(def) && /yams/.test(def), "et rien n'a changé dans la base", def);
   await db.close(); console.log(`\n${total - echecs}/${total} vérifications réussies`); process.exit(echecs ? 1 : 0);

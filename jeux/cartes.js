@@ -424,7 +424,7 @@
     el.innerHTML = `<div class="ch-entete"><span class="mode-badge cartes">${esc(titre)}${P.mode === "salon" ? ` · partie ${P.numero}` : ""}</span>
         <span class="ch-entete-actions"><button class="btn-rouge" id="dc-quitter">Quitter</button></span></div>
       <div class="dc-score" id="dc-score"></div>
-      <div class="dc-scene" id="dc-scene"><div class="dc-table" id="dc-table"></div><p class="dc-effet hidden" id="dc-effet" aria-hidden="true"></p><p class="ch-dit hidden" id="dc-dit"></p>
+      <div class="dc-scene" id="dc-scene"><div class="dc-table" id="dc-table"></div><p class="dc-effet hidden" id="dc-effet" aria-hidden="true"></p><div class="dc-suite hidden" id="dc-suite-zone"></div><p class="ch-dit hidden" id="dc-dit"></p>
         <div class="dc-zone"><p id="dc-msg" role="status" aria-live="polite"></p><div class="ch-temps hidden" id="dc-temps"><i id="dc-jauge"></i></div></div>
         <div class="dc-main" id="dc-main" role="group" aria-label="Ta main"></div></div>
       <div class="dc-choix" id="dc-choix"></div><div id="dc-bilan"></div>
@@ -524,7 +524,7 @@
   async function montrerEvtDc(P, evt, vivant) {
     const R = RYTHME_DC, moi = evt.j != null && evt.j === P.moi, qui = evt.j != null ? nomDc(evt.j) : "";
     if (evt.t === "donne") {
-      const bilan = $("dc-bilan"); if (bilan) bilan.innerHTML = "";
+      const bilan = $("dc-bilan"); if (bilan) bilan.innerHTML = ""; cacherSuiteDc();
       P.finMains = null; P.bilanN = null; effetDc(null);
       P.aff = Object.assign({}, P.aff, evt.apres, { nbs: evt.apres.nbs.map(() => 0), main: P.moi != null ? [] : null, ma_piochee: null });
       rendreTableDc(-1); rendreMainDc();
@@ -697,7 +697,7 @@
     z.classList.toggle("hidden", !aMoi);
     if (aMoi) { const reste = Date.parse(P.limite) - (Date.now() + decalageDc); $("dc-jauge").style.width = Math.max(0, Math.min(100, reste / 300)) + "%"; z.classList.toggle("urgent", reste < 8000); }
     const s = $("dc-suite-txt");   // entre deux manches : le serveur distribue la suivante tout seul
-    if (s && P.suite) { const sec = Math.max(0, Math.ceil((Date.parse(P.suite) - (Date.now() + decalageDc)) / 1000)); s.textContent = sec > 0 ? `Manche ${P.cible.manche + 1} dans ${sec} s…` : `Manche ${P.cible.manche + 1} : les cartes arrivent…`; }
+    if (s && P.suite) { const sec = Math.max(0, Math.ceil((Date.parse(P.suite) - (Date.now() + decalageDc)) / 1000)); const h = sec > 0 ? `Manche ${P.cible.manche + 1} dans <b>${sec} s</b>` : `Manche ${P.cible.manche + 1} : les cartes arrivent…`; if (s.innerHTML !== h) s.innerHTML = h; }
   }
 
   // ---------- Fin d'une manche, puis fin de la partie ----------
@@ -706,6 +706,7 @@
       return `<tr class="${s.moi ? "moi" : ""}"><td>${htmlNomSiegeDc(s, r.j, s.moi && s.pseudo !== "Toi")}${reste && reste.length ? `<div class="dc-reste" role="img" aria-label="${pluriel(reste.length, "carte")} restée${reste.length > 1 ? "s" : ""} en main">${triMainDc(reste).slice(0, 14).map(c => htmlCarteDc(c)).join("")}${reste.length > 14 ? `<span class="small">+${reste.length - 14}</span>` : ""}</div>` : ""}</td>
         <td class="num">${etoilesDc(r.manches, v.regles.but)}</td></tr>`; }).join("")}</table>`;
   }
+  const cacherSuiteDc = () => { const s = $("dc-suite-zone"); if (s) { s.classList.add("hidden"); s.innerHTML = ""; } };
   function finMancheDc() {
     const P = partieDc; if (!P) return;
     const v = P.cible, z = $("dc-bilan"), gagnant = P.sieges[v.gagnant], gagne = P.moi === v.gagnant;
@@ -715,9 +716,13 @@
     msgDc(gagne ? `Tu gagnes la manche ${v.manche} !` : `${gagnant.pseudo} gagne la manche ${v.manche}.`);
     if (P.dernierJ != null) effetCh(gagne ? "maison" : "jeton", gagne ? [40, 30, 90] : 0);
     if (P.mode === "solo") journalDc("solo_manche", { gagne, manche: v.manche }); else if (P.moi != null) journalDc("manche_finie", { gagne, manche: v.manche, numero: P.numero });
-    z.innerHTML = `<div class="panel dc-bilan"><h2>${gagne ? `🏅 Manche ${v.manche} pour toi !` : `Manche ${v.manche} : ${esc(gagnant.pseudo)} gagne`}</h2>${htmlBilanDc(P, v)}
-      ${P.mode === "solo" ? `<div class="actions-fin"><button class="btn primary btn-large" id="dc-suite">Manche ${v.manche + 1}</button></div>` : `<p class="small" id="dc-suite-txt" role="status" style="margin:10px 0 0">Manche ${v.manche + 1} dans quelques secondes…</p>`}</div>`;
-    const b = $("dc-suite"); if (b) { b.addEventListener("click", mancheSuivanteSoloDc); b.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    z.innerHTML = `<div class="panel dc-bilan"><h2>${gagne ? `🏅 Manche ${v.manche} pour toi !` : `Manche ${v.manche} : ${esc(gagnant.pseudo)} gagne`}</h2>${htmlBilanDc(P, v)}</div>`;
+    // La suite se lit au milieu du tapis, là où l'on regarde : le détail des mains reste plus bas.
+    effetDc(null); const s = $("dc-suite-zone"); s.classList.remove("hidden");
+    s.innerHTML = `<p>${gagne ? "🏅 Tu gagnes" : `${esc(gagnant.pseudo)} gagne`} la manche ${v.manche}</p>${P.mode === "solo" ? `<button class="btn primary btn-large" id="dc-suite">Manche ${v.manche + 1}</button>` : `<p id="dc-suite-txt">Manche ${v.manche + 1} dans quelques secondes…</p>`}`;
+    if ($("dc-suite")) $("dc-suite").addEventListener("click", mancheSuivanteSoloDc); majTempsDc();
+    // Descendu plus bas dans la page (discussion, bilan) : on remonte à la table, sauf si on est en train d'écrire.
+    const r = s.getBoundingClientRect(), a = document.activeElement; if ((r.top < 0 || r.bottom > innerHeight) && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) s.scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function finPartieDc() {
     const P = partieDc; if (!P || P.fini) return; P.fini = true;
@@ -739,7 +744,7 @@
       return `<li class="marche m${i + 1}" style="--coul:${c[0]};--coul-e:${c[1]}" id="dc-marche-${i + 1}"><span class="jeton${s.bot ? "" : " perso"}" aria-hidden="true">${s.bot ? "🤖" : persoSiegeDc(s, i ? 40 : 56, rangs[i].j)}</span><b>${nom(s)}</b><small>${s.moi && s.pseudo !== "Toi" ? "toi · " : ""}${pluriel(rangs[i].manches, "manche")}</small><span class="bloc"><span aria-hidden="true">${["🥇", "🥈", "🥉"][i]}</span><span class="cache">${i + 1}${i ? "e" : "er"}</span></span></li>`; };
     const membres = !solo && etatSalonDc && etatSalonDc.membres.filter(m => m.parties) || [], cumul = membres.slice().sort((x, y) => y.victoires - x.victoires || x.parties - y.parties);
     const bilan = solo ? DCX.lire(profilDefi()) : null;
-    $("dc-bilan").innerHTML = "";
+    $("dc-bilan").innerHTML = ""; cacherSuiteDc();
     $("dc-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="dc-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(champion.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
       <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="dc-rejouer">Rejouer</button>${rangFin("dc-vers-salon", "Jouer avec des amis")}`

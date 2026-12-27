@@ -32,15 +32,20 @@ ok(s1.res === "ttettc" && s1.coules.length === 1 && s1.coules[0].i === 0 && s1.c
 ok(N.subir(F1, [0, 0]) === null && N.subir(F1, [100]) === null && N.subir(F1, [-1]) === null && N.subir(F1, [1.5]) === null, "même case visée deux fois, case hors grille : refusées");
 const toutF1 = N.lireFlotte(F1).navires.flatMap(n => n.cases), toutF2 = N.lireFlotte(F2).navires.flatMap(n => n.cases);
 ok(N.subir(F1, toutF1).perdu && N.subir(F1, toutF1).coules.length === 5 && N.subir(F1, toutF1.concat([99])) === null, "17 touches : flotte coulée, plus aucun tir ensuite");
-ok(N.casesTirs(tirs("A1", "J10", "B1", "A10"), 0).join() === "0,1" && N.casesTirs(tirs("A1", "J10", "B1", "A10"), 1).join() === "99,90", "les camps tirent à tour de rôle");
-// Partie entière : le camp 0 coule tout en 17 tirs, le camp 1 tire à côté.
+ok(N.casesTirs(tirs("A1", "J10", "B1", "A10"), "01010", 0).join() === "0,1" && N.casesTirs(tirs("A1", "J10", "B1", "A10"), "00110", 1).join() === "1,90", "« camps » dit qui a tiré chaque case");
+ok(N.suivant(0, "t") === 0 && N.suivant(0, "c") === 0 && N.suivant(0, "e") === 1 && N.suivant(1, "t") === 1 && N.suivant(1, "e") === 0 && N.auTour("0") === 0 && N.auTour("0011") === 1, "touché ou coulé : on tire encore ; à l'eau : à l'autre");
+ok(N.alternance("") === "0" && N.alternance("001122") === "0101", "parties d'avant la règle : un tir chacun");
+// Une partie : chaque tir est joué par le camp dont c'est le tour ; camps se construit comme dans l'écran et la base.
+const derouler = (f0, f1, cases) => { let t = "", c = "0"; for (const x of cases) { const camp = N.auTour(c); t += N.codeCase(x); c += N.suivant(camp, N.subir(camp ? f0 : f1, N.casesTirs(t, c, camp)).res.slice(-1)); } return [t, c]; };
+// Partie entière : le camp 0 tire à l'eau, le camp 1 aussi, puis le camp 0 coule tout en 17 tirs à la suite.
 const eauF1 = Array.from({ length: 100 }, (_, x) => x).filter(x => N.lireFlotte(F1).grille[x] < 0);
-let partie = ""; for (let k = 0; k < 17; k++) partie += N.codeCase(toutF2[k]) + (k < 16 ? N.codeCase(eauF1[k]) : "");
-const e1 = N.lire(F1, F2, partie);
-ok(e1 && e1.gagnant === 0 && e1.n === 33 && e1.res[0].endsWith("c") && e1.coules[0].length === 5 && e1.res[1] === "e".repeat(16), "le premier qui coule toute la flotte adverse gagne", e1 && e1.gagnant);
-ok(N.lire(F1, F2, partie + "00") === null, "aucun tir après la fin");
-ok(N.lire(F1, F2, "").camp === 0 && N.lire(F1, F2, "00").camp === 1 && N.lire(F1, F2, "0000").n === 2 && N.lire(F1, F2, "000011") && N.lire(F1, F2, "00" + "11" + "00") === null, "le même camp ne vise jamais deux fois la même case ; l'autre camp peut viser la même");
-ok(N.lire(F1, F2, "0") === null && N.lire(F1, F2, "0a") === null && N.lire("x", F2, "") === null && N.lire(F1, F2, null) === null, "tir mal écrit, flotte non valable : refusés");
+const eauF2 = Array.from({ length: 100 }, (_, x) => x).filter(x => N.lireFlotte(F2).grille[x] < 0);
+const [partie, campsP] = derouler(F1, F2, [eauF2[0], eauF1[0], ...toutF2]), e1 = N.lire(F1, F2, partie, campsP);
+ok(campsP.startsWith("01" + "0".repeat(17)) && e1 && e1.gagnant === 0 && e1.n === 19 && e1.res[0].endsWith("c") && e1.coules[0].length === 5 && e1.res[1] === "e", "le premier qui coule toute la flotte adverse gagne", e1 && e1.gagnant);
+ok(N.lire(F1, F2, partie + "00", campsP + "0") === null, "aucun tir après la fin");
+ok(N.lire(F1, F2, "", "0").camp === 0 && N.lire(F1, F2, "00", "01").camp === 1 && N.lire(F1, F2, "0000", "010").n === 2 && N.lire(F1, F2, "000011", "0101") && N.lire(F1, F2, "00" + "11" + "00", "0101") === null, "le même camp ne vise jamais deux fois la même case ; l'autre camp peut viser la même");
+ok(N.lire(F1, F2, "0", "0") === null && N.lire(F1, F2, "0a", "01") === null && N.lire("x", F2, "", "0") === null && N.lire(F1, F2, null, "0") === null, "tir mal écrit, flotte non valable : refusés");
+ok(N.lire(F1, F2, "00", "0") === null && N.lire(F1, F2, "00", "02") === null && N.lire(F1, F2, "", "1") === null && N.lire(F1, F2, "") === null, "« camps » absent, trop court ou mal écrit : refusé");
 const k1 = N.connaissance([0, 1, 2, 3, 4, 50], "ttttce", [{ i: 0, pos: "00h" }]);
 ok(k1.etats[0] === 3 && k1.etats[4] === 3 && k1.etats[50] === 1 && k1.etats[10] === 4 && k1.etats[15] === 4 && k1.etats[5] === 4 && k1.etats[16] === 0 && k1.restants.join() === "4,3,3,2", "navire coulé : les cases qui le touchent sont de l'eau, il sort de la liste des navires à trouver", k1.restants);
 
@@ -66,8 +71,8 @@ ok(N.choisir(N.connaissance([0, 11, 12, 10], "ette", []), "expert", { rnd }) ===
 ok(N.choisir(N.connaissance([0, 11, 12, 10], "ette", []), "intermediaire", { rnd }) === 13, "intermédiaire : même situation, même réponse");
 ok(N.choisir(N.connaissance(toutF1, "t".repeat(17), N.subir(F1, toutF1).coules), "expert") === null, "tout est coulé : aucun tir");
 function duel(a, b, nb) { const v = { [a]: 0, [b]: 0 };
-  for (let k = 0; k < nb; k++) { const q = k % 2 ? [b, a] : [a, b], f = [N.flotteAleatoire(rnd), N.flotteAleatoire(rnd)]; let t = "", e = N.lire(f[0], f[1], t);
-    while (e.gagnant === null) { const x = N.choisir(N.connaissance(e.cases[e.camp], e.res[e.camp], e.coules[e.camp]), q[e.camp], { rnd }); t += N.codeCase(x); e = N.lire(f[0], f[1], t); if (!e) { illegal = true; return v; } }
+  for (let k = 0; k < nb; k++) { const q = k % 2 ? [b, a] : [a, b], f = [N.flotteAleatoire(rnd), N.flotteAleatoire(rnd)]; let t = "", c = "0", e = N.lire(f[0], f[1], t, c);
+    while (e.gagnant === null) { const x = N.choisir(N.connaissance(e.cases[e.camp], e.res[e.camp], e.coules[e.camp]), q[e.camp], { rnd }); t += N.codeCase(x); c += N.suivant(e.camp, N.subir(f[1 - e.camp], N.casesTirs(t, c, e.camp)).res.slice(-1)); e = N.lire(f[0], f[1], t, c); if (!e) { illegal = true; return v; } }
     v[q[e.gagnant]]++; } return v; }
 const d1 = duel("intermediaire", "facile", 100), d2 = duel("expert", "intermediaire", 100), d3 = duel("expert", "facile", 60);
 ok(d1.intermediaire >= 65, "intermédiaire bat le plus souvent facile", d1); ok(d2.expert >= 70, "expert bat le plus souvent intermédiaire", d2); ok(d3.expert >= 53, "expert bat presque toujours facile", d3);
@@ -75,13 +80,14 @@ console.log("       ", JSON.stringify([d1, d2, d3])); ok(!illegal, "duels de rob
 const t0 = Date.now(); for (let k = 0; k < 20; k++) N.choisir(N.connaissance([], "", []), "expert"); ok(Date.now() - t0 < 600, "expert : répond en quelques millisecondes", Date.now() - t0);
 
 console.log("Mémoire locale");
-N.garderSolo("x", { flotte: F1, robot: F2, tirs: "0011", niveau: "expert", moi: 1 }); ok(N.memoire("x").solo.tirs === "0011" && N.memoire("x").solo.moi === 1, "partie seul gardée");
+N.garderSolo("x", { flotte: F1, robot: F2, tirs: "0011", camps: "001", niveau: "expert", moi: 1 }); ok(N.memoire("x").solo.tirs === "0011" && N.memoire("x").solo.camps === "001" && N.memoire("x").solo.moi === 1, "partie seul gardée, avec qui a tiré");
+mem.quotidien_navale_u = JSON.stringify({ solo: { flotte: F1, robot: F2, tirs: "0011", niveau: "expert", moi: 1, maj: Date.now() } }); ok(N.memoire("u").solo && N.memoire("u").solo.camps === "010", "partie commencée avant la règle : reprise, un tir chacun jusque-là", N.memoire("u").solo);
 N.enregistrerPartie("x", "expert", "gagne"); N.enregistrerPartie("x", "expert", "perdu"); N.enregistrerPartie("x", "facile", "perdu");
 const m = N.memoire("x"); ok(m.solo === null && m.bilans.expert.parties === 2 && m.bilans.expert.victoires === 1 && m.bilans.facile.parties === 1 && m.bilans.facile.victoires === 0, "bilan par niveau, partie finie oubliée", m);
 for (let i = 0; i < 10; i++) N.memoriserSalon("x", { code: "C" + i, titre: "T" }); N.memoriserSalon("x", { code: "C5" }); ok(N.memoire("x").salons.length === 8 && N.memoire("x").salons[0].code === "C5", "8 parties entre amis au plus, la dernière d'abord");
 N.oublierSalon("x", "C5"); ok(N.memoire("x").salons.length === 7 && !N.memoire("x").salons.some(s => s.code === "C5"), "duel oublié");
 mem.quotidien_navale_y = "[1"; mem.quotidien_navale_z = JSON.stringify({ solo: { flotte: F1, robot: "00h01h04h06h08h", tirs: "", niveau: "expert", moi: 0 }, salons: 3, bilans: 4 });
-mem.quotidien_navale_w = JSON.stringify({ solo: { flotte: F1, robot: F2, tirs: partie, niveau: "expert", moi: 0 } });
+mem.quotidien_navale_w = JSON.stringify({ solo: { flotte: F1, robot: F2, tirs: partie, camps: campsP, niveau: "expert", moi: 0 } });
 ok(N.memoire("y").salons.length === 0 && N.memoire("z").solo === null && N.memoire("w").solo === null, "mémoire abîmée, flotte non valable ou partie déjà finie : on repart de zéro");
 mem.quotidien_navale_v = JSON.stringify({ solo: { flotte: F1, robot: F2, tirs: "", niveau: "facile", moi: 0, maj: Date.now() - 25 * 3600 * 1000 } });
 ok(N.memoire("v").solo === null, "partie contre le robot laissée plus de 24 heures : abandonnée");

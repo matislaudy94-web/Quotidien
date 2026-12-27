@@ -1,4 +1,5 @@
-// BATAILLE NAVALE entre amis : les vraies fonctions SQL (sql/2026-12-22_bataille_navale.sql) sur un Postgres en mémoire.
+// BATAILLE NAVALE entre amis : les vraies fonctions SQL (sql/2026-12-22_bataille_navale.sql, puis sql/2026-12-27_regles_navale_szpaki_bataille.sql : qui touche
+// rejoue) sur un Postgres en mémoire.
 // Règles (comparées au moteur du navigateur), flotte cachée, placement, tirs, revanche, chrono, conversation, blocage,
 // droits, garde-fou des fonctions partagées.
 // Prérequis : npm install --no-save @electric-sql/pglite (dans tests/ ou via NODE_PATH), puis node tests/test_navale_sql.js
@@ -6,15 +7,15 @@ const fs = require("fs"), path = require("path");
 let echecs = 0, total = 0;
 const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m + (c || d === undefined ? "" : " → " + JSON.stringify(d))); if (!c) echecs++; };
 global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; delete global.window;   // sinon Postgres se croit dans une page
+const { FICHIERS } = require("./sql_tous.js");
 (async () => {
   let PGlite;
   try { ({ PGlite } = require("@electric-sql/pglite")); }
   catch (e) { console.log("Postgres en mémoire absent : npm install --no-save @electric-sql/pglite (dans tests/), puis relancer."); process.exit(2); }
   const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8");
   await db.exec("create role anon; create role authenticated;");
-  for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", "2026-12-22_puissance4.sql", "2026-12-22_derniere_carte.sql",
-    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-22_bataille_navale.sql"]) await db.exec(lire(f));
-  ok(true, "le fichier SQL s'installe après ceux des amis, des conversations, du puissance 4 et des cartes, et se rejoue tel quel");
+  for (const f of [...FICHIERS, FICHIERS[FICHIERS.length - 1]]) await db.exec(lire(f));
+  ok(true, "tous les fichiers SQL des amis et de leurs jeux s'installent dans l'ordre, et le dernier (règles du 27/12/2026) se rejoue tel quel");
   // am_inviter cite aussi le petit bac et le Défi : tables minimales, comme dans tests/test_cartes_sql.js.
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz); create table if not exists public.defi_membres (groupe text, joueur text);");
   const un = async (q, p) => (await db.query(q, p)).rows[0].r, admin = async (q) => { await db.exec("reset role"); const r = await db.query(q); await db.exec("set role anon"); return r.rows; };
@@ -38,7 +39,7 @@ global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; d
   const forme = (r) => r && [r.res, r.perdu, r.coules.map(c => c.i + c.pos).join()].join("|");   // l'ordre des clés diffère entre les deux
   const fauxS = cas.filter(([fl, cs], i) => forme(subis[i] === null ? null : JSON.parse(subis[i])) !== forme(N.subir(fl, cs)));
   ok(!fauxS.length && cas.some(([fl, cs]) => N.subir(fl, cs) && N.subir(fl, cs).perdu), `${cas.length} suites de tirs : mêmes résultats, mêmes navires coulés, mêmes refus`, fauxS.slice(0, 2));
-  ok((await un("select public._bn_cases('00991190', 0)::text as r")) === "{0,11}" && (await un("select public._bn_cases('00991190', 1)::text as r")) === "{99,9}" && (await un("select public._bn_cases('', 0)::text as r")) === "{}", "les camps tirent à tour de rôle");
+  ok((await un("select public._bn_cases('00991190', '00110', 0)::text as r")) === "{0,99}" && (await un("select public._bn_cases('00991190', '00110', 1)::text as r")) === "{11,9}" && (await un("select public._bn_cases('', '0', 0)::text as r")) === "{}", "« camps » dit qui a tiré chaque case");
 
   await db.exec("set role anon");
   const J = { A: "appareil-alice", B: "appareil-bob-1", C: "appareil-chloe" }, code = {};
@@ -88,26 +89,28 @@ global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; d
   ok(c1.ok && c1.salon.partie.tirs === N.codeCase(eau[X][0]) && c1.salon.partie.res === "e" && c2.raison === "retard" && c2.salon.partie.tirs.length === 2, "à l'eau ; le même tir envoyé deux fois n'est joué qu'une fois", [c1, c2]);
   ok((await carte(Y)).a_moi === true && (await carte(X)).a_moi === false, "la carte passe à l'autre");
   const t1 = await tirer(Y, D, but[Y][0]); ok(t1.ok && t1.salon.partie.res === "t" && t1.salon.partie.coules.length === 0, "touché", t1.salon.partie);
+  ok((await tirer(X, D, eau[X][1])).raison === "pas_ton_tour" && (await carte(Y)).a_moi === true && (await carte(X)).a_moi === false && (await etat(X, D)).partie.camps === "011", "celui qui touche tire encore : l'autre attend, la carte aussi", (await etat(X, D)).partie);
+  const t0 = await tirer(Y, D, eau[Y][0]); ok(t0.salon.partie.res === "te" && t0.salon.partie.camps === "0110" && (await carte(X)).a_moi === true, "à l'eau : la main passe", t0.salon.partie);
   ok((await tirer(X, D, eau[X][0])).raison === "case", "une case déjà visée : refusée");
   await tirer(X, D, eau[X][1]);
   // Le camp Y coule le torpilleur adverse (2 cases) : le sien est le dernier navire de la flotte.
   const torp = N.lireFlotte(FL[X]).navires[4].cases;
-  await tirer(Y, D, torp[0]); await tirer(X, D, eau[X][2]); const t2 = await tirer(Y, D, torp[1]);
-  ok(t2.salon.partie.res === "ttc" && t2.salon.partie.coules.length === 1 && t2.salon.partie.coules[0].i === 4 && t2.salon.partie.coules[0].pos === FL[X].substr(12, 3), "touché-coulé : le navire coulé est montré au tireur", t2.salon.partie);
+  await tirer(Y, D, torp[0]); const t2 = await tirer(Y, D, torp[1]);
+  ok(t2.salon.partie.res === "tetc" && t2.salon.partie.camps === "0110111" && t2.salon.partie.coules.length === 1 && t2.salon.partie.coules[0].i === 4 && t2.salon.partie.coules[0].pos === FL[X].substr(12, 3), "touché-coulé : le navire coulé est montré au tireur", t2.salon.partie);
   const vX = (await etat(X, D)).partie, vY = (await etat(Y, D)).partie;
-  ok(vX.flotte === FL[X] && vX.flotte_adverse === null && vY.flotte_adverse === null && !JSON.stringify(vX).includes(FL[Y]) && !JSON.stringify(vY).includes(FL[X]) && vX.tirs === vY.tirs && vX.res === "eee" && vX.coules.length === 0,
+  ok(vX.flotte === FL[X] && vX.flotte_adverse === null && vY.flotte_adverse === null && !JSON.stringify(vX).includes(FL[Y]) && !JSON.stringify(vY).includes(FL[X]) && vX.tirs === vY.tirs && vX.res === "ee" && vX.coules.length === 0,
     "pendant la partie, chacun ne reçoit que sa flotte : jamais celle d'en face", [vX, vY]);
-  // On va au bout : X tire à l'eau, Y coule tout.
-  let n = 3; const restant = but[Y].filter(x => x !== but[Y][0] && !torp.includes(x)); let fin = null;
-  for (const x of restant) { await tirer(X, D, eau[X][n++]); fin = (await tirer(Y, D, x)).salon; }
+  // On va au bout : Y tire une fois à l'eau, X aussi, puis Y coule tout le reste à la suite.
+  let n = 3; await tirer(Y, D, eau[Y][1]); await tirer(X, D, eau[X][n++]); const restant = but[Y].filter(x => x !== but[Y][0] && !torp.includes(x)); let fin = null;
+  for (const x of restant) fin = (await tirer(Y, D, x)).salon;
   ok(fin.partie.gagnant === fin.partie.mon_camp && fin.partie.fin === null && fin.partie.coules.length === 5 && fin.partie.res.replace(/e/g, "").length === 17 && fin.membres.find(m => m.moi).victoires === 1 && fin.membres.every(m => m.parties === 1), "toute la flotte coulée : gagné, scores à jour", fin);
   ok(fin.partie.flotte_adverse === FL[X] && (await etat(X, D)).partie.flotte_adverse === FL[Y], "la partie finie, chacun découvre la flotte de l'autre");
   ok((await tirer(X, D, eau[X][n])).raison === "pas_de_partie" && (await f("bn_placer", D, J.A, 1, FA)).raison === "pas_de_partie", "la partie finie ne se joue plus");
-  const e0 = (await etat("A", D)).partie, local = N.lire(e0.mon_camp === 0 ? FA : FB, e0.mon_camp === 0 ? FB : FA, e0.tirs);
+  const e0 = (await etat("A", D)).partie, local = N.lire(e0.mon_camp === 0 ? FA : FB, e0.mon_camp === 0 ? FB : FA, e0.tirs, e0.camps);
   ok(local && local.gagnant === e0.gagnant && local.res[e0.mon_camp] === e0.res, "la partie entière relue par le navigateur donne le même gagnant et les mêmes résultats", local && local.gagnant);
   const bil = (await f("m_messages", J.A, duo, null, null)); ok(bil.messages.find(m => m.genre === "partie").bilan.n === 1 && bil.palmares[0].jeu === "navale" && bil.palmares[0].scores[0].v === 1, "le résultat est dans la conversation", bil.palmares);
   const r1 = await f("bn_rejouer", D, J.A, 1), r2 = await f("bn_rejouer", D, J.B, 1);
-  ok(r1.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r2.salon.partie.flotte === null && r2.salon.partie.tirs === "" && (await camps(D))[0] === Y, "revanche demandée par les deux : une seule partie, flottes à replacer, l'autre tire le premier");
+  ok(r1.salon.partie.numero === 1 && r2.salon.partie.numero === 2 && r2.salon.partie.flotte === null && r2.salon.partie.tirs === "" && (await camps(D))[0] === Y, "revanche : elle attend l'accord des deux, puis une seule partie, flottes à replacer, l'autre tire le premier");
   ok((await f("bn_abandonner", D, J.A, 1)).salon.partie.gagnant === null, "un abandon en retard d'une partie ne compte pas");
   const ab = (await f("bn_abandonner", D, J.A, 2)).salon.partie; ok(ab.fin === "abandon" && ab.gagnant === 1 - ab.mon_camp && ab.flotte_adverse === null, "abandonner pendant le placement donne la partie à l'autre", ab);
 
@@ -119,25 +122,25 @@ global.window = {}; require("../navale.js"); const N = window.QuotidienNavale; d
   ok(p.restes.join() === "300000,300000" && !p.tourne, "5 minutes chacun, chrono arrêté pendant le placement", p);
   await f("bn_placer", T, J.A, 1, FA); p = (await f("bn_placer", T, J.B, 1, FB)).salon.partie; ok(!p.tourne && p.restes.join() === "300000,300000", "flottes placées : il ne tourne pas encore");
   p = (await tirer(U, T, eau[U][0])).salon.partie; ok(!p.tourne, "après un seul tir, il ne tourne pas encore");
-  p = (await tirer(V, T, eau[V][0])).salon.partie; ok(p.tourne, "chacun a tiré une fois : il part");
+  p = (await tirer(V, T, eau[V][0])).salon.partie; ok(p.tourne && p.camps === "010", "chacun a tiré une fois : il part");
   await recule(100); p = (await etat("A", T)).partie; ok(proche(p.restes[0], 200000) && p.restes[1] === 300000, "seul le temps de celui qui vise descend", p);
   p = (await tirer(U, T, eau[U][1])).salon.partie; ok(proche(p.restes[0], 200000) && proche(p.restes[1], 300000), "son tir fait, son temps est gardé");
   await recule(40); await tirer(V, T, eau[V][1]); await recule(201);
   const tard = await f("bn_tirer", T, J[U], 1, 4, eau[U][2]);
   ok(tard.raison === "pas_de_partie" && tard.salon.partie.fin === "temps" && tard.salon.partie.gagnant === 1 && tard.salon.partie.restes[0] === 0 && proche(tard.salon.partie.restes[1], 260000), "temps écoulé : le tir arrive trop tard, l'autre gagne", tard);
   await etat("A", T); const e = await etat("B", T); ok(e.membres.every(m => m.parties === 1) && e.membres.reduce((s, m) => s + m.victoires, 0) === 1, "la défaite au temps n'est comptée qu'une fois");
-  p = (await f("bn_rejouer", T, J.B, 1)).salon.partie; ok(p.restes.join() === "300000,300000" && !p.tourne && p.fin === null, "revanche : les deux chronos repartent de 5 minutes");
+  await f("bn_rejouer", T, J.B, 1); p = (await f("bn_rejouer", T, J.A, 1)).salon.partie; ok(p.camps === "0" && p.restes.join() === "300000,300000" && !p.tourne && p.fin === null, "revanche : les deux chronos repartent de 5 minutes");
 
   console.log("Invitation, blocage et droits");
   const I = (await f("bn_creer", J.A, "Alice", 0)).code;
   ok((await f("am_inviter", J.A, [await lien("A", "Chloé")], "navale", I)).envoyees === 1 && (await pouls("C")).invitations.some(i => i.jeu === "navale" && i.code === I) && (await f("am_inviter", J.C, [await lien("C", "Alice")], "navale", I)).raison === "salon", "inviter un ami depuis le duel ; pas depuis un duel dont on n'est pas joueur");
   ok((await f("am_inviter", J.A, [await lien("A", "Chloé")], "puissance", (await f("p4_creer", J.A, "Alice", 0)).code)).envoyees === 1 && (await f("am_inviter", J.A, [await lien("A", "Chloé")], "cartes", (await f("dc_creer", J.A, "Alice", "")).code)).envoyees === 1, "les invitations au puissance 4 et aux cartes marchent toujours");
   await f("am_bloquer", J.B, { lien: await lien("B", "Alice") });
-  ok((await etat("A", D)).ouvert === false && (await etat("A", T)).ouvert === false && (await f("bn_rejouer", D, J.A, 2)).raison === "ferme" && (await etat("A", I)).ouvert === true, "bloquer ferme les duels entre les deux, pas les autres");
+  ok((await etat("A", D)).ouvert === false && (await etat("A", T)).ouvert === false && !(await f("bn_rejouer", D, J.A, 2)).lancee && !(await f("bn_rejouer", D, J.B, 2)).lancee && (await etat("A", I)).ouvert === true, "bloquer ferme les duels entre les deux, pas les autres");
   ok((await f("bn_rejoindre", I, J.B, "Bob")).raison === "refuse", "et on ne peut plus se rejoindre");
   const interdit = async (q) => { try { await db.query(q); return false; } catch (e) { return /permission denied/.test(e.message); } };
   ok(await interdit("select * from public.bn_salons") && await interdit("select * from public.bn_membres") && await interdit("select public._bn_vue('A', 'B')") && await interdit("select public._bn_finir('A', 1, null)")
-    && await interdit("select public._bn_temps('A')") && await interdit("select public._bn_subir('00h02h04h06h08h', '{1}')") && await interdit("select public._bn_grille('00h02h04h06h08h')"), "clé publique : ni les tables, ni les fonctions internes");
+    && await interdit("select public._bn_temps('A')") && await interdit("select public._bn_subir('00h02h04h06h08h', '{1}')") && await interdit("select public._bn_cases('', '0', 0)") && await interdit("select public._bn_grille('00h02h04h06h08h')"), "clé publique : ni les tables, ni les fonctions internes");
 
   console.log("Garde-fou des fonctions partagées");
   await db.exec("reset role");

@@ -221,8 +221,9 @@
           "Deux navires <b>ne se touchent jamais</b>, même par un coin.",
           "Ici, une flotte est déjà placée au hasard : tu peux jouer tout de suite, déplacer un navire (fais-le glisser, ou touche-le puis touche la case où le mettre ; touche-le encore pour le tourner) ou toucher « Mélanger ». Puis « Flotte prête »."], true],
         ["Tirer", [
-          "Chacun son tour, on tire sur <b>une case</b> de la grille adverse. Un seul tir par tour, touché ou non.",
-          "Touche une case pour la viser, puis touche-la une seconde fois (ou le bouton « Tirer ») pour tirer : pas de tir parti par erreur.",
+          "Touche une case de la grille adverse : le tir part aussitôt.",
+          "<b>Touché ? Tu tires encore</b>, autant de fois que tu touches. À l'eau, c'est au tour de l'autre.",
+          "Quand l'autre tire, ta flotte passe en grand : tu vois où tombent ses tirs.",
           "<b>« À l'eau »</b> : il n'y a rien sur cette case.",
           "<b>« Touché »</b> : tu as atteint un morceau de navire.",
           "<b>« Touché-coulé »</b> : toutes les cases de ce navire sont touchées, il coule.",
@@ -387,8 +388,8 @@
           "Dans l'appli : touche une carte de ta main. Ce qu'elle peut prendre s'allume, et le bouton dit ce qui va se passer."]],
         ["Les figures", [
           "<b>Valet</b> : il ramasse <b>toutes les cartes de l'As au 10</b> du centre, d'un coup. Mais s'il y a déjà un Valet au centre, il ne prend que le ou les Valets.",
-          "<b>Dame</b> : elle ne prend que les Dames du centre.",
-          "<b>Roi</b> : il ne prend que les Rois du centre.",
+          "<b>Dame</b> : elle prend <b>une seule</b> Dame du centre. S'il y en a deux, tu choisis laquelle.",
+          "<b>Roi</b> : il prend <b>un seul</b> Roi du centre. S'il y en a deux, tu choisis lequel.",
           "Une figure qui n'a rien à prendre est posée. Les figures ne comptent jamais dans une somme de 11."]],
         ["Les points d'une manche", [
           "Le <b>plus de cartes</b> ramassées : 2 points.",
@@ -415,7 +416,7 @@
           "On joue de 2 à 4 joueurs, avec un jeu de <b>52 cartes</b>, ou de <b>32 cartes</b> (du 7 à l'As) pour une partie plus courte.",
           "Toutes les cartes sont <b>distribuées face cachée</b>, une par une. Chacun garde son tas devant lui, sans le regarder.",
           "En même temps, chacun <b>retourne la carte du dessus</b> de son tas.",
-          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, mélangées."], true],
+          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, sans être mélangées."], true],
         ["La force des cartes", [
           "De la plus forte à la plus faible : <b>As</b>, <b>Roi</b>, <b>Dame</b>, <b>Valet</b>, puis 10, 9, 8, 7, 6, 5, 4, 3 et 2.",
           `La <b>couleur ne compte pas</b> : un Roi de pique et un Roi de cœur sont égaux.${rjEx("un Valet bat un 10. Un As bat un Roi. Un 3 bat un 2.")}`]],

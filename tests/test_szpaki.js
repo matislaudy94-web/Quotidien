@@ -71,10 +71,12 @@ ok(r && r.genre === "valet" && r.prise.length === 3 && noms(E.centre) === "Dt" &
 ok(opts("Ap 5c Vk Dt", "Vp").join("|") === "Vk" && opts("Ap Vc Vk Dt", "Vp").join("|") === "Vc Vk", "8. avec un Valet déjà au centre, le Valet ne récupère que le ou les Valets", opts("Ap 5c Vk Dt", "Vp"));
 E = partie(2, "Ap 5c Vk Dt", ["Vp 7c 8c 9c", "Ac 2c Ak At"]);
 ok(S.jouer(E, C("Vp"), L("Ap 5c")) === null && S.jouer(E, C("Vp"), L("Ap 5c Vk")) === null && (r = S.jouer(E, C("Vp"), L("Vk"))) && r.genre === "valets" && noms(E.centre) === noms(L("Ap 5c Dt")), "… il ne peut plus prendre les cartes de l'As au 10");
-ok(opts("Dp Dc 5k Vt Rc", "Dt").join("|") === "Dp Dc" && opts("5k Vt Rc", "Dt").length === 0, "9. une Dame récupère uniquement les Dames", opts("Dp Dc 5k Vt Rc", "Dt"));
-ok(opts("Rp 5k Vt Dc", "Rt").join("|") === "Rp" && opts("5k Vt Dc", "Rt").length === 0, "10. un Roi récupère uniquement les Rois", opts("Rp 5k Vt Dc", "Rt"));
+ok(opts("Dp Dc 5k Vt Rc", "Dt").join("|") === "Dp|Dc" && opts("5k Vt Rc", "Dt").length === 0, "9. une Dame récupère une seule Dame, au choix s'il y en a deux", opts("Dp Dc 5k Vt Rc", "Dt"));
+ok(opts("Rp 5k Vt Dc", "Rt").join("|") === "Rp" && opts("Rp Rc 5k", "Rt").join("|") === "Rp|Rc" && opts("5k Vt Dc", "Rt").length === 0, "10. un Roi récupère un seul Roi, au choix s'il y en a deux", opts("Rp 5k Vt Dc", "Rt"));
 E = partie(2, "Dp Rc Vk 5t", ["Dc 7c 8c 9c", "Ac 2c Ak At"]);
 ok(S.jouer(E, C("Dc"), L("Rc")) === null && S.jouer(E, C("Dc"), L("Dp 5t")) === null && (r = S.jouer(E, C("Dc"), L("Dp"))) && r.genre === "dames", "… une Dame ne prend ni Roi, ni Valet, ni carte de l'As au 10");
+E = partie(2, "Dp Dc 5k Vt", ["Dt 7c 8c 9c", "Ac 2c Ak At"]);
+ok(S.jouer(E, C("Dt")) === null && S.jouer(E, C("Dt"), L("Dp Dc")) === null && (r = S.jouer(E, C("Dt"), L("Dc"))) && r.prise.length === 1 && E.prises[0].length === 2 && noms(E.centre) === noms(L("Dp 5k Vt")), "deux Dames au centre : la mienne en prend une (2 cartes dans mon tas), l'autre reste", noms(E.centre));
 E = partie(2, "Dp Rc 5k 6t", ["Vp Rt 8c 9c", "Vc Dc Ak At"], 0);
 ok(opts("Dp Rc", "Vp").length === 0 && opts("5k 6t", "Dc").length === 0 && opts("Dp 5k", "Rt").length === 0, "11. une figure sans cible ne prend rien (Valet devant des figures seules, Dame sans Dame, Roi sans Roi)");
 E = partie(2, "Dp Rc Dk Rt", ["Vp 7c 8c 9c", "Ac 2c Ak At"]); r = S.jouer(E, C("Vp"));

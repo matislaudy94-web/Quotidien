@@ -22,7 +22,7 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBn()}
       <span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">Coule la flotte adverse</h2>
-      <p class="sous-ecran">Place tes cinq navires, puis tirez une case chacun votre tour. Le premier qui coule toute la flotte d'en face gagne.</p>${boutonRegles("navale")}
+      <p class="sous-ecran">Place tes cinq navires, puis tirez chacun votre tour. Celui qui touche un navire tire encore. Le premier qui coule toute la flotte d'en face gagne.</p>${boutonRegles("navale")}
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="bn-reprendre">Reprendre ma partie · ${nomNiveauBn(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${BN.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanBn(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -37,6 +37,7 @@
         <li>Chacun place <strong>cinq navires</strong> sur sa grille de 10 cases sur 10, à l'horizontale ou à la verticale : ${BN.NAVIRES.map((n, i) => i && n.nom === BN.NAVIRES[i - 1].nom ? "" : `${BN.NAVIRES.filter(x => x.nom === n.nom).length > 1 ? "deux " + n.nom.toLowerCase() + "s" : "un " + n.nom.toLowerCase()} (${n.t} cases)`).filter(Boolean).join(", ")}.</li>
         <li>Deux navires <strong>ne se touchent jamais</strong>, même par un coin.</li>
         <li>Chacun son tour, on tire sur <strong>une case</strong> de la grille adverse : « à l'eau », « touché », ou « touché-coulé » quand toutes les cases du navire sont touchées.</li>
+        <li><strong>Touché ? Tu tires encore.</strong> À l'eau, c'est à l'autre.</li>
         <li>Autour d'un navire coulé, les cases sont forcément vides : elles s'éteignent toutes seules.</li>
         <li>Le premier qui coule <strong>toute la flotte</strong> adverse gagne.</li></ul></div>`;
     const rep = $("bn-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloBn(null));
@@ -131,7 +132,7 @@
     if (!sur && P && P.mode === "duel" && (P.envoi || p.numero < P.numero || (meme && p.tirs.length < P.tirs.length))) return;
     etatDuelBn = g; vueBn = null; publierAvatarSiBesoin(g);
     const autre = g.membres.find(m => !m.moi) || { pseudo: "Ton ami" }, phase = p.flotte ? "tirs" : p.gagnant != null ? "fin" : "placement";
-    const suivi = { numero: p.numero, moi: p.mon_camp, flotte: p.flotte, tirs: p.tirs, res: p.res || "", coules: p.coules || [], adversePret: !!p.adverse_pret, flotteAdverse: p.flotte_adverse || null,
+    const suivi = { numero: p.numero, moi: p.mon_camp, flotte: p.flotte, tirs: p.tirs, camps: p.camps || BN.alternance(p.tirs), res: p.res || "", coules: p.coules || [], adversePret: !!p.adverse_pret, flotteAdverse: p.flotte_adverse || null,
       gagnant: p.gagnant, fin: p.fin, duree: g.duree, restes: p.restes, tourne: p.tourne, recu: performance.now(), ouvert: g.ouvert };
     if (!meme) {
       BN.memoriserSalon(profilDefi(), { code: g.code, titre: "Contre " + autre.pseudo });
@@ -185,21 +186,22 @@
     arreterBn(); debloquerSonCh();
     const ec = BN.memoire(profilDefi()), s = ec.solo;
     if (!niveau) { if (!s) return rendreBnAccueil();
-      partieBn = { mode: "solo", phase: "tirs", flotte: s.flotte, robot: s.robot, tirs: s.tirs, niveau: s.niveau, moi: s.moi, gagnant: null, fin: null, direct: true };
-      BN.garderSolo(profilDefi(), { flotte: s.flotte, robot: s.robot, tirs: s.tirs, niveau: s.niveau, moi: s.moi }); monterBn(); return tourRobotBn(); }
-    partieBn = { mode: "solo", phase: "placement", placement: placementBn(), choisi: null, niveau, moi: ec.bilans[niveau].parties % 2, tirs: "", gagnant: null, fin: null, direct: true };
+      partieBn = { mode: "solo", phase: "tirs", flotte: s.flotte, robot: s.robot, tirs: s.tirs, camps: s.camps, niveau: s.niveau, moi: s.moi, gagnant: null, fin: null, direct: true };
+      BN.garderSolo(profilDefi(), { flotte: s.flotte, robot: s.robot, tirs: s.tirs, camps: s.camps, niveau: s.niveau, moi: s.moi }); monterBn(); return tourRobotBn(); }
+    partieBn = { mode: "solo", phase: "placement", placement: placementBn(), choisi: null, niveau, moi: ec.bilans[niveau].parties % 2, tirs: "", camps: "0", gagnant: null, fin: null, direct: true };
     monterBn();
   }
   // Le robot ne connaît que ses propres tirs et leurs résultats (lectureBn().ses) : jamais ma flotte.
   async function tourRobotBn() {
     const P = partieBn; if (!P || P.mode !== "solo" || P.phase !== "tirs" || P.gagnant != null) return; const L = lectureBn(); if (L.camp === P.moi) return;
-    const tirs = P.tirs; rendreBn(); await pauseCh(1150);   // le temps de lire le résultat de mon tir
+    const tirs = P.tirs; rendreBn(); await pauseCh(P.vueMoi ? 850 : VUE_MOI_BN + 450);   // le temps de lire mon tir, puis de voir ma flotte arriver en grand
     if (partieBn !== P || P.tirs !== tirs) return;
     const x = BN.choisir(BN.connaissance(L.ses.cases, L.ses.res, L.ses.coules), P.niveau); if (x != null) tirSoloBn(x);
   }
   function tirSoloBn(x) {
-    const P = partieBn; P.tirs += BN.codeCase(x); const L = lectureBn();
-    if (L.gagnant === null) BN.garderSolo(profilDefi(), { flotte: P.flotte, robot: P.robot, tirs: P.tirs, niveau: P.niveau, moi: P.moi });
+    const P = partieBn, camp = BN.auTour(P.camps); P.tirs += BN.codeCase(x);
+    P.camps += BN.suivant(camp, BN.subir(camp === P.moi ? P.robot : P.flotte, BN.casesTirs(P.tirs, P.camps, camp)).res.slice(-1)); const L = lectureBn();
+    if (L.gagnant === null) BN.garderSolo(profilDefi(), { flotte: P.flotte, robot: P.robot, tirs: P.tirs, camps: P.camps, niveau: P.niveau, moi: P.moi });
     else { P.gagnant = L.gagnant; const gagne = P.gagnant === P.moi; BN.enregistrerPartie(profilDefi(), P.niveau, gagne ? "gagne" : "perdu"); journalBn("solo_fin", { niveau: P.niveau, gagne, tirs: L.mes.cases.length }); }
     rendreBn(); if (L.gagnant === null) tourRobotBn();
   }
@@ -260,8 +262,8 @@
   async function validerFlotteBn() {
     const P = partieBn; if (!P || P.phase !== "placement" || P.envoi) return; const flotte = P.placement.join(""); if (!BN.lireFlotte(flotte)) return; debloquerSonCh();
     if (P.mode === "solo") {
-      Object.assign(P, { phase: "tirs", flotte, robot: BN.flotteAleatoire(), tirs: "" });
-      BN.garderSolo(profilDefi(), { flotte, robot: P.robot, tirs: "", niveau: P.niveau, moi: P.moi }); journalBn("solo_debut", { niveau: P.niveau });
+      Object.assign(P, { phase: "tirs", flotte, robot: BN.flotteAleatoire(), tirs: "", camps: "0" });
+      BN.garderSolo(profilDefi(), { flotte, robot: P.robot, tirs: "", camps: "0", niveau: P.niveau, moi: P.moi }); journalBn("solo_debut", { niveau: P.niveau });
       effetCh("tour"); monterBn(); return tourRobotBn();
     }
     if (!P.ouvert) return; P.envoi = true; rendreBn(); let r = null;
@@ -301,15 +303,15 @@
   // Seul, tout se calcule ici. En duel, le résultat de mes tirs vient du serveur (je ne connais pas la flotte adverse).
   function lectureBn() {
     const P = partieBn, n = P.tirs.length / 2;
-    if (P.mode === "solo") { const e = BN.lire(P.moi ? P.robot : P.flotte, P.moi ? P.flotte : P.robot, P.tirs), de = (c) => ({ cases: e.cases[c], res: e.res[c], coules: e.coules[c] });
-      return { n, camp: n % 2, gagnant: e.gagnant, mes: de(P.moi), ses: de(1 - P.moi) }; }
-    const ses = BN.casesTirs(P.tirs, 1 - P.moi), s = BN.subir(P.flotte, ses) || { res: "", coules: [] };
-    return { n, camp: n % 2, gagnant: P.gagnant, mes: { cases: BN.casesTirs(P.tirs, P.moi), res: P.res, coules: P.coules }, ses: { cases: ses, res: s.res, coules: s.coules } };
+    if (P.mode === "solo") { const e = BN.lire(P.moi ? P.robot : P.flotte, P.moi ? P.flotte : P.robot, P.tirs, P.camps), de = (c) => ({ cases: e.cases[c], res: e.res[c], coules: e.coules[c] });
+      return { n, camp: e.camp, gagnant: e.gagnant, mes: de(P.moi), ses: de(1 - P.moi) }; }
+    const ses = BN.casesTirs(P.tirs, P.camps, 1 - P.moi), s = BN.subir(P.flotte, ses) || { res: "", coules: [] };
+    return { n, camp: BN.auTour(P.camps), gagnant: P.gagnant, mes: { cases: BN.casesTirs(P.tirs, P.camps, P.moi), res: P.res, coules: P.coules }, ses: { cases: ses, res: s.res, coules: s.coules } };
   }
-  // Une grille : des boutons (grille où l'on agit, avec ses repères A à J et 1 à 10) ou de simples cases (ma flotte, en petit).
-  const grilleBn = (id, grande, classe) => `<div class="bn-grille${grande ? "" : " mini"}${classe ? " " + classe : ""}" id="${id}">${grande ? `<div class="bn-reps haut" aria-hidden="true">${[...BN.LETTRES].map(l => `<span>${l}</span>`).join("")}</div>
-    <div class="bn-reps cote" aria-hidden="true">${Array.from({ length: BN.COTE }, (_, l) => `<span>${l + 1}</span>`).join("")}</div>` : ""}<div class="bn-cases">${
-    Array.from({ length: BN.CASES }, (_, x) => grande ? `<button type="button" data-x="${x}"></button>` : `<i data-x="${x}"></i>`).join("")}<div class="bn-navires" id="${id}-navires"></div></div></div>`;
+  // Une grille et ses repères (A à J, 1 à 10) : des boutons (grille où l'on agit) ou de simples cases (ma flotte pendant les tirs).
+  const grilleBn = (id, agir, classe) => `<div class="bn-grille${classe ? " " + classe : ""}" id="${id}"><div class="bn-reps haut" aria-hidden="true">${[...BN.LETTRES].map(l => `<span>${l}</span>`).join("")}</div>
+    <div class="bn-reps cote" aria-hidden="true">${Array.from({ length: BN.COTE }, (_, l) => `<span>${l + 1}</span>`).join("")}</div><div class="bn-cases">${
+    Array.from({ length: BN.CASES }, (_, x) => agir ? `<button type="button" data-x="${x}"></button>` : `<i data-x="${x}"></i>`).join("")}<div class="bn-navires" id="${id}-navires"></div></div></div>`;
   // Le dessin d'un navire vu du dessus, proue à gauche (debout : proue en haut). Une case vaut 100 unités. Chaque type a sa
   // silhouette : le porte-avions et sa piste, le croiseur à trois tourelles, le contre-torpilleur à deux, le petit torpilleur.
   // Les couleurs viennent du CSS (--coque, --bord, --pont…) : le même dessin sert à flot, choisi ou coulé.
@@ -340,7 +342,7 @@
     z.querySelectorAll("[data-n]").forEach(e => { if (!vus.has(e.dataset.n)) e.remove(); });
   }
   function monterBn() {
-    const P = partieBn, el = $("ecran-navale"); barreBac(true); P.clos = false; P.vise = null; P.enRoute = null; P.msg = "";
+    const P = partieBn, el = $("ecran-navale"); barreBac(true); P.clos = false; P.enRoute = null; P.msg = ""; clearTimeout(vueTempsBn); P.vueCle = null; P.vueMoi = false;
     const entete = `<div class="ch-entete"><span class="mode-badge navale">${P.mode === "solo" ? `Robot · ${nomNiveauBn(P.niveau)}` : `Duel · partie ${P.numero}`}</span><span class="ch-entete-actions"><button class="btn-rouge" id="bn-quitter">Quitter</button></span></div>
       <div class="ch-joueurs" id="bn-joueurs"></div>`;
     el.innerHTML = P.phase === "placement" ? `${entete}<h2 class="titre-ecran" style="margin-top:6px">Place ta flotte</h2>
@@ -351,16 +353,16 @@
         <button class="btn primary btn-large" id="bn-pret">Flotte prête : à l'attaque !</button></div></div>`
       : P.phase === "fin" ? `${entete}<div id="bn-fin"></div>`
       : `${entete}<p class="bn-msg" id="bn-msg" role="status" aria-live="polite"></p><div id="bn-fin"></div>
-      <div class="bn-plateau" id="bn-plateau"><div class="bn-titre"><b>Flotte adverse</b><span id="bn-compte"></span></div>${grilleBn("bn-cible", true)}</div>
-      <div class="actions bn-feu" id="bn-feu"><button class="btn primary btn-large" id="bn-tirer" disabled>Touche une case pour viser</button></div>
-      <div class="bn-bas"><div class="bn-plateau"><div class="bn-titre"><b>Ma flotte</b><span id="bn-compte-moi"></span></div>${grilleBn("bn-moi", false)}</div>
+      <div class="bn-scene" id="bn-scene"><div class="bn-plateau" id="bn-plateau"><div class="bn-titre"><b>Flotte adverse</b><span id="bn-compte"></span></div>${grilleBn("bn-cible", true)}</div>
+        <div class="bn-plateau" id="bn-plateau-moi"><div class="bn-titre"><b>Ma flotte</b><span id="bn-compte-moi"></span></div>${grilleBn("bn-moi", false)}</div>
         <div class="bn-liste"><h3>À couler</h3><ul id="bn-adv"></ul></div></div>`;
     $("bn-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieBn.mode === "duel" ? quitterDuelBn : () => ouvrirNavale()));
     clearInterval(ticBn); ticBn = P.duree ? setInterval(horlogesBn, 200) : null;
     if (P.phase === "placement") brancherPlacementBn();
     else if (P.phase === "tirs") {
-      $("bn-cible").addEventListener("click", (ev) => { const b = ev.target.closest("[data-x]"); if (b && !b.disabled) viserBn(Number(b.dataset.x)); });
-      $("bn-tirer").addEventListener("click", tirerBn); P.vu = P.tirs.length / 2;
+      brancherTirsBn(); P.vu = P.tirs.length / 2;
+      // En arrivant : si l'autre vient de tirer, ses tirs d'abord, en grand ; puis la grille où je tire.
+      const n = P.vu; P.vueMoi = P.gagnant == null && n > 0 && (BN.auTour(P.camps) !== P.moi || Number(P.camps[n - 1]) !== P.moi); $("bn-scene").classList.toggle("vue-moi", P.vueMoi);
     }
     rendreBn(); window.scrollTo(0, 0);
   }
@@ -368,7 +370,7 @@
     const P = partieBn; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("bn-h" + c); if (!z) return; const r = resteBn(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
     // À zéro, c'est le serveur qui tranche : on lui demande tout de suite.
-    if (P.gagnant == null && P.tourne && !P.envoi && !resteBn((P.tirs.length / 2) % 2) && Date.now() - (P.verifie || 0) > 800) { P.verifie = Date.now(); rafraichirDuelBn(); }
+    if (P.gagnant == null && P.tourne && !P.envoi && !resteBn(BN.auTour(P.camps)) && Date.now() - (P.verifie || 0) > 800) { P.verifie = Date.now(); rafraichirDuelBn(); }
   }
   function rendreBn() {
     const P = partieBn; if (!P || !$("bn-joueurs")) return;
@@ -387,52 +389,76 @@
       return dire(!solo && !P.ouvert ? "Ce duel est fermé." : P.envoi ? "Envoi de ta flotte…" : P.msg || (P.choisi != null ? `${libNavireBn(P.choisi)} : touche la case où le mettre, ou touche-le pour le tourner.` : "Touche un navire pour le choisir, ou glisse-le."));
     }
     // Le dernier tir de la partie : qui, où, et ce qu'il a donné.
-    const der = L.n ? (() => { const j = L.n - 1, camp = j % 2, q = camp === P.moi ? L.mes : L.ses, r = q.res[j >> 1], x = q.cases[j >> 1];
-      return r ? { camp, x, r, navire: r === "c" ? q.coules[q.res.slice(0, (j >> 1) + 1).split("c").length - 2].i : null } : null; })() : null;
+    const der = L.n ? (() => { const camp = Number(P.camps[L.n - 1]), q = camp === P.moi ? L.mes : L.ses, j = q.cases.length - 1, r = q.res[j];
+      return r ? { camp, x: q.cases[j], r, navire: r === "c" ? q.coules[q.coules.length - 1].i : null } : null; })() : null;
+    // La salve de l'autre : ses tirs à la suite, la dernière fois qu'il a eu la main (il rejoue tant qu'il touche). Elle
+    // reste entourée jusqu'à la suivante.
+    const lui = 1 - P.moi, tireurs = P.camps.slice(0, L.n), nSalve = (tireurs.slice(0, tireurs.lastIndexOf(lui) + 1).match(new RegExp(lui + "+$")) || [""])[0].length;
+    const salve = nSalve ? L.ses.cases.slice(-nSalve) : [], neufs = L.n > P.vu ? tireurs.slice(P.vu).split(lui).length - 1 : 0;
     const k = BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules), aMoi = pret && monTourBn(), F = BN.lireFlotte(P.flotte);
     // Grille adverse : ce que mes tirs ont appris ; à la fin, les navires qui restaient à flot apparaissent.
     const flotteAdv = fini ? (solo ? P.robot : P.flotteAdverse) : null;
     calqueBn("bn-cible", L.mes.coules.map(n => ({ i: n.i, pos: n.pos, classe: "epave" })).concat(flotteAdv ? BN.lireFlotte(flotteAdv).navires.filter(n => !L.mes.coules.some(c => c.i === n.i)).map(n => ({ i: n.i, pos: n.pos, classe: "revele" })) : []));
-    const lv = P.vise != null ? Math.floor(P.vise / BN.COTE) : -1, cv = P.vise != null ? P.vise % BN.COTE : -1, ETATS = ["pas encore visée", "à l'eau", "touché", "coulé", "vide, à côté d'un navire coulé"];
+    const ETATS = ["pas encore visée", "à l'eau", "touché", "coulé", "vide, à côté d'un navire coulé"];
     $("bn-cible").querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x), e = k.etats[x];
       let c = ["", "eau", "touche", "coule", "eteinte"][e];
-      if (aMoi && !e) c += x === P.vise ? " vise" : x % BN.COTE === cv || Math.floor(x / BN.COTE) === lv ? " axe" : "";
       if (x === P.enRoute) c += " route"; if (der && der.camp === P.moi && der.x === x) c += " dernier";
-      c = c.trim(); if (b.className !== c) b.className = c; const non = !aMoi || e !== 0; if (b.disabled !== non) b.disabled = non;
-      const lab = `${BN.nomCase(x)} : ${ETATS[e]}${x === P.vise ? ", visée" : ""}`; if (b.getAttribute("aria-label") !== lab) b.setAttribute("aria-label", lab); });
+      c = c.trim(); if (b.className !== c) b.className = c; const non = !aMoi || P.vueMoi || e !== 0; if (b.disabled !== non) b.disabled = non;
+      const lab = `${BN.nomCase(x)} : ${ETATS[e]}`; if (b.getAttribute("aria-label") !== lab) b.setAttribute("aria-label", lab); });
     // Ma flotte : mes navires, et les tirs reçus.
     const subi = {}, auFond = new Set(L.ses.coules.map(n => n.i)); L.ses.cases.forEach((x, j) => { subi[x] = L.ses.res[j]; });
     calqueBn("bn-moi", F.navires.map(n => ({ i: n.i, pos: n.pos, classe: auFond.has(n.i) ? "epave" : "" })));
     $("bn-moi").querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x); let c = "";
-      if (subi[x]) c = subi[x] === "e" ? "eau" : auFond.has(F.grille[x]) ? "coule" : "touche"; if (der && der.camp !== P.moi && der.x === x) c += " dernier"; c = c.trim(); if (b.className !== c) b.className = c; });
-    $("bn-plateau").classList.toggle("a-toi", aMoi);
+      if (subi[x]) c = subi[x] === "e" ? "eau" : auFond.has(F.grille[x]) ? "coule" : "touche"; 
+      // Plusieurs tirs d'un coup (le téléphone n'avait pas encore l'état à jour) : ils tombent l'un après l'autre.
+      const rang = salve.indexOf(x); if (rang >= 0) { c += " dernier"; const d = Math.max(0, rang - (nSalve - neufs)) * SALVE_BN + "ms"; if (neufs && b.style.getPropertyValue("--d") !== d) b.style.setProperty("--d", d); }
+      c = c.trim(); if (b.className !== c) b.className = c; });
+    $("bn-plateau").classList.toggle("a-toi", aMoi && !P.vueMoi);
     const texte = (id, t) => { const z = $(id); if (z.textContent !== t) z.textContent = t; };
     texte("bn-compte", k.restants.length ? `${pluriel(k.restants.length, "navire")} à couler` : "flotte coulée"); texte("bn-compte-moi", `${BN.NAVIRES.length - L.ses.coules.length}/${BN.NAVIRES.length} à flot`);
     const liste = BN.NAVIRES.map((n, i) => { const c = L.mes.coules.some(q => q.i === i); return `<li class="${c ? "coule" : ""}">${silhouetteBn(i)}<span>${n.nom}${c ? " · coulé" : ""}</span></li>`; }).join(""), zl = $("bn-adv");
     if (zl.dataset.sig !== liste) { zl.dataset.sig = liste; zl.innerHTML = liste; }
     // Le message : le résultat du dernier tir, comme on l'annonce à voix haute, puis à qui de jouer.
-    const nomA = solo ? "Le robot" : a.pseudo, mien = der && der.camp !== P.moi ? BN.NAVIRES[F.grille[der.x]] : null;
+    const nomA = solo ? "Le robot" : a.pseudo, mien = der && der.camp !== P.moi ? BN.NAVIRES[F.grille[der.x]] : null, nTouches = nSalve - (der && der.r === "e" ? 1 : 0);
     const vu = !der ? "" : der.camp === P.moi ? `${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : der.r === "t" ? "touché !" : `touché-coulé ! ${libNavireBn(der.navire)}.`} `
+      : nTouches && der.r === "e" ? `${nomA} touche ${nTouches > 1 ? `${nTouches} fois` : "une fois"} (${salve.slice(0, nTouches).slice(-4).map(BN.nomCase).join(", ")}), puis tire à l'eau en ${BN.nomCase(der.x)}. `
       : `${nomA} tire en ${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : `ton ${mien.nom.toLowerCase()} est ${der.r === "t" ? "touché" : "coulé"}.`} `;
-    const depart = P.duree && !P.tourne && L.n < 2 ? " Le chrono part après le premier tir de chacun." : "";
+    const depart = P.duree && !P.tourne && !(tireurs.includes("0") && tireurs.includes("1")) ? " Le chrono part après le premier tir de chacun." : "";
     dire(fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : !pret ? `Ta flotte est en place. ${a.pseudo} place encore la sienne…${a.en_ligne ? "" : " Tu peux quitter : la partie t'attend."}`
-      : P.envoi ? `Tir en ${BN.nomCase(P.enRoute)}…` : aMoi ? `${vu}${L.n ? "À toi !" : "Tu commences : touche une case de la grille adverse."}${depart}` : solo ? `${vu}Le robot vise…`
-      : `${vu}${a.en_ligne ? `À ${a.pseudo} de tirer…` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
-    const bt = $("bn-tirer"), lib = aMoi ? (P.vise != null ? `Tirer en ${BN.nomCase(P.vise)}` : "Touche une case pour viser") : P.envoi ? "Tir en route…" : pret ? "Patiente…" : "En attente de la flotte adverse";
-    if (bt.textContent !== lib) bt.textContent = lib; bt.disabled = !aMoi || P.vise == null; $("bn-feu").classList.toggle("hidden", fini);
+      : P.envoi ? `Tir en ${BN.nomCase(P.enRoute)}…` : aMoi ? `${vu}${der && der.camp === P.moi ? "Rejoue !" : L.n ? "À toi !" : "Tu commences : touche une case de la grille adverse."}${depart}` : solo ? `${vu}Le robot ${der && der.camp !== P.moi ? "rejoue" : "vise"}…`
+      : `${vu}${a.en_ligne ? (der && der.camp !== P.moi ? `${a.pseudo} rejoue…` : `À ${a.pseudo} de tirer…`) : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
+    if (pret) reglerVueBn(!fini && L.camp !== P.moi, neufs, fini);
     // Un bruit par tir nouveau : plouf à l'eau, choc sur un navire, explosion quand il coule. Les tirs reçus sonnent moins fort.
     if (L.n > P.vu) { P.vu = L.n; if (der && P.direct) effetBn({ e: "eau", t: "touche", c: "coule" }[der.r], der.r === "c" ? [40, 30, 110] : der.r === "t" ? 25 : 0, der.camp === P.moi ? 1 : 0.55); }
     if (fini) finBn();
   }
-  // Un toucher vise la case ; un second toucher sur la même case, ou le bouton « Tirer », envoie le tir : sur une grille
-  // de 10 × 10, les cases sont petites, et un tir parti par erreur ne se rattrape pas.
-  function viserBn(x) {
-    const P = partieBn; if (!P || !monTourBn()) return; const L = lectureBn(); debloquerSonCh();
-    if (BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules).etats[x] !== 0) return;
-    if (P.vise === x) return tirerBn(); P.vise = x; rendreBn();
+  // ---------- Quelle grille en grand ? ----------
+  // Toujours celle sur laquelle on tire : la flotte adverse à mon tour, la mienne quand l'autre joue (on voit ses tirs
+  // tomber en grand). L'échange attend un peu, le temps de lire le dernier tir. Toucher la petite grille l'agrandit ;
+  // toucher l'écran pendant ces attentes les écourte.
+  const VUE_MOI_BN = 400, VUE_CIBLE_BN = 1000, SALVE_BN = 260;
+  let vueTempsBn = null;
+  function basculerBn(moi) {
+    const P = partieBn, z = $("bn-scene"); if (!P || !z || P.vueMoi === moi) return;
+    clearTimeout(vueTempsBn); P.vueMoi = moi; P.basculeLe = performance.now(); z.classList.toggle("vue-moi", moi); rendreBn();
   }
-  async function tirerBn() {
-    const P = partieBn, x = P && P.vise; if (!P || x == null || !monTourBn()) return; debloquerSonCh(); P.vise = null;
+  // moi : ma flotte doit passer en grand. Une seule décision par tir : si le joueur change de grille entre-temps, on le laisse.
+  function reglerVueBn(moi, neufs, fini) {
+    const P = partieBn, cle = `${P.tirs.length}/${moi}/${fini}`; if (P.vueCle === cle) return; P.vueCle = cle; clearTimeout(vueTempsBn); if (P.vueMoi === moi) return;
+    vueTempsBn = setTimeout(() => { if (partieBn === P) basculerBn(moi); }, moi ? VUE_MOI_BN : VUE_CIBLE_BN + (fini ? 500 : 0) + Math.max(0, neufs - 1) * SALVE_BN);
+  }
+  // Un toucher sur une case tire : la case réagit dès que le doigt se pose, le tir part quand il se lève (faire défiler
+  // la page l'annule). Juste après un échange de grilles, le toucher était destiné à l'autre : il ne tire pas.
+  function brancherTirsBn() {
+    $("bn-scene").addEventListener("click", (ev) => {
+      const P = partieBn; if (!P) return; debloquerSonCh();
+      if (ev.target.closest(P.vueMoi ? "#bn-plateau" : "#bn-plateau-moi")) return basculerBn(!P.vueMoi);
+      if (P.vueMoi) { if (P.gagnant == null && monTourBn()) basculerBn(false); return; }
+      const b = ev.target.closest("#bn-cible [data-x]"); if (b && !b.disabled && performance.now() - (P.basculeLe || -1e4) > 250) tirerBn(Number(b.dataset.x));
+    });
+  }
+  async function tirerBn(x) {
+    const P = partieBn; if (!P || !monTourBn()) return; const L = lectureBn(); if (BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules).etats[x] !== 0) return;
     if (P.mode === "solo") return tirSoloBn(x);
     // Mon chrono s'arrête à l'écran ; le serveur donne ensuite le temps exact et le résultat du tir.
     const n = P.tirs.length / 2; if (P.restes) { P.restes = [0, 1].map(resteBn); P.recu = performance.now(); P.tourne = false; }

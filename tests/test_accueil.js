@@ -13,7 +13,7 @@ const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg);
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 // Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
-const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "semblant", "crayon", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur"] };
+const CATEGORIES = { mots: ["bac", "defi", "expression", "caches", "intrus", "semblant", "crayon", "entr"], plateau: ["puissance", "chevaux", "echecs", "navale", "dames"], cartes: ["szpaki", "cartes", "bataille"], autres: ["yams", "couleur"] };
 const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {
@@ -180,7 +180,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
       "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
     await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun&szpaki=aucun&bataille=aucun&semblant=aucun&crayon=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
-    ok((await tuiles(ps)).join() === "expression,intrus,caches,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
+    ok((await tuiles(ps)).join() === "expression,caches,intrus,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
     const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
     ok(ongletsRestants.join() === "accueil,progression", "sans jeu à plusieurs ni liste d'amis : deux onglets (" + ongletsRestants.join(", ") + ")");
     await fetch(BASE + "/__test/interrupteurs");

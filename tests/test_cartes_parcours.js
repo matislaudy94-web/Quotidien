@@ -34,6 +34,9 @@ const main = (page) => page.evaluate(() => [...document.querySelectorAll("#dc-ma
 const aLaMain = (page, cartes) => page.waitForFunction((att) => { const m = [...document.querySelectorAll("#dc-main [data-c]")].map(b => Number(b.dataset.c)).sort((a, b) => a - b); return m.join() === att; }, cartes.slice().sort((a, b) => a - b).join(), { timeout: 12000 });
 const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#dc-main .jouable")].map(b => Number(b.dataset.c)).sort((a, b) => a - b));
 
+// Fin de manche : la suite s'affiche sur le tapis, en entier dans l'écran.
+const auMilieuDuTapis = (page) => page.evaluate(() => { const z = document.getElementById("dc-suite-zone").getBoundingClientRect(), t = document.getElementById("dc-table").getBoundingClientRect(); return z.width > 0 && z.top >= Math.max(0, t.top) && z.bottom <= Math.min(innerHeight, t.bottom) && z.left >= t.left && z.right <= t.right && Math.abs((z.top + z.bottom) - (t.top + t.bottom)) < 24; });
+
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 800));
@@ -172,6 +175,7 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     ok(/Manche 1 pour toi/.test(bilan) && /Robo 🤖/.test(bilan) && (await pa.locator("#dc-bilan .dc-reste .dc-carte").count()) === 4 && /Manche 2/.test(await pa.locator("#dc-suite").innerText()), "manche gagnée : le bilan montre les cartes restées à l'adversaire et propose la manche 2");
     mem = await memoire(pa, A);
     ok(mem.solo.etat.gagnant === 0 && mem.solo.etat.scores.join() === "1,0" && mem.solo.etat.points[1] === 1 + 2 + 3 && mem.solo.etat.champion === null, "1 manche pour moi ; les cartes restées comptent contre le robot (départage)");
+    ok(await auMilieuDuTapis(pa), "le bouton de la manche suivante est au milieu du tapis, visible sans défiler");
     await pa.waitForTimeout(500); await capture(pa, "cartes_6_fin_de_manche.png");
     await pa.click("#dc-suite"); await pa.waitForFunction(() => document.querySelectorAll("#dc-main [data-c]").length === 7 && !document.querySelector("#dc-suite"), null, { timeout: 8000 });
     mem = await memoire(pa, A);
@@ -335,10 +339,12 @@ const jouables = (page) => page.evaluate(() => [...document.querySelectorAll("#d
     await pa.waitForSelector("#dc-bilan .dc-bilan"); await pb.waitForSelector("#dc-bilan .dc-bilan");
     ok(/Manche 1 pour toi/.test(await pa.locator("#dc-bilan").innerText()) && /Manche 1 : Alice gagne/.test(await pb.locator("#dc-bilan").innerText()) && (await pb.locator("#dc-bilan .dc-reste .dc-carte").count()) === 7, "fin de manche chez tous : le gagnant, et les cartes restées en main de chacun");
     await pa.waitForFunction(() => /Manche 2 dans \d+ s/.test(document.getElementById("dc-suite-txt").textContent), null, { timeout: 5000 });
+    for (let k = 0; k < 20 && !(await auMilieuDuTapis(pa) && await auMilieuDuTapis(pb)); k++) await pa.waitForTimeout(100);
+    ok(await auMilieuDuTapis(pa) && await auMilieuDuTapis(pb) && /Alice gagne la manche 1/.test(await pb.locator("#dc-suite-zone").innerText()), "le gagnant et le décompte sont au milieu du tapis, visibles sans défiler, chez tous", await pb.locator("#dc-suite-zone").innerText());
     ok((await pa.locator("#dc-suite").count()) === 0, "la manche suivante part toute seule (compte à rebours), sans bouton");
     await pb.waitForTimeout(300); await capture(pb, "cartes_10_fin_manche_amis.png");
     await outil(`/__test/cartes_temps?code=${code}&ms=12000`);
-    for (const p of [pa, pb, pc]) await p.waitForFunction(() => document.querySelectorAll("#dc-main [data-c]").length === 7 && !document.querySelector("#dc-bilan .dc-bilan"), null, { timeout: 12000 });
+    for (const p of [pa, pb, pc]) await p.waitForFunction(() => document.querySelectorAll("#dc-main [data-c]").length === 7 && !document.querySelector("#dc-bilan .dc-bilan") && !document.getElementById("dc-suite-zone").offsetWidth, null, { timeout: 12000 });
     sl = (await db()).cartes_salons.find(x => x.code === code);
     ok(sl.etat.manche === 2 && sl.etat.scores.join() === "1,0,0,0" && sl.etat.premier === 1 && /Manche 2/.test(await pc.locator("#dc-score").innerText()) && /★1/.test(await pc.locator("#dc-siege-0").innerText()), "manche 2 distribuée par le serveur : le joueur suivant commence, l'étoile d'Alice est affichée");
     await imposer(etat([[c(V, 5)], [c(L, 1), c(L, 2)], [c(T, 1), c(T, 2)], [c(S, 8), c(S, 9)]], c(V, 3), { regles: R, scores: [2, 0, 1, 0], manche: 4, premier: 0 }));

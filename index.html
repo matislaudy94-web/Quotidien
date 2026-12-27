@@ -469,9 +469,9 @@
   .joueur-info small { display: block; font-size: 11px; font-weight: 700; }
   .nom-av { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; vertical-align: middle; }
   .nom-av .avatar-svg, .nom-av .av-initiale { flex: none; }
-  /* Bloc « Jouer à plusieurs » (24/12/2026) : un bouton « Créer une partie » qui déplie les jeux par catégorie, puis le code. */
+  /* Bloc « Jouer à plusieurs » (24/12/2026) : un bouton « Créer une partie » qui déplie les jeux, puis le code. */
   .amis-jouer .creer-cat { font-family: var(--title); font-weight: 700; font-size: 15px; color: var(--ink); margin: 14px 0 6px; }
-  .amis-jouer .mini-rang { margin-top: 0; } .amis-jouer .mini-jeu { animation: none; }
+  .amis-jouer .choix-jeux { margin-top: 10px; }
   .amis-jouer #rejoindre-form { border-top: 1px solid #e8e0d0; margin-top: 14px; }
   .amis-jouer #rejoindre-form:first-child { border-top: 0; margin-top: 0; }
   /* La ligne du code : mêmes mesures que « .linkbox », sans en porter la classe (réservée aux liens d'invitation à copier). */
@@ -1046,7 +1046,8 @@
   .amis-choix p { margin: 0 0 8px; font-weight: 800; color: var(--ink); }
   .amis-ajout summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; } .amis-ajout summary::-webkit-details-marker { display: none; }
   .amis-ajout summary h2 { margin: 0; } .amis-ajout summary::after { content: "+"; font-family: var(--title); font-size: 24px; line-height: 1; } .amis-ajout[open] summary::after { content: "–"; }
-  .amis-choix .rang-jeux { display: flex; flex-direction: column; gap: 6px; } .amis-choix .rang-jeux .btn { width: 100%; }
+  /* Le choix du jeu : les tuiles de l'accueil, immobiles, deux par ligne. */
+  .choix-jeux { margin: 0; } .choix-jeux .mini-jeu, .choix-jeux .mini-jeu .ico { animation: none; } .choix-jeux .mini-zone:disabled { opacity: .55; } #dlg-joueur .choix-jeux { margin-top: 12px; }
   .a-prevenir { border: 2px solid var(--c1e); } .a-prevenir p { margin: 0 0 10px; }
   .amis-choix .lien-texte { display: block; margin: 4px auto 0; min-height: 44px; padding: 8px 4px; font-size: 13px; text-decoration: underline; cursor: pointer; }
   .pastille { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #cfc8de; }
@@ -1193,6 +1194,9 @@
   .dc-siege.moi { flex-direction: row; width: auto; max-width: 78%; gap: 6px; } .dc-siege.moi .dc-av { width: 32px; height: 32px; font-size: 17px; flex: none; } .dc-siege.moi .dc-nom { font-size: 12.5px; padding: 3px 9px; }
   .dc-effet { position: absolute; left: 50%; top: 104px; transform: translate(-50%, -50%); z-index: 7; max-width: 86%; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 8px 14px; font-weight: 800; font-size: 14.5px; line-height: 1.25; text-align: center;
     box-shadow: 0 4px 0 rgba(0, 0, 0, .32); pointer-events: none; animation: ch-bulle .3s cubic-bezier(.2, 1.5, .4, 1); }
+  /* Manche finie : le gagnant et la suite (décompte, ou bouton contre les robots) au milieu du tapis, sans défiler. */
+  .dc-suite { position: absolute; left: 50%; top: calc(6px + clamp(292px, min(86vw, 47vh), 400px) / 2); transform: translate(-50%, -50%); z-index: 8; width: max-content; max-width: 74%; background: #fff; color: var(--ink); border-radius: var(--r-m); padding: 9px 12px 11px; text-align: center; font-weight: 800; font-size: 14.5px; line-height: 1.25; box-shadow: 0 5px 0 rgba(0, 0, 0, .35); }
+  .dc-suite p { margin: 0; } .dc-suite .btn { margin-top: 8px; } #dc-suite-txt { margin-top: 5px; } #dc-suite-txt b { display: block; font-family: var(--title); font-size: 40px; line-height: 1.05; font-variant-numeric: tabular-nums; }
   .dc-effet.alerte { background: #ff5d5d; color: #fff; } .dc-effet.bravo { background: var(--c0); }
   .dc-vol { position: absolute; z-index: 9; pointer-events: none; margin: 0; will-change: transform; }
   .dc-zone { margin-top: 10px; background: var(--plate); border-radius: var(--r-m); padding: 8px 12px; box-shadow: 0 4px 0 var(--plate-edge); }
@@ -1234,6 +1238,7 @@
   @media (max-height: 640px) {
     .dc-table { height: clamp(236px, min(calc(100vh - 304px), 86vw), 340px); height: clamp(236px, min(calc(100dvh - 304px), 86vw), 340px); }
     #ecran-cartes .ch-entete { min-height: 36px; } #ecran-cartes .ch-entete .btn-rouge { margin-bottom: 0; }
+    .dc-suite { top: calc(6px + clamp(236px, min(calc(100vh - 304px), 86vw), 340px) / 2); top: calc(6px + clamp(236px, min(calc(100dvh - 304px), 86vw), 340px) / 2); }
     .dc-score { margin-bottom: 4px; } .dc-centre { --lc: clamp(56px, 17vw, 68px); }
     .dc-zone { margin-top: 6px; padding: 5px 12px; } #dc-msg { font-size: 13.5px; min-height: 34px; } .dc-zone .ch-temps { height: 5px; margin-top: 3px; }
     .dc-main { margin-top: 2px; --lc: clamp(50px, 14.5vw, 56px); min-height: calc(var(--lc) * 1.4 + 12px); }
@@ -1812,7 +1817,6 @@
   .dm-cases button.peut { box-shadow: inset 0 0 0 3px var(--c0); }
   .dm-cases button.cible::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: rgba(255,255,255,.45); box-shadow: 0 0 0 3px rgba(34,24,79,.18); z-index: 4; }
   .dm-cases button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 5; }
-  .dm-cases .num { position: absolute; left: 2px; top: 1px; font-size: 8px; font-weight: 800; line-height: 1; opacity: .8; pointer-events: none; }
   .dm-pieces { position: absolute; inset: 0; pointer-events: none; }
   .dm-p { position: absolute; width: 10%; height: 10%; padding: .9%; box-sizing: border-box; transition: left .19s ease-out, top .19s ease-out, opacity .2s; filter: drop-shadow(0 1.5px 0 rgba(20,15,58,.3)); }
   .dm-p.bouge { z-index: 3; } .dm-p.prise { opacity: 0; }
@@ -1831,17 +1835,15 @@
   .bn-plateau { background: #1d6a96; border-radius: var(--r-m); padding: 5px 6px 7px 3px; box-shadow: 0 5px 0 #0f4263; margin: 4px auto 0; max-width: min(100%, 60vh); border: 2px solid transparent; }
   .bn-plateau.a-toi { border-color: var(--focus); }
   .bn-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 3px 4px 6px; color: #d9f1fb; font-size: 12px; font-weight: 800; } .bn-titre b { font-family: var(--title); font-size: 14px; color: #fff; } .bn-titre > * { white-space: nowrap; }
-  .bn-bas .bn-titre { font-size: 11px; gap: 4px; padding-left: 4px; } .bn-bas .bn-titre b { font-size: 13px; }
   .bn-grille { display: grid; grid-template-columns: 14px minmax(0, 1fr); grid-template-rows: 13px auto; gap: 1px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  .bn-grille.mini { display: block; }
   .bn-reps { display: grid; gap: 1px; font-size: 10.5px; font-weight: 800; line-height: 1; color: #bfe6f7; } .bn-reps span { display: flex; align-items: center; justify-content: center; }
   .bn-reps.haut { grid-column: 2; grid-template-columns: repeat(10, minmax(0, 1fr)); } .bn-reps.cote { grid-row: 2; grid-template-rows: repeat(10, minmax(0, 1fr)); }
   .bn-cases { position: relative; isolation: isolate; grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 1px; }
   .bn-cases button, .bn-cases i { position: relative; display: block; aspect-ratio: 1; min-width: 0; border: 0; padding: 0; margin: 0; border-radius: 3px; background: #3498c8; -webkit-tap-highlight-color: transparent; }
   .bn-cases button { cursor: pointer; } .bn-cases button:disabled { cursor: default; }
   .bn-cases button:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
-  .bn-cases button:active:not(:disabled) { background: #6cc4ec; }
-  @media (hover: hover) { .bn-cases button:hover:not(:disabled):not(.vise) { background: #52b1e0; } }
+  .bn-cases button:active:not(:disabled) { background: #9fe0fa; outline: 3px solid var(--focus); outline-offset: -2px; z-index: 3; }
+  @media (hover: hover) { .bn-cases button:hover:not(:disabled) { background: #52b1e0; } }
   /* Les navires sont dessinés au-dessus des cases (calque .bn-navires), et les marques des tirs au-dessus des navires.
      Un signe par état, en plus de la couleur. À l'eau : un point blanc. Touché : une croix blanche sur un rond rouge.
      Coulé : le navire s'assombrit, chaque case garde sa croix. Case éteinte : elle touche un navire coulé, rien à y chercher. */
@@ -1851,14 +1853,13 @@
   .bn-cases .touche { background: #a8323f; } .bn-cases .coule { background: #2b7da8; }
   .bn-cases .touche::after, .bn-cases .coule::after { content: ""; inset: 21%; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(31,42,85,.55);
     background: linear-gradient(45deg, transparent 42%, #fff 42% 58%, transparent 58%) center / 62% 62% no-repeat, linear-gradient(-45deg, transparent 42%, #fff 42% 58%, transparent 58%) center / 62% 62% no-repeat, #e8505b; }
-  .bn-cases .axe { background: #46a8d8; }
-  .bn-cases .vise { background: #7fd0f2; outline: 3px solid var(--focus); outline-offset: -2px; }
-  .bn-cases .vise::after { content: ""; inset: 30%; border-radius: 50%; border: 2px solid var(--ink); }
+  .bn-cases .route { background: #7fd0f2; outline: 3px solid var(--focus); outline-offset: -2px; }
   .bn-cases .route::after { content: ""; inset: 28%; border-radius: 50%; border: 2px solid #fff; animation: bn-onde .7s ease-out infinite; }
   @keyframes bn-onde { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
-  .bn-cases .dernier { outline: 2px solid #fff; outline-offset: -2px; } .bn-cases .dernier::after { animation: bn-impact .45s ease-out; }
-  @keyframes bn-impact { from { transform: scale(2.2); opacity: .3; } }
-  .bn-grille.mini .dernier { outline-width: 1.5px; outline-offset: -1px; }
+  .bn-cases .dernier { outline: 2px solid #fff; outline-offset: -2px; } .bn-cases .dernier::after { animation: bn-impact .45s ease-out var(--d, 0ms) backwards; }
+  @keyframes bn-impact { from { transform: scale(2.2); opacity: 0; } }
+  /* Les tirs reçus se voient de loin : un cadre jaune, sur ma flotte. */
+  #bn-moi .dernier { outline: 3px solid var(--focus); }
   /* Placement : les cases hachurées touchent un autre navire, celui qu'on a choisi (en jaune) ne peut pas y aller. */
   .bn-grille.pose .nav { cursor: grab; touch-action: none; }
   .bn-cases .halo { background: #2b7da8 repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,.16) 4px 6px); }
@@ -1871,13 +1872,24 @@
   .bn-navire.revele { opacity: .8; }
   .bn-coque { flex: none; display: block; height: 14px; align-self: flex-start; }
   .bn-msg { display: flex; align-items: center; justify-content: center; min-height: 42px; margin: 6px 0; text-align: center; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; }
-  .bn-feu { margin-top: 10px; } .bn-resultat { margin: 0 0 12px; }
-  .bn-bas { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 12px; }
-  .bn-bas .bn-plateau { margin: 0; max-width: none; padding: 5px; }
+  .bn-resultat { margin: 0 0 12px; }
+  /* Les deux grilles : celle sur laquelle on tire est en grand, l'autre en petit dessous, à côté des navires à couler.
+     .vue-moi échange leurs places ; rien d'autre ne bouge dans la page. */
+  .bn-scene { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); grid-template-areas: "grande grande" "petite liste"; gap: 14px 10px; align-items: start; }
+  .bn-scene .bn-liste { grid-area: liste; }
+  .bn-scene:not(.vue-moi) #bn-plateau, .bn-scene.vue-moi #bn-plateau-moi { grid-area: grande; width: 100%; animation: bn-vue .22s ease-out; }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi, .bn-scene.vue-moi #bn-plateau { grid-area: petite; width: 100%; margin: 0; max-width: none; padding: 5px; cursor: pointer; }
+  @keyframes bn-vue { from { transform: scale(.94); opacity: .4; } }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi .bn-reps, .bn-scene.vue-moi #bn-plateau .bn-reps { display: none; }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi .bn-grille, .bn-scene.vue-moi #bn-plateau .bn-grille { display: block; }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi .bn-titre, .bn-scene.vue-moi #bn-plateau .bn-titre { font-size: 11px; gap: 4px; padding-left: 4px; }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi .bn-titre b, .bn-scene.vue-moi #bn-plateau .bn-titre b { font-size: 13px; }
+  .bn-scene:not(.vue-moi) #bn-plateau-moi .dernier { outline-width: 1.5px; outline-offset: -1px; }
+  .bn-scene.vue-moi #bn-plateau button { pointer-events: none; } .bn-scene.vue-moi #bn-compte { display: none; }   /* en petit, la liste « À couler » le dit déjà */
   .bn-liste { background: var(--plate); border-radius: var(--r-m); color: #fff; padding: 8px 10px 6px; } .bn-liste h3 { margin: 0 0 3px; font-family: var(--title); font-size: 14px; } .bn-liste ul { margin: 0; padding: 0; list-style: none; }
   .bn-liste li { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; font-size: 12px; font-weight: 700; line-height: 1.2; } .bn-liste li.coule { color: var(--muted); }
   @media (max-width: 350px) { .bn-liste li { font-size: 11px; } .bn-coque { height: 12px; } .bn-msg { font-size: 14px; } }
-  @media (prefers-reduced-motion: reduce) { .bn-cases .route::after, .bn-cases .dernier::after { animation: none !important; } .bn-navire { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .bn-cases .route::after, .bn-cases .dernier::after, .bn-scene > .bn-plateau { animation: none !important; } .bn-navire { transition: none; } }
 
   /* ---------- Tablette debout (iPad, tablettes Android), 24/12/2026 ----------
      La colonne s'élargit (voir « Largeur de la page », en haut) : les plateaux qui suivent la largeur grandissent tout
@@ -3531,9 +3543,15 @@
   }
   // Partie entre amis en un geste : crée un salon du jeu choisi, y invite les amis et ouvre la salle d'attente. Un ami
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
-  const jeuxAmis = () => [chevauxActif() && { id: "chevaux", lib: "🐴 Petits chevaux" }, !visiteurDefi && bacActif() && { id: "bac", lib: "🔤 Petit bac" },
-    !visiteurDefi && defiActif() && { id: "defi", lib: "⚡ Défi express" },
-    puissanceActif() && { id: "puissance", lib: "🔴🟡 Puissance 4" }, cartesActif() && { id: "cartes", lib: "🃏 Ultimo" }, echecsActif() && { id: "echecs", lib: "♟️ Échecs" }, navaleActif() && { id: "navale", lib: "🚢 Bataille navale" }, damesActif() && { id: "dames", lib: "⚪⚫ Dames" }, couleurActif() && { id: "couleur", lib: "🔵🟡 Passe-couleur" }, yamsActif() && { id: "yams", lib: "🎲 Yams" }, szpakiActif() && { id: "szpaki", lib: "♠️ Szpaki" }, batailleActif() && { id: "bataille", lib: "🂡 Bataille" }, semblantActif() && { id: "semblant", lib: "🎭 Faux-semblant" }, crayonActif() && { id: "crayon", lib: "✏️ Coup de crayon" }].filter(Boolean);
+  // Partout où l'on choisit à quoi jouer ensemble (sous un ami, dans une conversation, « Créer une partie ») : les mêmes
+  // tuiles que sur l'accueil (icône, couleur) avec le nombre de joueurs, par ordre alphabétique.
+  const JOUEURS_JEU = { bac: "2 à 6 joueurs", defi: "2 à 6 joueurs", chevaux: "2 à 4 joueurs", puissance: "2 joueurs", cartes: "2 à 6 joueurs", echecs: "Duel ou tournoi", navale: "2 joueurs", dames: "2 joueurs", couleur: "2 joueurs", yams: "2 à 4 joueurs", szpaki: "2 à 4 joueurs", bataille: "2 à 4 joueurs", semblant: "3 à 10 joueurs", crayon: "3 à 8 joueurs" };
+  const parNomJeu = (a, b) => NOM_JEU[a.id].localeCompare(NOM_JEU[b.id], "fr");
+  const jeuxAmis = () => [["chevaux", chevauxActif], ["bac", () => !visiteurDefi && bacActif()], ["defi", () => !visiteurDefi && defiActif()], ["puissance", puissanceActif], ["cartes", cartesActif], ["echecs", echecsActif], ["navale", navaleActif], ["dames", damesActif],
+    ["couleur", couleurActif], ["yams", yamsActif], ["szpaki", szpakiActif], ["bataille", batailleActif], ["semblant", semblantActif], ["crayon", crayonActif]].filter(x => x[1]()).map(x => ({ id: x[0] })).sort(parNomJeu);
+  // boutons(jeu) : les attributs du bouton de chaque tuile.
+  const htmlChoixJeux = (l, boutons, cartes) => { const accueil = jeuxOuverts();
+    return `<div class="mini-rang lanceur choix-jeux" role="list">${l.map(x => { const t = accueil.find(j => j.id === x.id); return htmlTuile({ id: x.id, ico: t ? t.ico : "🎮", nom: NOM_JEU[x.id], chiffre: JOUEURS_JEU[x.id] }, { carte: cartes ? cartes(x) : "", bouton: `type="button" ${boutons(x)}` }); }).join("")}</div>`; };
   // conv : numéro de la conversation où poser la carte de la partie (tous ses membres sont alors invités).
   // duree : secondes par joueur au puissance 4, à la bataille navale et aux dames (0 : sans chrono), format de la course à Passe-couleur, { delai, places } au yams, { delai, places, cible } à Szpaki, { jeu, places } à la bataille ; demandée d'abord si elle manque.
   // Aux échecs, duree est { genre, duree } : duel ou tournoi, et le temps par joueur ; demandés d'abord eux aussi.
@@ -3619,7 +3637,7 @@
     if (amis.choix !== null && amis.choix !== "tous" && !ok.some(a => a.lien === amis.choix)) amis.choix = null;
     if (amis.choix === "tous" && enLigne.length < 2) amis.choix = null;
     const aPlus = jeux.filter(x => !JEU_DUEL[x.id]);   // puissance 4, bataille navale, dames et Passe-couleur se jouent à deux : pas proposés pour « tous les amis en ligne »
-    const choixJeu = (titre, l) => `<div class="amis-choix"><p class="small">${titre}</p><div class="rang-jeux">${(l || jeux).map(x => `<button class="btn primary" data-jeu="${x.id}">${x.lib}</button>`).join("")}</div>
+    const choixJeu = (titre, l) => `<div class="amis-choix"><p class="small">${titre}</p>${htmlChoixJeux(l || jeux, x => `data-jeu="${x.id}"`)}
       <button class="lien-texte" data-annuler>Annuler</button></div>`;
     // « Ajouter un ami » est ouvert tant qu'on n'a pas d'ami, replié ensuite ; un choix du joueur l'emporte.
     const ajoutOuvert = amis.ajoutOuvert === null ? !ok.length : amis.ajoutOuvert;
@@ -3855,8 +3873,8 @@
   const resteEc = (camp) => { const P = partieEc; return Math.max(0, P.restes[camp] - (P.tourne && P.gagnant == null && ECX.lire(P.coups).trait === camp ? performance.now() - P.recu : 0)); };
 
   // ---------- Mini-jeu « Bataille navale » ----------
-  // Règles classiques (navale.js) : chacun place cinq navires sur une grille de 10 × 10, puis on tire une case à tour de
-  // rôle ; le premier qui coule toute la flotte adverse gagne.
+  // Règles classiques (navale.js) : chacun place cinq navires sur une grille de 10 × 10, puis on tire ; celui qui touche
+  // tire encore, à l'eau la main passe ; le premier qui coule toute la flotte adverse gagne.
   // Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur, rien n'est envoyé.
   // Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur garde les deux flottes, vérifie chaque
   // tir et ne montre jamais la flotte adverse avant la fin (fonctions bn_*, voir README) : on peut fermer Quotidien et
@@ -3875,9 +3893,9 @@
   const duelBnMinute = () => duelBnEnCours() && !!partieBn.duree && partieBn.phase === "tirs";   // une partie au chrono ne se met pas en pause
   // De retour d'un duel : la conversation d'où il vient, sinon l'accueil de la bataille navale.
   const quitterDuelBn = () => { const c = duelBn && duelBn.conv; if (c && convActif()) ouvrirConv(c); else ouvrirNavale(); };
-  const monTourBn = () => { const P = partieBn; return P.phase === "tirs" && P.gagnant == null && !P.envoi && (P.mode === "solo" || (P.adversePret && P.ouvert)) && (P.tirs.length / 2) % 2 === P.moi; };
+  const monTourBn = () => { const P = partieBn; return P.phase === "tirs" && P.gagnant == null && !P.envoi && (P.mode === "solo" || (P.adversePret && P.ouvert)) && BN.auTour(P.camps) === P.moi; };
   // Temps restant d'un camp : celui de la dernière réponse du serveur, moins ce qui s'est écoulé depuis si son chrono tourne.
-  const resteBn = (camp) => { const P = partieBn; return Math.max(0, P.restes[camp] - (P.tourne && P.gagnant == null && (P.tirs.length / 2) % 2 === camp ? performance.now() - P.recu : 0)); };
+  const resteBn = (camp) => { const P = partieBn; return Math.max(0, P.restes[camp] - (P.tourne && P.gagnant == null && BN.auTour(P.camps) === camp ? performance.now() - P.recu : 0)); };
 
   // ---------- Mini-jeu « Dames » ----------
   // Le jeu de dames joué en France (100 cases). Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur
@@ -4285,8 +4303,8 @@
   }
   function choisirJeuConv() {
     const C = convOuverte, jeux = jeuxAmis(); if (!C || !C.info || !jeux.length) return;
-    vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>`,
-      jeux.map(x => [x.lib, async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams" || x.id === "szpaki" || x.id === "bataille") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }, "primary"]).concat([["Annuler", fermerJoueur]]));
+    vueJoueur("À quoi jouer ?", `<p>${C.info.duo ? `${esc(titreConv(C.info))} reçoit` : "Tout le monde reçoit"} l'invitation, et la partie reste dans la conversation avec son résultat.</p>${htmlChoixJeux(jeux, x => `data-jeu="${x.id}"`)}`, [["Annuler", fermerJoueur]]);
+    jeux.forEach(x => $("joueur-corps").querySelector(`[data-jeu="${x.id}"]`).addEventListener("click", async () => { if (JEU_DUEL[x.id] || x.id === "echecs" || x.id === "yams" || x.id === "szpaki" || x.id === "bataille") return defierAmis([], x.id, C.id); $("joueur-corps").querySelectorAll("button").forEach(b => { b.disabled = true; }); await defierAmis([], x.id, C.id); fermerJoueur(); }));
   }
   // Pose la carte du salon qu'on vient de créer. En cas d'échec, le salon reste ouvert : on peut encore donner son code.
   async function poserPartie(conv, jeu, code) {
@@ -4367,7 +4385,7 @@
   const SOUS_BULLE = "main button, main a[href], main input, main select, main textarea, main summary, main [role=button], main [data-col], main .panel, main .titre-ecran";
   const ZONES_JEU = {
     puissance: "#p4-joueurs, #p4-plateau, #p4-msg, #p4-fin",
-    navale: "#bn-joueurs, #bn-msg, .bn-plateau, #bn-feu, .bn-bas, #bn-navires, #bn-fin, #ecran-navale .actions-fin",
+    navale: "#bn-joueurs, #bn-msg, .bn-plateau, .bn-liste, #bn-navires, #bn-fin, #ecran-navale .actions-fin",
     dames: "#dm-haut, #dm-bas, #dm-msg, #dm-offre, #ecran-dames .ec-plateau",
     couleur: "#pc-haut, #pc-annonce, #pc-piste, #pc-toile, #pc-fin",
     yams: "#ym-joueurs, #ym-feuille, #ym-main, #ym-msg, #ym-actions, #ym-fin",
@@ -4733,28 +4751,23 @@
     const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", e11 && "de Szpaki", eBt && "de la bataille", eFx && "de Faux-semblant", eCr && "de Coup de crayon", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
-    if (eb) cartes.push({ id: "bac", jeu: "bac", nom: "🔤 Petit bac", info: "2 à 6 joueurs", action: () => avecJeu("bac", () => { ouvrirBac(true); formulaireSalon("creer"); }) });
-    if (ed) cartes.push({ id: "defi-groupe", jeu: "defi", nom: "⚡ Défi express", info: "2 à 6 joueurs", action: () => avecJeu("defi", () => { ouvrirDefi(true); formulaireGroupe("creer"); }) });
-    if (ec) cartes.push({ id: "chevaux-salon", jeu: "chevaux", nom: "🐴 Petits chevaux", info: "2 à 4 joueurs", action: () => avecJeu("chevaux", () => { ouvrirChevaux(true); formulaireSalonCh("creer"); }) });
-    if (e4) cartes.push({ id: "puissance-duel", jeu: "puissance", nom: "🔴🟡 Puissance 4", info: "2 joueurs", action: () => avecJeu("puissance", () => { ouvrirPuissance(true); $("p4-creer").click(); }) });
-    if (e5) cartes.push({ id: "cartes-table", jeu: "cartes", nom: "🃏 Ultimo", info: "2 à 6 joueurs", action: () => avecJeu("cartes", () => { ouvrirCartes(true); formulaireSalonDc("creer"); }) });
-    if (e6) cartes.push({ id: "echecs-salon", jeu: "echecs", nom: "♟️ Échecs", info: "Duel ou tournoi", action: () => avecJeu("echecs", () => { ouvrirEchecs(true); if (amis.profil) choisirPartieEc(o => defierAmis([], "echecs", null, o)); else formulaireEc("creer"); }) });
-    if (e7) cartes.push({ id: "navale-duel", jeu: "navale", nom: "🚢 Bataille navale", info: "2 joueurs", action: () => avecJeu("navale", () => { ouvrirNavale(true); $("bn-creer").click(); }) });
-    if (e8) cartes.push({ id: "dames-duel", jeu: "dames", nom: "⚪⚫ Dames", info: "2 joueurs", action: () => avecJeu("dames", () => { ouvrirDames(true); $("dm-creer").click(); }) });
-    if (e9) cartes.push({ id: "couleur-duel", jeu: "couleur", nom: "🔵🟡 Passe-couleur", info: "2 joueurs", action: () => avecJeu("couleur", () => { ouvrirCouleur(true); $("pc-creer").click(); }) });
-    if (e10) cartes.push({ id: "yams-table", jeu: "yams", nom: "🎲 Yams", info: "2 à 4 joueurs", action: () => avecJeu("yams", () => { ouvrirYams(true); $("ym-creer").click(); }) });
-    if (e11) cartes.push({ id: "szpaki-table", jeu: "szpaki", nom: "♠️ Szpaki", info: "2 à 4 joueurs", action: () => avecJeu("szpaki", () => { ouvrirSzpaki(true); $("sz-creer").click(); }) });
-    if (eBt) cartes.push({ id: "bataille-table", jeu: "bataille", nom: "🂡 Bataille", info: "2 à 4 joueurs", action: () => avecJeu("bataille", () => { ouvrirBataille(true); $("bt-creer").click(); }) });
-    if (eFx) cartes.push({ id: "semblant-salon", jeu: "semblant", nom: "🎭 Faux-semblant", info: "3 à 10 joueurs", action: () => avecJeu("semblant", () => { ouvrirSemblant(true); $("fx-creer").click(); }) });
-    if (eCr) cartes.push({ id: "crayon-salon", jeu: "crayon", nom: "✏️ Coup de crayon", info: "3 à 8 joueurs", action: () => avecJeu("crayon", () => { ouvrirCrayon(true); $("cr-creer").click(); }) });
+    if (eb) cartes.push({ id: "bac", jeu: "bac", action: () => avecJeu("bac", () => { ouvrirBac(true); formulaireSalon("creer"); }) });
+    if (ed) cartes.push({ id: "defi-groupe", jeu: "defi", action: () => avecJeu("defi", () => { ouvrirDefi(true); formulaireGroupe("creer"); }) });
+    if (ec) cartes.push({ id: "chevaux-salon", jeu: "chevaux", action: () => avecJeu("chevaux", () => { ouvrirChevaux(true); formulaireSalonCh("creer"); }) });
+    if (e4) cartes.push({ id: "puissance-duel", jeu: "puissance", action: () => avecJeu("puissance", () => { ouvrirPuissance(true); $("p4-creer").click(); }) });
+    if (e5) cartes.push({ id: "cartes-table", jeu: "cartes", action: () => avecJeu("cartes", () => { ouvrirCartes(true); formulaireSalonDc("creer"); }) });
+    if (e6) cartes.push({ id: "echecs-salon", jeu: "echecs", action: () => avecJeu("echecs", () => { ouvrirEchecs(true); if (amis.profil) choisirPartieEc(o => defierAmis([], "echecs", null, o)); else formulaireEc("creer"); }) });
+    if (e7) cartes.push({ id: "navale-duel", jeu: "navale", action: () => avecJeu("navale", () => { ouvrirNavale(true); $("bn-creer").click(); }) });
+    if (e8) cartes.push({ id: "dames-duel", jeu: "dames", action: () => avecJeu("dames", () => { ouvrirDames(true); $("dm-creer").click(); }) });
+    if (e9) cartes.push({ id: "couleur-duel", jeu: "couleur", action: () => avecJeu("couleur", () => { ouvrirCouleur(true); $("pc-creer").click(); }) });
+    if (e10) cartes.push({ id: "yams-table", jeu: "yams", action: () => avecJeu("yams", () => { ouvrirYams(true); $("ym-creer").click(); }) });
+    if (e11) cartes.push({ id: "szpaki-table", jeu: "szpaki", action: () => avecJeu("szpaki", () => { ouvrirSzpaki(true); $("sz-creer").click(); }) });
+    if (eBt) cartes.push({ id: "bataille-table", jeu: "bataille", action: () => avecJeu("bataille", () => { ouvrirBataille(true); $("bt-creer").click(); }) });
+    if (eFx) cartes.push({ id: "semblant-salon", jeu: "semblant", action: () => avecJeu("semblant", () => { ouvrirSemblant(true); $("fx-creer").click(); }) });
+    if (eCr) cartes.push({ id: "crayon-salon", jeu: "crayon", action: () => avecJeu("crayon", () => { ouvrirCrayon(true); $("cr-creer").click(); }) });
     // Remise en ordre du 24/12/2026 : le titre est celui de l'onglet ; les amis d'abord, puis les parties à rouvrir, puis
-    // un seul bloc pour jouer à plusieurs. « Créer une partie » est UN bouton : il déplie le choix du jeu, avec les
-    // icônes, les couleurs et les catégories de l'accueil (avant : onze lignes « Créer », avec d'autres icônes).
+    // un seul bloc pour jouer à plusieurs. « Créer une partie » est UN bouton : il déplie le choix du jeu (htmlChoixJeux).
     // « Rejoindre » tient sur une ligne ; le pseudo n'y est demandé que s'il manque ou s'il est déjà pris.
-    const tuilesAccueil = jeuxOuverts();
-    const tuileCreer = (o) => { const t = tuilesAccueil.find(j => j.id === o.jeu), nom = o.nom.replace(/^\S+\s+/, "");
-      return htmlTuile({ id: o.jeu, ico: t ? t.ico : o.nom.split(" ")[0], nom, chiffre: o.info }, { carte: `data-creer="${o.id}"`, bouton: `type="button" id="jeu-${o.id}-btn"` }); };
-    const creerParCat = CATEGORIES.map(c => ({ nom: c.nom, l: cartes.filter(o => c.jeux.includes(o.jeu) || (c.id === "autres" && !CATEGORIES.some(x => x.jeux.includes(o.jeu)))).sort((x, y) => c.jeux.indexOf(x.jeu) - c.jeux.indexOf(y.jeu)) })).filter(c => c.l.length); // même ordre que sur l'accueil
     const VUES = 5; // « Mes parties » : les cinq premières, le reste replié
     const lignePartie = (x) => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${LIB_PARTIE[x.jeu]} · ${esc(x.code)}</span></div><button class="btn" type="button" data-partie="${x.jeu}" data-code="${esc(x.code)}">Ouvrir</button></div>`;
     el.innerHTML = `<h2 class="titre-ecran">Amis</h2>
@@ -4767,7 +4780,7 @@
       ${cartes.length || ouCode.length ? `<div class="panel amis-jouer" id="amis-jouer"><h2>Jouer à plusieurs</h2>
         ${cartes.length ? `<div id="amis-creer"><div class="actions"><button class="btn primary btn-large" id="amis-creer-btn" type="button" aria-expanded="false" aria-controls="amis-creer-choix">Créer une partie</button></div>
           <div id="amis-creer-choix" class="hidden"><p class="small" style="margin:10px 0 0">Choisis le jeu. Tu envoies ensuite le lien ou le code à tes amis.</p>
-            ${creerParCat.map(c => `<h3 class="creer-cat">${c.nom}</h3><div class="mini-rang lanceur" role="list">${c.l.map(tuileCreer).join("")}</div>`).join("")}</div></div>` : ""}
+            ${htmlChoixJeux(cartes.map(o => ({ id: o.jeu, creer: o.id })).sort(parNomJeu), x => `id="jeu-${x.creer}-btn"`, x => `data-creer="${x.creer}"`)}</div></div>` : ""}
         ${ouCode.length ? `<form id="rejoindre-form"><h3 class="creer-cat">Rejoindre une partie</h3>
           <label class="small" for="rejoindre-code">Un ami t'a donné un code ? Tape-le ici.</label>
           <div class="ligne-code"><input id="rejoindre-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Ex. 4C59K7" required><button class="btn btn-jaune" type="submit">Rejoindre</button></div>
@@ -5115,10 +5128,12 @@
   // range maintenant les jeux par catégorie, une rangée par catégorie qu'on fait défiler au doigt ; « Tout voir » ouvre
   // la page de la catégorie (écran « categorie », bouton « ← » et geste retour du téléphone comme partout). Un jeu
   // qui n'est dans aucune liste va dans « Autres jeux » : un nouveau jeu apparaît donc tout seul sur l'accueil.
+  // Dans chaque rangée, les jeux les plus joués d'abord (ouvertures relevées le 27/12/2026) : seuls les deux premiers se
+  // voient en entier sans faire défiler.
   const CATEGORIES = [
-    { id: "mots", nom: "Jeux de mots", jeux: ["defi", "expression", "intrus", "caches", "bac", "semblant", "crayon", "entr"] },
-    { id: "plateau", nom: "Jeux de plateau", jeux: ["echecs", "dames", "puissance", "navale", "chevaux"] },
-    { id: "cartes", nom: "Jeux de cartes", jeux: ["cartes", "szpaki", "bataille"] },
+    { id: "mots", nom: "Jeux de mots", jeux: ["bac", "defi", "expression", "caches", "intrus", "semblant", "crayon", "entr"] },
+    { id: "plateau", nom: "Jeux de plateau", jeux: ["puissance", "chevaux", "echecs", "navale", "dames"] },
+    { id: "cartes", nom: "Jeux de cartes", jeux: ["szpaki", "cartes", "bataille"] },
     { id: "autres", nom: "Autres jeux", jeux: ["yams", "couleur"] },
   ];
   // Une ligne par jeu ouvert : { id, ico, nom, chiffre, action }. La deuxième ligne d'une tuile ne dit que du vrai :

@@ -495,6 +495,8 @@
           "<b>Réglage « 4 choix »</b> : les quatre réponses s'affichent tout de suite et tous les points restent en jeu, mais le temps est plus court."]],
         ["Les manches spéciales", [
           "Toutes les quatre manches, <b>« Au plus près »</b> : tout le monde cherche le même nombre. Le plus proche marque <b>5 points</b>, et <b>10</b> s'il tombe pile dessus. Seul, il faut être à moins de 20 %.",
+          "De temps en temps, une <b>manche éclair</b> : <b>cinq drapeaux</b> ou <b>cinq capitales</b> à la suite, quatre réponses à chaque fois et 10 secondes. <b>1 point</b> par bonne réponse, <b>2 pour le plus rapide</b>. Seul : 2 points en moins de 3 secondes. En équipes, le premier qui touche répond pour tous.",
+          "Tu peux aussi faire une partie avec <b>que des drapeaux</b> ou <b>que des capitales</b> : c'est dans les réglages.",
           "La <b>dernière manche compte double</b>."]],
         ["Une réponse comptée fausse à tort ?", [
           "Touche <b>« Ma réponse était bonne »</b>. Si plus de la moitié des autres joueurs l'acceptent, tu as tes points. Seul, on te croit sur parole.",

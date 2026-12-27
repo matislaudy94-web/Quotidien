@@ -122,6 +122,13 @@
     </section>
 
     <section>
+      <h2>Quiz éclair : charger les questions</h2>
+      <p class="muted">Choisis le fichier <b>quiz_banque.json</b> reçu en privé. Il part directement dans la base, il n'est jamais publié. Tu peux le renvoyer autant de fois que tu veux : rien n'est compté en double, et les questions retirées le restent.</p>
+      <p><label class="mini" for="quiz-fichier">Fichier des questions</label> <input type="file" id="quiz-fichier" accept=".json,application/json"></p>
+      <p id="quiz-charge" role="status"></p>
+    </section>
+
+    <section>
       <h2>Quiz éclair : questions signalées</h2>
       <p class="muted">Un joueur a touché « Un problème avec cette question ? ». Vérifie la source, puis garde la question ou retire-la. Retirer une question retire son thème des parties, jusqu'à ce qu'elle soit remise ou corrigée dans la banque.</p>
       <p id="quiz-banque" class="muted"></p>
@@ -251,6 +258,22 @@
       <td><button class="mini sec" data-quiz="${Number(x.ref)}" data-sorte="${esc(x.sorte)}" data-v="1">${x.actif ? "Garder" : "Remettre"}</button>${x.actif ? ` <button class="mini sec" data-quiz="${Number(x.ref)}" data-sorte="${esc(x.sorte)}" data-v="">Retirer</button>` : ""}</td></tr>`).join("");
     el.querySelectorAll("[data-quiz]").forEach(b => b.addEventListener("click", async () => { b.disabled = true; try { await API.rpc("a_quiz_traiter", { code: CODE, p_sorte: b.dataset.sorte, p_ref: Number(b.dataset.quiz), p_actif: b.dataset.v === "1" }); } catch (e) {} chargerQuiz(); }));
   }
+
+  // La banque part par paquets de 15 thèmes : chacun entre en entier ou pas du tout. En cas de coupure, on renvoie le fichier.
+  $("quiz-fichier").addEventListener("change", async (e) => {
+    const f = e.target.files[0], dire = (t) => { $("quiz-charge").textContent = t; }; if (!f) return; e.target.disabled = true; let b = null;
+    try { b = JSON.parse(await f.text()); } catch (x) {}
+    try {
+      if (!b || !Array.isArray(b.themes) || !b.themes.length || !Array.isArray(b.nombres)) { dire("Ce n'est pas le bon fichier : rien n'a été envoyé."); return; }
+      let n = 0;
+      for (let i = 0; i < b.themes.length; i += 15) {
+        dire(`Envoi : ${n} thèmes sur ${b.themes.length}…`); const r = await API.rpc("a_quiz_charger", { code: CODE, p_banque: { themes: b.themes.slice(i, i + 15), nombres: i ? [] : b.nombres } });
+        if (!r || !r.ok) throw new Error(); n += Number(r.themes);
+      }
+      dire(`C'est fait : ${n} thèmes (${n * 10} questions) et ${b.nombres.length} questions « au plus près » sont dans la base.`);
+    } catch (x) { dire(`Envoi arrêté${x && x.message ? " : " + x.message : ""}. Rien n'est abîmé : choisis le fichier à nouveau pour recommencer.`); }
+    finally { e.target.disabled = false; e.target.value = ""; chargerQuiz(); }
+  });
 
   $("btn-copier-message").addEventListener("click", async (e) => {
     const t = "Salut ! Je teste un petit jeu de mots en français : 16 mots à classer en 4 groupes, environ 3 minutes. Aucune inscription, aucun nom demandé. Voici ton lien : [lien]. Ce lien est personnel. Pour inviter quelqu'un à jouer, utilise le bouton de partage à la fin de la partie. Merci !";

@@ -83,6 +83,11 @@ const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m
     ok(new Set((await S(c)).themes).size === (await S(c)).themes.length || (await S(c)).themes.length > 4, "aucun thème deux fois tant qu'il en reste");
     g = (await f("rv_repondre", "quiz", c, J[0], 1, true, null)).salon; ok(g.partie.numero === 2 && g.manche.phase === "note" && g.manche.camps[0].points === 0, "« Rejouer » repart seul");
     g = (await f("qz_abandonner", c, J[0])).salon; ok(g.manche.phase === "fin" && !g.manche.complete, "abandonner arrête la partie, qui ne compte pas"); }
+  { const r = await f("qz_creer", J[0], "Alice", true, { manches: 7, choix: true }), c = r.code; let g = (await rep(c, 0, 6)).salon; const b = await bonne(c, 0);
+    ok(r.ok && g.reglages.choix && g.manche.phase === "question" && g.manche.reste_ms <= 30000 && g.manche.moi.choix.length === 4 && g.manche.moi.choix.includes(b.reponse) && !g.manche.moi.aide && g.manche.reponses === null, "réglage « 4 choix » : les quatre réponses d'emblée, 30 secondes", g.manche);
+    ok((await rep(c, 0, "autre chose")).raison === "choix" && !(await f("qz_aide", c, J[0], g.manche.pas)).ok, "il faut choisir l'une d'elles ; rien à demander de plus"); g = (await rep(c, 0, b.fausses[0])).salon; ok(!g.manche.camps[0].juste && g.manche.moi.choix === null && (await f("qz_accorder", c, J[0], g.manche.pas, 0)).raison === "accord", "une fausse reste fausse");
+    await suite(c, 0); await rep(c, 0, 9); g = (await rep(c, 0, (await bonne(c, 0)).reponse)).salon; ok(g.manche.camps[0].gain === 9, "tous les points restent en jeu", g.manche.camps); await suite(c, 0); await rep(c, 0, 2); await rep(c, 0, (await bonne(c, 0)).reponse); g = (await suite(c, 0)).salon;
+    const v = Number((await admin(`select n.valeur from public.qz_nombres n join public.qz_salons s on s.nombre = n.id where s.code = '${c}'`))[0].valeur); g = (await rep(c, 0, v)).salon; ok(g.manche.genre === "nombre" && g.manche.camps[0].gain === 10, "« au plus près » s'écrit toujours", g.manche.camps); await f("qz_abandonner", c, J[0]); }
 
   console.log("Chacun pour soi");
   { const c = await lancee(3, { manches: 7 }); let g = await etat(c, 0); ok(g.manche.phase === "note" && g.manche.reste_ms > 15000 && g.manche.reste_ms <= 20000 && g.manche.camps.length === 3, "trois prêts : la partie part, 20 secondes pour se noter", g.manche);

@@ -491,7 +491,8 @@
           "Tu as <b>20 secondes</b> pour te noter et <b>45 secondes</b> pour répondre. En temps tranquille : 40 et 75.",
           "Sans note de ta part, ce sera <b>5</b>. À la fin du temps, ce que tu as écrit part tout seul.",
           "Les accents, les majuscules et les petites fautes ne comptent pas.",
-          `<b>« Voir 4 réponses »</b> : la bonne est dedans, mais la question ne vaut plus que <b>la moitié</b>.${rjEx("une question à 7 rapporte alors 4 points.")}`]],
+          `<b>« Voir 4 réponses »</b> : la bonne est dedans, mais la question ne vaut plus que <b>la moitié</b>.${rjEx("une question à 7 rapporte alors 4 points.")}`,
+          "<b>Réglage « 4 choix »</b> : les quatre réponses s'affichent tout de suite et tous les points restent en jeu, mais le temps est plus court."]],
         ["Les manches spéciales", [
           "Toutes les quatre manches, <b>« Au plus près »</b> : tout le monde cherche le même nombre. Le plus proche marque <b>5 points</b>, et <b>10</b> s'il tombe pile dessus. Seul, il faut être à moins de 20 %.",
           "La <b>dernière manche compte double</b>."]],

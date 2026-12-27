@@ -47,16 +47,17 @@
   function memoire(profil) {
     let e = null; try { e = JSON.parse(localStorage.getItem(cleMem(profil))); } catch (x) {}
     e = e && typeof e === "object" ? e : {}; const s = e.seul || {}, records = {};
-    MANCHES.forEach(n => { const v = e.records && e.records[n]; if (Number.isInteger(v) && v > 0) records[n] = v; });
-    return { salons: Array.isArray(e.salons) ? e.salons.filter(code) : [], solo: code(e.solo) ? e.solo : null, parties: Number.isInteger(e.parties) ? e.parties : 0, records, seul: { manches: MANCHES.includes(s.manches) ? s.manches : MANCHES[0], familles: familles(s.familles), calme: !!s.calme } };
+    MANCHES.forEach(n => { const v = e.records && e.records[n]; if (Number.isInteger(v) && v > 0) records[n] = v; const c = e.records && e.records[n + "c"]; if (Number.isInteger(c) && c > 0) records[n + "c"] = c; });   // « 7c » : record sur 7 manches avec les 4 choix
+    return { salons: Array.isArray(e.salons) ? e.salons.filter(code) : [], solo: code(e.solo) ? e.solo : null, parties: Number.isInteger(e.parties) ? e.parties : 0, records, seul: { manches: MANCHES.includes(s.manches) ? s.manches : MANCHES[0], familles: familles(s.familles), calme: !!s.calme, choix: !!s.choix } };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cleMem(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
   const memoriserSolo = (profil, s) => ecrire(profil, e => { e.solo = s; });
   const oublierSalon = (profil, c) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== c); if (e.solo && e.solo.code === c) e.solo = null; });
+  const cleRecord = (manches, choix) => manches + (choix ? "c" : "");
   const reglerSeul = (profil, r) => ecrire(profil, e => { Object.assign(e.seul, r); });
   // Fin d'une partie seul : vrai si le record de cette longueur est battu.
   function noterSolo(profil, manches, points) { let neuf = false; ecrire(profil, e => { e.parties++; if (points > (e.records[manches] || 0)) { neuf = !!e.records[manches]; e.records[manches] = points; } }); return neuf; }
 
-  G.QuotidienQuiz = { MIN, MAX, MANCHES, MAX_REPONSE, FAMILLES, EQUIPES, famille, vaut, bilan, distinctions, memoire, memoriserSalon, memoriserSolo, oublierSalon, reglerSeul, noterSolo };
+  G.QuotidienQuiz = { MIN, MAX, MANCHES, MAX_REPONSE, FAMILLES, EQUIPES, famille, vaut, bilan, distinctions, memoire, memoriserSalon, memoriserSolo, oublierSalon, reglerSeul, cleRecord, noterSolo };
 })(typeof window !== "undefined" ? window : globalThis);

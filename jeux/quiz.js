@@ -41,12 +41,13 @@
   const choixQz = (id, l) => `<div class="bac-themes" id="${id}">${l.map(([v, lib, on]) => `<button type="button" data-v="${v}" class="${on ? "on" : ""}" aria-pressed="${!!on}">${lib}</button>`).join("")}</div>`;
   const choixReglagesQz = (id, r, themes) => `<p class="small" style="margin:0">Longueur</p>${choixQz(id + "-manches", QZX.MANCHES.map(n => [n, `${LONGUEURS_QZ[n]} · ${n}`, r.manches === n]))}
       <p class="small" style="margin:10px 0 0">Familles de thèmes</p>${choixQz(id + "-familles", QZX.FAMILLES.filter(f => !themes || themes[f.id]).map(f => [f.id, `${f.ico} ${f.nom}`, r.familles.includes(f.id)]))}
+      <p class="small" style="margin:10px 0 0">Réponses</p>${choixQz(id + "-choix", [["non", "À écrire", !r.choix], ["oui", "4 choix", r.choix]])}
       <p class="small" style="margin:10px 0 0">Temps par question</p>${choixQz(id + "-calme", [["non", "Normal", !r.calme], ["oui", "Tranquille", r.calme]])}`;
-  // Une pression sur un réglage : { manches }, { calme } ou { familles } (au moins une reste choisie), ou null.
-  const reglageQz = (cle, b, r) => { const v = b.dataset.v; if (cle === "manches") return { manches: Number(v) }; if (cle === "calme") return { calme: v === "oui" };
+  // Une pression sur un réglage : { manches }, { choix }, { calme } ou { familles } (au moins une reste choisie), ou null.
+  const reglageQz = (cle, b, r) => { const v = b.dataset.v; if (cle === "manches") return { manches: Number(v) }; if (cle === "calme" || cle === "choix") return { [cle]: v === "oui" };
     const l = r.familles.includes(v) ? r.familles.filter(x => x !== v) : r.familles.concat(v); if (!l.length) { toastNav("Garde au moins une famille de thèmes."); return null; } return { familles: l }; };
   function rendreQzAccueil() {
-    const el = $("ecran-quiz"), e = QZX.memoire(profilDefi()), salons = e.salons, rec = e.records[e.seul.manches];
+    const el = $("ecran-quiz"), e = QZX.memoire(profilDefi()), salons = e.salons, rec = e.records[QZX.cleRecord(e.seul.manches, e.seul.choix)];
     barreBac(false);
     el.innerHTML = `${mentionVisiteurQz()}<span class="mode-badge quiz">Quiz éclair</span><h2 class="titre-ecran" style="margin-top:4px">Ose ta note, puis assume</h2>
       <div class="qz-echelle" aria-hidden="true">${[2, 4, 6, 8, 10].map(n => `<i class="n${n}">${n}</i>`).join("")}</div>
@@ -64,7 +65,7 @@
       ${salons.length ? `<div class="panel" id="qz-salons"><h2>Mes salons</h2>${salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-salon="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}`;
     const ouvrir = $("qz-reprendre"); if (ouvrir) ouvrir.addEventListener("click", () => ouvrirSalonQz(e.solo.code));
     if ($("qz-solo")) $("qz-solo").addEventListener("click", () => lancerSoloQz());
-    [["manches"], ["familles"], ["calme"]].forEach(([cle]) => el.querySelectorAll(`#qs-${cle} button`).forEach(b => b.addEventListener("click", () => {
+    [["manches"], ["familles"], ["choix"], ["calme"]].forEach(([cle]) => el.querySelectorAll(`#qs-${cle} button`).forEach(b => b.addEventListener("click", () => {
       const r = reglageQz(cle, b, QZX.memoire(profilDefi()).seul); if (!r) return; const y = scrollY; QZX.reglerSeul(profilDefi(), r); rendreQzAccueil(); window.scrollTo(0, y); const f = el.querySelector(`#qs-${cle} [data-v="${b.dataset.v}"]`); if (f) f.focus({ preventScroll: true }); })));
     $("qz-creer").addEventListener("click", () => amis.profil ? defierAmis([], "quiz") : formulaireQz(true));
     $("qz-rejoindre").addEventListener("click", () => formulaireQz(false));
@@ -188,7 +189,7 @@
       effetCh(c && c.gain ? "victoire" : "prise", c && c.gain ? [40, 40, 80] : 40);
       if (c && D.jouee !== g.partie.numero) { D.jouee = g.partie.numero; journalQz("partie_jouee", { mode: g.solo ? "seul" : g.reglages.mode, joueurs: g.membres.filter(x => x.joue).length, manches: m.nb_manches }); }
     } else if (m.phase === "fin" && m.complete) {
-      const l = classesQz(g), gagne = c && c.points > 0 && c.points === l[0].points, record = g.solo && c ? QZX.noterSolo(profilDefi(), m.nb_manches, c.points) : false; D.record = record;
+      const l = classesQz(g), gagne = c && c.points > 0 && c.points === l[0].points, record = g.solo && c ? QZX.noterSolo(profilDefi(), QZX.cleRecord(m.nb_manches, g.reglages.choix), c.points) : false; D.record = record;
       if (c) journalQz("partie_finie", { mode: g.solo ? "seul" : g.reglages.mode, joueurs: g.membres.filter(x => x.joue).length, manches: m.nb_manches, points: c.points, gagne: !!gagne });
       if (record) { vueQz = null; rendreSalonQz(g); }
       const fete = g.solo ? record : gagne; effetCh(fete || (g.solo && c && c.points) ? "victoire" : "defaite", fete ? [60, 40, 60] : 0); if (fete) confettis();
@@ -224,8 +225,8 @@
     return `<div class="panel" id="qz-classement"><h2>Classement</h2><table class="classement">${l.map(x => `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][rangQz(l, x)] || rangQz(l, x) + 1}</td><td><span class="nom-av">${x.img(26)}<span>${nomCampQz(g, x)}</span></span></td><td class="num">${ptsQz(x.points)}</td></tr>`).join("")}</table></div>`;
   }
   function htmlReglagesQz(g) {
-    const r = g.reglages, minutes = Math.round(r.manches * (r.calme ? 100 : 65) / 60), duree = `Environ ${minutes} minutes.`;
-    if (!g.hote) return `<div class="panel" id="qz-reglages"><h2>Réglages</h2><p style="margin:0">${r.mode === "equipes" ? `${r.equipes} équipes` : "Chacun pour soi"} · ${r.manches} manches · ${r.familles.length === 4 ? "tous les thèmes" : listeQz(QZX.FAMILLES.filter(f => r.familles.includes(f.id)).map(f => f.nom.toLowerCase()))}${r.calme ? " · temps tranquille" : ""}</p><p class="small" style="margin:6px 0 0">${duree} Seul l'hôte change les réglages.</p></div>`;
+    const r = g.reglages, minutes = Math.round(r.manches * ((r.calme ? 100 : 65) - (r.choix ? 12 : 0)) / 60), duree = `Environ ${minutes} minutes.`;
+    if (!g.hote) return `<div class="panel" id="qz-reglages"><h2>Réglages</h2><p style="margin:0">${r.mode === "equipes" ? `${r.equipes} équipes` : "Chacun pour soi"} · ${r.manches} manches · ${r.familles.length === 4 ? "tous les thèmes" : listeQz(QZX.FAMILLES.filter(f => r.familles.includes(f.id)).map(f => f.nom.toLowerCase()))}${r.choix ? " · 4 choix" : ""}${r.calme ? " · temps tranquille" : ""}</p><p class="small" style="margin:6px 0 0">${duree} Seul l'hôte change les réglages.</p></div>`;
     return `<div class="panel" id="qz-reglages"><h2>Réglages</h2>
       <p class="small" style="margin:0">Façon de jouer</p>${choixQz("qr-mode", [["chacun", "Chacun pour soi", r.mode === "chacun"], [2, "2 équipes", r.mode === "equipes" && r.equipes === 2], [3, "3 équipes", r.mode === "equipes" && r.equipes === 3], [4, "4 équipes", r.mode === "equipes" && r.equipes === 4]])}
       <div style="height:10px"></div>${choixReglagesQz("qr", r, r.themes && Object.values(r.themes).some(Boolean) ? r.themes : null)}<p class="small" style="margin:8px 0 0">${duree}</p></div>`;
@@ -290,7 +291,7 @@
     } else D.vue = true;
   }
   function rendreFinSoloQz(g, badge, retour) {
-    const m = g.manche, c = campsQz(g)[0] || { points: 0, histo: [] }, b = QZX.bilan(c.histo), rec = QZX.memoire(profilDefi()).records[m.nb_manches];
+    const m = g.manche, c = campsQz(g)[0] || { points: 0, histo: [] }, b = QZX.bilan(c.histo), rec = QZX.memoire(profilDefi()).records[QZX.cleRecord(m.nb_manches, g.reglages.choix)];
     $("ecran-quiz").innerHTML = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${m.complete ? "Partie terminée" : "Partie arrêtée"}</h2>
       <div class="panel qz-score-seul" id="qz-fin"><p class="n">${c.points}</p><p class="u">${c.points > 1 ? "points" : "point"}</p>${b.nb ? `<p class="small">${b.justes} ${b.justes > 1 ? "thèmes réussis" : "thème réussi"} sur ${b.nb}</p>` : ""}
         ${salonQz.record ? `<p class="qz-record">🏆 Nouveau record !</p>` : m.complete && rec ? `<p class="small">Ton record sur ${m.nb_manches} manches : ${ptsQz(rec)}</p>` : ""}
@@ -299,7 +300,7 @@
   function brancherReglagesQz(el) {
     const regler = async (r, cible) => { if (!r) return; refusQz(await gesteQz("qz_reglages", { p_reglages: r })); const f = el.querySelector(cible); if (f) f.focus({ preventScroll: true }); };
     el.querySelectorAll("#qr-mode button").forEach(b => b.addEventListener("click", () => regler(b.dataset.v === "chacun" ? { mode: "chacun" } : { mode: "equipes", equipes: Number(b.dataset.v) }, `#qr-mode [data-v="${b.dataset.v}"]`)));
-    ["manches", "familles", "calme"].forEach(cle => el.querySelectorAll(`#qr-${cle} button`).forEach(b => b.addEventListener("click", () => regler(reglageQz(cle, b, etatSalonQz.reglages), `#qr-${cle} [data-v="${b.dataset.v}"]`))));
+    ["manches", "familles", "choix", "calme"].forEach(cle => el.querySelectorAll(`#qr-${cle} button`).forEach(b => b.addEventListener("click", () => regler(reglageQz(cle, b, etatSalonQz.reglages), `#qr-${cle} [data-v="${b.dataset.v}"]`))));
   }
   // Arrivé par un lien : voir qui joue, choisir son pseudo, entrer.
   function rendreInviteQz(g, hote, badge, retour) {
@@ -389,7 +390,7 @@
     const bonne = (x) => nombre ? `${nbQz(x.reponse)}${x.unite ? " " + esc(x.unite) : ""}` : esc(x.reponse);
     const bloc = (x) => `<div class="qz-rep"><p class="q">${nombre ? "" : `<i class="n${x.note}">${x.note}</i> `}${typoQz(x.question)}</p><p class="r"><small>Réponse</small><b>${bonne(x)}</b></p>${x.explication ? `<p class="e">${typoQz(x.explication)}</p>` : ""}${src(x)}<button type="button" class="lien-discret qz-probleme" data-q="${x.id || 0}">Un problème avec cette question ?</button></div>`;
     const verdict = !c || (!nombre && !c.note) ? "" : `<div class="qz-verdict ${c.gain ? "bien" : "rate"}" id="qz-verdict"><b>${c.gain ? `+${c.gain}` : "0"}</b><span>${nombre ? (c.exact ? "Exactement ça !" : c.juste ? (g.solo ? "Bien visé !" : "Au plus près !") : c.reponse ? "Trop loin" : "Pas de réponse") : c.juste ? "Bonne réponse !" : c.reponse ? "Raté" : "Pas de réponse"}<small>${c.reponse ? `${eq ? "Votre" : "Ta"} réponse : ${esc(nombre ? nbQz(c.reponse) : c.reponse)}` : "Le temps est écoulé"}</small></span></div>`;
-    const doute = c && !nombre && c.reponse && !c.juste && !c.aide ? (c.conteste ? `<p class="small qz-doute">Demande envoyée : ${pluriel(c.accords, "accord")} pour l'instant.</p>` : `<button type="button" class="lien-discret" id="qz-contester">${g.solo ? "Ma réponse était bonne" : "Ma réponse était bonne : demander aux autres"}</button>`) : "";
+    const doute = c && !nombre && c.reponse && !c.juste && !c.aide && !g.reglages.choix ? (c.conteste ? `<p class="small qz-doute">Demande envoyée : ${pluriel(c.accords, "accord")} pour l'instant.</p>` : `<button type="button" class="lien-discret" id="qz-contester">${g.solo ? "Ma réponse était bonne" : "Ma réponse était bonne : demander aux autres"}</button>`) : "";
     const lu = moi && moi.suite, dernier = m.manche >= m.nb_manches;
     const suite = moi ? `<div class="actions qz-suite">${lu ? `<p class="small" role="status"><span class="spin" aria-hidden="true"></span> On attend les autres…</p>` : `<button type="button" class="btn primary btn-large" id="qz-suite">${dernier ? "Voir le résultat" : "Suite"}</button>`}</div>` : "";
     const h = `${verdict}${mienne ? `<div class="panel qz-corrige">${bloc(mienne)}${doute}</div>` : ""}${suite}`, plus = autres.length ? `<div class="panel qz-corrige" id="qz-autres"><h2>Les autres questions</h2>${autres.map(bloc).join("")}</div>` : "";

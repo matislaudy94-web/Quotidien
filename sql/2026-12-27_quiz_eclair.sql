@@ -2,6 +2,7 @@
 --
 -- À chaque manche, un thème s'affiche. Chacun se donne en secret une note de 1 à 10, puis reçoit la question de ce niveau.
 -- Bonne réponse : autant de points que la note ; la moitié (arrondie au-dessus) après avoir demandé les quatre propositions.
+-- Réglage « 4 choix » : les quatre propositions s'affichent d'emblée, tous les points restent en jeu, avec moins de temps.
 -- Une manche sur quatre est « au plus près » : la même question de nombre pour tous, 5 points au plus proche, 10 si c'est
 -- exact (seul : 5 points à moins de 20 %). La dernière manche compte double.
 --
@@ -77,6 +78,7 @@ create table if not exists public.qz_salons (
   familles text[] not null default '{scolaire,loisir,mature,improbable}' check (cardinality(familles) between 1 and 4 and familles <@ '{scolaire,loisir,mature,improbable}'),
   nb_manches int not null default 7 check (nb_manches in (7, 12, 18)),
   calme boolean not null default false,                               -- plus de temps
+  choix boolean not null default false,                               -- quatre réponses au choix à chaque question, sans perdre de points
   -- Partie et manche en cours.
   partie int not null default 0,
   finies int not null default 0,
@@ -241,7 +243,7 @@ begin
       'genre', case when s.nombre is not null then 'nombre' else 'theme' end, 'famille', coalesce(n.famille, t.famille), 'ico', coalesce(n.ico, t.ico), 'titre', case when n.id is null then t.titre else 'Au plus près' end,
       'moi', case when c.camp is not null and not v_hors then jsonb_build_object('camp', c.camp, 'porte', c.porte, 'note', c.note, 'prop', moi.prop, 'suite', moi.suite, 'aide', c.aide, 'reponse', c.reponse, 'repondu', c.repondu_le is not null,
         'question', case when s.phase = 'question' then coalesce(n.question, q.question) end, 'unite', n.unite,
-        'choix', case when s.phase = 'question' and c.aide then (select jsonb_agg(x order by md5(s.graine || x)) from unnest(q.fausses || q.reponse) x) end,
+        'choix', case when s.phase = 'question' and (c.aide or s.choix) then (select jsonb_agg(x order by md5(s.graine || x)) from unnest(q.fausses || q.reponse) x) end,
         'props', (select coalesce(jsonb_agg(jsonb_build_object('siege', m.siege, 'v', case when m.joueur = p_joueur then m.prop else public._tchat_masquer(m.prop) end) order by m.siege), '[]'::jsonb) from public.qz_membres m where m.salon = s.code and m.joue and m.camp = c.camp and m.prop is not null and s.mode = 'equipes')) end,
       'camps', (select coalesce(jsonb_agg(jsonb_build_object('camp', k.camp, 'points', k.points, 'choisi', k.note is not null, 'repondu', k.repondu_le is not null, 'note', case when s.phase <> 'note' or k.camp = c.camp then k.note end)
           || case when v_vu then jsonb_build_object('question', k.question, 'reponse', case when k.camp = c.camp then k.reponse else public._tchat_masquer(k.reponse) end, 'aide', k.aide, 'juste', k.juste, 'exact', k.exact, 'gain', k.gain, 'conteste', k.conteste, 'accords', cardinality(k.accords), 'j_accorde', moi.siege = any(k.accords)) else '{}'::jsonb end
@@ -252,7 +254,7 @@ begin
             from public.qz_questions x where x.id in (select k.question from public.qz_camps k where k.salon = s.code)) end end);
   end if;
   return jsonb_build_object('existe', true, 'code', s.code, 'nom', s.nom, 'solo', s.solo, 'ouvert', s.expire_le > now(), 'max_membres', case when s.solo then 1 else s.max_membres end, 'membre', moi.joueur is not null, 'hote', s.hote = p_joueur,
-    'en_cours', not v_hors, 'reglages', jsonb_build_object('mode', s.mode, 'equipes', s.nb_equipes, 'familles', s.familles, 'manches', s.nb_manches, 'calme', s.calme)
+    'en_cours', not v_hors, 'reglages', jsonb_build_object('mode', s.mode, 'equipes', s.nb_equipes, 'familles', s.familles, 'manches', s.nb_manches, 'calme', s.calme, 'choix', s.choix)
       || case when v_hors then jsonb_build_object('themes', (select coalesce(jsonb_object_agg(f, (select count(*) from public._qz_tirables(array[f]))), '{}'::jsonb) from unnest('{scolaire,loisir,mature,improbable}'::text[]) f)) else '{}'::jsonb end,
     'membres', (select jsonb_agg(jsonb_build_object('siege', m.siege, 'pseudo', m.pseudo, 'moi', m.joueur = p_joueur, 'hote', m.joueur = s.hote, 'en_ligne', m.vu_le > now() - interval '12 seconds', 'avatar', p.avatar,
         'pret', m.pret, 'equipe', m.equipe, 'joue', m.joue, 'camp', m.camp, 'suite', m.suite, 'points', case when m.joue then k.points end, 'parties', m.parties, 'victoires', m.victoires) order by m.siege)
@@ -359,7 +361,7 @@ begin
       and exists (select 1 from public.qz_membres m where m.salon = p_code and m.joue and m.camp = k.camp and m.vu_le > now() - interval '12 seconds') loop
     perform public._qz_noter(p_code, v.camp, coalesce(v.p::int, 5));
   end loop;
-  perform public._qz_phase(p_code, 'question', (select case when calme then 75 else 45 end from public.qz_salons where code = p_code));
+  perform public._qz_phase(p_code, 'question', (select case when choix then case when calme then 50 else 30 end when calme then 75 else 45 end from public.qz_salons where code = p_code));
 end $$;
 -- Fin de la question : tout est jugé d'un coup, les points sont donnés, les réponses montrées.
 create or replace function public._qz_corriger(p_code text) returns void
@@ -427,7 +429,7 @@ language plpgsql set search_path to '' as $$
 declare a public.qz_salons; s public.qz_salons;
 begin
   select * into a from public.qz_salons where code = p_code;
-  update public.qz_salons set mode = case when solo then 'chacun' else coalesce(p ->> 'mode', mode) end, nb_equipes = coalesce((p ->> 'equipes')::int, nb_equipes), nb_manches = coalesce((p ->> 'manches')::int, nb_manches), calme = coalesce((p ->> 'calme')::boolean, calme),
+  update public.qz_salons set mode = case when solo then 'chacun' else coalesce(p ->> 'mode', mode) end, nb_equipes = coalesce((p ->> 'equipes')::int, nb_equipes), nb_manches = coalesce((p ->> 'manches')::int, nb_manches), calme = coalesce((p ->> 'calme')::boolean, calme), choix = coalesce((p ->> 'choix')::boolean, choix),
     familles = case when jsonb_typeof(p -> 'familles') = 'array' then array(select distinct x from jsonb_array_elements_text(p -> 'familles') x) else familles end where code = p_code returning * into s;
   if s.mode = 'equipes' and (a.mode <> 'equipes' or a.nb_equipes <> s.nb_equipes) then
     update public.qz_membres m set equipe = (r.k - 1) % s.nb_equipes from (select joueur, row_number() over (order by siege) as k from public.qz_membres where salon = p_code) r where m.salon = p_code and m.joueur = r.joueur;
@@ -551,10 +553,10 @@ begin
     v := left(btrim(regexp_replace(coalesce(p_valeur, ''), '[[:space:][:cntrl:]<>]+', ' ', 'g')), 60);
     if s.phase = 'note' then v_non := case when c.note is not null then 'deja' when v !~ '^([1-9]|10)$' then 'note' end;
     else
-      if c.aide then select * into q from public.qz_questions where id = c.question; end if;
+      if c.aide or s.choix then select * into q from public.qz_questions where id = c.question; end if;
       if s.nombre is not null and v <> '' then v := coalesce(public._qz_nombre(v)::text, '?'); end if;
       v_non := case when c.repondu_le is not null then 'deja' when s.nombre is null and c.note is null then 'attends' when s.nombre is not null and v = '?' then 'nombre' when v = '' and coalesce(p_valider, false) then 'vide'
-        when c.aide and v <> '' and not v = any(q.fausses || q.reponse) then 'choix' end;
+        when (c.aide or s.choix) and s.nombre is null and v <> '' and not v = any(q.fausses || q.reponse) then 'choix' end;
     end if;
     if v_non is null and coalesce(p_valider, false) and c.porte is distinct from m.siege then v_non := 'porte'; end if;
     if v_non is null then
@@ -576,7 +578,7 @@ begin
   v_non := public._qz_refuser(v_code, v_j, p_pas, '{question}');
   if v_non is null then
     select * into m from public.qz_membres where salon = v_code and joueur = v_j;
-    update public.qz_camps k set aide = true where k.salon = v_code and k.camp = m.camp and k.porte = m.siege and k.question is not null and k.repondu_le is null and not k.aide;
+    update public.qz_camps k set aide = true where k.salon = v_code and k.camp = m.camp and k.porte = m.siege and k.question is not null and k.repondu_le is null and not k.aide and not exists (select 1 from public.qz_salons s where s.code = v_code and s.choix);
     if found then update public.qz_membres set prop = null where salon = v_code and camp = m.camp; else v_non := 'porte'; end if;
   end if;
   return jsonb_build_object('ok', v_non is null, 'raison', v_non, 'salon', public._qz_vue(v_code, v_j));
@@ -598,7 +600,7 @@ begin
   v_non := public._qz_refuser(v_code, v_j, p_pas, '{resultat}');
   if v_non is null then
     select * into s from public.qz_salons where code = v_code; select * into m from public.qz_membres where salon = v_code and joueur = v_j; select * into c from public.qz_camps where salon = v_code and camp = p_camp;
-    if c.camp is null or s.nombre is not null or c.aide or c.juste or c.reponse is null or (c.camp <> m.camp and not c.conteste) then v_non := 'accord'; end if;
+    if c.camp is null or s.nombre is not null or c.aide or s.choix or c.juste or c.reponse is null or (c.camp <> m.camp and not c.conteste) then v_non := 'accord'; end if;
   end if;
   if v_non is null then
     if c.camp = m.camp then

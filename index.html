@@ -3618,7 +3618,7 @@
     const zl = $("amis-zone"), zb = $("amis-zone-bas"), actif = document.activeElement, saisie = !!(zl && actif && actif.tagName === "INPUT" && (zl.contains(actif) || (zb && zb.contains(actif)))); // « Ajouter un ami » est dans la zone du bas
     const sig = sigAmis();
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
-    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dm-amis" || z.id === "pc-amis" || z.id === "ym-amis" || z.id === "dc-amis" || z.id === "ec-amis" || (z.id === "fx-amis" && !z.dataset.salon) ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
+    const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dm-amis" || z.id === "pc-amis" || z.id === "ym-amis" || z.id === "dc-amis" || z.id === "ec-amis" || (z.id === "fx-amis" && !z.dataset.salon) || z.classList.contains("panel") ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
   }
   // Ce qui change à l'écran (l'heure du dernier signe de vie d'un ami en ligne bouge toutes les 10 secondes : ignorée).
   const sigAmis = () => JSON.stringify([amis.profil, amis.liste && amis.liste.map(a => a.en_ligne ? Object.assign({}, a, { vu_le: "" }) : a), amis.demandes, amis.bloques, amis.choix, amis.liste === null, amis.nonLus === null, amis.conversations]);

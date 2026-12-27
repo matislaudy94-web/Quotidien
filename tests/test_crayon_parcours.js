@@ -118,6 +118,26 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
     await qa.click("#cr-quitter"); await qa.click("#quitter-oui"); await qa.waitForSelector("#conv-fil, .conv-fil"); ok(true, "conversation : quitter ramène à la conversation"); await Promise.all([qa, qb, qc].map(p => p.context().close()));
   };
 
+  // ---------- Situations réelles : vrai toucher, clavier ouvert, arrivée en plein dessin, réseau lent ----------
+  const terrain = async () => {
+    const [ta, tb, tc] = await Promise.all([joueur("Tom"), joueur("Uma"), joueur("Vic", petit)]), code = (await rpc("cr_creer", { p_joueur: (await profil("Tom")).joueur, p_pseudo: "Tom" })).code;
+    for (const p of [ta, tb, tc]) await p.evaluate(() => { window.verrous = 0; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request: async () => { window.verrous++; return { released: false, release: async function () { this.released = true; window.verrous--; } }; } } }); });
+    for (const p of [ta, tb, tc]) { await p.evaluate((x) => entrerPartie("crayon", x), code); await p.waitForSelector("#cr-codebox"); }
+    await outil(`cr_ordre?code=${code}`); await pret([ta, tb, tc]); await ta.locator("[data-choix]").first().click(); await ta.waitForSelector("#cr-outils .cr-couleurs"); await attendre(() => ta.evaluate(() => window.QuotidienDirect.etat().pret)); ok(await tb.evaluate(() => window.verrous) === 1, "l'écran reste allumé pendant la partie");
+    // Au doigt, avec un second doigt posé au milieu du trait : un seul trait, la page ne bouge pas.
+    const cdp = await ta.context().newCDPSession(ta), b = await ta.locator("#cr-toile").boundingBox(), P = (x, y, id) => ({ x: b.x + x * b.width, y: b.y + y * b.height, id }), t = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await t("touchStart", [P(.2, .2, 1)]); for (let i = 1; i <= 10; i++) await t("touchMove", [P(.2, .2 + i * .03, 1)]); await t("touchStart", [P(.2, .5, 1), P(.8, .5, 2)]); for (let i = 1; i <= 10; i++) await t("touchMove", [P(.2, .5 + i * .03, 1), P(.8, .5 - i * .03, 2)]); await t("touchEnd", []);
+    ok(await pareils(ta, tb) && await ta.evaluate(() => scrollY) === 0, "au vrai toucher : le trait part, la page ne défile pas"); const droite = (a) => { let n = 0; for (let y = 0; y < 60; y++) for (let x = 50; x < 80; x++) if (a[(y * 80 + x) * 3] < 150) n++; return n; }; ok(droite(await image(ta)) === 0, "un second doigt ne trace rien");
+    // Clavier ouvert : il ne reste que 330 px de haut à 390 px de large, 300 px à 320.
+    for (const [p, w, h, n] of [[tb, 390, 380, "cr_t1_clavier"], [tc, 320, 330, "cr_t1_clavier_320"]]) { await p.setViewportSize({ width: w, height: h }); await p.locator("#cr-reponse").tap(); await p.waitForTimeout(600); const v = await p.evaluate(() => { const r = (i) => { const x = document.getElementById(i).getBoundingClientRect(); return [Math.round(x.top), Math.round(x.bottom), Math.round(x.width)]; }; return { h: innerHeight, cases: r("cr-cases"), toile: r("cr-toile"), champ: r("cr-reponse") }; }); ok(v.cases[0] >= 0 && v.toile[0] >= 0 && v.champ[1] <= v.h && v.toile[2] >= 190, `clavier ouvert à ${w} px : les lettres, le dessin et le champ se voient ensemble`, v); await photo(p, n, { fullPage: false }); }
+    ok(await pareils(ta, tb), "le dessin suit la nouvelle taille");
+    // Arrivé par le lien en plein dessin : il voit tout ce qui est déjà dessiné, et peut répondre.
+    await ta.waitForTimeout(3300); const td = await telephone("Wil", undefined, false); await td.goto(`${BASE}/?crayon=${code}`); await td.fill("#cr-champ-pseudo", "Wil"); await td.click("#cr-form-rejoindre button"); await td.waitForSelector("#cr-toile"); ok(await pareils(ta, td, 8000), "arrivé en plein dessin : le dessin entier est là"); const S = await lire(code); await repondre(td, S.mot); ok(await attendre(async () => /Trouvé/.test(await td.locator("#cr-info").innerText())), "… et il peut trouver");
+    // Réseau lent chez celui qui devine (400 ms à l'aller, débit faible).
+    const lent = await tb.context().newCDPSession(tb); await lent.send("Network.enable"); await lent.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: 50000, uploadThroughput: 25000 }); await tracer(ta, [[.5, .2], [.6, .6], [.4, .7]]); ok(await pareils(ta, tb, 6000), "réseau lent : le dessin arrive entier"); await repondre(tb, S.mot); ok(await attendre(async () => /Trouvé|Bien vu/.test(await tb.locator("#cr-info").innerText())), "réseau lent : la réponse passe");
+    await tb.click("#cr-quitter"); await tb.click("#quitter-oui"); await tb.waitForSelector("#cr-creer"); ok(await tb.evaluate(() => window.verrous) === 0, "partie quittée : l'écran peut s'éteindre"); await Promise.all([ta, tb, tc, td].map(p => p.context().close()));
+  };
+
   const eteint = async () => {
     const p = await telephone("Éteint", undefined, false), [{ id }] = await rpc("a_creer_participants", { code: "code-test", p_session: session.id, n: 1 }); await p.goto(`${BASE}/?p=${id}`); await p.waitForSelector("#nav-bas:not(.hidden)"); await p.waitForTimeout(500);
     ok(!(await p.locator("#btn-crayon, #carte-crayon").count()) || await p.locator("#btn-crayon").isHidden(), "interrupteur « essai » : invisible pour un joueur ordinaire"); await p.context().close();
@@ -125,7 +145,7 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
   try {
     const cal = {}; G.forEach((gr, i) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + i); cal[new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d)] = gr.id; });
     await outil("interrupteurs?crayon=essai"); session = await rpc("a_creer_session", { code: "code-test", p_nom: "Crayon", p_calendrier: cal });
-    const nom = { partie, conversation, eteint }, choix = process.argv[2] ? [nom[process.argv[2]]] : Object.values(nom);
+    const nom = { partie, conversation, terrain, eteint }, choix = process.argv[2] ? [nom[process.argv[2]]] : Object.values(nom);
     for (const r of await Promise.allSettled(choix.map(f => f()))) if (r.status === "rejected") { ok(false, "parcours interrompu : " + String(r.reason && r.reason.stack).slice(0, 900)); let k = 0; for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(CAPT, `cr_echec_${k++}.png`) }).catch(() => {}); }
     ok(!erreurs.length, "aucune erreur dans les pages", erreurs.slice(0, 4));
   } finally { await browser.close(); srv.kill(); }

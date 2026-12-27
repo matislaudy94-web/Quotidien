@@ -11,7 +11,16 @@
   const nomCr = (m) => m ? (m.moi ? "Toi" : esc(m.pseudo)) : "?";
   const parSiegeCr = (g, k) => g.membres.find(x => x.siege === k);
   const dessinCr = (g, m, taille) => htmlAvatarJoueur(m, taille, Math.max(0, g.membres.indexOf(m)));
-  function arreterCr() { clearTimeout(sondeCr); clearInterval(ticCr); sondeCr = ticCr = null; if (salonCr) poserMainCr(salonCr, null); DIRECT.quandTrait(null); salonCr = null; etatSalonCr = null; vueCr = null; podiumCr = null; }
+  // Pendant une partie, on regarde souvent sans toucher : l'écran du téléphone ne doit pas s'éteindre. Le système lâche ce
+  // verrou quand l'application passe à l'arrière-plan : il est redemandé au retour. Sans effet là où il n'existe pas.
+  let veilleCr = null, veilleDemandee = false;
+  async function veillerCr(oui) {
+    if (oui === veilleDemandee && (!oui || (veilleCr && !veilleCr.released))) return; veilleDemandee = oui;
+    if (!oui) { const v = veilleCr; veilleCr = null; if (v) v.release().catch(() => {}); return; }
+    if (!navigator.wakeLock || document.hidden) return;
+    try { const v = await navigator.wakeLock.request("screen"); if (!veilleDemandee || (veilleCr && !veilleCr.released)) v.release().catch(() => {}); else veilleCr = v; } catch (e) {}
+  }
+  function arreterCr() { veillerCr(false); clearTimeout(sondeCr); clearInterval(ticCr); sondeCr = ticCr = null; if (salonCr) poserMainCr(salonCr, null); DIRECT.quandTrait(null); salonCr = null; etatSalonCr = null; vueCr = null; podiumCr = null; }
 
   // ---------- L'accueil du jeu ----------
   function ouvrirCrayon(depuisAmis) {
@@ -113,6 +122,7 @@
     if (!enJeu) { const a = document.activeElement, saisie = a && a.tagName === "INPUT" && !a.readOnly && el.contains(a); if (!saisie || g.membre) rendreSalonCr(g); }
     else rendreMancheCr(g);
     if (neuf && m) annoncerCr(g, premier);
+    veillerCr(enJeu);
     if (typeof majRetour === "function") majRetour();
   }
   // Un geste : son bouton se bloque, le serveur répond avec le nouvel état, qui fait foi. Rend la réponse, ou null sans réseau.

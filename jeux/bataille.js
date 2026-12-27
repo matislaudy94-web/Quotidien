@@ -46,7 +46,7 @@
     <li>En même temps, chacun <strong>retourne la carte du dessus</strong> de son tas. La <strong>plus forte</strong> ramasse toutes les cartes posées.</li>
     <li><strong>L'ordre des cartes</strong>, de la plus forte à la plus faible : As ${etiSz(0)}, Roi ${etiSz(25)}, Dame ${etiSz(37)}, Valet ${etiSz(49)}, puis 10, 9, 8… jusqu'au 2. La couleur ne compte pas.</li>
     <li><strong>Deux cartes égales : bataille !</strong> Les joueurs à égalité posent une carte <strong>face cachée</strong>, puis en retournent une autre. La plus forte ramasse tout, cartes cachées comprises. Encore égalité ? On recommence.</li>
-    <li>Les cartes gagnées vont <strong>sous ton tas</strong>, mélangées.</li>
+    <li>Les cartes gagnées vont <strong>sous ton tas</strong>, sans être mélangées.</li>
     <li>Un joueur qui n'a <strong>plus de cartes</strong> est éliminé. Le <strong>dernier à avoir des cartes</strong> gagne la partie.</li>
     <li>C'est un <strong>jeu de hasard</strong> : personne ne choisit ses cartes, les robots non plus.</li></ul>`;
   function rendreBtAccueil() {
@@ -221,10 +221,10 @@
   // Un retournement, demandé par moi ou par la partie automatique : le moteur le joue, la partie est gardée, puis l'écran le montre.
   async function tourBt() {
     const P = partieBt; if (!pretBt()) return; debloquerSonCh(); clearTimeout(P.minuteur);
-    const E = P.E, a = P.aff, evt = BTX.retourner(E, aleaBt); if (!evt) return;
+    const E = P.E, a = P.aff, evt = BTX.retourner(E); if (!evt) return;
     P.tours = E.tours; P.batailles = E.batailles; P.serie = E.plusLongue; P.cartesMoi = E.tas[0].length;
     // Je n'ai plus de cartes et des robots jouent encore : ils finissent la partie entre eux, sans rien montrer.
-    if (E.phase === "jeu" && E.elimines.includes(0)) { P.suite = true; BTX.finir(E, aleaBt); }
+    if (E.phase === "jeu" && E.elimines.includes(0)) { P.suite = true; BTX.finir(E); }
     if (E.phase === "fin") finirSoloBt(false); else garderBt();
     P.anim = true;
     await montrerTourBt(P, a, evt);

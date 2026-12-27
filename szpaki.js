@@ -8,7 +8,8 @@
 //    s'il y a plusieurs façons de faire 11, le joueur en choisit une seule ;
 //  - un Valet prend toutes les cartes de l'As au 10 du centre ; s'il y a déjà un Valet au centre, il ne prend que le
 //    ou les Valets ;
-//  - une Dame ne prend que les Dames, un Roi que les Rois ;
+//  - une Dame prend une seule Dame, un Roi un seul Roi (s'il y en a deux au centre, le joueur choisit) : deux cartes
+//    dans le tas, jamais trois (demande du fondateur, 27/12/2026) ;
 //  - une carte qui ne prend rien reste au centre, face visible.
 // Quand tout le monde a joué ses 4 cartes, on redonne 4 cartes à chacun (rien de plus au centre), jusqu'à la fin de la
 // pioche. À la fin de la manche, le dernier joueur à avoir fait une prise ramasse ce qui reste au centre (sans bonus).
@@ -65,7 +66,7 @@
       const valets = centre.filter(x => valeur(x) === VALET); if (valets.length) return [tri(valets)];
       const nombres = centre.filter(x => valeur(x) <= 10); return nombres.length ? [tri(nombres)] : [];
     }
-    if (v === DAME || v === ROI) { const memes = centre.filter(x => valeur(x) === v); return memes.length ? [tri(memes)] : []; }
+    if (v === DAME || v === ROI) return tri(centre.filter(x => valeur(x) === v)).map(x => [x]);   // une seule carte par prise
     const nombres = centre.filter(x => valeur(x) <= 10).sort((a, b) => valeur(b) - valeur(a) || a - b), l = [], choisi = [];
     (function chercher(i, reste) {
       if (reste === 0) { l.push(tri(choisi)); return; }

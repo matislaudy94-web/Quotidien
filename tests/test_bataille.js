@@ -59,100 +59,102 @@ ok(B.nouvelle({ nb: 7 }).nb === 2 && B.nouvelle({ nb: 1 }).nb === 2 && B.nouvell
 ok(B.nouvelle({ nb: 2, jeu: 32, paquet: B.paquet(52) }).tas.every(t => t.every(c => B.force(c) >= 7)), "un paquet arrangé du mauvais jeu n'est pas pris");
 
 console.log("3. Un pli : la plus forte ramasse");
-let E = partie(["Rp", "7c"]), e = B.retourner(E, rnd);
+let E = partie(["Rp", "7c"]), e = B.retourner(E);
 ok(e && !e.bataille && e.joue.length === 2 && e.joue[0].carte === C("Rp") && e.joue[1].carte === C("7c") && e.joue.every(x => x.cachee == null) && e.fortes.join() === "0" && e.gagnant === 0 && !e.egalite, "Roi contre 7 : le Roi l'emporte", e);
 ok(tailles(E) === "27,25" && tries(e.butin) === tries(L("Rp 7c")) && tries(E.tas[0].slice(-2)) === tries(L("Rp 7c")) && !E.pot.length && E.plis === 1 && E.tours === 1 && entier(E), "le gagnant glisse les 2 cartes sous son tas", [tailles(E), noms(E.tas[0].slice(-2))]);
-E = partie(["2p", "Ac"]); e = B.retourner(E, rnd); ok(e.gagnant === 1 && tailles(E) === "25,27", "2 contre As : l'As l'emporte", [e.gagnant, tailles(E)]);
-E = partie(["10p", "Vc"]); e = B.retourner(E, rnd); ok(e.gagnant === 1, "10 contre Valet : le Valet l'emporte");
-E = partie(["Dk", "Vt"]); e = B.retourner(E, rnd); ok(e.gagnant === 0, "Dame contre Valet : la Dame l'emporte");
-E = partie(["9p", "Rc", "4k", "Dt"]); e = B.retourner(E, rnd);
+E = partie(["2p", "Ac"]); e = B.retourner(E); ok(e.gagnant === 1 && tailles(E) === "25,27", "2 contre As : l'As l'emporte", [e.gagnant, tailles(E)]);
+E = partie(["10p", "Vc"]); e = B.retourner(E); ok(e.gagnant === 1, "10 contre Valet : le Valet l'emporte");
+E = partie(["Dk", "Vt"]); e = B.retourner(E); ok(e.gagnant === 0, "Dame contre Valet : la Dame l'emporte");
+E = partie(["9p", "Rc", "4k", "Dt"]); e = B.retourner(E);
 ok(e.joue.length === 4 && e.gagnant === 1 && tailles(E) === "12,16,12,12" && e.butin.length === 4 && entier(E), "à 4 joueurs, la plus forte des quatre ramasse les 4 cartes", [e.gagnant, tailles(E)]);
-E = partie(["9p", "Rc", "Ak"]); e = B.retourner(E, rnd); ok(e.gagnant === 2 && tailles(E) === "16,16,19" && E.ecart.length === 1, "à 3 joueurs aussi (la carte écartée ne bouge pas)", tailles(E));
-// Les cartes gagnées sont mélangées avant d'aller sous le tas.
-const vus = new Set(); for (let i = 0; i < 40; i++) { const X = partie(["Rp", "7c"]); B.retourner(X, rnd); vus.add(noms(X.tas[0].slice(-2))); }
-ok(vus.size === 2, "les cartes gagnées retournent sous le tas mélangées (les deux ordres se voient)", [...vus]);
+E = partie(["9p", "Rc", "Ak"]); e = B.retourner(E); ok(e.gagnant === 2 && tailles(E) === "16,16,19" && E.ecart.length === 1, "à 3 joueurs aussi (la carte écartée ne bouge pas)", tailles(E));
+// Les cartes gagnées ne sont jamais mélangées : l'ordre sous le tas ne dépend que du pli.
+const vus = [0, 1, 2, 3].map(t => { const X = partie(["Rp", "7c"]); X.tours = t; B.retourner(X); return X.tas[0].slice(-2).map(c => c === C("Rp") ? "R" : "7").join(""); });
+ok(vus.join() === "R7,R7,7R,R7", "jamais mélangées : la carte du gagnant d'abord, puis l'autre ; une fois sur trois, l'inverse", vus);
+ok([1, 2, 3].map(t => B.ramasser([1, 2, 3, 4], [2, 4], t).join("")).join() === "2413,2413,1324", "chaque groupe garde l'ordre dans lequel il a été posé", [1, 2, 3].map(t => B.ramasser([1, 2, 3, 4], [2, 4], t).join("")));
+const rejoue = () => { const X = partie(["9p 2k Rt", "9c 3k 5t"]); B.retourner(X); return noms(X.tas[0]); }; ok(rejoue() === rejoue(), "la même partie rejouée donne exactement les mêmes tas");
 
 console.log("4. La bataille");
-E = partie(["9p 2k Rt", "9c 3k 5t"]); e = B.retourner(E, rnd);
+E = partie(["9p 2k Rt", "9c 3k 5t"]); e = B.retourner(E);
 ok(e.egalite && e.gagnant == null && e.fortes.join() === "0,1" && E.lice.join() === "0,1" && E.pot.length === 2 && tailles(E) === "25,25" && E.batailles === 1 && E.serie === 1 && E.plis === 0, "9 contre 9 : bataille, les 2 cartes restent en jeu", e);
-e = B.retourner(E, rnd);
+e = B.retourner(E);
 ok(e.bataille && e.joue[0].cachee === C("2k") && e.joue[0].carte === C("Rt") && e.joue[1].cachee === C("3k") && e.joue[1].carte === C("5t") && e.gagnant === 0, "chacun pose une carte cachée puis en retourne une : Roi contre 5, le Roi l'emporte", e);
 ok(e.butin.length === 6 && tries(e.butin) === tries(L("9p 2k Rt 9c 3k 5t")) && tailles(E) === "29,23" && E.lice == null && !E.pot.length && E.serie === 0 && E.plusLongue === 1 && E.plis === 1 && E.tours === 2 && entier(E), "il ramasse les 6 cartes, cartes cachées comprises", [tailles(E), noms(e.butin)]);
 // Double bataille.
-E = partie(["9p 2k Rt 4p 6p", "9c 3k Rc 5p Ak"]); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["9p 2k Rt 4p 6p", "9c 3k Rc 5p Ak"]); B.retourner(E); e = B.retourner(E);
 ok(e.bataille && e.egalite && e.gagnant == null && E.pot.length === 6 && E.batailles === 2 && E.serie === 2 && E.lice.join() === "0,1", "Roi contre Roi pendant la bataille : nouvelle bataille", e);
-e = B.retourner(E, rnd);
+e = B.retourner(E);
 ok(e.gagnant === 1 && e.butin.length === 10 && tailles(E) === "21,31" && E.plusLongue === 2 && E.serie === 0 && entier(E), "la deuxième bataille départage : 10 cartes ramassées d'un coup", [tailles(E), e.butin.length]);
 // À trois : seuls les joueurs à égalité font la bataille, la carte du troisième reste en jeu.
-E = partie(["Rp 2k 7t", "5c 8k 9k", "Rk 3t 10p"]); e = B.retourner(E, rnd);
+E = partie(["Rp 2k 7t", "5c 8k 9k", "Rk 3t 10p"]); e = B.retourner(E);
 ok(e.egalite && e.fortes.join() === "0,2" && E.lice.join() === "0,2" && E.pot.length === 3 && tailles(E) === "16,16,16", "à 3 joueurs, deux Rois et un 5 : bataille entre les deux Rois seulement", e);
-e = B.retourner(E, rnd);
+e = B.retourner(E);
 ok(e.joue.length === 2 && e.joue.map(x => x.j).join() === "0,2" && e.gagnant === 2 && e.butin.length === 7 && e.butin.includes(C("5c")) && tailles(E) === "14,16,21" && noms(E.tas[1].slice(0, 2)) === "8k 9k" && entier(E), "le troisième ne joue pas : sa carte va au gagnant de la bataille (7 cartes)", [tailles(E), e.joue.map(x => x.j)]);
 // Égalité entre des cartes qui ne sont pas les plus fortes : pas de bataille.
-E = partie(["7p", "7c", "Rk"]); e = B.retourner(E, rnd); ok(!e.egalite && e.gagnant === 2 && E.batailles === 0, "deux 7 et un Roi : pas de bataille, le Roi ramasse tout");
+E = partie(["7p", "7c", "Rk"]); e = B.retourner(E); ok(!e.egalite && e.gagnant === 2 && E.batailles === 0, "deux 7 et un Roi : pas de bataille, le Roi ramasse tout");
 // Bataille à trois, puis à deux.
-E = partie(["Ap 2p Dp", "Ac 2c Dc", "Ak 2k 3k", "4t"]); e = B.retourner(E, rnd);
+E = partie(["Ap 2p Dp", "Ac 2c Dc", "Ak 2k 3k", "4t"]); e = B.retourner(E);
 ok(e.fortes.join() === "0,1,2" && E.lice.length === 3, "trois As : bataille à trois");
-e = B.retourner(E, rnd); ok(e.joue.length === 3 && e.egalite && e.fortes.join() === "0,1" && E.lice.join() === "0,1" && E.serie === 2 && E.pot.length === 10, "deux Dames et un 3 : la bataille continue entre les deux Dames", e);
+e = B.retourner(E); ok(e.joue.length === 3 && e.egalite && e.fortes.join() === "0,1" && E.lice.join() === "0,1" && E.serie === 2 && E.pot.length === 10, "deux Dames et un 3 : la bataille continue entre les deux Dames", e);
 
 console.log("5. À court de cartes pendant une bataille");
 // Une seule carte : elle est retournée directement, sans carte cachée.
-E = partie(["9p Rp", "9c 3k 5t"], 52, true); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["9p Rp", "9c 3k 5t"], 52, true); B.retourner(E); e = B.retourner(E);
 ok(e.joue[0].cachee == null && e.joue[0].carte === C("Rp") && e.joue[1].cachee === C("3k") && e.joue[1].carte === C("5t") && e.gagnant === 0 && tailles(E) === "5,0", "il ne me reste qu'une carte : je la retourne directement, sans carte cachée (et elle gagne)", e);
 ok(e.fin && e.gagnantPartie === 0 && E.phase === "fin" && E.gagnant === 0 && e.elimines.join() === "1" && entier(E), "l'autre n'a plus de cartes : il est éliminé, je gagne la partie");
 // Plus aucune carte : la bataille est perdue.
-E = partie(["9p", "9c 3k 5t"], 52, true); e = B.retourner(E, rnd);
+E = partie(["9p", "9c 3k 5t"], 52, true); e = B.retourner(E);
 ok(e.egalite && !e.fin && E.phase === "jeu" && !E.elimines.length && E.lice.join() === "0,1", "ma dernière carte fait bataille : je ne suis pas encore éliminé");
-e = B.retourner(E, rnd);
+e = B.retourner(E);
 ok(e.bataille && e.forfaits.join() === "0" && !e.joue.length && e.gagnant === 1 && e.butin.length === 2 && e.elimines.join() === "0" && e.fin && E.gagnant === 1 && tailles(E) === "0,4" && entier(E), "sans carte pour la bataille, je la perds : l'autre ramasse sans retourner, et gagne la partie", e);
 // À trois : celui qui n'a plus de carte sort de la bataille, les deux autres la finissent.
-E = partie(["Ap", "Ac 2c Dc 4c", "Ak 2k 3k 5k"], 52, true); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["Ap", "Ac 2c Dc 4c", "Ak 2k 3k 5k"], 52, true); B.retourner(E); e = B.retourner(E);
 ok(e.forfaits.join() === "0" && e.joue.length === 2 && e.gagnant === 1 && e.elimines.join() === "0" && !e.fin && E.elimines.join() === "0" && tailles(E) === "0,8,1" && e.butin.length === 7 && entier(E), "à 3 : le joueur sans carte perd la bataille, les deux autres la finissent sans lui", e);
 // Tous les joueurs en bataille sont à court : ils sortent, les cartes restent en jeu pour le pli suivant.
-E = partie(["Ap", "Ac", "5k 9k", "6t 2t"], 52, true); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["Ap", "Ac", "5k 9k", "6t 2t"], 52, true); B.retourner(E); e = B.retourner(E);
 ok(e.bataille && e.forfaits.join() === "0,1" && e.gagnant == null && e.reste === 4 && e.elimines.join() === "0,1" && !e.fin && E.pot.length === 4 && E.lice == null && B.enJeu(E).join() === "2,3", "deux joueurs en bataille sans carte : éliminés tous les deux, les 4 cartes restent en jeu", e);
-e = B.retourner(E, rnd); ok(!e.bataille && e.gagnant === 2 && e.butin.length === 6 && tailles(E) === "0,0,6,0" && e.fin && E.gagnant === 2 && entier(E), "le gagnant du pli suivant ramasse aussi ces cartes (6 cartes) ; ici, il gagne la partie", [tailles(E), e.butin.length]);
+e = B.retourner(E); ok(!e.bataille && e.gagnant === 2 && e.butin.length === 6 && tailles(E) === "0,0,6,0" && e.fin && E.gagnant === 2 && entier(E), "le gagnant du pli suivant ramasse aussi ces cartes (6 cartes) ; ici, il gagne la partie", [tailles(E), e.butin.length]);
 // … et s'il ne reste alors qu'un joueur, il gagne et ramasse tout.
-E = partie(["Ap", "Ac", "5k 9k"], 52, true); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["Ap", "Ac", "5k 9k"], 52, true); B.retourner(E); e = B.retourner(E);
 ok(e.fin && e.gagnantPartie === 2 && E.gagnant === 2 && tailles(E) === "0,0,4" && !E.pot.length && B.classement(E).join() === "2,1,0" && entier(E), "s'il ne reste qu'un joueur, il gagne la partie et ramasse les cartes en jeu", [tailles(E), B.classement(E)]);
 // À deux, tous les deux à court : partie nulle.
-E = partie(["9p", "9c"], 52, true); B.retourner(E, rnd); e = B.retourner(E, rnd);
+E = partie(["9p", "9c"], 52, true); B.retourner(E); e = B.retourner(E);
 ok(e.fin && e.nul && e.gagnantPartie == null && E.nul && E.gagnant == null && E.phase === "fin" && E.elimines.length === 2 && E.pot.length === 2, "à 2 joueurs, plus personne n'a de carte : partie nulle", e);
 
 console.log("6. Élimination et fin de partie");
-E = partie(["3p", "Rc 2c", "Ak 5k"], 52, true); e = B.retourner(E, rnd);
+E = partie(["3p", "Rc 2c", "Ak 5k"], 52, true); e = B.retourner(E);
 ok(e.gagnant === 2 && e.elimines.join() === "0" && !e.fin && E.elimines.join() === "0" && B.enJeu(E).join() === "1,2" && tailles(E) === "0,1,4", "un joueur sans carte est éliminé, les autres continuent", e);
-e = B.retourner(E, rnd); ok(e.joue.length === 2 && e.joue.every(x => x.j !== 0), "l'éliminé ne retourne plus rien");
-e = B.retourner(E, rnd) || e;
+e = B.retourner(E); ok(e.joue.length === 2 && e.joue.every(x => x.j !== 0), "l'éliminé ne retourne plus rien");
+e = B.retourner(E) || e;
 ok(E.phase === "fin" && E.gagnant != null && B.classement(E)[0] === E.gagnant && B.classement(E)[2] === 0 && B.classement(E).length === 3, "le dernier à avoir des cartes gagne ; classement : le gagnant, puis les éliminés du dernier au premier", B.classement(E));
-ok(B.retourner(E, rnd) === null && E.phase === "fin", "partie finie : plus aucun retournement");
-ok(B.retourner(null) === null && B.retourner(undefined, rnd) === null, "sans partie, rien ne se passe");
+ok(B.retourner(E) === null && E.phase === "fin", "partie finie : plus aucun retournement");
+ok(B.retourner(null) === null && B.retourner(undefined) === null, "sans partie, rien ne se passe");
 // Deux joueurs éliminés au même pli : rangés dans l'ordre des joueurs.
-E = partie(["3p", "4c", "Ak 5k", "2t 8t"], 52, true); e = B.retourner(E, rnd); ok(e.elimines.join() === "0,1" && B.classement(E).join() === "2,3,1,0", "deux éliminés au même pli ; avant la fin, le classement suit la taille des tas", B.classement(E));
+E = partie(["3p", "4c", "Ak 5k", "2t 8t"], 52, true); e = B.retourner(E); ok(e.elimines.join() === "0,1" && B.classement(E).join() === "2,3,1,0", "deux éliminés au même pli ; avant la fin, le classement suit la taille des tas", B.classement(E));
 // Le garde-fou : au-delà de LIMITE retournements, le plus gros tas gagne.
-E = partie(["Rp", "7c"]); E.tours = B.LIMITE - 1; e = B.retourner(E, rnd);
+E = partie(["Rp", "7c"]); E.tours = B.LIMITE - 1; e = B.retourner(E);
 ok(e.fin && e.limite && E.limite && E.gagnant === 0 && !E.nul && E.phase === "fin", "garde-fou : la partie s'arrête, le plus gros tas gagne", e);
-E = partie(["9p 2k", "9c 3k"]); E.tours = B.LIMITE - 1; e = B.retourner(E, rnd); ok(e.fin && e.limite && E.nul && E.gagnant == null && E.lice == null, "garde-fou à égalité de cartes : partie nulle");
+E = partie(["9p 2k", "9c 3k"]); E.tours = B.LIMITE - 1; e = B.retourner(E); ok(e.fin && e.limite && E.nul && E.gagnant == null && E.lice == null, "garde-fou à égalité de cartes : partie nulle");
 // « finir » joue la partie jusqu'au bout.
-E = B.nouvelle({ nb: 4, jeu: 32, alea: rnd }); B.finir(E, rnd); ok(E.phase === "fin" && (E.gagnant != null || E.nul) && entier(E) && B.finir(E, rnd) === E, "« finir » mène la partie à son terme (les robots entre eux)", [E.tours, E.gagnant]);
+E = B.nouvelle({ nb: 4, jeu: 32, alea: rnd }); B.finir(E); ok(E.phase === "fin" && (E.gagnant != null || E.nul) && entier(E) && B.finir(E) === E, "« finir » mène la partie à son terme (les robots entre eux)", [E.tours, E.gagnant]);
 
 console.log("6 bis. Abandonner (table entre amis)");
 // À trois : les cartes de celui qui abandonne sont remises en jeu, le gagnant du pli suivant les ramasse.
 E = partie(["Rp 2k", "5c 3k", "9t 4k"], 52, true);
 let ea = B.abandonner(E, 2, rnd);
 ok(ea && ea.abandon === 2 && ea.cartes === 2 && !ea.fin && E.tas[2].length === 0 && E.elimines.join() === "2" && E.pot.length === 2 && E.phase === "jeu", "à trois, un joueur abandonne : ses 2 cartes sont remises en jeu, la partie continue", ea);
-let ep = B.retourner(E, rnd);
+let ep = B.retourner(E);
 ok(ep.gagnant === 0 && ep.butin.length === 4 && E.tas[0].length === 5 && E.pot.length === 0 && ep.joue.length === 2, "le gagnant du pli suivant ramasse aussi ces cartes", [ep.gagnant, ep.butin.length, E.tas.map(t => t.length)]);
 ok(B.abandonner(E, 2, rnd) === null && B.abandonner(E, 7, rnd) === null, "on n'abandonne pas deux fois, ni à une place qui n'existe pas");
 // En pleine bataille : celui qui abandonne sort de la bataille ; s'il n'y reste personne d'autre, elle s'arrête.
-E = partie(["9p 2k Rt", "9c 3k 5t", "4p 6k 7t"], 52, true); B.retourner(E, rnd);
+E = partie(["9p 2k Rt", "9c 3k 5t", "4p 6k 7t"], 52, true); B.retourner(E);
 ok(E.lice.join() === "0,1", "(bataille entre les deux premiers)");
 ea = B.abandonner(E, 1, rnd);
 ok(E.lice.join() === "0" && E.pot.length === 5 && !ea.fin && E.tas[0].length + E.tas[1].length + E.tas[2].length + E.pot.length === 9, "abandon en pleine bataille : il en sort, ses cartes rejoignent les cartes en jeu", [E.lice, E.pot.length]);
-ep = B.retourner(E, rnd);
+ep = B.retourner(E);
 ok(ep.bataille && ep.gagnant === 0 && E.tas[0].length === 7 && E.pot.length === 0 && E.lice === null, "celui qui reste en bataille la finit seul et ramasse tout", [ep.gagnant, E.tas.map(t => t.length)]);
 // À deux : l'autre gagne tout de suite, avec toutes les cartes.
-E = partie(["9p 2k", "9c 3k"], 52, true); B.retourner(E, rnd); ea = B.abandonner(E, 0, rnd);
+E = partie(["9p 2k", "9c 3k"], 52, true); B.retourner(E); ea = B.abandonner(E, 0, rnd);
 ok(ea.fin && ea.gagnantPartie === 1 && E.phase === "fin" && E.gagnant === 1 && E.tas[1].length === 4 && E.pot.length === 0 && E.lice === null, "à deux, même en pleine bataille : l'autre gagne et ramasse toutes les cartes", [ea, E.tas.map(t => t.length)]);
 ok(B.abandonner(E, 1, rnd) === null, "une fois la partie finie, plus d'abandon");
 
@@ -177,11 +179,11 @@ let mem = B.memoire(P);
 ok(mem.solo === null && mem.reglages.adversaires === 1 && mem.reglages.jeu === 32 && mem.bilans[32].parties === 0 && mem.bilans[52].victoires === 0 && !mem.historique.length && mem.records.serie === 0, "au début : rien de gardé, 2 joueurs, jeu de 32 cartes");
 B.reglerSolo(P, { adversaires: 3 }); B.reglerSolo(P, { jeu: 52 }); B.reglerSolo(P, { adversaires: 9, jeu: 40 }); mem = B.memoire(P);
 ok(mem.reglages.adversaires === 3 && mem.reglages.jeu === 52, "les réglages sont gardés ; une valeur impossible est ignorée", mem.reglages);
-E = B.nouvelle({ nb: 3, jeu: 32, alea: rnd }); B.retourner(E, rnd); B.retourner(E, rnd);
+E = B.nouvelle({ nb: 3, jeu: 32, alea: rnd }); B.retourner(E); B.retourner(E);
 B.garderSolo(P, { noms: ["Toi", "Hector", "Judith"], E }); mem = B.memoire(P);
 ok(mem.solo && mem.solo.noms.join() === "Toi,Hector,Judith" && JSON.stringify(mem.solo.E) === JSON.stringify(E) && mem.solo.E !== E, "la partie en cours est gardée telle quelle, au retournement près");
 // Une bataille en cours se garde aussi.
-let Eb = partie(["9p 2k Rt", "9c 3k 5t"]); B.retourner(Eb, rnd); B.garderSolo(P, { noms: ["Toi", "Hector"], E: Eb });
+let Eb = partie(["9p 2k Rt", "9c 3k 5t"]); B.retourner(Eb); B.garderSolo(P, { noms: ["Toi", "Hector"], E: Eb });
 ok(B.etatOk(Eb) && B.memoire(P).solo.E.lice.join() === "0,1" && B.memoire(P).solo.E.pot.length === 2, "une bataille en cours est gardée (les cartes en jeu et les joueurs en bataille)");
 // Une partie abîmée n'est pas reprise.
 const abime = (f) => { const X = JSON.parse(JSON.stringify(Eb)); f(X); return B.etatOk(X); };

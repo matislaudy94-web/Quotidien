@@ -236,7 +236,7 @@
     $("dm-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieDm.mode === "duel" ? quitterDuelDm : () => ouvrirDames()));
     // Les 100 cases, ligne après ligne : seules les foncées servent, ce sont des boutons.
     const r = P.moi === 1; let h = "";
-    for (let l = 0; l < 10; l++) for (let c = 0; c < 10; c++) { const lg = r ? 9 - l : l, cl = r ? 9 - c : c, x = lg * 5 + (cl >> 1); h += (lg + cl) % 2 ? `<button type="button" data-x="${x}"><span class="num" aria-hidden="true">${x + 1}</span></button>` : "<i></i>"; }
+    for (let l = 0; l < 10; l++) for (let c = 0; c < 10; c++) { const lg = r ? 9 - l : l, cl = r ? 9 - c : c, x = lg * 5 + (cl >> 1); h += (lg + cl) % 2 ? `<button type="button" data-x="${x}"></button>` : "<i></i>"; }
     $("dm-cases").innerHTML = h;
     $("dm-cases").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-x]"); if (b) toucherCaseDm(Number(b.dataset.x)); });
     clearInterval(ticDm); ticDm = P.duree ? setInterval(horlogesDm, 200) : null;

@@ -1,18 +1,18 @@
 // Mini-jeu « Bataille navale » : moteur (règles, placement, robot à trois niveaux, mémoire locale). Aucune XP, aucun lien
 // avec la grille du jour. Les règles sont aussi écrites en SQL pour les parties entre amis (fonctions _bn_*, voir
-// sql/2026-12-22_bataille_navale.sql) ; tests/test_navale_sql.js vérifie que les deux donnent les mêmes résultats.
+// sql/2026-12-22_bataille_navale.sql et sql/2026-12-27_regles_navale_szpaki_bataille.sql) ; tests/test_navale_sql.js vérifie que les deux donnent les mêmes résultats.
 //
 // Règles classiques. Grille de 10 × 10 : colonnes A à J, lignes 1 à 10. Chaque joueur place cinq navires, à l'horizontale
 // ou à la verticale : un porte-avions (5 cases), un croiseur (4), deux contre-torpilleurs (3 et 3) et un torpilleur (2).
-// Deux navires ne se touchent jamais, même par un coin. Puis chacun tire une case à tour de rôle : « à l'eau »,
-// « touché », ou « touché-coulé » quand toutes les cases du navire sont touchées. Le premier qui coule toute la flotte
-// adverse gagne. Il n'y a pas de partie nulle.
+// Deux navires ne se touchent jamais, même par un coin. Puis on tire case par case : « à l'eau », « touché », ou
+// « touché-coulé » quand toutes les cases du navire sont touchées. Celui qui touche TIRE ENCORE ; à l'eau, la main passe
+// (demande du fondateur, 27/12/2026). Le premier qui coule toute la flotte adverse gagne. Il n'y a pas de partie nulle.
 //
 // Une case est numérotée ligne * 10 + colonne (A1 = 0, J1 = 9, A10 = 90) et s'écrit en deux chiffres, colonne puis
 // ligne (« 03 » = A4). Un navire s'écrit en trois caractères : la case de sa proue (la plus en haut à gauche) puis son
 // sens, « h » ou « v ». Une flotte : les cinq navires à la suite, dans l'ordre de NAVIRES (15 caractères).
-// Une partie est une suite de tirs, deux chiffres par tir. Les deux camps tirent à tour de rôle : camp 0 pour les tirs
-// pairs, camp 1 pour les impairs. « Qui est le camp 0 » se décide ailleurs.
+// Une partie est une suite de tirs (« tirs », deux chiffres par tir) et de « camps » : un chiffre par tir, 0 ou 1, le camp
+// qui a tiré, puis un dernier, le camp qui doit tirer maintenant. Le camp 0 commence ; qui il est se décide ailleurs.
 (function (G) {
   const COTE = 10, CASES = COTE * COTE, LETTRES = "ABCDEFGHIJ";
   const NAVIRES = [{ nom: "Porte-avions", t: 5 }, { nom: "Croiseur", t: 4 }, { nom: "Contre-torpilleur", t: 3 }, { nom: "Contre-torpilleur", t: 3 }, { nom: "Torpilleur", t: 2 }];
@@ -64,8 +64,14 @@
   }
 
   // ---------- Tirs ----------
+  // Qui tire après un tir de ce camp, selon ce qu'il a donné : le même s'il a touché, l'autre s'il est à l'eau.
+  const suivant = (camp, res) => res === "e" ? 1 - camp : camp;
+  // Un tir chacun, à tour de rôle : la règle d'avant le 27/12/2026, pour les parties commencées sans « camps ».
+  const alternance = (tirs) => "01".repeat(tirs.length / 4 + 1).slice(0, tirs.length / 2 + 1);
+  // Le camp qui doit tirer.
+  const auTour = (camps) => Number(camps[camps.length - 1]);
   // Les cases visées par un camp, dans l'ordre.
-  function casesTirs(tirs, camp) { const r = []; for (let k = camp; 2 * k < tirs.length; k += 2) r.push(Number(tirs[2 * k]) + COTE * Number(tirs[2 * k + 1])); return r; }
+  function casesTirs(tirs, camps, camp) { const r = []; for (let k = 0; 2 * k < tirs.length; k++) if (Number(camps[k]) === camp) r.push(Number(tirs[2 * k]) + COTE * Number(tirs[2 * k + 1])); return r; }
   // Ce que donnent des tirs sur une flotte : res, une lettre par tir (e : à l'eau, t : touché, c : touché-coulé) ;
   // coules : les navires coulés, dans l'ordre ({ i, pos }) ; perdu : toute la flotte est coulée. null si un tir est impossible.
   function subir(flotte, cases) {
@@ -78,14 +84,14 @@
     return { res, coules, perdu: coules.length === NAVIRES.length };
   }
   // Rejoue une partie entière : f0 et f1, les flottes des camps 0 et 1. null si elle est impossible (flotte non valable,
-  // case visée deux fois par le même camp, tir après la fin). cases, res et coules : par camp, ce que SES tirs ont donné.
-  function lire(f0, f1, tirs) {
-    if (typeof tirs !== "string" || !/^([0-9][0-9])*$/.test(tirs) || !lireFlotte(f0) || !lireFlotte(f1)) return null;
-    const n = tirs.length / 2, cases = [casesTirs(tirs, 0), casesTirs(tirs, 1)], s = [subir(f1, cases[0]), subir(f0, cases[1])];
+  // case visée deux fois par le même camp, tir après la fin, « camps » mal écrit). cases, res et coules : par camp, ce que SES tirs ont donné.
+  function lire(f0, f1, tirs, camps) {
+    if (typeof tirs !== "string" || !/^([0-9][0-9])*$/.test(tirs) || typeof camps !== "string" || !/^0[01]*$/.test(camps) || camps.length !== tirs.length / 2 + 1 || !lireFlotte(f0) || !lireFlotte(f1)) return null;
+    const n = tirs.length / 2, cases = [casesTirs(tirs, camps, 0), casesTirs(tirs, camps, 1)], s = [subir(f1, cases[0]), subir(f0, cases[1])];
     if (!s[0] || !s[1]) return null;
     // Le tir qui coule le dernier navire est le dernier de la partie.
-    const gagnant = s[0].perdu ? 0 : s[1].perdu ? 1 : null; if (gagnant !== null && (n - 1) % 2 !== gagnant) return null; if (s[0].perdu && s[1].perdu) return null;
-    return { n, camp: n % 2, gagnant, cases, res: [s[0].res, s[1].res], coules: [s[0].coules, s[1].coules] };
+    const gagnant = s[0].perdu ? 0 : s[1].perdu ? 1 : null; if (gagnant !== null && Number(camps[n - 1]) !== gagnant) return null; if (s[0].perdu && s[1].perdu) return null;
+    return { n, camp: auTour(camps), gagnant, cases, res: [s[0].res, s[1].res], coules: [s[0].coules, s[1].coules] };
   }
   // Ce qu'un tireur sait de la grille d'en face. etats, par case : 0 inconnue, 1 à l'eau, 2 touché, 3 coulé,
   // 4 eau certaine (case qui touche un navire coulé : deux navires ne se touchent jamais). restants : les tailles des
@@ -161,11 +167,12 @@
     let e = null; try { e = JSON.parse(localStorage.getItem(cle(profil))); } catch (x) {}
     if (!e || typeof e !== "object" || Array.isArray(e)) e = {};
     const s = e.solo && typeof e.solo === "object" ? e.solo : null, bilans = {};
-    // moi : mon camp, 0 si j'ai commencé. flotte : la mienne ; robot : celle du robot.
-    const etat = s && (s.moi === 0 || s.moi === 1) ? lire(s.moi ? s.robot : s.flotte, s.moi ? s.flotte : s.robot, s.tirs) : null;
+    // moi : mon camp, 0 si j'ai commencé. flotte : la mienne ; robot : celle du robot. Partie gardée sans « camps » : un tir chacun.
+    if (s && typeof s.tirs === "string" && s.camps == null) s.camps = alternance(s.tirs);
+    const etat = s && (s.moi === 0 || s.moi === 1) ? lire(s.moi ? s.robot : s.flotte, s.moi ? s.flotte : s.robot, s.tirs, s.camps) : null;
     NIVEAUX.forEach(({ id }) => { const b = (e.bilans && e.bilans[id]) || {}; bilans[id] = { parties: b.parties | 0, victoires: b.victoires | 0 }; });
     return { salons: Array.isArray(e.salons) ? e.salons.filter(x => x && typeof x.code === "string") : [], bilans,
-      solo: etat && etat.gagnant === null && estNiveau(s.niveau) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON) ? { flotte: s.flotte, robot: s.robot, tirs: s.tirs, niveau: s.niveau, moi: s.moi, maj: s.maj || Date.now() } : null };
+      solo: etat && etat.gagnant === null && estNiveau(s.niveau) && !(s.maj && Date.now() - s.maj > DELAI_ABANDON) ? { flotte: s.flotte, robot: s.robot, tirs: s.tirs, camps: s.camps, niveau: s.niveau, moi: s.moi, maj: s.maj || Date.now() } : null };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cle(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
@@ -174,6 +181,6 @@
   // resultat : "gagne" ou "perdu".
   const enregistrerPartie = (profil, niveau, resultat) => ecrire(profil, e => { const b = e.bilans[niveau]; b.parties++; if (resultat === "gagne") b.victoires++; e.solo = null; });
 
-  G.QuotidienNavale = { COTE, CASES, LETTRES, NAVIRES, NIVEAUX, VOISINES, nomCase, codeCase, casesNavire, lirePlacement, lireFlotte, flotteAleatoire, casesTirs, subir, lire, connaissance, choisir,
+  G.QuotidienNavale = { COTE, CASES, LETTRES, NAVIRES, NIVEAUX, VOISINES, nomCase, codeCase, casesNavire, lirePlacement, lireFlotte, flotteAleatoire, casesTirs, suivant, alternance, auTour, subir, lire, connaissance, choisir,
     memoire, memoriserSalon, oublierSalon, garderSolo, enregistrerPartie };
 })(typeof window !== "undefined" ? window : self);

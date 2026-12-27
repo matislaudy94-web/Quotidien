@@ -83,7 +83,7 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
 
     console.log("2. Une table à deux depuis la conversation");
     await pa.click('#nav-bas [data-ecran="amis"]'); await pa.locator("#amis-zone li", { hasText: "Bob" }).locator(".btn-ecrire").click(); await pa.waitForSelector("#conv-titre b"); await pa.waitForFunction(() => /Bob/.test(document.querySelector("#conv-titre").textContent));
-    await pa.click("#conv-jouer"); await bouton(pa, /Bataille$/).click(); await pa.waitForTimeout(250);
+    await pa.click("#conv-jouer"); await pa.click('#joueur-corps [data-jeu="bataille"]'); await pa.waitForTimeout(250);
     ok(/Quel jeu de cartes/.test(await pa.locator("#joueur-titre").innerText()) && await pa.locator("#joueur-corps button").count() === 3 && /32 cartes[\s\S]*52 cartes/.test(await pa.locator("#joueur-corps").innerText()), "« Jouer », « Bataille » : à deux dans la conversation, on ne choisit que le jeu de cartes", await pa.locator("#joueur-corps").innerText());
     await bouton(pa, /32 cartes/).click(); await pa.waitForSelector("#bt-code"); const C = await pa.locator("#bt-code").innerText(); await pa.waitForTimeout(400); await photo(pa, "bt_amis_2_attente");
     ok(!await pa.locator("#dlg-joueur").evaluate(d => d.open) && (await table(C)).jeu === 32 && (await table(C)).places === 2 && /En attente des joueurs \(1\/2\)/.test(await pa.locator("#ecran-bataille").innerText()) && await pa.locator("#bt-demarrer").count() === 0, "la table attend Bob (2 places, 32 cartes)");

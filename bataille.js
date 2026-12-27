@@ -10,10 +10,11 @@
 // puis en retournent une autre : la plus forte ramasse tout, cartes cachées comprises. Nouvelle égalité : on recommence.
 // Un joueur qui n'a plus de cartes est éliminé ; le dernier qui en a gagne la partie.
 //
-// CINQ POINTS QUE LA TRADITION NE FIXE PAS, validés par le fondateur le 23/12/2026 (voir README) : ils ne se modifient
-// pas sans son accord.
-//  1. Dans quel ordre les cartes gagnées retournent sous le tas : mélangées. Rangées toujours de la même façon, une
-//     partie peut tourner en rond sans jamais finir ; mélangées, elle finit toujours.
+// CINQ POINTS QUE LA TRADITION NE FIXE PAS, validés par le fondateur le 23/12/2026 (le premier changé à sa demande le
+// 27/12/2026, voir README) : ils ne se modifient pas sans son accord.
+//  1. Dans quel ordre les cartes gagnées retournent sous le tas : JAMAIS mélangées. Celles du gagnant passent d'abord,
+//     puis les autres, dans l'ordre où elles ont été posées ; un retournement sur trois, c'est l'inverse : celles des
+//     autres d'abord (« ramasser »). Rangées toujours de la même façon, certaines parties tournent en rond sans finir.
 //  2. Un joueur en bataille à qui il ne reste qu'une carte la retourne directement (sans carte cachée). S'il ne lui en
 //     reste aucune, il perd la bataille : les autres la finissent sans lui.
 //  3. Tous les joueurs en bataille sont à court de cartes en même temps : ils sont éliminés, les cartes posées restent
@@ -22,7 +23,7 @@
 //  4. Les cartes qui ne se partagent pas (1 carte à 3 joueurs avec 52 cartes, 2 cartes avec 32) : les dernières du
 //     paquet sont écartées, face cachée, pour toute la partie.
 //  5. Une partie qui dépasserait LIMITE retournements s'arrête : celui qui a le plus de cartes gagne (égalité : nulle).
-//     Jamais approché sur les 120 000 parties simulées le 23/12/2026 (la plus longue : 4 884 retournements).
+//     Jamais approché : aucune des 72 000 parties simulées le 27/12/2026 n'a dépassé 6 000 retournements.
 //
 // Une carte : un nombre de 0 à 51. Couleur = partie entière de carte / 13 (0 pique, 1 cœur, 2 carreau, 3 trèfle) ;
 // valeur = carte % 13 + 1 (1 : As … 10, 11 : Valet, 12 : Dame, 13 : Roi). Les mêmes nombres que dans szpaki.js.
@@ -47,6 +48,13 @@
     const p = l.slice(), rnd = alea || Math.random;
     for (let i = p.length - 1; i > 0; i--) { const k = Math.min(i, Math.floor(rnd() * (i + 1))), x = p[i]; p[i] = p[k]; p[k] = x; }
     return p;
+  }
+  // Les cartes gagnées, dans l'ordre où elles passent sous le tas, sans rien mélanger. pot : les cartes posées, dans
+  // l'ordre ; siennes : celles que le gagnant a posées à ce retournement ; tours : le numéro du retournement (à partir de 1).
+  // La même que « _bt_ramasser » sur le serveur (comparées par tests/test_bataille_sql.js).
+  function ramasser(pot, siennes, tours) {
+    const a = pot.filter(c => siennes.includes(c)), b = pot.filter(c => !siennes.includes(c));
+    return tours % 3 ? a.concat(b) : b.concat(a);
   }
   // Un paquet complet du jeu demandé : chaque carte une fois, aucune autre.
   const paquetOk = (p, jeu) => { const t = paquet(jeu); return Array.isArray(p) && p.length === t.length && p.every(estCarte) && new Set(p).size === t.length && p.every(c => jeu !== 32 || force(c) >= 7); };
@@ -80,9 +88,9 @@
   // le prochain retournement la départage), gagnant (celui qui ramasse, null sinon), butin (les cartes ramassées),
   // reste (cartes laissées en jeu faute de gagnant), elimines (sortis à ce retournement), fin, gagnantPartie, nul, limite } ;
   // ou null si la partie est finie (rien n'a alors changé).
-  function retourner(E, alea) {
+  function retourner(E) {
     if (!E || E.phase !== "jeu") return null;
-    const rnd = alea || Math.random, enBataille = !!E.lice;
+    const enBataille = !!E.lice;
     const evt = { bataille: enBataille, joue: [], forfaits: [], fortes: [], egalite: false, gagnant: null, butin: [], reste: 0, elimines: [], fin: false, gagnantPartie: null, nul: false, limite: false };
     let joueurs = enBataille ? E.lice.slice() : enJeu(E);
     if (enBataille) { evt.forfaits = joueurs.filter(j => !E.tas[j].length); joueurs = joueurs.filter(j => E.tas[j].length); }
@@ -102,14 +110,14 @@
       if (evt.fortes.length === 1) { evt.gagnant = evt.fortes[0]; E.lice = null; }
       else { evt.egalite = true; E.lice = evt.fortes.slice(); E.batailles++; E.serie++; if (E.serie > E.plusLongue) E.plusLongue = E.serie; }
     }
-    if (evt.gagnant != null) { evt.butin = E.pot.slice(); E.tas[evt.gagnant].push(...melanger(E.pot, rnd)); E.pot = []; E.plis++; }
+    if (evt.gagnant != null) { evt.butin = E.pot.slice(); const lui = evt.joue.find(x => x.j === evt.gagnant); E.tas[evt.gagnant].push(...ramasser(E.pot, lui ? [lui.cachee, lui.carte] : [], E.tours)); E.pot = []; E.plis++; }
     if (!E.lice) E.serie = 0;
     // Plus de cartes, et plus rien à attendre d'une bataille : éliminé.
     for (let j = 0; j < E.nb; j++) if (!E.tas[j].length && !E.elimines.includes(j) && !(E.lice && E.lice.includes(j))) { E.elimines.push(j); evt.elimines.push(j); }
     const restants = enJeu(E);
     if (restants.length <= 1) {
       E.phase = "fin"; E.lice = null;
-      if (restants.length) { E.gagnant = restants[0]; if (E.pot.length) { E.tas[E.gagnant].push(...melanger(E.pot, rnd)); E.pot = []; } } else E.nul = true;
+      if (restants.length) { E.gagnant = restants[0]; E.tas[E.gagnant].push(...E.pot); E.pot = []; } else E.nul = true;
     } else if (E.tours >= LIMITE) {
       // Garde-fou : la partie s'arrête, le plus gros tas gagne.
       const m = Math.max.apply(null, restants.map(j => E.tas[j].length)), premiers = restants.filter(j => E.tas[j].length === m);
@@ -122,7 +130,7 @@
   // au gagnant du prochain pli. S'il était en bataille, elle continue sans lui. S'il ne reste qu'un joueur, il gagne et
   // ramasse tout. Rend { abandon (le joueur), cartes (celles qu'il remet en jeu), elimines, fin, gagnantPartie, nul },
   // ou null si ce joueur ne jouait plus (rien n'a alors changé).
-  function abandonner(E, j, alea) {
+  function abandonner(E, j) {
     if (!E || E.phase !== "jeu" || !entier(j, 0, E.nb - 1) || E.elimines.includes(j)) return null;
     const evt = { abandon: j, cartes: E.tas[j].length, elimines: [j], fin: false, gagnantPartie: null, nul: false };
     E.pot.push(...E.tas[j]); E.tas[j] = []; E.elimines.push(j);
@@ -130,13 +138,13 @@
     const restants = enJeu(E);
     if (restants.length <= 1) {
       E.phase = "fin"; E.lice = null; E.serie = 0;
-      if (restants.length) { E.gagnant = restants[0]; E.tas[E.gagnant].push(...melanger(E.pot, alea || Math.random)); E.pot = []; } else E.nul = true;
+      if (restants.length) { E.gagnant = restants[0]; E.tas[E.gagnant].push(...E.pot); E.pot = []; } else E.nul = true;
       evt.fin = true; evt.gagnantPartie = E.gagnant; evt.nul = E.nul;
     }
     return evt;
   }
   // Joue la partie jusqu'au bout, sans rien montrer (quand le joueur de l'appareil est éliminé, les robots finissent entre eux).
-  function finir(E, alea) { let n = 0; while (E && E.phase === "jeu" && n++ <= LIMITE) retourner(E, alea); return E; }
+  function finir(E) { let n = 0; while (E && E.phase === "jeu" && n++ <= LIMITE) retourner(E); return E; }
 
   // ---------- Mémoire locale : partie en cours, réglages, bilans par jeu de cartes, records, historique ----------
   const cleMem = (profil) => "quotidien_bataille_" + profil;
@@ -187,6 +195,6 @@
   });
 
   G.QuotidienBataille = { MIN_JOUEURS, MAX_JOUEURS, AS, LIMITE, COULEURS, VALEURS, JEUX,
-    couleur, valeur, force, nomCarte, carte, paquet, melanger, paquetOk, nouvelle, enJeu, classement, retourner, abandonner, finir, etatOk,
+    couleur, valeur, force, nomCarte, carte, paquet, melanger, ramasser, paquetOk, nouvelle, enJeu, classement, retourner, abandonner, finir, etatOk,
     memoire, memoriserSalon, oublierSalon, garderSolo, reglerSolo, enregistrerPartie };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -305,6 +305,7 @@
     { nom: "Bataille", ouvert: mini("bataille", "ouverture"), joue: mini("bataille", "partie_finie", "solo_fin") },
     { nom: "Faux-semblant", ouvert: mini("semblant", "ouverture"), joue: mini("semblant", "manche_jouee") },
     { nom: "Coup de crayon", ouvert: mini("crayon", "ouverture"), joue: mini("crayon", "partie_jouee") },
+    { nom: "Poker", ouvert: mini("poker", "ouverture"), joue: mini("poker", "solo_fin", "partie_jouee") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
   // jeu qu'il a joué en revenant (le meilleur indice de ce qui l'a fait revenir).
@@ -510,6 +511,12 @@
       ["Coup de crayon : a créé un salon", x => x.ev.some(mini("crayon", "salon_cree"))],
       ["Coup de crayon : a rejoint le salon d'un ami", x => x.ev.some(mini("crayon", "salon_rejoint"))],
       ["Coup de crayon : a joué au moins une partie", x => x.ev.some(mini("crayon", "partie_jouee"))],
+      ["Poker : a ouvert le jeu", x => x.ev.some(mini("poker", "ouverture"))],
+      ["Poker : a lancé une partie contre les robots", x => x.ev.some(mini("poker", "solo_debut"))],
+      ["Poker : a fini une partie contre les robots", x => x.ev.some(mini("poker", "solo_fin"))],
+      ["Poker : a créé une table", x => x.ev.some(mini("poker", "salon_cree"))],
+      ["Poker : a rejoint la table d'un ami", x => x.ev.some(mini("poker", "salon_rejoint"))],
+      ["Poker : a joué à une table entre amis", x => x.ev.some(mini("poker", "partie_jouee"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],

@@ -11,15 +11,15 @@ global.window = {}; global.localStorage = { getItem: () => null, setItem() {} };
 // Hasard reproductible (mulberry32).
 let g = 20261223; const rnd = () => { g = (g + 0x6D2B79F5) | 0; let x = Math.imul(g ^ (g >>> 15), 1 | g); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const tri = (l) => l.slice().sort((a, b) => a - b).join();
+const { FICHIERS } = require("./sql_tous.js");
 (async () => {
   let PGlite;
   try { ({ PGlite } = require("@electric-sql/pglite")); }
   catch (e) { console.log("Postgres en mémoire absent : npm install --no-save @electric-sql/pglite (dans tests/), puis relancer."); process.exit(2); }
   const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8");
   await db.exec("create role anon; create role authenticated;");
-  for (const f of ["2026-12-21_amis_petits_chevaux.sql", "2026-12-22_conversations.sql", "2026-12-22_parties_abandonnees.sql", "2026-12-22_puissance4.sql", "2026-12-22_derniere_carte.sql",
-    "2026-12-22_echecs.sql", "2026-12-22_bataille_navale.sql", "2026-12-23_dames.sql", "2026-12-23_passe_couleur.sql", "2026-12-23_yams.sql", "2026-12-23_szpaki.sql", "2026-12-23_bataille.sql", "2026-12-23_bataille.sql"]) await db.exec(lire(f));
-  ok(true, "le fichier SQL s'installe après ceux des amis, des conversations et des neuf autres jeux, et se rejoue tel quel");
+  for (const f of [...FICHIERS, FICHIERS[FICHIERS.length - 1]]) await db.exec(lire(f));
+  ok(true, "tous les fichiers SQL des amis et de leurs jeux s'installent dans l'ordre, et le dernier (règles du 27/12/2026) se rejoue tel quel");
   await db.exec("create table if not exists public.bac_salons (code text, expire_le timestamptz, max_membres int); create table if not exists public.bac_membres (salon text, joueur text); create table if not exists public.defi_groupes (code text, expire_le timestamptz, max_membres int); create table if not exists public.defi_membres (groupe text, joueur text);");
   const un = async (q, p) => (await db.query(q, p)).rows[0].r, admin = async (q) => { await db.exec("reset role"); const r = await db.query(q); await db.exec("set role anon"); return r.rows; };
   const f = (nom, ...a) => un(`select public.${nom}(${a.map((_, i) => "$" + (i + 1)).join(",")}) as r`, a);
@@ -29,8 +29,9 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   ok(forces.length === 52 && forces.every(r => r.f === B.force(r.c)) && forces.find(r => r.c === 0).f === 14 && forces.find(r => r.c === 12).f === 13 && forces.find(r => r.c === 1).f === 2, "la force des 52 cartes : la même des deux côtés (l'As au-dessus du Roi, le 2 tout en bas)");
   const p32 = await un("select public._bt_paquet(32) as r"), p52 = await un("select public._bt_paquet(52) as r"), autre = await un("select public._bt_paquet(32) as r");
   ok(B.paquetOk(p32, 32) && B.paquetOk(p52, 52) && p32.join() !== autre.join() && p32.join() !== B.paquet(32).join(), "un paquet de 32 (du 7 à l'As) ou de 52 cartes, chaque carte une fois, mélangé");
-  const mel = await un("select public._bt_melanger('{3,9,14,27,40,51,8}') as r");
-  ok(tri(mel) === tri([3, 9, 14, 27, 40, 51, 8]) && (await un("select public._bt_melanger('{}') as r")).length === 0, "des cartes mélangées : les mêmes, aucune perdue (et rien pour une liste vide)");
+  const tas = [3, 9, 14, 27, 40, 51, 8]; let memes = true;
+  for (let t = 1; t <= 6; t++) for (const k of [[9, 40], [3], [8, 51, 14], []]) if ((await un(`select public._bt_ramasser('{${tas}}', '{${k}}', ${t}) as r`)).join() !== B.ramasser(tas, k, t).join()) memes = false;
+  ok(memes && (await un("select to_regprocedure('public._bt_melanger(int[])') is null as r")), "les cartes gagnées, rangées sous le tas dans le même ordre des deux côtés ; plus aucun mélange dans la base");
 
   await db.exec("set role anon");
   const J = { A: "appareil-alice", B: "appareil-bob-1", C: "appareil-chloe", D: "appareil-david" }, code = {};
@@ -99,12 +100,12 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   ok(d.gagnant === 0 && d.elimines.join() === "1" && d.fin === true && r.salon.partie.gagnant === 0 && r.salon.partie.fin === "cartes" && r.salon.partie.sortis.join() === "1" && !r.salon.en_cours && r.salon.partie.reste_ms === null
     && r.salon.membres[0].victoires === 1 && r.salon.membres[1].victoires === 0 && r.salon.membres.every(m => m.parties === 1), "Bob n'a plus de cartes : Alice gagne la partie, une victoire au compteur de la table", r.salon.partie);
   ok((await f("bt_retourner", T, J.A, 1, r.salon.partie.coup)).raison === "pas_de_partie" && (await f("bt_abandonner", T, J.A, 1)).salon.partie.gagnant === 0, "partie finie : plus rien ne se retourne, on n'abandonne plus");
-  r = await f("bt_demarrer", T, J.B, 1); const r2 = await f("bt_demarrer", T, J.A, 1);
-  ok(r.ok && r.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r.salon.partie.coup === 0 && r.salon.partie.dernier === null && r.salon.membres.every(m => m.cartes === 16 && !m.abandon) && r.salon.membres[0].victoires === 1, "revanche : n'importe quel joueur la lance, deux touches en même temps ne lancent qu'une partie, les victoires restent", r.salon.partie);
+  const r1 = await f("bt_demarrer", T, J.B, 1); r = await f("bt_demarrer", T, J.A, 1); const r2 = await f("bt_demarrer", T, J.A, 1);
+  ok(r1.salon.partie.numero === 1 && r.ok && r.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r.salon.partie.coup === 0 && r.salon.partie.dernier === null && r.salon.membres.every(m => m.cartes === 16 && !m.abandon) && r.salon.membres[0].victoires === 1, "revanche : elle part quand les deux l'ont acceptée, une seule fois, les victoires restent", r.salon.partie);
 
   console.log("Chaque retournement comparé au moteur du navigateur");
   // Une table d'essai par nombre de joueurs ; on y pose un état, on retourne côté serveur (_bt_pli) et côté navigateur
-  // (retourner), et on compare ce qui en sort. Les cartes gagnées sont mélangées des deux côtés : on compare leur ensemble.
+  // (retourner), et on compare ce qui en sort. L'ordre des cartes compte : rien n'est mélangé.
   const tables = {};
   for (const n of [2, 3, 4]) { const c = (await f("bt_creer", J.A, "Alice", 52, n)).code; await f("bt_rejoindre", c, J.B, "Bob"); if (n > 2) await f("bt_rejoindre", c, J.C, "Chloé"); if (n > 3) await f("bt_rejoindre", c, J.D, "David"); tables[n] = c; }
   ok((await etat("A", tables[3])).partie.ecart === 1 && (await etat("A", tables[3])).membres.every(m => m.cartes === 17) && (await etat("D", tables[4])).membres.every(m => m.cartes === 13), "à trois avec 52 cartes : 17 chacun, une carte écartée ; à quatre : 13 chacun");
@@ -112,21 +113,17 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
     for (let j = 0; j < E.nb; j++) await admin(`update public.bt_membres set tas = '{${E.tas[j].join(",")}}', joue = true, abandon = false where salon = '${c}' and siege = ${j}`); };
   const ecarts = [];
   const comparer = async (c, E, quoi) => {
-    const avant = E.tas.map(t => t.length), evt = B.retourner(E, rnd); await admin(`select public._bt_pli('${c}')`); const b = await base(c), dd = b.dernier, pb = [];
+    const evt = B.retourner(E); await admin(`select public._bt_pli('${c}')`); const b = await base(c), dd = b.dernier, pb = [];
     if (dd.bataille !== evt.bataille || dd.egalite !== evt.egalite || dd.gagnant !== evt.gagnant || dd.butin !== evt.butin.length || dd.reste !== evt.reste || dd.fin !== evt.fin) pb.push("issue");
     if (JSON.stringify(dd.joue) !== JSON.stringify(evt.joue.map(x => ({ j: x.j, carte: x.carte, cachee: x.cachee != null })))) pb.push("cartes retournées");
     if (dd.fortes.join() !== evt.fortes.join() || dd.forfaits.join() !== evt.forfaits.join() || dd.elimines.join() !== evt.elimines.join()) pb.push("joueurs");
-    if (tri(b.pot) !== tri(E.pot) || b.lice.join() !== (E.lice || []).join() || b.sortis.join() !== E.elimines.join() || b.tours !== E.tours) pb.push("état");
-    for (let j = 0; j < E.nb; j++) { const t = b.membres[j].tas, u = E.tas[j], garde = Math.max(0, avant[j] - (avant[j] - Math.min(avant[j], u.length)));
-      if (t.length !== u.length || tri(t) !== tri(u)) pb.push("tas " + j);
-      else { const n = evt.joue.filter(x => x.j === j).reduce((k, x) => k + (x.cachee != null ? 2 : 1), 0), reste = avant[j] - n; if (t.slice(0, reste).join() !== u.slice(0, reste).join()) pb.push("ordre du tas " + j); } }
+    if (b.pot.join() !== E.pot.join() || b.lice.join() !== (E.lice || []).join() || b.sortis.join() !== E.elimines.join() || b.tours !== E.tours) pb.push("état");
+    for (let j = 0; j < E.nb; j++) if (b.membres[j].tas.join() !== E.tas[j].join()) pb.push("tas " + j);
     const fini = E.phase === "fin";
     if (fini !== (b.gagnant !== null) || (fini && (b.gagnant !== (E.nul ? -1 : E.gagnant) || b.fin !== (E.limite ? "limite" : E.nul ? "nul" : "cartes")))) pb.push("fin de partie");
     if (pb.length) ecarts.push([quoi, pb, dd, evt]);
     return evt;
   };
-  // Les cartes gagnées ne sont pas mélangées pareil des deux côtés : on repart du même état pour le retournement suivant.
-  const caler = async (c, E) => { if (E.phase !== "jeu") return; const b = await base(c); for (let j = 0; j < E.nb; j++) E.tas[j] = b.membres[j].tas.slice(); E.pot = b.pot.slice(); };
   // Des situations construites, une par règle.
   const cas = [
     ["pli simple à 2", 2, [[V(9), V(2)], [V(5), V(3)]]],
@@ -143,7 +140,7 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   ];
   let faits = 0;
   for (const [nom, n, tas, plis] of cas) { const E = B.nouvelle({ nb: n, jeu: 52 }); E.tas = tas.map(t => t.slice()); E.ecart = []; await mettre(tables[n], E);
-    for (let i = 0; i < (plis || 1) && E.phase === "jeu"; i++) { await comparer(tables[n], E, nom + ", retournement " + (i + 1)); faits++; await caler(tables[n], E); } }
+    for (let i = 0; i < (plis || 1) && E.phase === "jeu"; i++) { await comparer(tables[n], E, nom + ", retournement " + (i + 1)); faits++; } }
   ok(!ecarts.length && faits >= 20, `${cas.length} situations construites (bataille double, à trois, joueur à court de cartes, partie nulle, élimination) : ${faits} retournements identiques des deux côtés`, ecarts.slice(0, 2));
   // La limite de retournements.
   { const E = B.nouvelle({ nb: 3, jeu: 52 }); E.tas = [[V(9), V(2), V(3)], [V(5), V(4)], [V(6), V(7)]]; E.ecart = []; E.tours = B.LIMITE - 1; await mettre(tables[3], E); const avant = ecarts.length; await comparer(tables[3], E, "limite");
@@ -154,7 +151,6 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
     const E = B.nouvelle({ nb: n, jeu, alea: rnd }); await mettre(tables[n], E); parties++;
     for (let i = 0; i < 400 && E.phase === "jeu"; i++) {
       await comparer(tables[n], E, `partie ${parties} (${n} joueurs, ${jeu} cartes), retournement ${i + 1}`); plis++;
-      await caler(tables[n], E);
     }
     if (E.phase === "fin") finies++;
   }
@@ -170,8 +166,8 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   await f("bt_abandonner", U, J.B, 1); r = await etat("A", U);
   ok(r.partie.gagnant === 0 && r.partie.fin === "abandon" && r.membres[1].abandon && r.membres[0].cartes === 32 && r.partie.dernier.abandon === 1 && r.partie.dernier.cartes === 16 && r.partie.dernier.fin === true, "à deux, celui qui abandonne laisse la partie et toutes les cartes à l'autre", r.partie);
   ok((await f("bt_rejoindre", U, J.C, "Chloé")).ok && (await etat("C", U)).membres.find(m => m.moi).joue === false, "entre deux parties, la troisième place se prend");
-  r = await f("bt_demarrer", U, J.C, 1); s = await base(U);
-  ok(r.salon.partie.numero === 2 && r.salon.partie.ecart === 2 && r.salon.membres.every(m => m.cartes === 10 && m.joue && !m.abandon) && new Set([].concat(...s.membres.map(m => m.tas))).size === 30, "la nouvelle venue lance la suivante : à trois avec 32 cartes, 10 chacun, 2 écartées");
+  await f("bt_demarrer", U, J.C, 1); await f("bt_demarrer", U, J.A, 1); r = await f("bt_demarrer", U, J.B, 1); if (r.salon.partie.numero === 1) r = await f("bt_demarrer", U, J.C, 1); s = await base(U);
+  ok(r.salon.partie.numero === 2 && r.salon.partie.ecart === 2 && r.salon.membres.every(m => m.cartes === 10 && m.joue && !m.abandon) && new Set([].concat(...s.membres.map(m => m.tas))).size === 30, "tout le monde accepte la suivante, nouvelle venue comprise : à trois avec 32 cartes, 10 chacun, 2 écartées");
   await poser(U, [[V(10), V(2), V(8), V(9)], [V(10, 1), V(3), V(9, 1), V(11)], [V(4), V(5), V(6)]]);
   await retourner("A", U); await retourner("B", U); r = await retourner("C", U);
   ok(r.salon.partie.coup === 1 && r.salon.partie.lice.join() === "0,1" && r.salon.partie.pot === 3, "10 contre 10 contre 4 : bataille entre Alice et Bob seulement");
@@ -214,13 +210,13 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
     && (await f("m_messages", J.B, duo, null, null)).messages.filter(m => m.genre === "partie").pop().salon.duree === 60, "les autres jeux gardent leurs invitations et leur carte");
   const W = (await f("bt_creer", J.C, "Chloé", 32, 3)).code; await f("bt_rejoindre", W, J.A, "Alice"); await f("bt_rejoindre", W, J.B, "Bob");   // table de Chloé où Alice et Bob sont assis
   await f("am_bloquer", J.B, { lien: await lien("B", "Alice") });
-  ok((await etat("A", T)).ouvert === false && (await etat("A", U)).ouvert === false && (await f("bt_demarrer", T, J.A, 3)).raison === "ferme" && (await f("bt_retourner", T, J.A, 3, 0)).raison === "ferme"
+  ok((await etat("A", T)).ouvert === false && (await etat("A", U)).ouvert === false && !(await f("bt_demarrer", T, J.A, 3)).lancee && !(await f("bt_demarrer", T, J.B, 3)).lancee && (await f("bt_retourner", T, J.A, 3, 0)).raison === "ferme"
     && (await etat("A", I)).ouvert === true && (await etat("A", W)).ouvert === true && (await f("dm_etat", Dm, J.A)).ouvert === true && (await f("ym_etat", Ym, J.A)).ouvert === true,
     "bloquer ferme les tables d'Alice où Bob est assis ; pas la table qu'elle a créée seule, ni celle d'une amie commune, ni ses autres jeux");
   ok((await f("bt_rejoindre", I, J.B, "Bob")).raison === "refuse", "et Bob ne peut plus s'asseoir à une table d'Alice");
   const interdit = async (q) => { try { await db.query(q); return false; } catch (e) { return /permission denied/.test(e.message); } };
   ok(await interdit("select * from public.bt_salons") && await interdit("select * from public.bt_membres") && await interdit("select public._bt_vue('A', 'B')") && await interdit("select public._bt_finir('A', 'cartes')")
-    && await interdit("select public._bt_paquet(32)") && await interdit("select public._bt_melanger('{1}')") && await interdit("select public._bt_force(3)") && await interdit("select public._bt_debut('A')")
+    && await interdit("select public._bt_paquet(32)") && await interdit("select public._bt_ramasser('{1}', '{1}', 1)") && await interdit("select public._bt_force(3)") && await interdit("select public._bt_debut('A')")
     && await interdit("select public._bt_pli('A')") && await interdit("select public._bt_avancer('A')") && await interdit("select public._bt_attendus('A')") && await interdit("select public._bt_attendre('A')") && await interdit("select public._bt_prevenir('A', 'B')"),
     "clé publique : ni les tables, ni les fonctions internes (on ne lit pas un tas, on ne retourne pas à la place des autres)");
 
@@ -237,7 +233,7 @@ const tri = (l) => l.slice().sort((a, b) => a - b).join();
   ok(/bataille/.test(refusYm) && /szpaki/.test(refusYm) && /ne connaît pas/.test(refusYm), "celui du yams aussi : il effacerait Szpaki et la bataille", refusYm);
   await db.exec("alter table public.amis_invitations drop constraint amis_invitations_jeu_check; alter table public.amis_invitations add constraint amis_invitations_jeu_check check (jeu in ('chevaux', 'bac', 'defi', 'puissance', 'cartes', 'echecs', 'navale', 'dames', 'couleur', 'yams', 'szpaki', 'bataille', 'tarot'))");
   let refus = ""; try { await db.exec(lire("2026-12-23_bataille.sql")); } catch (e) { refus = e.message; await db.exec("rollback").catch(() => {}); }
-  ok(/tarot/.test(refus) && /ne connaît pas/.test(refus), "la base connaît un jeu de plus : ce fichier s'arrête au lieu de l'effacer", refus);
+  ok( /ne connaît pas/.test(refus), "la base connaît des jeux de plus : ce fichier s'arrête au lieu de les effacer", refus);
   const def = (await db.query("select pg_get_constraintdef(oid) as r from pg_constraint where conname = 'amis_invitations_jeu_check'")).rows[0].r;
   ok(/tarot/.test(def) && /bataille/.test(def) && /szpaki/.test(def) && /yams/.test(def), "et rien n'a changé dans la base", def);
   await db.close(); console.log(`\n${total - echecs}/${total} vérifications réussies`); process.exit(echecs ? 1 : 0);

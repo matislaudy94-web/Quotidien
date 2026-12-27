@@ -59,7 +59,7 @@
 
   // Toute action de jeu acceptée par le serveur prévient l'autre téléphone ; les simples lectures, non.
   const API = window.QuotidienAPI, brut = API && API.rpc; let apresAction = null;
-  const JEU = /^(p4|bn|dm|ec|pc|ym|sz|bt|fx|cr|c|dc|b|rv)_/, MUET = /_(etat|progres|messages|tchat|lire|creer|signaler|discussion|tracer|dessin)$/;
+  const JEU = /^(p4|bn|dm|ec|pc|ym|sz|bt|fx|cr|pk|c|dc|b|rv)_/, MUET = /_(etat|progres|messages|tchat|lire|creer|signaler|discussion|tracer|dessin)$/;
   if (brut) API.rpc = async (nom, params) => {
     const r = await brut(nom, params);
     if (r && sujet && (nom === "m_dire" || (JEU.test(nom) && !MUET.test(nom)))) { prevenir(nom === "m_dire" ? "message" : "bouge"); if (apresAction) setTimeout(() => { if (apresAction) apresAction(); }, 0); }

@@ -22,8 +22,10 @@ const msg = (page) => page.locator("#bn-msg").innerText(), fin = (page) => page.
 const quitter = async (page) => { await page.click("#bn-quitter"); if (await page.locator("#dlg-quitter").evaluate(d => d.open)) await page.click("#quitter-oui"); };
 // Bruitages : combien de souffles (bruit filtré) et de notes le jeu a lancés depuis le début (voir effetBn).
 const sons = (page) => page.evaluate(() => [window.__souffles, window.__notes]);
-// Viser une case (un toucher), puis tirer (le bouton).
-const tirer = async (page, x) => { await page.waitForSelector("#bn-plateau.a-toi"); await page.click(`#bn-cible [data-x="${x}"]`); await page.click("#bn-tirer"); };
+// Un toucher sur une case tire. Juste après l'échange des grilles, un toucher ne compte pas (voir brancherTirsBn).
+const tirer = async (page, x) => { await page.waitForSelector("#bn-plateau.a-toi"); await page.waitForTimeout(300); await page.click(`#bn-cible [data-x="${x}"]`); };
+// Laquelle des deux grilles est en grand ?
+const enGrand = (page) => page.evaluate(() => document.getElementById("bn-cible").offsetWidth > document.getElementById("bn-moi").offsetWidth ? "adverse" : "moi");
 // La flotte dessinée sur une grille, relue à l'écran (15 caractères, comme dans navale.js).
 const flotteAffichee = (page, id) => page.evaluate((id) => [...document.querySelectorAll(`#${id}-navires .bn-navire`)].sort((a, b) => a.dataset.n - b.dataset.n).map(e => "" + Math.round(parseFloat(e.style.left) / 10) + Math.round(parseFloat(e.style.top) / 10) + e.dataset.s).join(""), id);
 const casesDe = (flotte, pleines) => BN.lireFlotte(flotte).grille.map((i, x) => (i >= 0) === pleines ? x : -1).filter(x => x >= 0);
@@ -88,18 +90,27 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     let s = await solo();
     ok(s.flotte === f && !!BN.lireFlotte(s.robot) && s.robot !== f && /Tu commences/.test(await msg(pa)) && await flotteAffichee(pa, "bn-moi") === f && await pa.locator("#bn-cible-navires .bn-navire").count() === 0, "« Flotte prête » : ma flotte en petit, la grille adverse vide, je commence", await msg(pa));
     const eau = casesDe(s.robot, false), navires = BN.lireFlotte(s.robot).navires;
-    await pa.click(`#bn-cible [data-x="${eau[0]}"]`); await pa.waitForTimeout(150); await photo(pa, "bn_4_vise");
-    ok(await pa.locator("#bn-tirer").innerText() === `Tirer en ${BN.nomCase(eau[0])}` && await pa.locator("#bn-cible .vise").count() === 1 && (await solo()).tirs === "", "un toucher vise la case, sans tirer : le bouton dit « Tirer en … »", await pa.locator("#bn-tirer").innerText());
-    await pa.click(`#bn-cible [data-x="${eau[1]}"]`); ok(await pa.locator("#bn-tirer").innerText() === `Tirer en ${BN.nomCase(eau[1])}` && (await solo()).tirs === "", "on peut changer d'avis");
-    let b0 = await sons(pa); await pa.click("#bn-tirer"); let b1 = await sons(pa);
+    ok(await enGrand(pa) === "adverse" && await pa.locator("#bn-tirer").count() === 0, "la grille où je tire est en grand ; pas de bouton « Tirer »");
+    // Le temps entre le doigt qui se lève et la case marquée, mesuré dans la page.
+    const delai = await pa.evaluate((x) => { const b = document.querySelector(`#bn-cible [data-x="${x}"]`), t = performance.now(); b.click(); return b.classList.contains("eau") ? performance.now() - t : -1; }, eau[0]);
+    ok(delai >= 0 && delai < 50 && (await solo()).tirs === BN.codeCase(eau[0]) && (await solo()).camps === "01", `un seul toucher tire, la case est marquée aussitôt (${Math.round(delai)} ms)`, delai);
+    await pa.waitForFunction(() => document.getElementById("bn-moi").offsetWidth > document.getElementById("bn-cible").offsetWidth, null, { timeout: 3000 });
+    ok(true, "à l'eau : pendant que le robot joue, ma flotte passe en grand"); await photo(pa, "bn_4_robot_joue");
+    ok(await attendre(async () => /À toi !$/.test(await msg(pa))) && await enGrand(pa) === "moi", "le tir du robot tombe sur ma flotte en grand", await msg(pa));
+    await pa.waitForSelector("#bn-plateau.a-toi"); ok(await enGrand(pa) === "adverse", "puis la flotte adverse revient en grand : à moi de tirer"); await pa.waitForTimeout(300);
+    // Je regarde ma flotte : toucher la petite grille l'agrandit ; un toucher la remet, sans tirer.
+    const avantVue = (await solo()).tirs; await pa.click("#bn-plateau-moi"); ok(await enGrand(pa) === "moi", "toucher « Ma flotte » l'agrandit"); await pa.waitForTimeout(300);
+    await pa.click("#bn-plateau"); ok(await enGrand(pa) === "adverse" && (await solo()).tirs === avantVue, "toucher la petite grille adverse la remet en grand, sans tirer"); await pa.waitForTimeout(300);
+    let b0 = await sons(pa); await pa.click(`#bn-cible [data-x="${eau[1]}"]`); let b1 = await sons(pa);
     ok(b1[0] - b0[0] === 2 && b1[1] - b0[1] === 1, "à l'eau : un « plouf » (une goutte, deux souffles d'éclaboussure)", [b0, b1]);
     ok(new RegExp(`^${BN.nomCase(eau[1])} : à l'eau\\. Le robot vise`).test(await msg(pa)) && await pa.locator(`#bn-cible [data-x="${eau[1]}"].eau`).count() === 1 && await pa.locator(`#bn-cible [data-x="${eau[2]}"]`).isDisabled(), "« à l'eau » ; pendant que le robot vise, je ne peux pas tirer", await msg(pa));
-    ok(await attendre(async () => /^Le robot tire en [A-J]\d+ : (à l'eau|ton .+ est touché)\. À toi !$/.test(await msg(pa))) && await pa.locator("#bn-moi .dernier").count() === 1, "le robot répond, le jeu dit où et ce que ça donne", await msg(pa));
-    // Deux touchers sur la même case : visée puis tir. Le torpilleur adverse : touché, puis touché-coulé.
-    const t2 = navires[4].cases; await pa.waitForSelector("#bn-plateau.a-toi"); await pa.click(`#bn-cible [data-x="${t2[0]}"]`); b0 = await sons(pa); await pa.click(`#bn-cible [data-x="${t2[0]}"]`); b1 = await sons(pa);
+    ok(await attendre(async () => /^Le robot tire en [A-J]\d+ : à l'eau\. À toi !$|^Le robot touche .+, puis tire à l'eau en [A-J]\d+\. À toi !$/.test(await msg(pa))) && await pa.locator("#bn-moi .dernier").count() >= 1, "le robot répond, le jeu dit où et ce que ça donne", await msg(pa));
+    // Le torpilleur adverse : touché, puis touché-coulé, à la suite.
+    const t2 = navires[4].cases; await pa.waitForSelector("#bn-plateau.a-toi"); await pa.waitForTimeout(300); b0 = await sons(pa); await pa.click(`#bn-cible [data-x="${t2[0]}"]`); b1 = await sons(pa);
     ok(b1[0] - b0[0] === 1 && b1[1] - b0[1] === 2, "navire touché : un choc (un souffle, deux notes)", [b0, b1]);
-    ok(new RegExp(`^${BN.nomCase(t2[0])} : touché !`).test(await msg(pa)) && await pa.locator(`#bn-cible [data-x="${t2[0]}"].touche`).count() === 1, "« touché ! » (second toucher sur la case visée = tir)", await msg(pa));
-    await pa.waitForSelector("#bn-plateau.a-toi"); await pa.click(`#bn-cible [data-x="${t2[1]}"]`); b0 = await sons(pa); await pa.click("#bn-tirer"); b1 = await sons(pa);
+    ok(new RegExp(`^${BN.nomCase(t2[0])} : touché ! Rejoue !`).test(await msg(pa)) && await pa.locator(`#bn-cible [data-x="${t2[0]}"].touche`).count() === 1, "« touché ! Rejoue ! »", await msg(pa));
+    ok(await pa.locator("#bn-plateau.a-toi").count() === 1 && await enGrand(pa) === "adverse", "touché : je peux tirer encore, tout de suite");
+    b0 = await sons(pa); await pa.click(`#bn-cible [data-x="${t2[1]}"]`); b1 = await sons(pa);
     ok(b1[0] - b0[0] === 2 && b1[1] - b0[1] === 2, "touché-coulé : une explosion (deux souffles, deux notes)", [b0, b1]);
     ok(new RegExp(`^${BN.nomCase(t2[1])} : touché-coulé ! Torpilleur \\(2 cases\\)\\.`).test(await msg(pa)) && await pa.locator("#bn-cible-navires .epave").count() === 1 && /Torpilleur · coulé/.test(await pa.locator("#bn-adv").innerText()) && /4 navires à couler/.test(await pa.locator("#bn-compte").innerText()), "« touché-coulé ! » : le navire apparaît, la liste est à jour", await msg(pa));
     const autour = [...new Set(t2.flatMap(x => BN.VOISINES[x]))].filter(x => !t2.includes(x));
@@ -112,10 +123,10 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     // Une partie presque gagnée, puis la victoire : il ne reste qu'une case à toucher.
     const reprendre = async (solo) => { await quitter(pa); await pa.evaluate(([k, s]) => { const e = JSON.parse(localStorage.getItem(k)); e.solo = s; localStorage.setItem(k, JSON.stringify(e)); }, [cle, solo]); await pa.reload(); await pa.click("#btn-navale"); await pa.click("#bn-reprendre"); };
     const R = BN.flotteAleatoire(), touches = casesDe(R, true), rates = casesDe(f, false), code = (l) => l.map(BN.codeCase);
-    await reprendre({ flotte: f, robot: R, niveau: "facile", moi: 0, tirs: code(touches.slice(0, 16)).map((c, k) => c + BN.codeCase(rates[k])).join("") });
+    await reprendre({ flotte: f, robot: R, niveau: "facile", moi: 0, tirs: code(touches.slice(0, 16)).map((c, k) => c + BN.codeCase(rates[k])).join("") });   // sans « camps » : une partie d'avant la règle « qui touche rejoue »
     await tirer(pa, touches[16]); await attendre(() => fin(pa)); await pa.waitForTimeout(900); await photo(pa, "bn_6_victoire", { fullPage: true });
     const texteFin = await pa.locator("#bn-fin").innerText();
-    ok(/Tu gagnes/.test(await fin(pa)) && /Flotte adverse coulée en 17 tirs/.test(texteFin) && /1 victoire sur 1/.test(texteFin) && await pa.locator("#bn-cible-navires .epave").count() === 5 && !await pa.locator("#bn-feu").isVisible(), "victoire : les cinq navires coulés, bilan du niveau à jour", texteFin);
+    ok(/Tu gagnes/.test(await fin(pa)) && /Flotte adverse coulée en 17 tirs/.test(texteFin) && /1 victoire sur 1/.test(texteFin) && await pa.locator("#bn-cible-navires .epave").count() === 5, "victoire : les cinq navires coulés, bilan du niveau à jour", texteFin);
     // Fin de partie, la même règle dans tous les jeux : rejouer, le niveau au-dessus, le menu du jeu, les autres jeux.
     const choixFin = (page) => page.locator("#bn-fin .actions-fin button").allInnerTexts().then(l => l.map(t => t.trim()).join(" | "));
     ok(await choixFin(pa) === "Passer au niveau intermédiaire | Rejouer | Niveaux et amis | Autres jeux" && await pa.locator("#bn-fin .btn.primary").innerText() === "Passer au niveau intermédiaire" && await sansDebord(pa), "fin gagnée : le niveau au-dessus en avant, puis rejouer, le menu du jeu et les autres jeux", await choixFin(pa));
@@ -148,7 +159,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     ok(/place sa flotte/.test(await pa.locator("#bn-joueurs").innerText()) && await sansDebord(pb), "un toucher : chacun place sa flotte ; rien ne déborde à 320 px"); await photo(pb, "bn_11_placement_petit");
     const jA = (await profil("Alice")).joueur, jB = (await profil("Bob")).joueur, fA = await flotteAffichee(pa, "bn-pose");
     await pa.click("#bn-pret"); await pa.waitForSelector("#bn-cible");
-    ok(/Ta flotte est en place\. Bob place encore la sienne/.test(await msg(pa)) && await pa.locator('#bn-cible [data-x="0"]').isDisabled() && await pa.locator("#bn-tirer").isDisabled() && (await flottes(C)).flottes[0] === fA, "Alice est prête : elle attend la flotte de Bob, sans pouvoir tirer", await msg(pa));
+    ok(/Ta flotte est en place\. Bob place encore la sienne/.test(await msg(pa)) && await pa.locator('#bn-cible [data-x="0"]').isDisabled() && (await flottes(C)).flottes[0] === fA, "Alice est prête : elle attend la flotte de Bob, sans pouvoir tirer", await msg(pa));
     ok(await attendre(async () => /flotte prête/.test(await pb.locator("#bn-joueurs .p0").innerText())), "Bob voit qu'Alice est prête");
     const fB = await flotteAffichee(pb, "bn-pose"); await pb.click("#bn-pret"); await Promise.all([pa, pb].map(p => p.waitForSelector("#bn-plateau")));
     const vueA = JSON.stringify(await rpc("bn_etat", { p_code: C, p_joueur: jA })), vueB = JSON.stringify(await rpc("bn_etat", { p_code: C, p_joueur: jB }));
@@ -160,18 +171,23 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     await tirer(X, eauY[0]);
     ok(await attendre(async () => new RegExp(`^${BN.nomCase(eauY[0])} : à l'eau\\.`).test(await msg(X)) && new RegExp(`^${nX} tire en ${BN.nomCase(eauY[0])} : à l'eau\\. À toi !`).test(await msg(Y))) && await Y.locator("#bn-moi .eau").count() === 1, "le tir arrive chez l'autre : « à l'eau »", [await msg(X), await msg(Y)]);
     await tirer(Y, plX[0]);
-    ok(await attendre(async () => new RegExp(`^${BN.nomCase(plX[0])} : touché !`).test(await msg(Y)) && new RegExp(`^${nY} tire en ${BN.nomCase(plX[0])} : ton ${nomNavire(fX, plX[0])} est touché\\. À toi !`).test(await msg(X))) && await X.locator("#bn-moi .touche").count() === 1, "« touché » : le tireur le lit, et l'autre sait quel navire", [await msg(X), await msg(Y)]);
+    ok(await attendre(async () => new RegExp(`^${BN.nomCase(plX[0])} : touché ! Rejoue !`).test(await msg(Y)) && new RegExp(`^${nY} tire en ${BN.nomCase(plX[0])} : ton ${nomNavire(fX, plX[0])} est touché\\. ${nY} rejoue…`).test(await msg(X))) && await X.locator("#bn-moi .touche").count() === 1, "« touché » : le tireur rejoue, et l'autre sait quel navire", [await msg(X), await msg(Y)]);
+    await X.waitForTimeout(700); ok(await enGrand(X) === "moi" && await enGrand(Y) === "adverse", "pendant que l'autre joue, je vois ma flotte en grand"); ok(await X.evaluate(() => { const g = document.getElementById("bn-moi"), c = g.querySelector(".touche").getBoundingClientRect(); return document.getElementById("bn-moi-navires").offsetWidth > 0 && getComputedStyle(g.querySelector(".touche")).zIndex === "auto" && c.width > 20; }) && await X.evaluate(() => [...document.querySelectorAll("#ecran-navale .bn-titre")].every(t => t.scrollWidth <= t.clientWidth + 1)), "la croix passe par-dessus mon navire ; aucun titre de grille n'est coupé"); await photo(X, "bn_12_il_rejoue", { fullPage: true });
+    await tirer(Y, eauX[0]);
+    ok(await attendre(async () => new RegExp(`^${nY} touche une fois \\(${BN.nomCase(plX[0])}\\), puis tire à l'eau en ${BN.nomCase(eauX[0])}\\. À toi !`).test(await msg(X))) && await X.locator("#bn-moi .dernier").count() === 2, "sa série se lit d'un coup : les deux cases entourées, et la phrase", await msg(X));
+    await X.waitForSelector("#bn-plateau.a-toi"); ok(await enGrand(X) === "adverse", "puis la grille où je tire revient en grand");
     await photo(pb, "bn_12_duel_petit", { fullPage: true }); await photo(pa, "bn_12_duel", { fullPage: true });
     // X part : il revient par la conversation, qui lui dit que c'est à lui.
     await X.click("#bn-quitter"); ok(/La partie t'attend/.test(await X.locator("#quitter-texte").innerText()), "sans chrono, la question le rassure"); await X.click("#quitter-oui"); await X.waitForSelector("#conv-fil");
     await X.waitForFunction(() => /à toi de jouer/.test(document.querySelector(".conv-carte").textContent)); ok(await X.locator(".conv-carte .btn.primary").innerText() === "Jouer", "« Quitter » ramène à la conversation, dont la carte dit « à toi de jouer »");
     await X.click("#conv-retour"); await X.click('#nav-bas [data-ecran="accueil"]');
-    // Le gros de la partie passe par le serveur directement : X touche à chaque tir, Y tire dans l'eau.
-    let n = 2; const partie = (await duel(C)).partie, coup = async (j, x) => { const r = await rpc("bn_tirer", { p_code: C, p_joueur: j, p_partie: partie, p_n: n++, p_case: x }); if (!r.ok) throw new Error("tir refusé " + JSON.stringify(r).slice(0, 200)); };
-    for (let k = 0; k < 15; k++) { await coup(jX, plY[k]); if (k === 14) await outil(`bn_absents?code=${C}`); await coup(jY, eauX[k]); }
+    // Le gros de la partie passe par le serveur directement : X touche quinze fois de suite, tire à l'eau, puis Y aussi.
+    let n = 3; const partie = (await duel(C)).partie, coup = async (j, x) => { const r = await rpc("bn_tirer", { p_code: C, p_joueur: j, p_partie: partie, p_n: n++, p_case: x }); if (!r.ok) throw new Error("tir refusé " + JSON.stringify(r).slice(0, 200)); };
+    for (let k = 0; k < 15; k++) await coup(jX, plY[k]);
+    await coup(jX, eauY[1]); await outil(`bn_absents?code=${C}`); await coup(jY, eauX[1]);
     await X.waitForSelector("#invitation:not(.hidden)"); ok(new RegExp(`${nY} t'attend`).test(await X.locator("#invitation").innerText()), "ailleurs dans Quotidien, le bandeau le prévient");
-    await X.click("#inv-oui"); await X.waitForSelector("#bn-plateau.a-toi"); ok(await X.locator("#bn-cible .touche, #bn-cible .coule").count() === 15 && await X.locator("#bn-moi .eau").count() === 15, "« Rejoindre » rouvre la partie où elle en était");
-    await tirer(X, plY[15]); await tirer(Y, eauX[15]); await tirer(X, plY[16]);
+    await X.click("#inv-oui"); await X.waitForSelector("#bn-plateau.a-toi"); ok(await X.locator("#bn-cible .touche, #bn-cible .coule").count() === 15 && await X.locator("#bn-moi .eau").count() === 2, "« Rejoindre » rouvre la partie où elle en était");
+    await tirer(X, plY[15]); await tirer(X, plY[16]);
     ok(await attendre(async () => /Tu gagnes/.test(await fin(X)) && new RegExp(`${nX} gagne`).test(await fin(Y))), "toute la flotte coulée : gagné d'un côté, perdu de l'autre"); await Y.waitForTimeout(900); await photo(Y, "bn_13_defaite", { fullPage: true });
     ok(/Toi 1 · /.test(await X.locator("#bn-fin").innerText()) && await X.locator("#bn-cible-navires .epave").count() === 5 && await Y.locator("#bn-cible-navires .revele").count() === 5 && await flotteAffichee(Y, "bn-cible") === fX, "le score du duel ; le perdant découvre la flotte qu'il cherchait", await X.locator("#bn-fin").innerText());
     await Promise.all([X.click("#bn-revanche"), Y.click("#bn-revanche").catch(() => {})]);
@@ -198,7 +214,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
 
     console.log("5. Réseau, liens, codes");
     await U.click("#bn-revanche"); await V.locator("#bn-revanche", { hasText: "Accepter" }).click(); await pret(U); await pret(V); await V.waitForSelector("#bn-plateau.a-toi"); const fl2 = (await flottes(T)).flottes, cibleV = casesDe(fl2[V === pa ? 1 : 0], false)[3];
-    coupure = true; await V.context().setOffline(true); await V.click(`#bn-cible [data-x="${cibleV}"]`); await V.click("#bn-tirer");
+    coupure = true; await V.context().setOffline(true); await V.waitForTimeout(300); await V.click(`#bn-cible [data-x="${cibleV}"]`);
     ok(new RegExp(`Tir en ${BN.nomCase(cibleV)}`).test(await msg(V)) && await V.locator("#bn-cible .route").count() === 1, "hors ligne : le tir part, la case l'attend");
     ok(await attendre(async () => /Tu commences/.test(await msg(V)) && await V.locator("#bn-cible .route").count() === 0) && (await duel(T)).tirs === "", "le tir n'est pas arrivé : rien n'est marqué, on peut retirer"); await V.context().setOffline(false);
     await tirer(V, cibleV); ok(await attendre(async () => (await duel(T)).tirs.length === 2 && await U.locator("#bn-moi .eau").count() === 1), "le réseau revient : le tir passe"); coupure = false;

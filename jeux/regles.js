@@ -221,8 +221,9 @@
           "Deux navires <b>ne se touchent jamais</b>, même par un coin.",
           "Ici, une flotte est déjà placée au hasard : tu peux jouer tout de suite, déplacer un navire (fais-le glisser, ou touche-le puis touche la case où le mettre ; touche-le encore pour le tourner) ou toucher « Mélanger ». Puis « Flotte prête »."], true],
         ["Tirer", [
-          "Chacun son tour, on tire sur <b>une case</b> de la grille adverse. Un seul tir par tour, touché ou non.",
-          "Touche une case pour la viser, puis touche-la une seconde fois (ou le bouton « Tirer ») pour tirer : pas de tir parti par erreur.",
+          "Touche une case de la grille adverse : le tir part aussitôt.",
+          "<b>Touché ? Tu tires encore</b>, autant de fois que tu touches. À l'eau, c'est au tour de l'autre.",
+          "Quand l'autre tire, ta flotte passe en grand : tu vois où tombent ses tirs.",
           "<b>« À l'eau »</b> : il n'y a rien sur cette case.",
           "<b>« Touché »</b> : tu as atteint un morceau de navire.",
           "<b>« Touché-coulé »</b> : toutes les cases de ce navire sont touchées, il coule.",
@@ -387,8 +388,8 @@
           "Dans l'appli : touche une carte de ta main. Ce qu'elle peut prendre s'allume, et le bouton dit ce qui va se passer."]],
         ["Les figures", [
           "<b>Valet</b> : il ramasse <b>toutes les cartes de l'As au 10</b> du centre, d'un coup. Mais s'il y a déjà un Valet au centre, il ne prend que le ou les Valets.",
-          "<b>Dame</b> : elle ne prend que les Dames du centre.",
-          "<b>Roi</b> : il ne prend que les Rois du centre.",
+          "<b>Dame</b> : elle prend <b>une seule</b> Dame du centre. S'il y en a deux, tu choisis laquelle.",
+          "<b>Roi</b> : il prend <b>un seul</b> Roi du centre. S'il y en a deux, tu choisis lequel.",
           "Une figure qui n'a rien à prendre est posée. Les figures ne comptent jamais dans une somme de 11."]],
         ["Les points d'une manche", [
           "Le <b>plus de cartes</b> ramassées : 2 points.",
@@ -415,7 +416,7 @@
           "On joue de 2 à 4 joueurs, avec un jeu de <b>52 cartes</b>, ou de <b>32 cartes</b> (du 7 à l'As) pour une partie plus courte.",
           "Toutes les cartes sont <b>distribuées face cachée</b>, une par une. Chacun garde son tas devant lui, sans le regarder.",
           "En même temps, chacun <b>retourne la carte du dessus</b> de son tas.",
-          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, mélangées."], true],
+          "La <b>plus forte</b> ramasse toutes les cartes posées. Elles vont <b>sous son tas</b>, sans être mélangées."], true],
         ["La force des cartes", [
           "De la plus forte à la plus faible : <b>As</b>, <b>Roi</b>, <b>Dame</b>, <b>Valet</b>, puis 10, 9, 8, 7, 6, 5, 4, 3 et 2.",
           `La <b>couleur ne compte pas</b> : un Roi de pique et un Roi de cœur sont égaux.${rjEx("un Valet bat un 10. Un As bat un Roi. Un 3 bat un 2.")}`]],
@@ -473,6 +474,35 @@
           "Un joueur <b>absent</b> passe son tour de dessiner. S'il part en plein dessin, on passe au suivant après 20 secondes.",
           "Si tu <b>abandonnes</b>, tu regardes la fin de la partie. À moins de 2 joueurs, elle s'arrête, sans gagnant.",
           "On peut <b>arriver en cours de partie</b> : tu devines aussitôt et tu dessineras à ton tour.",
+          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
+    poker: () => ({ ico: ICO_POKER, nom: "Poker",
+      but: "Gagner tous les jetons de la table, avec la meilleure main… ou en faisant croire que tu l'as.",
+      blocs: [
+        ["Le principe", [
+          "C'est le <b>Texas Hold'em</b>, de <b>1 à 6 joueurs</b> : seul contre des robots, ou entre amis, avec des robots pour compléter si vous voulez.",
+          "Tout le monde commence avec <b>le même nombre de jetons</b>. Sans jetons, on est éliminé. Le <b>dernier qui en a</b> gagne.",
+          "Les jetons sont <b>fictifs</b> : ils ne s'achètent pas et ne valent rien."], true],
+        ["Une main", [
+          "Deux joueurs posent une <b>mise obligatoire</b> : la petite et la grosse blinde. Elles tournent à chaque main, et <b>montent</b> au fil de la partie.",
+          "Chacun reçoit <b>deux cartes cachées</b>, puis on mise.",
+          "On retourne <b>trois cartes</b> au milieu (le flop), puis <b>une</b> (le tournant), puis <b>une</b> (la rivière). On mise après chaque étape.",
+          `Ta main : les <b>cinq meilleures cartes</b> parmi tes deux et les cinq du milieu.${rjEx("tu as Roi et 9, il y a Roi, 9, 4, 2 et As au milieu : deux paires, rois et 9.")}`]],
+        ["À ton tour", [
+          "<b>Se coucher</b> : tu abandonnes la main et ce que tu y as mis.",
+          "<b>Parole</b> : tu passes ton tour sans payer, quand personne n'a misé.",
+          "<b>Suivre</b> : tu mets autant que la plus haute mise.",
+          "<b>Miser ou relancer</b> : les autres doivent suivre ou se coucher. Une relance est au moins égale à la précédente.",
+          `<b>Tapis</b> : tu mets tous tes jetons. Tu ne peux gagner que ce que tu as pu suivre ; le reste forme un <b>pot séparé</b>.${rjEx("tu fais tapis à 200, les autres montent à 500 : tu joues pour 200 par joueur.")}`]],
+        ["Quelle main bat quelle main", [
+          "De la plus forte à la plus faible : <b>quinte flush</b>, <b>carré</b>, <b>full</b>, <b>couleur</b>, <b>quinte</b>, <b>brelan</b>, <b>deux paires</b>, <b>paire</b>, <b>carte haute</b>.",
+          "À égalité, les cartes les plus hautes départagent. Si tout est égal, le pot est <b>partagé</b>. Pique, cœur, carreau et trèfle se valent.",
+          "Le bouton <b>« ? »</b> de la table montre un exemple de chaque main.",
+          "Si tous les autres se couchent, tu gagnes <b>sans montrer tes cartes</b>."]],
+        ["Entre amis", [
+          "Crée une table, envoie le code ou le lien, puis touchez tous <b>« Je suis prêt »</b>. L'hôte choisit la durée et les robots.",
+          "Tu as <b>30 secondes</b> par décision. Passé ce délai, tu fais parole ou tu te couches, et tu es <b>en pause</b> jusqu'à ce que tu touches « Je reprends ma place ».",
+          "Arrivé en cours de partie, tu <b>regardes</b> et tu joues la suivante.",
+          "Si tu <b>abandonnes</b>, tes jetons sortent du jeu.",
           "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
     semblant: () => ({ ico: "🎭", nom: "Faux-semblant",
       but: "Trouver qui n'a pas le même mot que les autres… ou ne pas se faire démasquer.",

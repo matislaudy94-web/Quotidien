@@ -13,7 +13,7 @@ const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg);
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 // Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
-const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "semblant", "crayon", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur"] };
+const CATEGORIES = { mots: ["defi", "expression", "intrus", "caches", "bac", "semblant", "entr"], plateau: ["echecs", "dames", "puissance", "navale", "chevaux"], cartes: ["cartes", "szpaki", "bataille"], autres: ["yams", "couleur", "crayon"] };
 const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {
@@ -202,11 +202,11 @@ const ORDRE = Object.values(CATEGORIES).flat();
     ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
     const coupe = await pc.evaluate(() => { const p = document.querySelector('[data-rangee="mots"] .rangee-piste'), t = p.querySelectorAll(".mini-jeu")[2].getBoundingClientRect(); return { defile: p.scrollWidth > p.clientWidth + 20, gauche: Math.round(t.left), droite: Math.round(t.right), ecran: innerWidth }; });
     ok(coupe.defile && coupe.gauche < coupe.ecran - 40 && coupe.droite > coupe.ecran + 20, `la rangée se fait défiler au doigt et la troisième tuile est coupée au bord (de ${coupe.gauche} à ${coupe.droite} px, écran de ${coupe.ecran} px) : on voit qu'il y a une suite`);
-    ok(await pc.locator('[data-rangee="autres"] .rangee-tout').count() === 0 && await pc.locator(".rangee-tout").count() === 3 && await pc.$$eval(".rangee-tout", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (pas sur « Autres jeux », deux tuiles visibles en entier), zone tactile de 44 px");
+    ok(await pc.locator(".rangee-tout").count() === 4 && await pc.$$eval(".rangee-tout", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (les quatre ont trois jeux ou plus), zone tactile de 44 px");
     ok(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "les rangées défilent sans faire défiler la page de côté");
     await pc.click('[data-categorie="mots"]'); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
     const page7 = await pc.$$eval("#ecran-categorie .mini-jeu", t => t.map(x => x.dataset.jeu));
-    ok(page7.join() === CATEGORIES.mots.concat("mystere").join() && /Jeux de mots/.test(await pc.locator("#ecran-categorie h2").innerText()) && /9 jeux/.test(await pc.locator("#ecran-categorie").innerText()), "« Tout voir » ouvre la page « Jeux de mots » : ses huit jeux et le mot mystère → " + page7.join(", "));
+    ok(page7.join() === CATEGORIES.mots.concat("mystere").join() && /Jeux de mots/.test(await pc.locator("#ecran-categorie h2").innerText()) && /8 jeux/.test(await pc.locator("#ecran-categorie").innerText()), "« Tout voir » ouvre la page « Jeux de mots » : ses sept jeux et le mot mystère → " + page7.join(", "));
     ok(await pc.locator("#btn-quitter").isVisible() && await pc.locator("#nav-bas button.on").getAttribute("data-ecran") === "accueil" && await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "page de catégorie : bouton « retour » en haut, onglet Accueil allumé, pas de défilement de côté");
     await pc.waitForTimeout(900); await pc.screenshot({ path: path.join(CAPT, "accueil_6_categorie.png") });
     await pc.click('#ecran-categorie [data-lancer="intrus"]'); await pc.waitForSelector("#ecran-intrus:not(.hidden)");

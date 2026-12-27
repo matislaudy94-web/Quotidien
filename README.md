@@ -163,10 +163,10 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 **Pourquoi.** Avec seize jeux, la grille à plat « Tous les jeux » ne se lisait plus (aucun ordre, huit rangées) et s'allongeait à chaque nouveau jeu. Demande du fondateur : des catégories, qu'on fait défiler au doigt de gauche à droite, une page par catégorie, et de la place pour les jeux à venir.
 
 **Ce qui a changé sur l'accueil.** « Tous les jeux » est remplacé par **une rangée par catégorie** :
-- **Jeux de mots** : Défi express, Expression mystère, Le mot intrus, Mots cachés, Petit bac, Entraînement ;
+- **Jeux de mots** : Défi express, Expression mystère, Le mot intrus, Mots cachés, Petit bac, Faux-semblant, Entraînement ;
 - **Jeux de plateau** : Échecs, Dames, Puissance 4, Bataille navale, Petits chevaux ;
 - **Jeux de cartes** : Ultimo, Szpaki, Bataille ;
-- **Autres jeux** : Yams, Passe-couleur, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
+- **Autres jeux** : Yams, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
 
 Chaque rangée se fait défiler au doigt. Elle va jusqu'aux bords de l'écran et la largeur des tuiles est calculée pour qu'**une tuile soit toujours coupée à droite** (deux tuiles et demie visibles sur un téléphone) : c'est ce qui montre qu'il y a une suite. À la souris (ordinateur), une fine barre de défilement apparaît. Les tuiles gardent leurs identifiants (`carte-…`, `btn-…`) et leurs couleurs ; la deuxième ligne dit toujours du vrai (record, partie en cours), sinon à combien le jeu se joue, sous une seule forme : « Seul ou à deux », « Seul ou jusqu'à 4 », « 2 à 6 joueurs ».
 

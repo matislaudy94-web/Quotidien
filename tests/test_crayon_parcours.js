@@ -59,7 +59,7 @@ const auTitre = (p, t) => attendre(async () => (await titre(p)).startsWith(t));
   const partie = async () => {
     const [pa, pb, pd] = await Promise.all([joueur("Alice"), joueur("Bob", petit), joueur("Dany", tablette)]);
     console.log("1. L'accueil, le salon, les réglages");
-    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Coup de crayon[\s\S]*3 à 8 joueurs/.test(await pa.locator("#carte-crayon").innerText()), "la tuile est sur l'accueil"); await pa.locator("#carte-crayon").scrollIntoViewIfNeeded(); await photo(pa, "cr_0_tuile", { fullPage: false });
+    await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Coup de crayon[\s\S]*3 à 8 joueurs/.test(await pa.locator("#carte-crayon").innerText()), "la tuile est sur l'accueil"); ok(await pa.locator('[data-rangee="autres"] #carte-crayon').count() === 1 && await pa.locator('[data-rangee="mots"] #carte-crayon').count() === 0, "… dans « Autres jeux »"); await pa.locator("#carte-crayon").scrollIntoViewIfNeeded(); await photo(pa, "cr_0_tuile", { fullPage: false });
     await pa.click("#btn-crayon"); await pa.waitForSelector("#cr-creer"); await pa.waitForTimeout(500); await photo(pa, "cr_1_accueil"); await pa.click("#cr-creer"); await pa.waitForSelector("#cr-code"); const code = (await pa.locator("#cr-code").innerText()).replace(/\s/g, "");
     ok(/^[A-Z0-9]{6}$/.test(code), "un salon créé en un geste, avec son code", code); ok(await pa.locator("#cr-lancement button").isDisabled(), "seul, impossible de lancer");
     await pb.fill("#rejoindre-code", code); await pb.locator("#rejoindre-code").press("Enter"); await pb.waitForSelector("#cr-codebox");

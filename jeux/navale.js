@@ -409,7 +409,7 @@
     const subi = {}, auFond = new Set(L.ses.coules.map(n => n.i)); L.ses.cases.forEach((x, j) => { subi[x] = L.ses.res[j]; });
     calqueBn("bn-moi", F.navires.map(n => ({ i: n.i, pos: n.pos, classe: auFond.has(n.i) ? "epave" : "" })));
     $("bn-moi").querySelectorAll("[data-x]").forEach(b => { const x = Number(b.dataset.x); let c = "";
-      if (subi[x]) c = subi[x] === "e" ? "eau" : auFond.has(F.grille[x]) ? "coule" : "touche"; 
+      if (subi[x]) c = subi[x] === "e" ? "eau" : auFond.has(F.grille[x]) ? "coule" : "touche";
       // Plusieurs tirs d'un coup (le téléphone n'avait pas encore l'état à jour) : ils tombent l'un après l'autre.
       const rang = salve.indexOf(x); if (rang >= 0) { c += " dernier"; const d = Math.max(0, rang - (nSalve - neufs)) * SALVE_BN + "ms"; if (neufs && b.style.getPropertyValue("--d") !== d) b.style.setProperty("--d", d); }
       c = c.trim(); if (b.className !== c) b.className = c; });

@@ -235,7 +235,7 @@
     const [x, y] = PLACES_PK[A.nb - 1][k - 1], g = x < 40, d = x > 60, haut = !g && !d;
     // La mise à côté du visage, le bouton du donneur au coin de la plaque : rien ne se touche, même à 320 px.
     const bas = y > 40, dx = g ? 1 : -1;
-    return { x, y, cote: g ? "gauche" : d ? "droite" : "haut", mx: haut ? 50 : x + dx * (bas ? 22 : 20), my: haut ? 24 : y - (bas ? 8 : 3.5), dx: `calc(clamp(46px, ${x}%, 100% - 46px) ${d ? "-" : "+"} var(--demi))`, dy: `calc(${y}% + var(--av) / 2 + 15px)` };
+    return { x, y, cote: g ? "gauche" : d ? "droite" : "haut", mx: haut ? 50 : x + dx * (bas ? 22 : 20), my: haut ? 24 : y - (bas ? 8 : 3.5), dx: `calc(clamp(var(--bord), ${x}%, 100% - var(--bord)) ${d ? "-" : "+"} var(--demi))`, dy: `calc(${y}% + var(--av) / 2 + 15px)` };
   }
   function monterPk() {
     const P = partiePk, el = $("ecran-poker"); barreBac(true); document.body.classList.add("casino"); el.classList.add("pk-jeu"); vuePk = "partie";
@@ -273,10 +273,10 @@
         continue;
       }
       const vues = A.montrees.includes(j) && Array.isArray(A.cartes[j]);
-      sieges.push(`<div class="pk-siege ${g.cote}${classes}" id="pk-s${j}" style="left:clamp(46px, ${g.x}%, calc(100% - 46px));top:${g.y}%" data-siege="${j}" role="group" aria-label="${esc(P.noms[j])}, ${hors ? "hors jeu" : jtPk(A.jetons[j]) + " jetons"}">${bulle}<span class="rond">${av}<span class="pk-anneau"></span></span>${dansMain(j) && !P.cachees ? `<span class="pk-main${vues ? " vues" : ""}">${vues ? A.cartes[j].map(c => htmlCartePk(c, cl(c))).join("") : htmlCartePk(null) + htmlCartePk(null)}</span>` : ""}<span class="pk-plaque"><b>${esc(P.noms[j])}</b><i>${etat}</i></span></div>`);
+      sieges.push(`<div class="pk-siege ${g.cote}${classes}" id="pk-s${j}" style="left:clamp(var(--bord), ${g.x}%, calc(100% - var(--bord)));top:${g.y}%" data-siege="${j}" role="group" aria-label="${esc(P.noms[j])}, ${hors ? "hors jeu" : jtPk(A.jetons[j]) + " jetons"}">${bulle}<span class="rond">${av}<span class="pk-anneau"></span></span>${dansMain(j) && !P.cachees ? `<span class="pk-main${vues ? " vues" : ""}">${vues ? A.cartes[j].map(c => htmlCartePk(c, cl(c))).join("") : htmlCartePk(null) + htmlCartePk(null)}</span>` : ""}<span class="pk-plaque"><b>${esc(P.noms[j])}</b><i>${etat}</i></span></div>`);
     }
     poserPk("pk-sieges", sieges.join("")); poserPk("pk-mises", mises.join("")); const gd = geoPk(P, A.donneur), D = $("pk-donneur"); D.style.left = gd.dx; D.style.top = gd.dy;
-    const seul = d && l && l.length === 1; poserPk("pk-annonce", d && l && l.length ? `<div class="pk-annonce">${seul ? `<b>${l[0][0] === A.moi ? "Tu gagnes" : esc(P.noms[l[0][0]]) + " gagne"} ${jtPk(l[0][1])}</b>` : `<b>${sommet && l.every(x => x[2] === sommet[2]) ? "Pot partagé" : "Pots séparés"}</b><small>${l.map(([j, m]) => `${j === A.moi ? "toi" : esc(P.noms[j])} ${jtPk(m)}`).join(" · ")}</small>`}${seul ? `<small>${d.seul ? "Tout le monde s'est couché" : PKX.nomMain(sommet[2])}</small>` : ""}</div>` : "");
+    const seul = d && l && l.length === 1; poserPk("pk-annonce", d && l && l.length ? `<div class="pk-annonce">${seul ? `<b>${l[0][0] === A.moi ? "Tu gagnes" : esc(P.noms[l[0][0]]) + " gagne"} ${jtPk(l[0][1])}</b>` : `<b>${sommet && l.every(x => x[2] === sommet[2]) ? "Pot partagé" : "Pots séparés"}</b><small>${l.map(([j, m]) => `${j === A.moi ? "toi" : esc(P.noms[j])} ${jtPk(m)}`).join(" · ")}</small>`}${seul ? `<small>${d.seul ? "Tous les autres couchés" : PKX.nomMain(sommet[2])}</small>` : ""}</div>` : "");
     $("pk-marque").style.opacity = d && l ? 0 : 1; rendreBarrePk(); tictacPk();
   }
   const avPk = () => { const s = $("pk-scene"); return s ? parseInt(getComputedStyle(s).getPropertyValue("--av"), 10) || 46 : 46; };

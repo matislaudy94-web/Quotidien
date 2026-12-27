@@ -180,7 +180,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     await photo(pb, "bn_12_duel_petit", { fullPage: true }); await photo(pa, "bn_12_duel", { fullPage: true });
     // X part : il revient par la conversation, qui lui dit que c'est à lui.
     await X.click("#bn-quitter"); ok(/La partie t'attend/.test(await X.locator("#quitter-texte").innerText()), "sans chrono, la question le rassure"); await X.click("#quitter-oui"); await X.waitForSelector("#conv-fil");
-    await X.waitForFunction(() => /à toi de jouer/.test(document.querySelector(".conv-carte").textContent)); ok(await X.locator(".conv-carte .btn.primary").innerText() === "Jouer", "« Quitter » ramène à la conversation, dont la carte dit « à toi de jouer »");
+    await X.waitForFunction(() => /à toi de jouer/.test((document.querySelector(".conv-carte") || {}).textContent)); ok(await X.locator(".conv-carte .btn.primary").innerText() === "Jouer", "« Quitter » ramène à la conversation, dont la carte dit « à toi de jouer »");
     await X.click("#conv-retour"); await X.click('#nav-bas [data-ecran="accueil"]');
     // Le gros de la partie passe par le serveur directement : X touche quinze fois de suite, tire à l'eau, puis Y aussi.
     let n = 3; const partie = (await duel(C)).partie, coup = async (j, x) => { const r = await rpc("bn_tirer", { p_code: C, p_joueur: j, p_partie: partie, p_n: n++, p_case: x }); if (!r.ok) throw new Error("tir refusé " + JSON.stringify(r).slice(0, 200)); };

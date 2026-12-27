@@ -13,12 +13,12 @@ const trier = (x) => Array.isArray(x) ? x.map(trier) : x && typeof x === "object
   let PGlite;
   try { ({ PGlite } = require("@electric-sql/pglite")); }
   catch (e) { console.log("Postgres en mémoire absent : npm install --no-save @electric-sql/pglite (dans tests/), puis relancer."); process.exit(2); }
-  const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8"), PK = "2026-12-27_poker.sql";
+  const db = new PGlite(), lire = (f) => fs.readFileSync(path.join(__dirname, "..", "sql", f), "utf8"), PK = "2026-12-27_poker.sql", PREMIER = "2026-12-27_premier_joueur.sql";
   await db.exec("create role anon; create role authenticated; alter default privileges in schema public grant execute on functions to anon;");   // comme sur Supabase
   const COMMUNES = ["_conv_salon", "_conv_bilan", "am_inviter", "_amis_bloquer", "_amis_cible", "_rv_salon", "_rv_etat", "rv_repondre"];
   const corps = async () => Object.fromEntries((await db.query("select proname n, prosrc s from pg_proc where pronamespace = 'public'::regnamespace and proname = any($1)", [COMMUNES])).rows.map(x => [x.n, x.s]));
-  for (const f of require("./sql_tous.js").FICHIERS.filter(x => x !== PK)) await db.exec(lire(f));
-  const avant = await corps(); await db.exec(lire(PK)); const apres = await corps(); await db.exec(lire(PK));
+  for (const f of require("./sql_tous.js").FICHIERS.filter(x => x !== PK && x !== PREMIER)) await db.exec(lire(f));
+  const avant = await corps(); await db.exec(lire(PK)); const apres = await corps(); await db.exec(lire(PK)); await db.exec(lire(PREMIER));   // « qui commence » passe après tous les jeux
   ok(meme(apres, await corps()), "le fichier SQL s'installe après tous les autres, et se rejoue tel quel");
   const perdues = []; for (const n of COMMUNES) { const b = apres[n].split("\n"); let i = 0; for (const l of avant[n].split("\n")) { const k = b.findIndex((x, m) => m >= i && x === l); if (k < 0) perdues.push(n + " : " + l.trim().slice(0, 70)); else i = k + 1; } }
   ok(perdues.length === 3 && perdues.every(x => /^(_rv_etat|rv_repondre)/.test(x)), "fonctions communes : tout ce qu'elles faisaient pour les autres jeux est conservé (3 lignes complétées)", perdues);

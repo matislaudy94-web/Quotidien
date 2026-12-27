@@ -153,9 +153,9 @@ const { FICHIERS } = require("./sql_tous.js");
     "23 contre 22 : les deux ont passé 21, le plus haut score gagne (règle provisoire)", r.salon.partie);
   ok((await jouer(P, T, 5, [])).raison === "pas_de_partie" && (await f("sz_abandonner", T, J[Sx], 1)).salon.partie.gagnant === sP && (await f("sz_suite", T, J[Sx], 1, r.salon.partie.manche)).salon.partie.phase === "fin" && (await etat("A", T)).membres.every(m => m.parties === 1), "la partie finie ne bouge plus, et n'est comptée qu'une fois");
   const bil = await f("m_messages", J.A, duo, null, null); ok(bil.messages.find(m => m.genre === "partie").bilan.n === 1 && bil.palmares[0].jeu === "szpaki" && bil.palmares[0].n === 1 && (await carte("A")).a_moi === false, "le résultat est dans la conversation", bil.palmares);
-  const premier1 = (await base(T)).s.premier0, r0 = await f("sz_demarrer", T, J[Sx], 1), r1 = await f("sz_demarrer", T, J[P], 1), r2 = await f("sz_demarrer", T, J[Sx], 1);
-  ok(r0.salon.partie.numero === 1 && r1.ok && r1.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r1.salon.partie.tour === 1 - premier1 && r1.salon.partie.manche === 1 && r1.salon.partie.decompte === null && r1.salon.membres.every(m => m.score === 0 && m.joue && !m.auto && m.cartes === 4),
-    "revanche : elle part quand les deux l'ont acceptée, une seule fois ; scores à zéro, l'autre joueur commence", r1.salon.partie);
+  const fini = (await base(T)).s, ouvreur = (fini.premier0 + fini.manche - 1) % 2, r0 = await f("sz_demarrer", T, J[Sx], 1), r1 = await f("sz_demarrer", T, J[P], 1), r2 = await f("sz_demarrer", T, J[Sx], 1);
+  ok(r0.salon.partie.numero === 1 && r1.ok && r1.salon.partie.numero === 2 && r2.salon.partie.numero === 2 && r1.salon.partie.tour === 1 - ouvreur && r1.salon.partie.manche === 1 && r1.salon.partie.decompte === null && r1.salon.membres.every(m => m.score === 0 && m.joue && !m.auto && m.cartes === 4),
+    "revanche : elle part quand les deux l'ont acceptée, une seule fois ; scores à zéro, celui qui n'a pas ouvert la dernière manche commence", r1.salon.partie);
   const Tc = (await f("sz_creer", J.A, "Alice", 30, 2, 11)).code; await f("sz_rejoindre", Tc, J.B, "Bob"); const sPc = (await etat("A", Tc)).partie.tour;
   if (sPc !== sP) await admin(`update public.sz_salons set premier0 = ${sP}, tour = ${sP} where code = '${Tc}'`);
   r = await finManche(Tc, [8 * 6, 9 * 6 + 3]);

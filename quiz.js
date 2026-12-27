@@ -17,11 +17,13 @@
   // Au programme : tout mélangé, ou seulement des manches éclair (cinq drapeaux ou cinq capitales à la suite).
   const JEUX = [{ id: "tout", nom: "Tout mélangé", ico: "🧠" }, { id: "drapeaux", nom: "Que des drapeaux", ico: "🚩" }, { id: "capitales", nom: "Que des capitales", ico: "🏛️" }];
   const famille = (id) => FAMILLES.find(x => x.id === id) || (id === "eclair" ? { id, nom: "Manche éclair", ico: "⚡", aide: "" } : null) || { id, nom: "", ico: "❓", aide: "" };
-  // Ce que vaut une bonne réponse. Même calcul que _qz_corriger : la moitié avec l'aide, arrondie au-dessus ; double à la dernière manche.
-  const vaut = (note, aide, double) => (aide ? Math.ceil(note / 2) : note) * (double ? 2 : 1);
+  // Jusqu'à cette note, quatre réponses au choix ; au-dessus, il faut l'écrire (le serveur décide, _qz_vue).
+  const CHOIX_MAX = 5;
+  // Ce que vaut une bonne réponse, sans le point du plus rapide. Même calcul que _qz_points : double à la dernière manche.
+  const vaut = (note, double) => note * (double ? 2 : 1);
 
   // ---------- Bilan d'une partie ----------
-  // histo : une ligne par manche jouée { m, g: "theme" | "nombre" | "eclair", t, i, f, n: note, j: juste, a: aide, p: points,
+  // histo : une ligne par manche jouée { m, g: "theme" | "nombre" | "eclair", t, i, f, n: note, j: juste, v: le plus rapide, p: points,
   // b: bonnes réponses sur cinq (éclair) }.
   function bilan(histo) {
     const l = (histo || []).filter(x => x.g === "theme" && x.n), justes = l.filter(x => x.j), somme = (a) => a.reduce((s, x) => s + x, 0);
@@ -54,17 +56,17 @@
   function memoire(profil) {
     let e = null; try { e = JSON.parse(localStorage.getItem(cleMem(profil))); } catch (x) {}
     e = e && typeof e === "object" ? e : {}; const s = e.seul || {}, records = {};
-    MANCHES.forEach(n => ["", "c", "d", "k"].forEach(x => { const v = e.records && e.records[n + x]; if (Number.isInteger(v) && v > 0) records[n + x] = v; }));   // « 7c » : record sur 7 manches avec les 4 choix ; « 7d » : que des drapeaux ; « 7k » : que des capitales
-    return { salons: Array.isArray(e.salons) ? e.salons.filter(code) : [], solo: code(e.solo) ? e.solo : null, parties: Number.isInteger(e.parties) ? e.parties : 0, records, seul: { manches: MANCHES.includes(s.manches) ? s.manches : MANCHES[0], jeu: JEUX.some(x => x.id === s.jeu) ? s.jeu : "tout", familles: familles(s.familles), calme: !!s.calme, choix: !!s.choix } };
+    MANCHES.forEach(n => ["", "d", "k"].forEach(x => { const v = e.records && e.records[n + x]; if (Number.isInteger(v) && v > 0) records[n + x] = v; }));   // « 7d » : record sur 7 séries, que des drapeaux ; « 7k » : que des capitales
+    return { salons: Array.isArray(e.salons) ? e.salons.filter(code) : [], solo: code(e.solo) ? e.solo : null, parties: Number.isInteger(e.parties) ? e.parties : 0, records, seul: { manches: MANCHES.includes(s.manches) ? s.manches : MANCHES[0], jeu: JEUX.some(x => x.id === s.jeu) ? s.jeu : "tout", familles: familles(s.familles), calme: !!s.calme } };
   }
   const ecrire = (profil, f) => { const e = memoire(profil); f(e); try { localStorage.setItem(cleMem(profil), JSON.stringify(e)); } catch (x) {} return e; };
   const memoriserSalon = (profil, s) => ecrire(profil, e => { e.salons = [{ code: s.code, titre: s.titre || s.code }].concat(e.salons.filter(x => x.code !== s.code)).slice(0, 8); });
   const memoriserSolo = (profil, s) => ecrire(profil, e => { e.solo = s; });
   const oublierSalon = (profil, c) => ecrire(profil, e => { e.salons = e.salons.filter(x => x.code !== c); if (e.solo && e.solo.code === c) e.solo = null; });
-  const cleRecord = (manches, choix, jeu) => manches + (jeu === "drapeaux" ? "d" : jeu === "capitales" ? "k" : choix ? "c" : "");
+  const cleRecord = (manches, jeu) => manches + (jeu === "drapeaux" ? "d" : jeu === "capitales" ? "k" : "");
   const reglerSeul = (profil, r) => ecrire(profil, e => { Object.assign(e.seul, r); });
   // Fin d'une partie seul : vrai si le record de cette longueur est battu.
   function noterSolo(profil, manches, points) { let neuf = false; ecrire(profil, e => { e.parties++; if (points > (e.records[manches] || 0)) { neuf = !!e.records[manches]; e.records[manches] = points; } }); return neuf; }
 
-  G.QuotidienQuiz = { MIN, MAX, MANCHES, MAX_REPONSE, FAMILLES, JEUX, EQUIPES, famille, vaut, bilan, distinctions, memoire, memoriserSalon, memoriserSolo, oublierSalon, reglerSeul, cleRecord, noterSolo };
+  G.QuotidienQuiz = { MIN, MAX, MANCHES, MAX_REPONSE, FAMILLES, JEUX, EQUIPES, CHOIX_MAX, famille, vaut, bilan, distinctions, memoire, memoriserSalon, memoriserSolo, oublierSalon, reglerSeul, cleRecord, noterSolo };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -33,6 +33,7 @@
     intrus: jeu("intrus", 0.464, 27.393),
     mystere: jeu("mystere", 3.019, 30.317),
     navale: jeu("navale", 0.325, 30.309),
+    poker: jeu("cartes", 3.019, 25.008), // même musique qu'Ultimo
     puissance: jeu("puissance", 1.254, 26.251),
     semblant: jeu("mystere", 3.019, 30.317), // même musique que le mot mystère
     szpaki: jeu("szpaki", 0.325, 30.343),

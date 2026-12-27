@@ -23,6 +23,7 @@
   @font-face { font-family: "Nunito"; font-weight: 600; font-display: swap; src: url(polices/nunito-latin-600-normal.woff2) format("woff2"); }
   @font-face { font-family: "Nunito"; font-weight: 700; font-display: swap; src: url(polices/nunito-latin-700-normal.woff2) format("woff2"); }
   @font-face { font-family: "Nunito"; font-weight: 800; font-display: swap; src: url(polices/nunito-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: "Cinzel"; font-weight: 800; font-display: swap; src: url(polices/cinzel-latin-800-normal.woff2) format("woff2"); }   /* le poker seulement : téléchargée à son ouverture */
   :root {
     /* Univers */
     --bg1: #2d2275; --bg2: #140f3a; --plate: #1c1552; --plate-edge: #100b33;
@@ -1694,6 +1695,81 @@
   .fx-gain { font-family: var(--title); font-weight: 700; font-size: 16px; color: var(--ink); } .fx-regle { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 14.5px; font-weight: 800; }
   .fx-pas { display: flex; align-items: center; gap: 6px; } .fx-pas button { width: 44px; height: 44px; border: 2px solid #d6cdf5; border-radius: 50%; background: #fff; color: var(--ink); font: inherit; font-weight: 800; font-size: 21px; line-height: 1; cursor: pointer; } .fx-pas button:disabled { opacity: .4; cursor: default; } .fx-pas b { min-width: 22px; text-align: center; font-family: var(--title); font-size: 19px; }
   @media (max-width: 350px) { .fx-phase h2 { font-size: 19px; } .fx-form .btn { padding: 10px 12px; } .fx-bulles span { font-size: 14px; padding: 8px 10px; } }
+  /* ---------- Poker ----------
+     Pendant une partie, la page entière devient la salle (body.casino) : pénombre chaude, une lampe au-dessus d'une table
+     ovale à rebord de cuir cousu, feutre émeraude, filets d'or. Tout est dessiné ici : aucune image à télécharger. */
+  .mode-badge.poker { background: #f0cf86; box-shadow: 0 2px 0 #a67c2a; }
+  .mini-jeu.casino { background: #f0cf86; box-shadow: 0 5px 0 #a67c2a; animation-delay: .3s; }
+  .carte-jeu.casino { --accent: #f0cf86; --accent-e: #a67c2a; }
+  #ecran-poker { --or: #e6c069; --or-clair: #ffe9b0; --or-sombre: #8c6420; --chiffres: "Cinzel", Georgia, "Times New Roman", serif; }
+  body.casino { background: radial-gradient(90% 46% at 50% 0, rgba(255, 196, 110, .22), transparent 70%), radial-gradient(3px 3px at 12% 9%, rgba(255, 214, 140, .8), transparent), radial-gradient(4px 4px at 86% 6%, rgba(255, 190, 110, .7), transparent), radial-gradient(2px 2px at 68% 12%, rgba(255, 226, 170, .7), transparent), radial-gradient(3px 3px at 33% 5%, rgba(255, 200, 120, .6), transparent),
+      repeating-linear-gradient(45deg, rgba(230, 192, 105, .045) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, rgba(230, 192, 105, .045) 0 1px, transparent 1px 22px), linear-gradient(#2a0d14, #14060b 60%, #0a0306) fixed, #0e0508; }
+  body.casino main { padding-top: 6px; padding-bottom: 0; } body.casino > main > header { display: none; }
+  .pk-jeu { display: flex; flex-direction: column; height: calc(100vh - 6px); height: calc(100dvh - 6px); min-height: 470px; max-height: 940px; animation: none !important; user-select: none; -webkit-user-select: none; }
+  .pk-jeu .ch-entete { flex: none; margin: 0; min-height: 46px; } .pk-jeu .btn-rouge { flex: none; }
+  .pk-infos { flex: 1; min-width: 0; color: var(--or); font-family: var(--chiffres); font-weight: 800; font-size: 15px; line-height: 1.2; } .pk-infos small { display: block; margin-top: 1px; font-family: var(--text); font-size: 12.5px; font-weight: 700; color: #e8d3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pk-jeu .pk-son { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1.5px solid rgba(230, 192, 105, .5); border-radius: 50%; background: rgba(0, 0, 0, .35); color: var(--or-clair); font-size: 17px; line-height: 1; cursor: pointer; }
+  .pk-scene { position: relative; flex: 1; min-height: 0; margin: 0 -4px; --lc: clamp(41px, 13.4vw, 60px); --lm: clamp(54px, 17.5vw, 76px); --av: 46px; --demi: 46px; }
+  /* Le rebord : cuir, clous d'or, surpiqûre. */
+  .pk-table { position: absolute; left: 24px; right: 24px; top: 34px; bottom: 66px; border-radius: 999px; background: radial-gradient(120% 60% at 50% 0, #7a4327, #4a2312 45%, #2a1108 100%); box-shadow: 0 0 0 2px #1a0a05, 0 0 0 4px var(--or-sombre), 0 0 0 5px #160805, 0 26px 44px rgba(0, 0, 0, .75), inset 0 3px 5px rgba(255, 214, 160, .38), inset 0 -8px 14px rgba(0, 0, 0, .6); }
+  .pk-table::before { content: ""; position: absolute; inset: 6px; border-radius: 999px; border: 1.5px dashed rgba(244, 211, 150, .42); }
+  .pk-feutre { position: absolute; inset: 15px; border-radius: 999px; overflow: hidden; background: radial-gradient(78% 52% at 50% 40%, #23915f 0, #137049 42%, #0a4a31 78%, #063423 100%); box-shadow: 0 0 0 2px var(--or), 0 0 0 3.5px #3a2409, inset 0 0 34px rgba(0, 0, 0, .62), inset 0 8px 14px rgba(0, 0, 0, .5); }
+  .pk-feutre::before { content: ""; position: absolute; inset: 0; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23f)'/%3E%3C/svg%3E"); }
+  .pk-feutre::after { content: ""; position: absolute; inset: 30px; border-radius: 999px; border: 1.5px solid rgba(240, 207, 134, .38); box-shadow: 0 0 0 3px rgba(6, 52, 35, .25), 0 0 0 4px rgba(240, 207, 134, .16); }
+  .pk-marque { position: absolute; left: 0; right: 0; top: 63%; text-align: center; color: rgba(240, 207, 134, .4); pointer-events: none; transition: opacity .25s; } .pk-marque svg { display: block; width: 92px; margin: 0 auto; } .pk-marque b { display: block; font-family: var(--chiffres); font-size: 15px; letter-spacing: .24em; text-indent: .24em; line-height: 1.3; }
+  /* Les cartes. */
+  .pk-carte { position: relative; display: block; width: var(--l); height: calc(var(--l) * 1.42); border-radius: calc(var(--l) * .11); background: linear-gradient(160deg, #fffefb, #f4ecdc); color: #17131f; box-shadow: 0 0 0 1px rgba(40, 24, 8, .35), 0 3px 7px rgba(0, 0, 0, .5); font-family: var(--chiffres); font-weight: 800; }
+  .pk-carte.r { color: #c4162c; } .pk-carte b { position: absolute; left: 7%; top: 5%; font-size: calc(var(--l) * .5); line-height: 1; letter-spacing: -.06em; } .pk-carte.dix b { left: 3%; letter-spacing: -.14em; }
+  .pk-carte svg { position: absolute; fill: currentColor; } .pk-carte .s { right: 7%; bottom: 6%; width: 52%; } .pk-carte .p { left: 9%; top: 43%; width: 24%; } .pk-carte .c { right: 9%; top: 8%; width: 34%; fill: #d3a13a; }
+  .pk-carte.dos { background: repeating-linear-gradient(45deg, rgba(240, 207, 134, .55) 0 1px, transparent 1px calc(var(--l) * .13)), repeating-linear-gradient(-45deg, rgba(240, 207, 134, .55) 0 1px, transparent 1px calc(var(--l) * .13)), radial-gradient(circle at 50% 40%, #a51d33, #6b0d1e); box-shadow: inset 0 0 0 calc(var(--l) * .05) #fdf6e6, inset 0 0 0 calc(var(--l) * .08) #b98a35, 0 0 0 1px rgba(40, 24, 8, .4), 0 2px 5px rgba(0, 0, 0, .5); }
+  .pk-carte.gagne { box-shadow: 0 0 0 2.5px #ffd76a, 0 0 16px 3px rgba(255, 208, 90, .75), 0 5px 9px rgba(0, 0, 0, .5); transform: translateY(-5px); } .pk-carte.eteinte { filter: brightness(.55) saturate(.7); } .pk-carte { transition: transform .25s, filter .25s, box-shadow .25s; }
+  .pk-milieu { position: absolute; left: 0; right: 0; top: 41%; transform: translateY(-50%); z-index: 2; } .pk-tableau { display: flex; justify-content: center; gap: clamp(3px, 1.2vw, 6px); } .pk-tableau > * { --l: var(--lc); }
+  .pk-tableau .vide { width: var(--lc); height: calc(var(--lc) * 1.42); border-radius: calc(var(--lc) * .11); border: 1.5px solid rgba(240, 207, 134, .28); background: rgba(3, 40, 26, .28); box-shadow: none; }
+  .pk-pot { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; margin-bottom: 7px; } .pk-pot .pk-pile { height: 30px; } .pk-pot span { padding: 3px 11px; border-radius: var(--pill); background: rgba(2, 24, 15, .62); box-shadow: 0 0 0 1px rgba(240, 207, 134, .45); color: #fff3d4; font-size: 14px; font-weight: 800; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; } .pk-pot small { color: var(--or); font-size: 12px; font-weight: 800; }
+  .pk-annonce { position: absolute; left: 50%; top: calc(100% + 9px); transform: translateX(-50%); width: max-content; max-width: min(270px, 76vw); padding: 7px 14px; border-radius: 12px; background: linear-gradient(#2b0a12, #180409); box-shadow: 0 0 0 1.5px var(--or), 0 8px 18px rgba(0, 0, 0, .55); color: #fff3d4; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.3; } .pk-annonce b { color: var(--or-clair); } .pk-annonce small { display: block; font-size: 12.5px; color: #e8d3b8; }
+  .pk-pile { display: inline-block; width: auto; height: 26px; overflow: visible; vertical-align: bottom; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+  /* Les places. */
+  .pk-siege { position: absolute; width: 92px; margin-left: -46px; transform: translateY(-50%); text-align: center; z-index: 3; }
+  .pk-siege .rond { position: relative; display: block; width: var(--av); height: var(--av); margin: 0 auto -7px; border-radius: 50%; background: #2a1420; box-shadow: 0 0 0 2px var(--or-sombre), 0 0 0 3px #160805, 0 4px 9px rgba(0, 0, 0, .6); } .pk-siege .rond > :first-child { display: block; border-radius: 50%; overflow: hidden; }
+  .pk-anneau { position: absolute; inset: -5px; border-radius: 50%; opacity: 0; background: conic-gradient(var(--ton, #ffd76a) calc(var(--t, 1) * 1turn), rgba(255, 255, 255, .16) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); }
+  .pk-siege.tour .pk-anneau { opacity: 1; } .pk-siege.tour .rond { box-shadow: 0 0 0 2px #160805, 0 0 22px 7px rgba(255, 208, 100, .5); }
+  .pk-plaque { position: relative; display: block; padding: 3px 6px 4px; border-radius: 9px; background: linear-gradient(#32171f, #15060b); box-shadow: 0 0 0 1.5px var(--or-sombre), 0 4px 8px rgba(0, 0, 0, .55); color: #fff; line-height: 1.18; } .pk-siege.tour .pk-plaque, .pk-moi.tour .pk-plaque { box-shadow: 0 0 0 2px var(--or), 0 4px 10px rgba(0, 0, 0, .55); }
+  .pk-plaque b { display: block; font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pk-plaque i { display: block; font-style: normal; font-size: 13px; font-weight: 800; color: #ffd98a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pk-siege.hors .rond, .pk-siege.hors .pk-plaque, .pk-siege.couche .rond, .pk-siege.couche .pk-plaque { filter: saturate(.35) brightness(.62); } .pk-siege.hors .pk-plaque i { color: #e8d3b8; }
+  .pk-geste { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); z-index: 5; padding: 2px 9px; border-radius: var(--pill); background: #fff3d4; color: #2a1108; font-size: 12px; font-weight: 800; line-height: 1.35; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); } .pk-geste.fort { background: #c22b3c; color: #fff; } .pk-geste.doux { background: #d8c9b4; }
+  .pk-main { position: absolute; left: 50%; top: 19px; z-index: 4; display: flex; --l: 21px; transform: translateX(8px); } .pk-main > * + * { margin-left: -9px; } .pk-main > :first-child { rotate: -8deg; } .pk-main > :last-child { rotate: 7deg; } .pk-siege.gauche .pk-main { left: auto; right: 50%; transform: translateX(30px); }
+  .pk-main.vues, .pk-siege.gauche .pk-main.vues { --l: 37px; top: -15px; left: 50%; right: auto; transform: translateX(-50%); } .pk-main.vues > * + * { margin-left: 2px; } .pk-main.vues > * { rotate: none !important; } .pk-main .gagne { transform: none; }
+  .pk-gagnant .pk-plaque { background: linear-gradient(#7d5a18, #3c2807); box-shadow: 0 0 0 2px var(--or-clair), 0 0 18px 4px rgba(255, 208, 90, .6); }
+  .pk-mise { position: absolute; z-index: 2; display: flex; align-items: flex-end; gap: 3px; transform: translate(-50%, -50%); color: #fff3d4; font-size: 13px; font-weight: 800; line-height: 1.2; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pk-donneur { position: absolute; z-index: 5; width: 23px; height: 23px; margin: -11.5px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff, #e6dcc6); box-shadow: inset 0 0 0 2px #c9a14a, 0 2px 5px rgba(0, 0, 0, .55); color: #2a1108; font-family: var(--chiffres); font-weight: 800; font-size: 13px; line-height: 23px; text-align: center; transition: left .5s, top .5s; }
+  /* Ma place, au bord de la table. */
+  .pk-moi { position: absolute; left: 0; right: 0; bottom: 4px; z-index: 4; display: flex; flex-direction: column; align-items: center; }
+  .pk-mescartes { display: flex; height: calc(var(--lm) * 1.42 - 14px); --l: var(--lm); } .pk-mescartes > :first-child { rotate: -6deg; transform-origin: 80% 100%; } .pk-mescartes > :last-child { rotate: 6deg; margin-left: -10px; transform-origin: 20% 100%; } .pk-moi.couche .pk-mescartes { filter: brightness(.5) saturate(.5); }
+  .pk-moi .pk-plaque { z-index: 5; display: flex; align-items: center; gap: 8px; min-width: 176px; max-width: 94%; padding: 4px 14px 4px 5px; border-radius: 26px; text-align: left; } .pk-moi .rond { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #2a1420; } .pk-moi .rond > :first-child { display: block; border-radius: 50%; overflow: hidden; } .pk-moi.tour .pk-anneau { opacity: 1; }
+  .pk-moi .pk-plaque i { font-size: 17px; line-height: 1.15; } .pk-moi .ma-main { display: block; margin-left: 2px; padding-left: 10px; border-left: 1.5px solid rgba(240, 207, 134, .35); color: var(--or-clair); font-size: 13px; font-weight: 800; line-height: 1.2; max-width: 128px; } .pk-moi .ma-main:empty { display: none; }
+  .pk-moi .pk-geste { top: -13px; } .pk-eclat { position: absolute; left: 50%; top: 41%; z-index: 6; transform: translate(-50%, -50%); pointer-events: none; font-family: var(--chiffres); font-weight: 800; font-size: clamp(34px, 12vw, 54px); line-height: 1; white-space: nowrap; color: #ffe9b0; text-shadow: 0 2px 0 #8c6420, 0 0 26px rgba(255, 190, 70, .9), 0 6px 18px #000; }
+  .pk-vol { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; }
+  /* Les commandes. */
+  .pk-barre { position: relative; flex: none; margin: 0 -14px; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#2b1119, #14060b); box-shadow: 0 -1.5px 0 var(--or-sombre), 0 -10px 24px rgba(0, 0, 0, .45); z-index: 8; }
+  .pk-dit { min-height: 21px; margin: 0 0 7px; text-align: center; color: #fbeacb; font-size: 14.5px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pk-dit b { color: var(--or-clair); }
+  .pk-gestes { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 8px; min-height: 54px; } .pk-gestes.un { grid-template-columns: 1fr; } .pk-gestes.deux { grid-template-columns: 1fr 1.6fr; }
+  .pk-b { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 54px; padding: 4px 6px; border: 0; border-radius: 13px; color: #fff; font-family: var(--text); font-size: 15.5px; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(#5a4148, #37242b); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), 0 3px 0 #150a0e; }
+  .pk-b small { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .95; } .pk-b:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .15), 0 1px 0 #150a0e; } .pk-b:disabled { opacity: .4; cursor: default; }
+  .pk-b.coucher { background: linear-gradient(#a3283a, #6d1322); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .25), 0 3px 0 #3a0710; } .pk-b.suivre { background: linear-gradient(#1f8a59, #0e5a38); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .25), 0 3px 0 #04301d; } .pk-b.or { color: #2a1108; background: linear-gradient(#ffe3a0, #d9a63f); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .6), 0 3px 0 #7d5a18; }
+  .pk-relance { position: absolute; left: 0; right: 0; bottom: 100%; padding: 11px 12px 9px; background: linear-gradient(#3a1822, #2b1119); box-shadow: 0 -1.5px 0 var(--or), 0 -14px 28px rgba(0, 0, 0, .5); } .pk-relance .haut { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 0 5px; } .pk-relance .rappel { position: absolute; left: 0; top: 0; display: flex; gap: 3px; --l: 31px; } .pk-relance .montant { margin: 0; text-align: center; color: var(--or-clair); font-family: var(--chiffres); font-size: 25px; font-weight: 800; line-height: 1.1; }
+  .pk-curseur { display: flex; align-items: center; gap: 10px; } .pk-curseur button { flex: none; width: 46px; height: 46px; padding: 0; border: 1.5px solid var(--or-sombre); border-radius: 50%; background: #16070c; color: var(--or-clair); font-size: 24px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+  .pk-curseur input { flex: 1; min-width: 0; height: 46px; margin: 0; -webkit-appearance: none; appearance: none; background: none; cursor: pointer; touch-action: none; --p: 0%; } .pk-curseur input::-webkit-slider-runnable-track { height: 9px; border-radius: 9px; background: linear-gradient(90deg, #e6c069 var(--p), #0d0407 0); box-shadow: 0 0 0 1.5px var(--or-sombre); } .pk-curseur input::-moz-range-track { height: 9px; border-radius: 9px; background: linear-gradient(90deg, #e6c069 var(--p), #0d0407 0); box-shadow: 0 0 0 1.5px var(--or-sombre); }
+  .pk-curseur input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12.5px; border: 5px dashed #fff3d4; border-radius: 50%; background: radial-gradient(circle, #ffe3a0 0 5px, #c22b3c 6px); background-clip: padding-box; box-shadow: 0 0 0 2px #5c0f1b, inset 0 0 0 10px #c22b3c, 0 3px 6px rgba(0, 0, 0, .6); } .pk-curseur input::-moz-range-thumb { width: 24px; height: 24px; border: 5px dashed #fff3d4; border-radius: 50%; background: #c22b3c; box-shadow: 0 0 0 2px #5c0f1b, 0 3px 6px rgba(0, 0, 0, .6); }
+  .pk-rapides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 7px; } .pk-rapides button { min-height: 44px; padding: 4px 2px; border: 1.5px solid var(--or-sombre); border-radius: 11px; background: #16070c; color: #fbeacb; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; touch-action: manipulation; } .pk-rapides button[aria-pressed="true"] { background: var(--or); color: #2a1108; } .pk-rapides button:disabled { opacity: .35; }
+  /* L'accueil et la fin : la même maison. */
+  .pk-vitrine { position: relative; height: 178px; margin: 10px 0 14px; border-radius: 22px; overflow: hidden; background: radial-gradient(75% 90% at 50% 30%, #23915f, #0f6040 50%, #06341f); box-shadow: 0 0 0 2px #e6c069, 0 0 0 8px #43200f, 0 0 0 9.5px #8c6420, 0 14px 26px rgba(0, 0, 0, .5), inset 0 0 40px rgba(0, 0, 0, .55); } .pk-vitrine .eventail { position: absolute; left: 50%; top: 20px; --l: 54px; } .pk-vitrine .eventail .pk-carte { position: absolute; left: -27px; transform-origin: 50% 150%; }
+  .pk-vitrine .nom { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; color: #ffe9b0; font-family: var(--chiffres); font-weight: 800; font-size: 23px; letter-spacing: .2em; text-indent: .2em; line-height: 1.2; text-shadow: 0 2px 5px rgba(0, 0, 0, .7); } .pk-vitrine .pk-pile { position: absolute; bottom: 14px; height: 48px; } .pk-vitrine .pk-pile.a { left: 5%; } .pk-vitrine .pk-pile.b { right: 5%; }
+  .pk-mains { list-style: none; margin: 6px 0 0; padding: 0; } .pk-mains li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #e8e0d0; } .pk-mains .ex { flex: none; display: flex; gap: 2px; --l: 27px; } .pk-mains .txt { min-width: 0; font-size: 14px; line-height: 1.3; } .pk-mains b { display: block; } .pk-mains .ex .eteinte { filter: opacity(.32); }
+  .pk-err { min-height: 20px; margin: 6px 0 0 !important; font-size: 13.5px !important; color: #b3261e; } .pk-places { list-style: none; margin: 10px 0 0; padding: 0; } .pk-places li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 3px 10px; border-radius: 12px; } .pk-places li.moi { background: #fff3c4; } .pk-places .r { flex: none; width: 34px; font-family: var(--title); font-size: 18px; font-weight: 700; } .pk-places .n { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-height: 640px) { .pk-jeu { min-height: 420px; } .pk-scene { --lm: clamp(48px, 15.5vw, 60px); --lc: clamp(38px, 12.4vw, 52px); --av: 40px; } .pk-table { top: 26px; bottom: 58px; } .pk-marque svg { display: none; } .pk-jeu .ch-entete { min-height: 42px; } .pk-pot { margin-bottom: 4px; } .pk-main.vues, .pk-siege.gauche .pk-main.vues { --l: 31px; top: -12px; } .pk-siege.haut .pk-main.vues { --l: 27px; top: -6px; } }
+  @media (max-width: 350px) { .pk-annonce { max-width: 142px; padding: 6px 7px; } .pk-annonce small { font-size: 12px; } .pk-table { left: 17px; right: 17px; } .pk-siege { width: 84px; margin-left: -42px; } .pk-scene { --demi: 42px; } .pk-mise { font-size: 11.5px; gap: 2px; } .pk-mise .pk-pile { height: 21px; } .pk-donneur { width: 20px; height: 20px; margin: -10px; font-size: 11.5px; line-height: 20px; } .pk-barre { margin: 0 -10px; padding-left: 9px; padding-right: 9px; } .pk-gestes { gap: 6px; } .pk-b { font-size: 14.5px; } }
+  @media (min-width: 600px) { .pk-scene { --lc: 72px; --lm: 92px; --av: 62px; --demi: 62px; } .pk-jeu { max-height: 1080px; } .pk-barre { margin: 0 0 14px; padding-bottom: 14px; border-radius: 18px; box-shadow: 0 0 0 1.5px var(--or-sombre), 0 -10px 24px rgba(0, 0, 0, .45); } .pk-relance { bottom: calc(100% - 14px); padding-bottom: 20px; border-radius: 18px 18px 0 0; } .pk-table { left: 40px; right: 40px; top: 48px; bottom: 80px; } .pk-siege { width: 124px; margin-left: -62px; } .pk-plaque b, .pk-siege .pk-plaque i { font-size: 15px; } .pk-main { --l: 30px; top: 26px; } .pk-main.vues, .pk-siege.gauche .pk-main.vues { --l: 50px; } .pk-mise { font-size: 16px; } }
+  @media (prefers-reduced-motion: reduce) { .pk-carte, .pk-donneur { transition: none; } }
   /* ---------- Coup de crayon ---------- */
   .mode-badge.crayon { background: #e3e8f5; box-shadow: 0 2px 0 #9aa6c8; }
   .mini-jeu.craie { background: #e3e8f5; box-shadow: 0 5px 0 #9aa6c8; animation-delay: .3s; }
@@ -1966,6 +2042,7 @@
   <section id="ecran-bataille" class="ecran hidden" aria-label="Bataille"></section>
   <section id="ecran-semblant" class="ecran hidden" aria-label="Faux-semblant"></section>
   <section id="ecran-crayon" class="ecran hidden" aria-label="Coup de crayon"></section>
+  <section id="ecran-poker" class="ecran hidden" aria-label="Poker"></section>
   <section id="ecran-stats" class="ecran hidden" aria-label="Mes statistiques"></section>
 
   <section id="ecran-jeu" class="ecran hidden">
@@ -2172,6 +2249,7 @@
   <p><strong>Tables de bataille :</strong> ton pseudo, ton personnage, ta présence à la table, ton nombre de cartes, les cartes retournées et vos victoires sont visibles par les joueurs de la table, pendant 30 jours après la dernière partie. Les cartes sont distribuées et gardées par le serveur. Contre les robots, tout reste dans ton navigateur : rien n'est envoyé.</p>
   <p><strong>Salons de Faux-semblant :</strong> ton pseudo, ton personnage, ta présence dans le salon, tes indices, tes messages, tes votes et tes points sont visibles par les joueurs du salon, pendant 30 jours après la dernière partie. Ton mot et ton rôle ne sont envoyés qu'à toi ; les autres ne les voient qu'à ta sortie du jeu (ton rôle) ou à la fin de la manche. Les insultes sont remplacées par des étoiles. N'écris rien de personnel.</p>
   <p><strong>Salons de Coup de crayon :</strong> ton pseudo, ton personnage, ta présence dans le salon, tes dessins, tes réponses et tes points sont visibles par les joueurs du salon. Un dessin est effacé dès que le suivant commence ; le reste est gardé 30 jours après la dernière partie. Le mot n'est envoyé qu'à celui qui dessine et à ceux qui l'ont trouvé, jusqu'à la fin du dessin.</p>
+  <p><strong>Tables de poker :</strong> ton pseudo, ton personnage, ta présence à la table, tes jetons fictifs, tes gestes et tes résultats sont visibles par les joueurs de la table, et gardés 30 jours après la dernière partie. Tes cartes ne sont envoyées aux autres qu'à l'abattage. Aucun argent n'est en jeu.</p>
   <p><strong>Bloquer et signaler :</strong> si tu bloques un joueur, son pseudo reste dans ta liste de joueurs bloqués jusqu'à ce que tu le débloques ; il n'est pas prévenu. Si tu signales un joueur, le responsable du jeu reçoit vos deux pseudos, le motif et les 10 derniers messages de ce joueur dans le salon ou la conversation. Un signalement est effacé au bout de 180 jours.</p>
   <p><strong>Ton personnage :</strong> tant que tu joues seul, son apparence reste dans ton navigateur. Quand tu rejoins un salon de petit bac ou de petits chevaux, un groupe du Défi, ou que tu actives ta liste d'amis, tes choix (espèce, couleurs, coiffure, tenue…) sont envoyés et gardés avec ce salon, ce groupe ou cette liste, pour que ses joueurs et tes amis voient ton personnage à côté de ton pseudo et de ta présence. Aucun texte libre n'en fait partie.</p>
   <p>Nous n'enregistrons ni nom, ni e-mail, ni téléphone, ni adresse. Aucune publicité, aucun outil de suivi externe. L'identifiant est aussi gardé dans ton navigateur pour reconnaître ta prochaine visite.</p>
@@ -2212,6 +2290,7 @@
 <script src="bataille.js"></script>
 <script src="semblant.js"></script>
 <script src="crayon.js"></script>
+<script src="poker.js"></script>
 <script src="progression.js"></script>
 <script src="avatar.js"></script>
 <script src="son.js"></script>
@@ -2234,7 +2313,7 @@
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
   // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
-  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon" };
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon", poker: "poker" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -2268,12 +2347,13 @@
   const batailleParam = (params.get("bataille") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const semblantParam = (params.get("semblant") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const crayonParam = (params.get("crayon") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const pokerParam = (params.get("poker") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
   // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de Szpaki ou de bataille, de salon de Faux-semblant ou de Coup de crayon, de table de cartes ou un lien d'ami (les invités du testeur).
   // ?essai=non referme l'essai sur cet appareil.
   if (params.get("essai") === "non") { store.del("quotidien_essai"); store.del("quotidien_essai_notif"); }
-  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || amiParam) store.set("quotidien_essai", 1);
+  else if (params.get("essai") != null || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || pokerParam || amiParam) store.set("quotidien_essai", 1);
   // La notification à l'essai est plus stricte : seulement l'appareil qui a ouvert lui-même ?essai=1, pas les invités
   // arrivés par un lien d'ami ou de salon (elle n'a pas encore été essayée sur de vrais téléphones).
   if (params.get("essai") != null && params.get("essai") !== "non") store.set("quotidien_essai_notif", 1);
@@ -2352,7 +2432,7 @@
   // l'accueil, l'onglet Amis et les autres jeux utilisent sans avoir ouvert le jeu : son état, ses réglages, ses messages.
   // Une fonction du jeu appelée d'ici doit figurer plus bas : « appeler » charge le jeu puis la lance ; les fonctions vides
   // ne servent qu'à un jeu ouvert. Le fichier du jeu, une fois chargé, les remplace toutes. Vérifié par tests/test_jeux_a_part.js.
-  const TEMOINS = { defi: "ouvrirGroupe", bac: "ouvrirSalon", puissance: "ouvrirDuelP4", echecs: "ouvrirSalonEc", navale: "ouvrirDuelBn", dames: "ouvrirDuelDm", couleur: "ouvrirDuelPc", yams: "ouvrirTableYm", szpaki: "ouvrirTableSz", bataille: "ouvrirTableBt", semblant: "ouvrirSalonFx", crayon: "ouvrirSalonCr", chevaux: "ouvrirSalonCh", cartes: "ouvrirSalonDc", expression: "ouvrirExpression", intrus: "ouvrirIntrus", caches: "reprendreGrilleMc", mystere: "ouvrirMystere", regles: "ouvrirReglesJeu" };
+  const TEMOINS = { defi: "ouvrirGroupe", bac: "ouvrirSalon", puissance: "ouvrirDuelP4", echecs: "ouvrirSalonEc", navale: "ouvrirDuelBn", dames: "ouvrirDuelDm", couleur: "ouvrirDuelPc", yams: "ouvrirTableYm", szpaki: "ouvrirTableSz", bataille: "ouvrirTableBt", semblant: "ouvrirSalonFx", crayon: "ouvrirSalonCr", poker: "ouvrirTablePk", chevaux: "ouvrirSalonCh", cartes: "ouvrirSalonDc", expression: "ouvrirExpression", intrus: "ouvrirIntrus", caches: "reprendreGrilleMc", mystere: "ouvrirMystere", regles: "ouvrirReglesJeu" };
   const jeuxPrets = {}, jeuxCharges = new Set(); let demandeJeu = 0, minuterieJeu = null;
   function chargerJeu(jeu) {
     return jeuxPrets[jeu] || (jeuxPrets[jeu] = new Promise((ok, ko) => {
@@ -2380,7 +2460,7 @@
   }
   const appeler = (jeu, nom, a) => avecJeu(jeu, () => window[nom](...a));
   // Arrivé par le lien d'une partie : le jeu se télécharge pendant que le serveur répond.
-  Object.entries({ defi: defiParam, bac: bacParam, chevaux: chevauxParam, puissance: puissanceParam, cartes: cartesParam, echecs: echecsParam, navale: navaleParam, dames: damesParam, couleur: couleurParam, yams: yamsParam, szpaki: szpakiParam, bataille: batailleParam, semblant: semblantParam, crayon: crayonParam })
+  Object.entries({ defi: defiParam, bac: bacParam, chevaux: chevauxParam, puissance: puissanceParam, cartes: cartesParam, echecs: echecsParam, navale: navaleParam, dames: damesParam, couleur: couleurParam, yams: yamsParam, szpaki: szpakiParam, bataille: batailleParam, semblant: semblantParam, crayon: crayonParam, poker: pokerParam })
     .forEach(([jeu, code]) => { if (code) chargerJeu(jeu).catch(() => {}); });
   function ouvrirGroupe(...a) { return appeler("defi", "ouvrirGroupe", a); }
   function ouvrirDefi(...a) { return appeler("defi", "ouvrirDefi", a); }
@@ -2446,6 +2526,11 @@
   function ouvrirCrayon(...a) { return appeler("crayon", "ouvrirCrayon", a); }
   function rejoindreSalonCr(...a) { return appeler("crayon", "rejoindreSalonCr", a); }
   function planifierSondeCr() {} function rafraichirSalonCr() {} function recevoirSalonCr() {} function arreterCr() {} function abandonnerCr() {}
+  function ouvrirTablePk(...a) { return appeler("poker", "ouvrirTablePk", a); }
+  function ouvrirPoker(...a) { return appeler("poker", "ouvrirPoker", a); }
+  function lancerSoloPk(...a) { return appeler("poker", "lancerSoloPk", a); }
+  function rejoindreTablePk(...a) { return appeler("poker", "rejoindreTablePk", a); }
+  function planifierSondePk() {} function rafraichirTablePk() {} function recevoirTablePk() {} function arreterPk() {} function abandonnerPk() {}
   function ouvrirSalonCh(...a) { return appeler("chevaux", "ouvrirSalonCh", a); }
   function ouvrirChevaux(...a) { return appeler("chevaux", "ouvrirChevaux", a); }
   function lancerSoloCh(...a) { return appeler("chevaux", "lancerSoloCh", a); }
@@ -2613,6 +2698,15 @@
       demarrerAmis(); ouvrirSalonCr(crayonParam);
       return;
     }
+    // Lien d'une table de poker : même règle.
+    if (pokerParam && window.QuotidienPoker && !DEMO && !pParam && !store.get("quotidien_pid")) {
+      visiteurDefi = true; visiteurPoker = true;
+      $("chargement").classList.add("hidden");
+      document.querySelector("footer").innerHTML = `Poker et amis : ton pseudo, ta présence et tes jetons fictifs sont visibles par les joueurs de ta table, et ta présence par tes amis. Aucune autre donnée n'est enregistrée. <button id="btn-vie-privee-defi">En savoir plus</button>`;
+      $("btn-vie-privee-defi").addEventListener("click", () => $("dlg-vie-privee").showModal());
+      demarrerAmis(); ouvrirTablePk(pokerParam);
+      return;
+    }
     // Lien d'une table de « Ultimo » : même règle, le visiteur ne voit que ce jeu et ses amis.
     if (cartesParam && window.QuotidienCartes && !DEMO && !pParam && !store.get("quotidien_pid")) {
       visiteurDefi = true; visiteurCartes = true;
@@ -2645,7 +2739,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (pokerParam && pokerActif()) ouvrirTablePk(pokerParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
       return;
     }
     // « defi » : arrivé par le lien de Défi d'un ami → visite classée « retour_defi », jamais « retour_spontane ».
@@ -2653,7 +2747,7 @@
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || pokerParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = CPT.pid() || pParam || store.get("quotidien_pid"); // un compte connecté l'emporte sur un ancien lien personnel
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -2702,7 +2796,7 @@
       soumettreDefiInterrompu();
       demarrerAmis();
       if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
-      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
+      else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (pokerParam && pokerActif()) ouvrirTablePk(pokerParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
     }
@@ -2783,7 +2877,7 @@
 
   // Catégories de l'accueil (voir « Les jeux ouverts, rangés par catégorie », plus bas) : déclarées ici, avant le premier écran affiché.
   let categorieOuverte = null;
-  const COULEUR_JEU = { defi: "rose", expression: "orange", intrus: "jaune", entr: "bleu", chevaux: "menthe", bac: "corail", puissance: "violet", cartes: "peche", echecs: "ardoise", navale: "lagon", dames: "caramel", couleur: "berlingot", yams: "tilleul", caches: "mauve", szpaki: "framboise", bataille: "azur", semblant: "lilas", crayon: "craie", mystere: "amande" };
+  const COULEUR_JEU = { defi: "rose", expression: "orange", intrus: "jaune", entr: "bleu", chevaux: "menthe", bac: "corail", puissance: "violet", cartes: "peche", echecs: "ardoise", navale: "lagon", dames: "caramel", couleur: "berlingot", yams: "tilleul", caches: "mauve", szpaki: "framboise", bataille: "azur", semblant: "lilas", crayon: "craie", poker: "casino", mystere: "amande" };
   const CLE_RECENTS = "quotidien_jeux_recents", ECRAN_JEU = { "defi-jeu": "defi", entrainement: "entr" };
 
   // ---------- Commun aux parties entre amis : direct, rythme des mises à jour, score, revanche ----------
@@ -2800,6 +2894,7 @@
     bataille: { pre: "bt", o: () => tableBt, g: () => etatTableBt, raf: () => rafraichirTableBt(), plan: () => planifierSondeBt(), recevoir: (g) => recevoirTableBt(g, true), moi: () => attenduBt() },
     semblant: { pre: "fx", o: () => salonFx, g: () => etatSalonFx, raf: () => rafraichirSalonFx(), plan: () => planifierSondeFx(), recevoir: (g) => recevoirSalonFx(g, true), moi: () => attenduFx() },
     crayon: { pre: "cr", o: () => salonCr, g: () => etatSalonCr, raf: () => rafraichirSalonCr(), plan: () => planifierSondeCr(), recevoir: (g) => recevoirSalonCr(g, true), moi: () => attenduCr() },
+    poker: { pre: "pk", o: () => tablePk, g: () => etatTablePk, raf: () => rafraichirTablePk(), plan: () => planifierSondePk(), recevoir: (g) => recevoirTablePk(g, true), moi: () => attenduPk() },
     chevaux: { pre: "ch", o: () => salonCh, g: () => etatSalonCh, raf: () => rafraichirSalonCh(), plan: () => planifierSondeCh(), recevoir: (g) => recevoirSalonCh(g), moi: () => !!partieCh && partieCh.moi != null && partieCh.moi === partieCh.cible.tour },
     cartes: { pre: "dc", o: () => salonDc, g: () => etatSalonDc, raf: () => rafraichirSalonDc(), plan: () => planifierSondeDc(), recevoir: (g) => recevoirSalonDc(g), moi: () => monTourDc() },
     couleur: { o: () => duelPc, raf: () => { if (!(jeuPc && jeuPc.mode === "duel" && jeuPc.phase === "jeu")) rafraichirDuelPc(); }, plan: () => planifierSondePc() },
@@ -2867,11 +2962,12 @@
     bataille: () => { const r = attenduBt() && partieBt.rythme === "main" ? partieBt.limite - performance.now() : null; return r != null && r < 5000 ? r : null; },   // 10 s par carte : on ne presse que sur les 5 dernières
     semblant: () => attenduFx() && salonFx.limite ? salonFx.limite - performance.now() : null,
     crayon: () => (attenduCr() || chercheCr()) && salonCr.limite ? salonCr.limite - performance.now() : null,
+    poker: () => attenduPk() && partiePk.limite ? partiePk.limite - performance.now() : null,
     chevaux: () => partieCh && partieCh.mode === "salon" && partieCh.moi != null && !partieCh.anim && partieCh.cible.gagnant == null && partieCh.cible.tour === partieCh.moi && !partieCh.sieges[partieCh.moi].auto ? Date.parse(partieCh.limite) - (Date.now() + decalageCh) : null,
     cartes: () => partieDc && partieDc.mode === "salon" && monTourDc() ? Date.parse(partieDc.limite) - (Date.now() + decalageDc) : null,
     couleur: () => { const J = jeuPc; if (!J || J.arret || J.phase !== "jeu") return null; return J.mode === "duel" ? J.finA - performance.now() : J.limite ? (J.limite - J.E.tic * PCX.DT) * 1000 : null; },
   };
-  const TEMPS_PAR_TOUR = { semblant: 1, crayon: 1, yams: 1, szpaki: 1, chevaux: 1, cartes: 1, couleur: 1 };
+  const TEMPS_PAR_TOUR = { semblant: 1, crayon: 1, poker: 1, yams: 1, szpaki: 1, chevaux: 1, cartes: 1, couleur: 1 };
   setInterval(() => { const f = RESTES[ecranCourant]; if (!f) return; let ms = null; try { ms = document.hidden ? null : f(); } catch (e) {} SON.pression(ms, !!TEMPS_PAR_TOUR[ecranCourant]); }, 200);
 
   function afficherEcran(nom) {
@@ -2895,13 +2991,14 @@
     if (nom !== "bataille" && typeof arreterBt === "function") arreterBt();
     if (nom !== "semblant" && typeof arreterFx === "function") arreterFx();
     if (nom !== "crayon" && typeof arreterCr === "function") arreterCr();
+    if (nom !== "poker" && typeof arreterPk === "function") arreterPk();
     if (nom !== "conv" && typeof fermerConv === "function" && !(discussionPrete && convOuverte && convOuverte.feuille && convOuverte.ecran === nom)) fermerConv();
-    ["accueil", "categorie", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki", "bataille", "semblant", "crayon"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "categorie", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki", "bataille", "semblant", "crayon", "poker"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", categorie: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: typeof szDepuisAmis !== "undefined" && szDepuisAmis ? "amis" : "accueil", bataille: typeof btDepuisAmis !== "undefined" && btDepuisAmis ? "amis" : "accueil", semblant: typeof fxDepuisAmis !== "undefined" && fxDepuisAmis ? "amis" : "accueil", crayon: typeof crDepuisAmis !== "undefined" && crDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", categorie: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: typeof szDepuisAmis !== "undefined" && szDepuisAmis ? "amis" : "accueil", bataille: typeof btDepuisAmis !== "undefined" && btDepuisAmis ? "amis" : "accueil", semblant: typeof fxDepuisAmis !== "undefined" && fxDepuisAmis ? "amis" : "accueil", crayon: typeof crDepuisAmis !== "undefined" && crDepuisAmis ? "amis" : "accueil", poker: typeof pkDepuisAmis !== "undefined" && pkDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -2934,7 +3031,7 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki, bataille, Faux-semblant, Coup de crayon) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki, bataille, Faux-semblant, Coup de crayon, poker) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
@@ -2963,7 +3060,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "bataille", "semblant", "crayon", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "bataille", "semblant", "crayon", "poker", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -2996,10 +3093,11 @@
     if (visiteurBataille) return "bataille";
     if (visiteurSemblant) return "semblant";
     if (visiteurCrayon) return "crayon";
+    if (visiteurPoker) return "poker";
     if (visiteurChevaux) return "chevaux";
     if (visiteurBac) return "bac";
     if (visiteurDefi) return "defi";
-    const parent = { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil", szpaki: szDepuisAmis ? "amis" : "accueil", bataille: btDepuisAmis ? "amis" : "accueil", semblant: fxDepuisAmis ? "amis" : "accueil", crayon: crDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
+    const parent = { jeu: mode === "entr" && !(grille && grille.bonus) ? "entrainement" : "accueil", defi: defiDepuisAmis ? "amis" : "accueil", bac: bacDepuisAmis ? "amis" : "accueil", chevaux: chevauxDepuisAmis ? "amis" : "accueil", puissance: p4DepuisAmis ? "amis" : "accueil", cartes: cartesDepuisAmis ? "amis" : "accueil", echecs: ecDepuisAmis ? "amis" : "accueil", navale: bnDepuisAmis ? "amis" : "accueil", dames: dmDepuisAmis ? "amis" : "accueil", couleur: pcDepuisAmis ? "amis" : "accueil", yams: ymDepuisAmis ? "amis" : "accueil", szpaki: szDepuisAmis ? "amis" : "accueil", bataille: btDepuisAmis ? "amis" : "accueil", semblant: fxDepuisAmis ? "amis" : "accueil", crayon: crDepuisAmis ? "amis" : "accueil", poker: pkDepuisAmis ? "amis" : "accueil" }[nom] || "accueil";
     // Jeu ouvert depuis la page d'une catégorie (« Tout voir ») : on y revient, pas à l'accueil.
     return parent === "accueil" && categorieOuverte && nom !== "categorie" ? "categorie" : parent;
   }
@@ -3049,7 +3147,10 @@
     if (ecranCourant === "semblant" && salonFx) { quitterSalonFx(); return; } // salon ou partie finie : retour à la conversation, sinon à l'accueil du jeu
     if (ecranCourant === "semblant" && visiteurSemblant) { synchroHistorique("semblant"); return; }
     if (ecranCourant === "crayon" && salonCr) { quitterSalonCr(); return; } // salon ou partie finie : retour à la conversation, sinon à l'accueil du jeu
+    if (ecranCourant === "poker" && tablePk) { quitterTablePk(); return; }
+    if (ecranCourant === "poker" && partiePk) { ouvrirPoker(); return; }
     if (ecranCourant === "crayon" && visiteurCrayon) { synchroHistorique("crayon"); return; }
+    if (ecranCourant === "poker" && visiteurPoker) { synchroHistorique("poker"); return; }
     naviguer(parentDe(ecranCourant));
   }
 
@@ -3117,6 +3218,8 @@
     if (ecranCourant === "bataille" && partieBt && partieBt.mode !== "table" && !partieBt.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "semblant" && mancheFxEnCours()) return { texte: enJeuFx() ? "Les autres continuent sans toi. Tu peux revenir tant que la partie n'est pas finie. Abandonner te fait sortir de la manche." : "La partie continue. Tu peux revenir quand tu veux.", quitter: quitterSalonFx, abandon: enJeuFx() ? () => abandonnerFx() : null };
     if (ecranCourant === "crayon" && mancheCrEnCours()) return { texte: enJeuCr() ? "Les autres continuent sans toi. Tu peux revenir tant que la partie n'est pas finie. Abandonner te fait sortir de la partie." : "La partie continue. Tu peux revenir quand tu veux.", quitter: quitterSalonCr, abandon: enJeuCr() ? () => abandonnerCr() : null };
+    if (ecranCourant === "poker" && partiePk && partiePk.mode === "solo" && !partiePk.fini) return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPoker() : sortirDuJeu() };
+    if (ecranCourant === "poker" && tablePkEnCours()) return { texte: enJeuPk() ? "La partie continue sans toi : tu fais parole ou tu te couches à chaque tour. Tu peux revenir quand tu veux. Abandonner sort tes jetons du jeu." : "La partie continue. Tu peux revenir quand tu veux.", quitter: quitterTablePk, abandon: enJeuPk() ? () => abandonnerPk() : null };
     return null;
   }
   // abandon (facultatif) : dans un duel entre amis, « Quitter » propose aussi d'abandonner la partie (un lien sous Oui / Non,
@@ -3165,6 +3268,7 @@
   const ICO_YAMS = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><g transform="rotate(-9 13 17)"><rect x="3" y="7" width="20" height="20" rx="5" fill="#fff8ea" stroke="#22184f" stroke-width="2.2"/><circle cx="8.5" cy="12.5" r="2" fill="#22184f"/><circle cx="13" cy="17" r="2" fill="#22184f"/><circle cx="17.5" cy="21.5" r="2" fill="#22184f"/></g>
     <g transform="rotate(11 32 13)"><rect x="22" y="3" width="20" height="20" rx="5" fill="#ffd23f" stroke="#22184f" stroke-width="2.2"/><circle cx="27.5" cy="8.5" r="2" fill="#22184f"/><circle cx="36.5" cy="8.5" r="2" fill="#22184f"/><circle cx="32" cy="13" r="2" fill="#22184f"/><circle cx="27.5" cy="17.5" r="2" fill="#22184f"/><circle cx="36.5" cy="17.5" r="2" fill="#22184f"/></g></svg>`;
   // Szpaki : une carte penchée qui porte le nombre à atteindre, 11, et un cœur.
+  const ICO_POKER = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><g transform="rotate(-9 14 15)"><rect x="4" y="3" width="18" height="24" rx="3.4" fill="#fffdf6" stroke="#22184f" stroke-width="2"/><path d="M13 7.6c3.6 3 5.4 4.9 5.4 7.2a2.6 2.6 0 0 1-4.5 1.8l.9 3.4h-3.6l.9-3.4a2.6 2.6 0 0 1-4.5-1.8c0-2.3 1.8-4.2 5.4-7.2z" fill="#22184f"/></g><circle cx="30.5" cy="17" r="10.4" fill="#c22b3c" stroke="#22184f" stroke-width="2"/><circle cx="30.5" cy="17" r="8.2" fill="none" stroke="#fffdf6" stroke-width="3" stroke-dasharray="4.3 4.3"/><circle cx="30.5" cy="17" r="4.6" fill="#ffd98a" stroke="#22184f" stroke-width="1.4"/></svg>`;
   const ICO_SZPAKI = `<svg class="ico-jeu" viewBox="0 0 34 30" aria-hidden="true"><g transform="rotate(-8 17 15)"><rect x="6.5" y="1.8" width="21" height="26.4" rx="4" fill="#fff8ea" stroke="#22184f" stroke-width="2.2"/><text x="17" y="17.5" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="13" fill="#22184f">11</text><path d="M17 25.2c-3.2-2.7-4-4-4-5.2a2.1 2.1 0 0 1 4-.9 2.1 2.1 0 0 1 4 .9c0 1.2-.8 2.5-4 5.2z" fill="#e23a4e"/></g></svg>`;
   // Bataille : deux cartes égales qui se font face, un Roi noir et un Roi rouge.
   const ICO_BATAILLE = `<svg class="ico-jeu" viewBox="0 0 34 30" aria-hidden="true"><g font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="12.5" text-anchor="middle"><g transform="rotate(-11 11 15)"><rect x="2.6" y="3.4" width="16.4" height="22.6" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/><text x="10.8" y="19.2" fill="#22184f">R</text></g><g transform="rotate(11 23 15)"><rect x="15" y="3.4" width="16.4" height="22.6" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/><text x="23.2" y="19.2" fill="#e23a4e">R</text></g></g></svg>`;
@@ -3266,6 +3370,7 @@
   let btDepuisAmis = false;          // et pour la bataille : pareil
   let fxDepuisAmis = false;          // et pour Faux-semblant : pareil (il ne se joue qu'entre amis)
   let crDepuisAmis = false;          // et pour Coup de crayon : pareil
+  let pkDepuisAmis = false;          // et pour le poker : pareil
   let defiDepuisAmis = false;        // le Défi a été ouvert pour jouer en groupe : il appartient alors à l'onglet « Amis »
   const defiActif = () => (CFG.defi || "tous") === "tous" || (CFG.defi === "demo" && DEMO) || visiteurDefi;
   const profilDefi = () => DEMO ? "demo" : participant ? participant.id : "invite";
@@ -3360,11 +3465,11 @@
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
   const journalAmis = (action, donnees) => journalMini("amis", action, donnees);
   const lienAmi = (code) => location.origin + location.pathname + "?ami=" + code;
-  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams", szpaki: "à Szpaki", bataille: "à la bataille", semblant: "à Faux-semblant", crayon: "à Coup de crayon" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS, szpaki: ICO_SZPAKI, bataille: ICO_BATAILLE, semblant: "🎭", crayon: "✏️" };
+  const LIB_JEU_AMIS = { chevaux: "aux petits chevaux", bac: "au petit bac", defi: "au Défi express", puissance: "au puissance 4", cartes: "à Ultimo", echecs: "aux échecs", navale: "à la bataille navale", dames: "aux dames", couleur: "à Passe-couleur", yams: "au yams", szpaki: "à Szpaki", bataille: "à la bataille", semblant: "à Faux-semblant", crayon: "à Coup de crayon", poker: "au poker" }, ICO_JEU_AMIS = { chevaux: "🐴", bac: "🔤", defi: "⚡", puissance: ICO_P4, cartes: ICO_ULTIMO, echecs: "♟️", navale: "🚢", dames: ICO_DAMES, couleur: ICO_COULEUR, yams: ICO_YAMS, szpaki: ICO_SZPAKI, bataille: ICO_BATAILLE, semblant: "🎭", crayon: "✏️", poker: ICO_POKER };
   // Jeux à deux, en duel : le bandeau dit « t'attend », la carte d'une conversation dit à qui de jouer, et on choisit un temps avant de créer.
   const JEU_DUEL = { puissance: true, navale: true, dames: true, couleur: true };
-  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", szpaki: "joue à Szpaki", bataille: "joue à la bataille", semblant: "joue à Faux-semblant", crayon: "joue à Coup de crayon", grille: "sur la grille du jour" };
-  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon", jeu: "grille" }[ecranCourant] || "accueil");
+  const LIB_ACTIVITE = { chevaux: "joue aux petits chevaux", bac: "joue au petit bac", defi: "joue au Défi", puissance: "joue au puissance 4", cartes: "joue aux cartes", echecs: "joue aux échecs", navale: "joue à la bataille navale", dames: "joue aux dames", couleur: "joue à Passe-couleur", yams: "joue au yams", szpaki: "joue à Szpaki", bataille: "joue à la bataille", semblant: "joue à Faux-semblant", crayon: "joue à Coup de crayon", poker: "joue au poker", grille: "sur la grille du jour" };
+  const activiteAmis = () => ({ chevaux: "chevaux", bac: "bac", defi: "defi", "defi-jeu": "defi", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon", poker: "poker", jeu: "grille" }[ecranCourant] || "accueil");
   const pseudoPropre = (v) => String(v || "").trim().replace(/[<>"&]/g, "").slice(0, 16);
 
   // Crée le profil s'il n'existe pas (ou met le pseudo à jour), puis lance les signes de vie. Sans bruit en cas d'échec.
@@ -3384,7 +3489,7 @@
   }
   // Rythme : 4 s sur l'écran des amis, 5 s dans la salle d'attente d'un salon de petits chevaux, 10 s ailleurs.
   // Zone « Amis en ligne » de l'écran affiché : accueil et salle d'attente des petits chevaux, salon de petit bac, groupe du Défi.
-  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "szpaki" ? $("sz-amis") : ecranCourant === "bataille" ? $("bt-amis") : ecranCourant === "semblant" ? $("fx-amis") : ecranCourant === "crayon" ? $("cr-amis") : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
+  const zoneAmis = () => ecranCourant === "chevaux" ? (partieCh ? null : $("ch-amis")) : ecranCourant === "bac" ? $("bac-amis") : ecranCourant === "defi" ? $("g-amis") : ecranCourant === "puissance" ? $("p4-amis") : ecranCourant === "navale" ? $("bn-amis") : ecranCourant === "dames" ? $("dm-amis") : ecranCourant === "couleur" ? $("pc-amis") : ecranCourant === "yams" ? $("ym-amis") : ecranCourant === "szpaki" ? $("sz-amis") : ecranCourant === "bataille" ? $("bt-amis") : ecranCourant === "semblant" ? $("fx-amis") : ecranCourant === "crayon" ? $("cr-amis") : ecranCourant === "poker" ? (partiePk ? null : $("pk-amis")) : ecranCourant === "cartes" ? (partieDc ? null : $("dc-amis")) : ecranCourant === "echecs" ? (partieEc ? null : $("ec-amis")) : null;
   const amisAffiches = () => ecranCourant === "amis" || !!zoneAmis();
   function planifierPouls() {
     clearTimeout(sondeAmis); sondeAmis = null;
@@ -3439,10 +3544,10 @@
   }
 
   // Bandeau d'invitation : il apparaît où que soit le joueur, sauf pendant une partie qu'il ne peut pas mettre en pause.
-  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "szpaki" && tableSzDirect()) || (ecranCourant === "bataille" && tableBtEnJeu()) || (ecranCourant === "semblant" && mancheFxEnCours()) || (ecranCourant === "crayon" && mancheCrEnCours()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
+  const occupePourInvitation = () => ecranCourant === "defi-jeu" || mancheBacEnCours() || (ecranCourant === "chevaux" && partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null) || (ecranCourant === "puissance" && duelP4Minute()) || (ecranCourant === "navale" && duelBnMinute()) || (ecranCourant === "dames" && duelDmMinute()) || (ecranCourant === "couleur" && !!jeuPc && !jeuPc.clos) || (ecranCourant === "yams" && tableYmDirect()) || (ecranCourant === "szpaki" && tableSzDirect()) || (ecranCourant === "bataille" && tableBtEnJeu()) || (ecranCourant === "semblant" && mancheFxEnCours()) || (ecranCourant === "crayon" && mancheCrEnCours()) || (ecranCourant === "poker" && tablePkEnCours()) || (ecranCourant === "cartes" && partieSalonDcEnCours()) || (ecranCourant === "echecs" && partieEcMinute())
     || (ecranCourant === "jeu" && !$("jeu").classList.contains("hidden"));
   function rendreInvitation() {
-    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code) && !(i.jeu === "szpaki" && tableSz && tableSz.code === i.code) && !(i.jeu === "bataille" && tableBt && tableBt.code === i.code) && !(i.jeu === "semblant" && salonFx && salonFx.code === i.code) && !(i.jeu === "crayon" && salonCr && salonCr.code === i.code));
+    const el = $("invitation"), inv = amis.invitations.find(i => !amis.ignorees.has(i.id) && !carteAffichee(i) && !(i.jeu === "puissance" && duelP4 && duelP4.code === i.code) && !(i.jeu === "echecs" && salonEc && salonEc.code === i.code) && !(i.jeu === "navale" && duelBn && duelBn.code === i.code) && !(i.jeu === "dames" && duelDm && duelDm.code === i.code) && !(i.jeu === "couleur" && duelPc && duelPc.code === i.code) && !(i.jeu === "yams" && tableYm && tableYm.code === i.code) && !(i.jeu === "szpaki" && tableSz && tableSz.code === i.code) && !(i.jeu === "bataille" && tableBt && tableBt.code === i.code) && !(i.jeu === "semblant" && salonFx && salonFx.code === i.code) && !(i.jeu === "crayon" && salonCr && salonCr.code === i.code) && !(i.jeu === "poker" && tablePk && tablePk.code === i.code));
     // Sans invitation à jouer, le bandeau sert aux demandes d'ami (sauf sur l'écran des amis, qui les liste déjà).
     const dem = !inv && ecranCourant !== "amis" ? amis.demandes.find(d => !amis.demIgnorees.has(d.lien)) : null;
     if ((!inv && !dem) || occupePourInvitation()) { el.classList.add("hidden"); el.innerHTML = ""; el.dataset.id = ""; return; }
@@ -3491,6 +3596,7 @@
     if (jeu === "bataille") return rejoindreTableBt(code, conv);
     if (jeu === "semblant") return rejoindreSalonFx(code, conv);
     if (jeu === "crayon") return rejoindreSalonCr(code, conv);
+    if (jeu === "poker") return rejoindreTablePk(code, conv);
     if (inv.jeu === "chevaux") return rejoindreSalonCh(inv.code);
     if (inv.jeu === "cartes") return rejoindreSalonDc(inv.code);
     // Petit bac et Défi : comme pour les petits chevaux, on entre avec le pseudo du profil, sans formulaire.
@@ -3545,10 +3651,10 @@
   // hors ligne garde l'invitation 10 minutes ; la salle d'attente propose en plus de lui envoyer le lien par message.
   // Partout où l'on choisit à quoi jouer ensemble (sous un ami, dans une conversation, « Créer une partie ») : les mêmes
   // tuiles que sur l'accueil (icône, couleur) avec le nombre de joueurs, par ordre alphabétique.
-  const JOUEURS_JEU = { bac: "2 à 6 joueurs", defi: "2 à 6 joueurs", chevaux: "2 à 4 joueurs", puissance: "2 joueurs", cartes: "2 à 6 joueurs", echecs: "Duel ou tournoi", navale: "2 joueurs", dames: "2 joueurs", couleur: "2 joueurs", yams: "2 à 4 joueurs", szpaki: "2 à 4 joueurs", bataille: "2 à 4 joueurs", semblant: "3 à 10 joueurs", crayon: "3 à 8 joueurs" };
+  const JOUEURS_JEU = { bac: "2 à 6 joueurs", defi: "2 à 6 joueurs", chevaux: "2 à 4 joueurs", puissance: "2 joueurs", cartes: "2 à 6 joueurs", echecs: "Duel ou tournoi", navale: "2 joueurs", dames: "2 joueurs", couleur: "2 joueurs", yams: "2 à 4 joueurs", szpaki: "2 à 4 joueurs", bataille: "2 à 4 joueurs", semblant: "3 à 10 joueurs", crayon: "3 à 8 joueurs", poker: "1 à 6 joueurs" };
   const parNomJeu = (a, b) => NOM_JEU[a.id].localeCompare(NOM_JEU[b.id], "fr");
   const jeuxAmis = () => [["chevaux", chevauxActif], ["bac", () => !visiteurDefi && bacActif()], ["defi", () => !visiteurDefi && defiActif()], ["puissance", puissanceActif], ["cartes", cartesActif], ["echecs", echecsActif], ["navale", navaleActif], ["dames", damesActif],
-    ["couleur", couleurActif], ["yams", yamsActif], ["szpaki", szpakiActif], ["bataille", batailleActif], ["semblant", semblantActif], ["crayon", crayonActif]].filter(x => x[1]()).map(x => ({ id: x[0] })).sort(parNomJeu);
+    ["couleur", couleurActif], ["yams", yamsActif], ["szpaki", szpakiActif], ["bataille", batailleActif], ["semblant", semblantActif], ["crayon", crayonActif], ["poker", pokerActif]].filter(x => x[1]()).map(x => ({ id: x[0] })).sort(parNomJeu);
   // boutons(jeu) : les attributs du bouton de chaque tuile.
   const htmlChoixJeux = (l, boutons, cartes) => { const accueil = jeuxOuverts();
     return `<div class="mini-rang lanceur choix-jeux" role="list">${l.map(x => { const t = accueil.find(j => j.id === x.id); return htmlTuile({ id: x.id, ico: t ? t.ico : "🎮", nom: NOM_JEU[x.id], chiffre: JOUEURS_JEU[x.id] }, { carte: cartes ? cartes(x) : "", bouton: `type="button" ${boutons(x)}` }); }).join("")}</div>`; };
@@ -3567,13 +3673,13 @@
     if (jeu === "bataille" && duree === undefined) { const n = liens.length ? liens.length + 1 : conv && convOuverte && convOuverte.id === conv && convOuverte.info ? convOuverte.info.membres.length : 0; return choisirTableBt(o => defierAmis(liens, jeu, conv, o), n ? Math.max(2, Math.min(4, n)) : 0); }
     const ps = amis.profil.pseudo, hors = amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).map(a => a.pseudo);
     try {
-      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer", szpaki: "sz_creer", bataille: "bt_creer", semblant: "fx_creer", crayon: "cr_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : jeu === "bataille" ? { p_jeu: duree.jeu, p_places: duree.places } : jeu === "szpaki" ? { p_delai: duree.delai, p_places: duree.places, p_cible: duree.cible } : jeu === "semblant" ? { p_mode: "distance" } : jeu === "crayon" ? {} : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
-      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "szpaki" && RAISONS_SZ[r && r.raison]) || (jeu === "bataille" && RAISONS_BT[r && r.raison]) || (jeu === "semblant" && RAISONS_FX[r && r.raison]) || (jeu === "crayon" && RAISONS_CR[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
+      const r = await API.rpc({ chevaux: "c_creer", bac: "b_creer", defi: "g_creer", puissance: "p4_creer", cartes: "dc_creer", echecs: "ec_creer", navale: "bn_creer", dames: "dm_creer", couleur: "pc_creer", yams: "ym_creer", szpaki: "sz_creer", bataille: "bt_creer", semblant: "fx_creer", crayon: "cr_creer", poker: "pk_creer" }[jeu], Object.assign({ p_joueur: joueurDefi(), p_pseudo: ps }, jeu === "couleur" ? { p_format: duree } : jeu === "yams" ? { p_delai: duree.delai, p_places: duree.places } : jeu === "bataille" ? { p_jeu: duree.jeu, p_places: duree.places } : jeu === "szpaki" ? { p_delai: duree.delai, p_places: duree.places, p_cible: duree.cible } : jeu === "semblant" ? { p_mode: "distance" } : jeu === "crayon" || jeu === "poker" ? {} : JEU_DUEL[jeu] ? { p_duree: duree } : jeu === "echecs" ? { p_duree: duree.duree, p_genre: duree.genre } : { p_nom: "" }));
+      if (!r || !r.ok) { toastNav((jeu === "chevaux" && RAISONS_CH[r && r.raison]) || (jeu === "puissance" && RAISONS_P4[r && r.raison]) || (jeu === "navale" && RAISONS_BN[r && r.raison]) || (jeu === "dames" && RAISONS_DM[r && r.raison]) || (jeu === "couleur" && RAISONS_PC[r && r.raison]) || (jeu === "yams" && RAISONS_YM[r && r.raison]) || (jeu === "szpaki" && RAISONS_SZ[r && r.raison]) || (jeu === "bataille" && RAISONS_BT[r && r.raison]) || (jeu === "semblant" && RAISONS_FX[r && r.raison]) || (jeu === "crayon" && RAISONS_CR[r && r.raison]) || (jeu === "poker" && RAISONS_PK[r && r.raison]) || (jeu === "cartes" && RAISONS_DC[r && r.raison]) || (jeu === "echecs" && RAISONS_EC[r && r.raison]) || "Création impossible."); amis.choix = null; majVuesAmis(); return; }
       store.set("quotidien_pseudo", ps);
-      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "szpaki") journalSz("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai, cible: duree.cible }); else if (jeu === "bataille") journalBt("salon_cree", { amis: liens.length, places: duree.places, cartes: duree.jeu }); else if (jeu === "semblant") journalFx("salon_cree", { amis: liens.length }); else if (jeu === "crayon") journalCr("salon_cree", { amis: liens.length }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
+      if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "szpaki") journalSz("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai, cible: duree.cible }); else if (jeu === "bataille") journalBt("salon_cree", { amis: liens.length, places: duree.places, cartes: duree.jeu }); else if (jeu === "semblant") journalFx("salon_cree", { amis: liens.length }); else if (jeu === "crayon") journalCr("salon_cree", { amis: liens.length }); else if (jeu === "poker") journalPk("salon_cree", { amis: liens.length }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
       amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
-      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "szpaki") ouvrirTableSz(r.code, true, conv); else if (jeu === "bataille") ouvrirTableBt(r.code, true, conv); else if (jeu === "semblant") ouvrirSalonFx(r.code, true, conv); else if (jeu === "crayon") ouvrirSalonCr(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
+      if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "szpaki") ouvrirTableSz(r.code, true, conv); else if (jeu === "bataille") ouvrirTableBt(r.code, true, conv); else if (jeu === "semblant") ouvrirSalonFx(r.code, true, conv); else if (jeu === "crayon") ouvrirSalonCr(r.code, true, conv); else if (jeu === "poker") ouvrirTablePk(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
@@ -3788,7 +3894,7 @@
     if (cible.ami) actions.unshift(["Retirer de mes amis", async () => { if (await appelJoueur("am_retirer", { p_lien: cible.lien })) { fermerJoueur(); toastNav(`${pseudo} n'est plus dans tes amis.`); pouls(); } }]);
     vueJoueur(nom, cible.bloque ? `<p>Tu as bloqué ce joueur. Pour le débloquer : « Mes amis », puis « Joueurs bloqués ».</p>` : "", actions.concat([["Annuler", fermerJoueur]]));
     function bloquer() {
-      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur, vos tables de yams, de Szpaki et de bataille, et vos salons de Faux-semblant et de Coup de crayon créés par l'un de vous deux se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
+      vueJoueur(`Bloquer ${nom} ?`, `<ul><li>Tu ne verras plus ses messages ni ses réactions.</li><li>Vous ne serez plus amis, et il ne sera plus possible de te demander en ami.</li><li>${nom} sort des salons de petits chevaux et des tables de cartes que tu as créés et ne peut plus y entrer. Vos duels de puissance 4, d'échecs, de bataille navale, de dames, vos courses de Passe-couleur, vos tables de yams, de Szpaki et de bataille, et vos salons de Faux-semblant, de Coup de crayon et de poker créés par l'un de vous deux se ferment, et ${nom} ne peut plus entrer dans tes tournois.</li></ul><p>${nom} n'est pas prévenu. Tu peux débloquer à tout moment dans « Mes amis ».</p>`,
         [["Bloquer", async () => { if (await appelJoueur("am_bloquer", { p_cible: c })) { fermerJoueur(); toastNav(`${pseudo} est bloqué.`); apresBlocage(); } }, "primary"], ["Annuler", fermerJoueur]]);
     }
     function signaler() {
@@ -4082,6 +4188,24 @@
   const chercheCr = () => enJeuCr() && mancheCr().phase === "dessin" && (mancheCr().dessinateur === moiCr().siege || moiCr().trouve == null);
   const quitterSalonCr = () => { const c = salonCr && salonCr.conv; if (c && convActif()) ouvrirConv(c); else ouvrirCrayon(); };
 
+  // ---------- Mini-jeu « Poker » ----------
+  // Texas Hold'em de 1 à 6 joueurs, en jetons fictifs : contre des robots (tout se passe dans ce navigateur, poker.js), ou à
+  // une table entre amis (le serveur distribue et garde les cartes secrètes, fonctions pk_*, voir README). Aucune XP.
+  // partiePk : la partie affichée, mode « solo » ou « table » (voir jeux/poker.js). tablePk : { code, conv, vientDeCreer } ;
+  // etatTablePk : le dernier état reçu du serveur.
+  const PKX = window.QuotidienPoker;
+  let visiteurPoker = false, pkOuvertTrace = false, partiePk = null, tablePk = null, etatTablePk = null, sondePk = null;
+  const pokerActif = () => !!PKX && (interrupteur(CFG.poker) || visiteurPoker);
+  const journalPk = (action, donnees) => journalMini("poker", action, donnees);
+  const RAISONS_PK = { refuse: "Tu ne peux pas rejoindre cette table.", complet: "Cette table est complète (6 joueurs).", ferme: "Cette table est fermée.", pseudo_pris: "Un joueur de la table a déjà ce pseudo : choisis-en un autre.",
+    inconnu: "Code de table introuvable. Vérifie-le.", pseudo: "Choisis un pseudo.", trop_de_salons: "Trop de tables créées aujourd'hui sur cet appareil.", pas_hote: "Seul l'hôte choisit les réglages.", en_cours: "Une partie est en cours : attends qu'elle soit finie.",
+    reglages: "Réglage non enregistré.", pas_membre: "Rejoins la table pour jouer.", mise: "Cette mise n'est pas possible.", seul: "Il faut au moins un autre joueur en ligne, ou un robot." };
+  // Une partie se joue en ce moment à la table ; j'y ai encore ma place ; elle attend mon geste.
+  const tablePkEnCours = () => !!tablePk && !!etatTablePk && !!etatTablePk.partie && !etatTablePk.partie.finie;
+  const enJeuPk = () => { const e = tablePkEnCours() ? etatTablePk.partie.etat : null; return !!e && e.moi >= 0 && !e.places[e.moi] && !e.quitte[e.moi]; };
+  const attenduPk = () => { const P = partiePk; return !!P && P.mode === "table" && !P.anim && !P.fini && P.A.moi >= 0 && P.A.tour === P.A.moi; };
+  const quitterTablePk = () => { const c = tablePk && tablePk.conv; if (c && convActif()) ouvrirConv(c); else ouvrirPoker(); };
+
   // ---------- Conversations entre amis ----------
   // À deux ou en groupe (8 au plus), depuis l'onglet Amis. Tout est gardé par le serveur (fonctions m_*, voir README) : le
   // navigateur n'en garde rien. « 🎮 Jouer » crée un salon, pose sa carte dans la conversation et invite les autres.
@@ -4090,7 +4214,7 @@
   // Ouverte : { id, info, messages, dernier, debut (plus rien d'ancien à charger), charge, envoi } ; brouillons par conversation.
   let convOuverte = null, sondeConv = null;
   const brouillonsConv = {};
-  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams", szpaki: "Szpaki", bataille: "Bataille", semblant: "Faux-semblant", crayon: "Coup de crayon" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie", szpaki: "partie", bataille: "partie", semblant: "partie", crayon: "partie" };
+  const NOM_JEU = { chevaux: "Petits chevaux", bac: "Petit bac", defi: "Défi express", puissance: "Puissance 4", cartes: "Ultimo", echecs: "Échecs", navale: "Bataille navale", dames: "Dames", couleur: "Passe-couleur", yams: "Yams", szpaki: "Szpaki", bataille: "Bataille", semblant: "Faux-semblant", crayon: "Coup de crayon", poker: "Poker" }, UNITE_JEU = { chevaux: "partie", bac: "manche", defi: "manche", puissance: "partie", cartes: "partie", echecs: "partie", navale: "partie", dames: "partie", couleur: "course", yams: "partie", szpaki: "partie", bataille: "partie", semblant: "partie", crayon: "partie", poker: "partie" };
   const RAISONS_CONV = { trop_vite: "Doucement : un message par seconde.", trop: "C'est beaucoup d'un coup : réessaie un peu plus tard.", plus_amis: "Vous n'êtes plus amis : tu ne peux plus écrire ici.",
     pas_membre: "Tu n'es plus dans cette conversation.", complet: "Une conversation compte 8 joueurs au plus.", refuse: "Ces joueurs ne peuvent pas être réunis dans une conversation.", deja: "Déjà dans la conversation.", salon: "Cette partie n'est plus ouverte." };
   const nonLusTxt = (n) => `${n} message${n > 1 ? "s" : ""} non lu${n > 1 ? "s" : ""}`;
@@ -4339,7 +4463,7 @@
   // Petits chevaux, Ultimo et échecs gardent leur discussion de salon, sous le plateau.
   // La conversation d'une partie est celle où sa carte est posée (m_partie) : retenue ici quand la partie est créée ou
   // ouverte depuis cet appareil, demandée au serveur sinon (m_de_partie, sql/2026-12-23_discussion_en_partie.sql).
-  const DISCUSSION_JEU = { puissance: true, navale: true, dames: true, couleur: true, yams: true, szpaki: true, bataille: true, semblant: true, crayon: true, bac: true, defi: true };
+  const DISCUSSION_JEU = { puissance: true, navale: true, dames: true, couleur: true, yams: true, szpaki: true, bataille: true, semblant: true, crayon: true, poker: true, bac: true, defi: true };
   const RAPIDES_CONV = ["Bien joué 👏", "😂", "Bonne chance 🍀", "Oups 😅", "😱", "Revanche ?"];
   const convDeJeu = {}, essaiConvJeu = {};   // « jeu:CODE » → numéro de conversation (0 : aucune) ; heure de la dernière demande
   // bulleJeu : { cle, jeu, code, conv, base (non lus déjà là à l'arrivée : pas comptés), vus } quand la partie affichée a sa bulle.
@@ -4350,7 +4474,7 @@
   // (la feuille prend l'écran, et rien ne doit souffler le mot), ni une course de
   // Passe-couleur (tout se joue au chrono) ; l'écran d'une manche du Défi (« defi-jeu ») n'en fait pas partie.
   function partieAmisAffichee() {
-    const e = ecranCourant, s = e === "puissance" ? duelP4 : e === "navale" ? duelBn : e === "dames" ? duelDm : e === "couleur" ? duelPc : e === "yams" ? tableYm : e === "szpaki" ? tableSz : e === "bataille" ? tableBt : e === "semblant" ? salonFx : e === "crayon" ? salonCr : e === "bac" ? salonOuvert : e === "defi" ? groupeOuvert : null;
+    const e = ecranCourant, s = e === "puissance" ? duelP4 : e === "navale" ? duelBn : e === "dames" ? duelDm : e === "couleur" ? duelPc : e === "yams" ? tableYm : e === "szpaki" ? tableSz : e === "bataille" ? tableBt : e === "semblant" ? salonFx : e === "crayon" ? salonCr : e === "poker" ? tablePk : e === "bac" ? salonOuvert : e === "defi" ? groupeOuvert : null;
     if (!s || !s.code) return null;
     if ((e === "bac" && mancheBacEnCours()) || (e === "semblant" && mancheFxEnCours()) || (e === "crayon" && mancheCrEnCours()) || (e === "couleur" && jeuPc && jeuPc.mode === "duel" && !jeuPc.clos && (jeuPc.phase === "decompte" || jeuPc.phase === "jeu"))) return null;
     return { jeu: e, code: s.code };
@@ -4392,7 +4516,8 @@
     szpaki: "#sz-joueurs, #sz-table, #sz-centre, #sz-msg, #sz-main, #sz-actions, #sz-fin",
     bataille: "#bt-parts, #bt-tapis, #bt-delai, #bt-msg, #bt-montas, #bt-rythme, #bt-fin",
     semblant: "#fx-resultat, #fx-classement, #fx-codebox, #fx-compteur",
-    crayon: "#cr-classement, #cr-codebox, #cr-compteur"
+    crayon: "#cr-classement, #cr-codebox, #cr-compteur",
+    poker: "#pk-scene, #pk-barre, #pk-classement, #pk-codebox, #pk-compteur"
   };
   const btnDisc = $("btn-discussion");   // gardé ici : rangé en haut, il part avec l'écran du jeu quand celui-ci se redessine
   let bulleEnHaut = false, minuterieCale = null;
@@ -4505,7 +4630,8 @@
     de: [[210, 0, .04, "square", .05], [260, .07, .04, "square", .05], [190, .14, .04, "square", .05], [300, .21, .04, "square", .05], [230, .28, .05, "square", .05]],
     pas: [[700, 0, .05, "sine", .08]], sortie: [[392, 0, .09], [587, .09, .16]], tour: [[880, 0, .08, "sine", .1], [1175, .1, .14, "sine", .1]],
     prise: [[392, 0, .08, "sawtooth", .09], [262, .08, .1, "sawtooth", .09], [165, .18, .24, "sawtooth", .09]], maison: [[523, 0, .1], [659, .1, .1], [784, .2, .22]],
-    victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]], carte: [[520, 0, .035, "triangle", .1], [330, .03, .06, "triangle", .08]], pioche: [[280, 0, .04, "triangle", .07]], alerte: [[784, 0, .09, "square", .05], [1047, .1, .16, "square", .05]], jeton: [[330, .16, .04, "square", .05], [220, .2, .08, "triangle", .14]] };
+    victoire: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .45]], defaite: [[392, 0, .2], [330, .2, .2], [262, .4, .4]], reaction: [[990, 0, .06, "sine", .07]], carte: [[520, 0, .035, "triangle", .1], [330, .03, .06, "triangle", .08]], pioche: [[280, 0, .04, "triangle", .07]], alerte: [[784, 0, .09, "square", .05], [1047, .1, .16, "square", .05]],
+    jetons: [[2350, 0, .03, "triangle", .07], [2900, .045, .03, "triangle", .06], [2550, .09, .04, "triangle", .07]], ramasse: [[2300, 0, .03, "triangle", .06], [2700, .05, .03, "triangle", .06], [2450, .1, .03, "triangle", .06], [3000, .15, .03, "triangle", .06], [2600, .2, .05, "triangle", .07]], tapis: [[196, 0, .18, "sawtooth", .07], [294, .12, .18, "sawtooth", .07], [392, .24, .4, "sawtooth", .08]], jeton: [[330, .16, .04, "square", .05], [220, .2, .08, "triangle", .14]] };
   let ctxSonCh = null;
   // Les sons des petits chevaux suivent le réglage « Bruitages » du bouton Son de l'en-tête (son.js), commun à tout le jeu.
   const sonChActif = () => !!SON.reglages().bruitages;
@@ -4693,6 +4819,10 @@
     if (crayonActif()) l.push({ id: "crayon", couleur: "craie", ico: "✏️", nom: "Coup de crayon", neuf: !CRX.memoire(profilDefi()).salons.length, ami: true,
       accroche: "L'un dessine un mot au doigt, les autres le devinent en direct. Plus tu trouves vite, plus tu marques. De 3 à 8 amis.",
       court: "À plusieurs", bouton: "Jouer avec des amis", action: () => ouvrirCrayon(false) });
+    if (pokerActif()) { const e = PKX.memoire(profilDefi()), b = e.bilan;
+      l.push({ id: "poker", couleur: "casino", ico: ICO_POKER, nom: "Poker", neuf: !b.parties && !e.solo && !e.salons.length,
+        accroche: "Texas Hold'em en jetons fictifs, à une vraie table de casino : contre 1 à 5 robots, ou avec tes amis, chacun sur son téléphone.",
+        court: e.solo ? "Partie en cours" : b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "1 à 6 joueurs", bouton: e.solo ? "Reprendre ma partie" : "Prendre place", action: () => ouvrirPoker(false) }); }
     if (sauf) l = l.filter(o => !sauf.includes(o.id));
     // En avant, dans l'ordre : la grille du jour si elle reste à jouer, la grille bonus du jour, le mot mystère du jour s'il
     // reste à trouver, l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
@@ -4723,14 +4853,14 @@
   // l'interrupteur « amis » est ouvert), rejoindre avec un code (salon du petit bac, groupe du Défi ou salon de petits
   // chevaux, le joueur n'a pas à savoir lequel), rouvrir ses parties, en créer une. Rien de nouveau côté serveur : ce sont
   // les fonctions am_*, b_*, g_* et c_* déjà en place, et les mêmes traces. L'onglet n'enregistre aucun événement.
-  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || szpakiActif() || batailleActif() || semblantActif() || crayonActif() || amisActif());
+  const ongletAmisActif = () => !visiteurDefi && (bacActif() || defiActif() || chevauxActif() || puissanceActif() || cartesActif() || echecsActif() || navaleActif() || damesActif() || couleurActif() || yamsActif() || szpakiActif() || batailleActif() || semblantActif() || crayonActif() || pokerActif() || amisActif());
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div>${comptesActif() ? htmlCompte() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurBataille ? "bataille" : visiteurSemblant ? "semblant" : visiteurCrayon ? "crayon" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurBataille ? "Retour à la bataille" : visiteurSemblant ? "Retour à Faux-semblant" : visiteurCrayon ? "Retour à Coup de crayon" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div>${comptesActif() ? htmlCompte() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurBataille ? "bataille" : visiteurSemblant ? "semblant" : visiteurCrayon ? "crayon" : visiteurPoker ? "poker" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurBataille ? "Retour à la bataille" : visiteurSemblant ? "Retour à Faux-semblant" : visiteurCrayon ? "Retour à Coup de crayon" : visiteurPoker ? "Retour au poker" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
-    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null, eBt = batailleActif() ? BTX.memoire(profilDefi()) : null, eFx = semblantActif() ? FXX.memoire(profilDefi()) : null, eCr = crayonActif() ? CRX.memoire(profilDefi()) : null;
+    const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null, eBt = batailleActif() ? BTX.memoire(profilDefi()) : null, eFx = semblantActif() ? FXX.memoire(profilDefi()) : null, eCr = crayonActif() ? CRX.memoire(profilDefi()) : null, ePk = pokerActif() ? PKX.memoire(profilDefi()) : null;
     if (!eb && !ed && !ec && !e4 && !e5 && !e6 && !e7 && !e8 && !e9 && !e10 && !e11 && !eBt && !eFx && !amisActif()) { el.innerHTML = `<h2 class="titre-ecran">Amis</h2><div class="vide"><div class="ico">👥</div>Les jeux à plusieurs ne sont pas ouverts pour le moment.</div>`; return; }
     const pseudo = store.get("quotidien_pseudo") || (amis.profil && amis.profil.pseudo) || "";
     // Mes parties : salons du petit bac, groupes du Défi, puis salons de petits chevaux (chaque liste est déjà triée, la plus récente d'abord).
@@ -4745,10 +4875,10 @@
       .concat(e9 ? e9.salons.slice(0, 4).map(x => ({ jeu: "couleur", code: x.code, titre: x.titre })) : [])
       .concat(e10 ? e10.salons.slice(0, 4).map(x => ({ jeu: "yams", code: x.code, titre: x.titre })) : [])
       .concat(e11 ? e11.salons.slice(0, 4).map(x => ({ jeu: "szpaki", code: x.code, titre: x.titre })) : [])
-      .concat(eBt ? eBt.salons.slice(0, 4).map(x => ({ jeu: "bataille", code: x.code, titre: x.titre })) : []).concat(eFx ? eFx.salons.slice(0, 4).map(x => ({ jeu: "semblant", code: x.code, titre: x.titre })) : []).concat(eCr ? eCr.salons.slice(0, 4).map(x => ({ jeu: "crayon", code: x.code, titre: x.titre })) : []);
-    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams", szpaki: "♠️ Szpaki", bataille: "🂡 Bataille", semblant: "🎭 Faux-semblant", crayon: "✏️ Coup de crayon" };
+      .concat(eBt ? eBt.salons.slice(0, 4).map(x => ({ jeu: "bataille", code: x.code, titre: x.titre })) : []).concat(eFx ? eFx.salons.slice(0, 4).map(x => ({ jeu: "semblant", code: x.code, titre: x.titre })) : []).concat(eCr ? eCr.salons.slice(0, 4).map(x => ({ jeu: "crayon", code: x.code, titre: x.titre })) : []).concat(ePk ? ePk.salons.slice(0, 4).map(x => ({ jeu: "poker", code: x.code, titre: x.titre })) : []);
+    const LIB_PARTIE = { bac: "🔤 Petit bac", defi: "⚡ Défi en groupe", chevaux: "🐴 Petits chevaux", puissance: "🔴🟡 Puissance 4", cartes: "🃏 Ultimo", echecs: "♟️ Échecs", navale: "🚢 Bataille navale", dames: "⚪⚫ Dames", couleur: "🔵🟡 Passe-couleur", yams: "🎲 Yams", szpaki: "♠️ Szpaki", bataille: "🂡 Bataille", semblant: "🎭 Faux-semblant", crayon: "✏️ Coup de crayon", poker: "♠️ Poker" };
     // Un même champ pour tous les jeux : on ne cite que ceux qui sont ouverts.
-    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", e11 && "de Szpaki", eBt && "de la bataille", eFx && "de Faux-semblant", eCr && "de Coup de crayon", ed && "du Défi en groupe"].filter(Boolean);
+    const ouCode = [eb && "du petit bac", ec && "des petits chevaux", e4 && "du puissance 4", e5 && "d'Ultimo", e6 && "des échecs", e7 && "de la bataille navale", e8 && "des dames", e9 && "de Passe-couleur", e10 && "du yams", e11 && "de Szpaki", eBt && "de la bataille", eFx && "de Faux-semblant", eCr && "de Coup de crayon", ePk && "du poker", ed && "du Défi en groupe"].filter(Boolean);
     // Créer une partie : une ligne par jeu (les règles de chaque jeu sont sur son écran, ouvert depuis l'accueil).
     const cartes = [];
     if (eb) cartes.push({ id: "bac", jeu: "bac", action: () => avecJeu("bac", () => { ouvrirBac(true); formulaireSalon("creer"); }) });
@@ -4765,6 +4895,7 @@
     if (eBt) cartes.push({ id: "bataille-table", jeu: "bataille", action: () => avecJeu("bataille", () => { ouvrirBataille(true); $("bt-creer").click(); }) });
     if (eFx) cartes.push({ id: "semblant-salon", jeu: "semblant", action: () => avecJeu("semblant", () => { ouvrirSemblant(true); $("fx-creer").click(); }) });
     if (eCr) cartes.push({ id: "crayon-salon", jeu: "crayon", action: () => avecJeu("crayon", () => { ouvrirCrayon(true); $("cr-creer").click(); }) });
+    if (ePk) cartes.push({ id: "poker-table", jeu: "poker", action: () => avecJeu("poker", () => { ouvrirPoker(true); $("pk-creer").click(); }) });
     // Remise en ordre du 24/12/2026 : le titre est celui de l'onglet ; les amis d'abord, puis les parties à rouvrir, puis
     // un seul bloc pour jouer à plusieurs. « Créer une partie » est UN bouton : il déplie le choix du jeu (htmlChoixJeux).
     // « Rejoindre » tient sur une ligne ; le pseudo n'y est demandé que s'il manque ou s'il est déjà pris.
@@ -4796,7 +4927,7 @@
       if (ouvert) z.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
     if ($("amis-modifier")) $("amis-modifier").addEventListener("click", ouvrirEditeurAvatar);
-    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm, szpaki: ouvrirTableSz, bataille: ouvrirTableBt, semblant: ouvrirSalonFx, crayon: ouvrirSalonCr })[b.dataset.partie](b.dataset.code)));
+    el.querySelectorAll("[data-partie]").forEach(b => b.addEventListener("click", () => ({ bac: ouvrirSalon, defi: ouvrirGroupe, chevaux: ouvrirSalonCh, puissance: ouvrirDuelP4, cartes: ouvrirSalonDc, echecs: ouvrirSalonEc, navale: ouvrirDuelBn, dames: ouvrirDuelDm, couleur: ouvrirDuelPc, yams: ouvrirTableYm, szpaki: ouvrirTableSz, bataille: ouvrirTableBt, semblant: ouvrirSalonFx, crayon: ouvrirSalonCr, poker: ouvrirTablePk })[b.dataset.partie](b.dataset.code)));
     if ($("rejoindre-form")) $("rejoindre-form").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const code = ($("rejoindre-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -4808,7 +4939,7 @@
       store.set("quotidien_pseudo", ps);
       const bt = ev.target.querySelector("button[type=submit]"); bt.disabled = true; bt.textContent = "Un instant…"; err("");
       try {
-        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams, puis les tables de Szpaki, puis les tables de bataille, puis les salons de Faux-semblant, puis ceux de Coup de crayon.
+        // Le code est cherché parmi les salons du petit bac, puis les groupes du Défi, puis les salons de petits chevaux, puis les duels de puissance 4, puis les tables de cartes, puis les salons d'échecs, puis les duels de bataille navale, puis les duels de dames, puis les courses de Passe-couleur, puis les tables de yams, puis les tables de Szpaki, puis les tables de bataille, puis les salons de Faux-semblant, puis ceux de Coup de crayon, puis les tables de poker.
         if (eb) {
           const r = await API.rpc("b_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalBac("salon_rejoint", {}); return ouvrirSalon(code); }
@@ -4878,6 +5009,11 @@
           const r = await API.rpc("cr_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
           if (r && r.ok) { if (!r.deja) journalCr("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirSalonCr(code); }
           if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_CR[r.raison] || "Impossible de rejoindre ce salon.");
+        }
+        if (ePk) {
+          const r = await API.rpc("pk_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: ps });
+          if (r && r.ok) { if (!r.deja) journalPk("salon_rejoint", {}); assurerProfilAmis(ps); return ouvrirTablePk(code); }
+          if (r && r.raison && r.raison !== "inconnu") throw new Error(RAISONS_PK[r.raison] || "Impossible de rejoindre cette table.");
         }
         throw new Error(`Code introuvable. Vérifie-le avec la personne qui t'invite.${amisActif() && amis.profil ? " Un code d'ami se tape dans « Ajouter un ami »." : ""}`);
       } catch (e) { err(e.message && !/fetch|abort|network/i.test(e.message) ? e.message : "Connexion impossible. Vérifie ta connexion puis réessaie."); bt.disabled = false; bt.textContent = "Rejoindre";
@@ -5133,7 +5269,7 @@
   const CATEGORIES = [
     { id: "mots", nom: "Jeux de mots", jeux: ["bac", "defi", "expression", "caches", "intrus", "semblant", "crayon", "entr"] },
     { id: "plateau", nom: "Jeux de plateau", jeux: ["puissance", "chevaux", "echecs", "navale", "dames"] },
-    { id: "cartes", nom: "Jeux de cartes", jeux: ["szpaki", "cartes", "bataille"] },
+    { id: "cartes", nom: "Jeux de cartes", jeux: ["poker", "szpaki", "cartes", "bataille"] },
     { id: "autres", nom: "Autres jeux", jeux: ["yams", "couleur"] },
   ];
   // Une ligne par jeu ouvert : { id, ico, nom, chiffre, action }. La deuxième ligne d'une tuile ne dit que du vrai :
@@ -5164,7 +5300,8 @@
       + tuile("szpaki", ICO_SZPAKI, "Szpaki", e11A ? (e11A.solo ? "Partie en cours" : joueesSzA ? `${pluriel(SZX.NIVEAUX.reduce((n, x) => n + e11A.bilans[x.id].victoires, 0), "victoire")} sur ${joueesSzA}` : "Seul ou jusqu'à 4") : "", () => ouvrirSzpaki(false), !!e11A)
       + tuile("bataille", ICO_BATAILLE, "Bataille", e13A ? (e13A.solo ? "Partie en cours" : joueesBtA ? `${pluriel(gagneesBt(e13A), "victoire")} sur ${joueesBtA}` : "Seul ou jusqu'à 4") : "", () => ouvrirBataille(false), !!e13A)
       + tuile("semblant", "🎭", "Faux-semblant", "3 à 10 joueurs", () => ouvrirSemblant(false), semblantActif())
-      + tuile("crayon", "✏️", "Coup de crayon", "3 à 8 joueurs", () => ouvrirCrayon(false), crayonActif());
+      + tuile("crayon", "✏️", "Coup de crayon", "3 à 8 joueurs", () => ouvrirCrayon(false), crayonActif())
+      + tuile("poker", ICO_POKER, "Poker", "1 à 6 joueurs", () => ouvrirPoker(false), pokerActif());
     return liste;
   }
   // Les jeux d'une catégorie, dans l'ordre de sa liste ; « autres » reçoit aussi les jeux qu'aucune liste ne nomme.
@@ -5639,6 +5776,7 @@
     if (nom === "bataille") { ouvrirBataille(); return; }
     if (nom === "semblant") { ouvrirSemblant(); return; }
     if (nom === "crayon") { ouvrirCrayon(); return; }
+    if (nom === "poker") { ouvrirPoker(); return; }
     if (nom === "amis") { ouvrirAmis(); return; }
     if (nom === "categorie") { ouvrirCategorie(categorieOuverte); return; }
     // Anciennes entrées « parcours » et « badges » : regroupées dans l'onglet Progression.

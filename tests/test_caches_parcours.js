@@ -298,7 +298,8 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await pg.mouse.move(pa.x, pa.y); await pg.mouse.down(); await pg.mouse.move((pa.x + pb.x) / 2 + 5, (pa.y + pb.y) / 2 + 5, { steps: 5 }); await pg.mouse.move(pb.x, pb.y, { steps: 5 }); await pg.mouse.up();
     await pg.waitForTimeout(100);
     ok((await liste(pg))[2] === "+" + w2.mot && /3 \/ 6/.test(await texte(pg, "#mg-compte")), "à la souris aussi, bouton enfoncé, même si le trait tremble un peu");
-    pa = await milieu(pg, deb(w3)); pb = await milieu(pg, libre);
+    // La grille est tirée au hasard : on vise une case voisine du départ (deux cases ne font jamais un mot), jamais la case de départ elle-même.
+    const d3 = deb(w3); pa = await milieu(pg, d3); pb = await milieu(pg, d3 % 8 < 7 ? d3 + 1 : d3 - 1);
     await pg.mouse.move(pa.x, pa.y); await pg.mouse.down(); await pg.mouse.move(pb.x, pb.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(100);
     ok(/3 \/ 6/.test(await texte(pg, "#mg-compte")) && (await teintes(pg, "sel")).length === 0, "un glissé qui n'entoure aucun mot ne compte rien et s'efface");
     await pg.screenshot({ path: path.join(CAPT, "mc_13_grille_trois_mots.png") });

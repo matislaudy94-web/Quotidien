@@ -25,13 +25,22 @@
     return f.pret = { terre: l("terre", true), pays: l("pays", true), cote: l("cote_lignes"), frontieres: l("frontieres"), lacs: l("lacs", true), fleuves: l("fleuves") };
   }
 
+  // La forme d'un pays (planispheres/pays.json) : un tracé, sa boîte et ses points, en unités de ce fichier.
+  function forme(f, code) {
+    const p = new Path2D(), pts = [], b = [1e9, 1e9, -1e9, -1e9]; let grand = null;
+    for (const s of f.formes[code] || []) { let i = 0, x = 0, y = 0, n = 0; const c = [1e9, 1e9, -1e9, -1e9], entier = () => { let v = 0, m = 1, k; do { k = VAL[s[i++]]; v += (k & 31) * m; m *= 32; } while (k & 32); return v % 2 ? -(v + 1) / 2 : v / 2; };
+      while (i < s.length) { x += entier(); y += entier(); if (n++) p.lineTo(x, y); else p.moveTo(x, y); pts.push([x, y]); if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } p.closePath();
+      if (!grand || (c[2] - c[0]) * (c[3] - c[1]) > (grand[2] - grand[0]) * (grand[3] - grand[1])) grand = c; }
+    return pts.length ? { p, pts, b: grand, cote: f.cote } : null;   // b : la boîte du plus grand morceau (sans la Guyane pour la France)
+  }
+
   function creer(boite, fond, options) {
     const o = options || {}, C = fond.cote, tr = preparer(fond), [x0, y0, x1, y1] = fond.cadre, calme = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const versX = (lon) => (lon + 180) / 360 * C, versY = (lat) => (0.5 - Math.log(Math.tan(Math.PI / 4 + borner(lat, -85, 85) * rad / 2)) / (2 * Math.PI)) * C;
     const versLon = (x) => x / C * 360 - 180, versLat = (y) => (2 * Math.atan(Math.exp((0.5 - y / C) * 2 * Math.PI)) - Math.PI / 2) / rad;
     const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.className = "pl-carte"; cv.style.cssText = "display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline-offset:-3px"; cv.tabIndex = 0; cv.setAttribute("role", "application"); cv.setAttribute("aria-label", o.titre || "Carte : touche pour poser ton point");
     boite.appendChild(cv);
-    let L = 0, H = 0, dpr = 1, vue = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: 0 }, zMin = 1, moi = null, bloque = false, loupe = null, reponse = null, demande = 0, elan = null, vol = null, fini = false;
+    let L = 0, H = 0, dpr = 1, vue = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: 0 }, zMin = 1, moi = null, voisins = [], bloque = false, loupe = null, reponse = null, demande = 0, elan = null, vol = null, fini = false;
 
     const limites = () => { zMin = Math.min(L / (x1 - x0), H / (y1 - y0)); };
     const cadrer = (v) => { v.z = borner(v.z, zMin, zMin * (ZOOM[fond.nom] || 12)); const l = L / v.z / 2, h = H / v.z / 2, m = (a, b, c, d) => b - a <= 2 * d ? (a + b) / 2 : borner(c, a + d, b - d); v.x = m(x0, x1, v.x, l); v.y = m(y0, y1, v.y, h); return v; };
@@ -71,22 +80,33 @@
       g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-r * .35, -r * .9, -r, -r * 1.15, -r, -r * 1.95); g.arc(0, -r * 1.95, r, Math.PI, 0); g.bezierCurveTo(r, -r * 1.15, r * .35, -r * .9, 0, 0); g.closePath();
       g.fillStyle = couleur; g.fill(); g.lineWidth = 2.2; g.strokeStyle = COULEURS.encre; g.stroke(); g.beginPath(); g.arc(0, -r * 1.95, r * .36, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.6; g.stroke(); g.restore();
     }
+    let prises = [];   // les étiquettes et les épingles déjà placées
     function etiquette(t, x, y, gras) {
-      g.save(); g.font = `${gras ? 700 : 800} ${gras ? 15 : 12.5}px ${gras ? "Fredoka" : "Nunito"}, system-ui, sans-serif`; const l = g.measureText(t).width; x = borner(x, l / 2 + 8, L - l / 2 - 8); y = borner(y, 14, H - 12);
+      g.save(); g.font = `${gras ? 700 : 800} ${gras ? 15 : 12.5}px ${gras ? "Fredoka" : "Nunito"}, system-ui, sans-serif`; const l = g.measureText(t).width, h = gras ? 18 : 15;
+      // La première place libre : au-dessus de l'épingle, puis à droite, à gauche, en dessous. Aucune : pas d'étiquette (la couleur suffit).
+      const place = (a, c) => { const X = borner(a, l / 2 + 8, L - l / 2 - 8), Y = borner(c, 14, H - 12); return [X - l / 2 - 2, Y - h / 2, X + l / 2 + 2, Y + h / 2, X, Y]; }, libre = (q) => !prises.some(k => q[0] < k[2] && q[2] > k[0] && q[1] < k[3] && q[3] > k[1]);
+      const q = (gras ? [place(x, y), place(x, y - 54)] : [place(x, y), place(x + l / 2 + 15, y + 20), place(x - l / 2 - 15, y + 20), place(x, y + 52)]).find(libre); if (!q) { g.restore(); return; } prises.push(q); [x, y] = [q[4], q[5]];
       g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 4.5; g.strokeStyle = "#fff"; g.strokeText(t, x, y); g.fillStyle = COULEURS.encre; g.fillText(t, x, y); g.restore();
     }
     function dessiner() {
       if (!L || fini) return; g.setTransform(dpr, 0, 0, dpr, 0, 0); poserFond("carte", vue, L, H);
+      prises = [];
       if (reponse) {
-        const v = reponse.vrai, [vx, vy] = ecran(v), t = reponse.t;
+        const v = reponse.vrai, [vx, vy] = ecran(v), t = reponse.t, F = v.forme;
+        for (const p of [...reponse.joueurs, ...(F ? [] : [v])]) { const [a, b] = ecran(p); prises.push([a - 9, b - 28, a + 9, b]); }
+        if (F) { const k = C / F.cote, a = borner(t * 2, 0, 1); g.save(); g.translate(L / 2 - vue.x * vue.z, H / 2 - vue.y * vue.z); g.scale(vue.z * k, vue.z * k); g.globalAlpha = a * .8; g.fillStyle = "#cdf564"; g.fill(F.p, "evenodd"); g.globalAlpha = a; g.lineWidth = 2.4 / vue.z / k; g.lineJoin = "round"; g.strokeStyle = COULEURS.encre; g.stroke(F.p); g.restore(); }
         for (const j of reponse.joueurs) {
+          if (F && !j.km) continue; const v = j.vers || reponse.vrai;   // dans le pays : rien à relier ; dehors : le bord le plus proche
           // Le plus court chemin peut passer par le bord de la carte : le trait sort d'un côté et revient de l'autre.
           const saut = Math.abs(j.x - v.x) > C / 2 ? (j.x > v.x ? C : -C) : 0; g.save(); g.setLineDash([7, 6]); g.lineWidth = 2.6; g.strokeStyle = COULEURS.encre; g.globalAlpha = .75;
           for (const d of saut ? [0, -saut] : [0]) { const [ax, ay] = ecran({ x: j.x + d, y: j.y }), [bx, by] = ecran({ x: v.x + saut + d, y: v.y }); g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * t, ay + (by - ay) * t); g.stroke(); } g.restore();
         }
-        for (const j of reponse.joueurs) { const [jx, jy] = ecran(j); epingle(jx, jy, j.couleur || "#ffd23f", 10); if (j.nom) etiquette(j.nom, jx, jy - 40); }
-        if (t > .55) { const k = (t - .55) / .45; g.save(); g.globalAlpha = k * .35; g.fillStyle = "#cdf564"; g.beginPath(); g.arc(vx, vy, 20 * k + 6, 0, 7); g.fill(); g.restore(); epingle(vx, vy, "#cdf564", 7 + 6 * k); if (v.nom) etiquette(v.nom, vx, vy + 17, true); }
-      } else if (moi) { const [mx, my] = ecran(moi); epingle(mx, my, o.couleur || "#ffd23f", 12); }
+        for (const j of reponse.joueurs) { const [jx, jy] = ecran(j); epingle(jx, jy, j.couleur || "#ffd23f", 10); }
+        if (F) { if (t > .3 && v.nom) etiquette(v.nom, vx, vy, true); }
+        else if (t > .55) { const k = (t - .55) / .45; g.save(); g.globalAlpha = k * .35; g.fillStyle = "#cdf564"; g.beginPath(); g.arc(vx, vy, 20 * k + 6, 0, 7); g.fill(); g.restore(); epingle(vx, vy, "#cdf564", 7 + 6 * k); if (v.nom) etiquette(v.nom, vx, vy + 17, true); }
+        for (const j of [...reponse.joueurs].reverse()) if (j.nom) { const [jx, jy] = ecran(j); etiquette(j.nom, jx, jy - 40); }
+      } else { for (const j of voisins) { const [jx, jy] = ecran(j); g.save(); g.globalAlpha = .85; epingle(jx, jy, j.couleur || "#fff", 8); g.restore(); if (j.nom) etiquette(j.nom, jx, jy - 33); } }
+      if (moi && !reponse) { const [mx, my] = ecran(moi); epingle(mx, my, o.couleur || "#ffd23f", 12); }
       if (loupe && moi) dessinerLoupe();
     }
     const R_LOUPE = 62;
@@ -104,7 +124,7 @@
       arreter(); cadrer(but); const d = { ...vue }, t0 = performance.now(); if (calme || !ms) { Object.assign(vue, but); if (suivre) suivre(1); redessiner(); return; }
       const pas = (t) => { const k = borner((t - t0) / ms, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; vue.z = d.z * (but.z / d.z) ** e; vue.x = d.x + (but.x - d.x) * e; vue.y = d.y + (but.y - d.y) * e; if (suivre) suivre(k); dessiner(); vol = k < 1 && !fini ? requestAnimationFrame(pas) : null; }; vol = requestAnimationFrame(pas);
     }
-    function poser(p) { moi = { x: borner(p.x, 0, C), y: borner(p.y, versY(84), versY(-84)) }; redessiner(); if (o.auChoix) o.auChoix(point()); }
+    function poser(p, muet) { moi = { x: borner(p.x, 0, C), y: borner(p.y, versY(84), versY(-84)) }; redessiner(); if (o.auChoix && !muet) o.auChoix(point()); }
     const point = () => moi ? { lon: versLon(moi.x), lat: versLat(moi.y) } : null;
 
     const doigts = new Map(); let geste = null, minuterie = 0, dernier = null;
@@ -150,18 +170,22 @@
 
     return {
       canvas: cv, point, zoom: () => vue.z / zMin, bloquer: (b) => { bloque = !!b; if (b) { loupe = null; clearTimeout(minuterie); geste = geste && geste.type !== "pince" ? null : geste; redessiner(); } },
-      poser: (p) => poser({ x: versX(p.lon), y: versY(p.lat) }), versEcran: (p) => ecran({ x: versX(p.lon), y: versY(p.lat) }),
+      poser: (p, muet) => poser({ x: versX(p.lon), y: versY(p.lat) }, muet),
+      // Les points des équipiers, pendant qu'on cherche : [{ lon, lat, couleur, nom }].
+      voisins: (l) => { voisins = (l || []).map(p => ({ ...p, x: versX(p.lon), y: versY(p.lat) })); redessiner(); }, versEcran: (p) => ecran({ x: versX(p.lon), y: versY(p.lat) }),
       agrandir: (k) => { const z = borner(vue.z * k, zMin, zMin * (ZOOM[fond.nom] || 12)), c = !reponse && moi && k > 1 ? moi : vue, f = 1 - vue.z / z; voler({ x: c === vue ? vue.x : vue.x + (c.x - vue.x) * f, y: c === vue ? vue.y : vue.y + (c.y - vue.y) * f, z }, 220); },
       entier: () => voler({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: zMin }, 300),
-      effacer: () => { moi = reponse = loupe = null; bloque = false; voler({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: zMin }, 300); },
+      effacer: () => { moi = reponse = loupe = null; voisins = []; bloque = false; voler({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: zMin }, 300); },
       // Le vrai lieu et le point de chacun : la carte se place toute seule pour tout montrer.
       montrer: (vrai, joueurs) => {
-        const u = (p) => ({ ...p, x: versX(p.lon), y: versY(p.lat) }); reponse = { vrai: u(vrai), joueurs: (joueurs || []).map(u), t: 0 }; loupe = null; geste = null; clearTimeout(minuterie);
-        const l = [reponse.vrai, ...reponse.joueurs], loin = reponse.joueurs.some(j => Math.abs(j.x - reponse.vrai.x) > C / 2), xs = l.map(p => p.x), ys = l.map(p => p.y), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
-        voler(loin ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: zMin } : { x: (a + b) / 2, y: (c + d) / 2, z: Math.min(L * .66 / Math.max(b - a, 1), H * .56 / Math.max(d - c, 1), zMin * (ZOOM[fond.nom] || 12) * .45) }, 900, (t) => { if (reponse) reponse.t = t; });
+        const u = (p) => ({ ...p, x: versX(p.lon), y: versY(p.lat) }); mesurer(); reponse = { vrai: u(vrai), joueurs: (joueurs || []).map(u), t: 0 }; loupe = null; geste = null; clearTimeout(minuterie);
+        const F = vrai.forme, k = F ? C / F.cote : 1; if (F) for (const j of reponse.joueurs) if (j.km) { let m = 1e18; for (const [px, py] of F.pts) { const x = px * k, y = py * k, e = Math.min(Math.abs(x - j.x), C - Math.abs(x - j.x)), d = e * e + (y - j.y) ** 2; if (d < m) { m = d; j.vers = { x, y }; } } }
+        const coins = F ? [{ x: F.b[0] * k, y: F.b[1] * k }, { x: F.b[2] * k, y: F.b[3] * k }] : [];
+        const l = [reponse.vrai, ...reponse.joueurs, ...coins], loin = reponse.joueurs.some(j => Math.abs(j.x - reponse.vrai.x) > C / 2), xs = l.map(p => p.x), ys = l.map(p => p.y), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys);
+        voler(loin ? { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: zMin } : (() => { const haut = 62, bas = 34, z = Math.min((L - 84) / Math.max(b - a, 1), (H - haut - bas) / Math.max(d - c, 1), zMin * (ZOOM[fond.nom] || 12) * .45); return { x: (a + b) / 2, y: (c + d) / 2 - (haut - bas) / 2 / Math.max(z, zMin), z }; })(), 900, (t) => { if (reponse) reponse.t = t; });
       },
       detruire: () => { fini = true; arreter(); clearTimeout(minuterie); clearTimeout(repos); for (const k of Object.values(garde)) if (k.cv) k.cv.width = k.cv.height = 0; if (obs) obs.disconnect(); else G.removeEventListener("resize", mesurer); cv.remove(); },
     };
   }
-  G.QuotidienPlanisphere = { creer, distance, preparer };
+  G.QuotidienPlanisphere = { creer, distance, preparer, forme };
 })(typeof window !== "undefined" ? window : globalThis);

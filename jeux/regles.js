@@ -506,6 +506,35 @@
           "Si tu <b>abandonnes</b>, tu regardes la fin. Quand il ne reste qu'un joueur ou qu'une équipe, la partie s'arrête, sans gagnant.",
           "Le total le plus haut gagne. En cas d'<b>égalité</b>, la victoire est partagée.",
           "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée. Les thèmes déjà joués passent après les autres."]]] }),
+    lieux: () => ({ ico: "📍", nom: "Où ça ?",
+      but: "Placer chaque lieu au plus près sur une carte sans noms, et finir avec le plus de points.",
+      blocs: [
+        ["Le principe", [
+          "Une <b>roulette</b> fait défiler les noms à toute vitesse, puis s'arrête sur une <b>ville</b>, un <b>monument</b> ou un <b>pays</b>.",
+          "Tu as <b>20 secondes</b> pour le placer sur la carte (40 si vous l'avez choisi).",
+          "Touche <b>« Valider »</b>. Si tu oublies, ton point part tout seul à la fin du temps. Sans point posé : zéro.",
+          "La carte montre alors le <b>vrai lieu</b>, le point de chacun et sa distance."], true],
+        ["Viser juste", [
+          "<b>Touche</b> la carte pour poser ton point. Tu peux le changer tant que tu n'as pas validé.",
+          "Garde le <b>doigt appuyé</b>, ou tire l'épingle : une <b>loupe</b> s'ouvre au-dessus de ton doigt.",
+          "<b>Deux doigts</b>, deux touches rapides ou les boutons + et − pour zoomer. <b>Un doigt</b> pour déplacer la carte."]],
+        ["Les points", [
+          "De <b>0 à 100 points</b> par lieu, selon la distance seulement : <b>plus près donne toujours plus</b>.",
+          `Pour marquer la moitié des points, il faut être à environ <b>1 390 km</b> sur la carte du monde, <b>350 km</b> en Europe et <b>140 km</b> en France.${rjEx("sur la carte de France, à 20 km du lieu : 90,5 points.")}`,
+          "Un <b>pays</b> : 100 points <b>partout à l'intérieur</b>. Dehors, on mesure jusqu'à sa frontière.",
+          "Le <b>dernier lieu compte double</b>.",
+          "La vitesse ne rapporte rien. Elle départage seulement une <b>égalité</b> à la fin : le plus rapide en tout l'emporte."]],
+        ["Cartes et difficulté", [
+          "Trois cartes : <b>Monde</b>, <b>Europe</b> et <b>France</b>. Une partie dure <b>5, 10 ou 15 lieux</b>.",
+          "<b>Facile</b> : les lieux que tout le monde connaît, et le pays est écrit. <b>Moyen</b> et <b>difficile</b> : des lieux moins connus, sans le pays."]],
+        ["Seul, chacun pour soi ou en équipes", [
+          "<b>Seul</b> : bats ton record. Il y en a un pour chaque carte, chaque difficulté et chaque longueur. Entre deux lieux, tu prends ton temps.",
+          "<b>Chacun pour soi</b> : de 2 à 12 joueurs, chacun sur son téléphone, le même lieu pour tous.",
+          "<b>En équipes</b> : de 2 à 4 équipes. Chacun pose son point, que ses équipiers voient, puis le <b>porte-parole</b> valide le sien. Il change à chaque lieu."]],
+        ["Absents, retards et fin", [
+          "Un joueur absent est attendu jusqu'à la fin du temps, jamais plus. On peut <b>arriver en cours de partie</b>, avec 0 point.",
+          "Si tu <b>abandonnes</b>, tu regardes la fin. Quand il ne reste qu'un joueur ou qu'une équipe, la partie s'arrête, sans gagnant.",
+          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée. Les lieux déjà joués passent après les autres."]]] }),
     poker: () => ({ ico: ICO_POKER, nom: "Poker",
       but: "Gagner tous les jetons de la table, avec la meilleure main… ou en faisant croire que tu l'as.",
       blocs: [

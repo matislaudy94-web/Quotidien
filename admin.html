@@ -349,6 +349,7 @@
     { nom: "Faux-semblant", ouvert: mini("semblant", "ouverture"), joue: mini("semblant", "manche_jouee") },
     { nom: "Coup de crayon", ouvert: mini("crayon", "ouverture"), joue: mini("crayon", "partie_jouee") },
     { nom: "Quiz éclair", ouvert: mini("quiz", "ouverture"), joue: mini("quiz", "partie_jouee") },
+    { nom: "Où ça ?", ouvert: mini("lieux", "ouverture"), joue: mini("lieux", "partie_jouee") },
     { nom: "Poker", ouvert: mini("poker", "ouverture"), joue: mini("poker", "solo_fin", "partie_jouee") },
   ];
   // Pour un participant et un jeu : jours joués, jours de retour sans rappel où il y a joué, et jours où c'est le premier
@@ -561,6 +562,12 @@
       ["Quiz éclair : a rejoint le salon d'un ami", x => x.ev.some(mini("quiz", "salon_rejoint"))],
       ["Quiz éclair : a joué au moins une partie", x => x.ev.some(mini("quiz", "partie_jouee"))],
       ["Quiz éclair : a fini une partie", x => x.ev.some(mini("quiz", "partie_finie"))],
+      ["Où ça ? : a ouvert le jeu", x => x.ev.some(mini("lieux", "ouverture"))],
+      ["Où ça ? : a lancé une partie seul", x => x.ev.some(mini("lieux", "solo_lance"))],
+      ["Où ça ? : a créé un salon", x => x.ev.some(mini("lieux", "salon_cree"))],
+      ["Où ça ? : a rejoint le salon d'un ami", x => x.ev.some(mini("lieux", "salon_rejoint"))],
+      ["Où ça ? : a joué au moins une partie", x => x.ev.some(mini("lieux", "partie_jouee"))],
+      ["Où ça ? : a fini une partie", x => x.ev.some(mini("lieux", "partie_finie"))],
       ["Poker : a ouvert le jeu", x => x.ev.some(mini("poker", "ouverture"))],
       ["Poker : a lancé une partie contre les robots", x => x.ev.some(mini("poker", "solo_debut"))],
       ["Poker : a fini une partie contre les robots", x => x.ev.some(mini("poker", "solo_fin"))],

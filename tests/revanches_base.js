@@ -1,19 +1,19 @@
 // Base simulée de la REVANCHE ACCEPTÉE : reproduit sql/2026-12-24_revanche_acceptee.sql (et ce qu'y ajoute Faux-semblant) pour tests/serveur_test.js, par-dessus
 // les bases simulées des neuf jeux (à charger après elles). Les vraies fonctions sont vérifiées par tests/test_revanche_sql.js.
-module.exports = ({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, QUIZ, POKER }) => {
+module.exports = ({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, QUIZ, LIEUX, POKER }) => {
   const RV = db.revanches = [], ici = () => maintenant().getTime();
   const JEUX = {
     puissance: { p: "p4", lancer: "p4_rejouer" }, navale: { p: "bn", lancer: "bn_rejouer" }, dames: { p: "dm", lancer: "dm_rejouer" }, echecs: { p: "echecs", rpc: "ec", lancer: "ec_rejouer" },
-    yams: { p: "ym", lancer: "ym_demarrer" }, szpaki: { p: "sz", lancer: "sz_demarrer" }, bataille: { p: "bt", lancer: "bt_demarrer" }, semblant: { p: "fx", min: 3 }, crayon: { p: "cr", min: 2 }, quiz: { p: "qz" }, poker: { p: "pk" }, chevaux: { p: "chevaux", rpc: "c", lancer: "c_lancer" }, cartes: { p: "cartes", rpc: "dc", lancer: "dc_lancer" } };
+    yams: { p: "ym", lancer: "ym_demarrer" }, szpaki: { p: "sz", lancer: "sz_demarrer" }, bataille: { p: "bt", lancer: "bt_demarrer" }, semblant: { p: "fx", min: 3 }, crayon: { p: "cr", min: 2 }, quiz: { p: "qz" }, lieux: { p: "ou" }, poker: { p: "pk" }, chevaux: { p: "chevaux", rpc: "c", lancer: "c_lancer" }, cartes: { p: "cartes", rpc: "dc", lancer: "dc_lancer" } };
   const code = (c) => String(c == null ? "" : c).toUpperCase().trim();
   function salon(jeu, c) {
     const J = JEUX[jeu]; if (!J) return null; const s = db[J.p + "_salons"].find(x => x.code === code(c)); if (!s) return null;
     let partie = s.partie, finie = s.partie > 0 && s.gagnant != null, params = null;
     if (jeu === "echecs") { if (s.genre !== "duel") return null; const g = db.echecs_parties.filter(x => x.salon === s.code && !x.tournoi).sort((a, b) => b.ronde - a.ronde)[0]; if (!g) return null; partie = g.id; finie = g.gagnant != null; }
-    if (jeu === "semblant" || jeu === "crayon" || jeu === "quiz") finie = s.phase === "fin"; if (jeu === "poker") finie = POKER.finie(s);
+    if (jeu === "semblant" || jeu === "crayon" || jeu === "quiz" || jeu === "lieux") finie = s.phase === "fin"; if (jeu === "poker") finie = POKER.finie(s);
     if (jeu === "chevaux" || jeu === "cartes") { finie = !!s.etat && s.etat[jeu === "chevaux" ? "gagnant" : "champion"] != null;
       if (s.etat) params = { total: s.sieges.length, nb: s.etat.nb, regles: s.etat.regles, bots: s.sieges.filter(x => x.bot).map(x => x.pseudo) }; }
-    return { code: s.code, min: jeu === "poker" ? POKER.min(s.code) : jeu === "quiz" && s.solo ? 1 : J.min || 2, partie, finie, hote: s.hote, params, membres: db[J.p + "_membres"].filter(m => m.salon === s.code).map(m => ({ j: m.joueur, pseudo: m.pseudo, ici: ici() - t(m.vu_le) < 12000 })).sort((a, b) => a.pseudo < b.pseudo ? -1 : 1) };
+    return { code: s.code, min: jeu === "poker" ? POKER.min(s.code) : (jeu === "quiz" || jeu === "lieux") && s.solo ? 1 : J.min || 2, partie, finie, hote: s.hote, params, membres: db[J.p + "_membres"].filter(m => m.salon === s.code).map(m => ({ j: m.joueur, pseudo: m.pseudo, ici: ici() - t(m.vu_le) < 12000 })).sort((a, b) => a.pseudo < b.pseudo ? -1 : 1) };
   }
   const pret = (s, a) => s.membres.length > 0 && s.membres.filter(m => a.includes(m.j)).length >= Math.min(s.min, s.membres.length) && !s.membres.some(m => m.ici && !a.includes(m.j));
   function vue(jeu, c, j) {
@@ -25,7 +25,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, QUIZ, P
   const relancer = {};
   // Toute vue de salon qui sort (x_etat, ou la clé « salon » d'une réponse) porte la clé « revanche ».
   for (const [jeu, J] of Object.entries(JEUX)) {
-    relancer[jeu] = J.lancer ? F[J.lancer] : (jeu === "poker" ? POKER : jeu === "crayon" ? CRAYON : jeu === "quiz" ? QUIZ : SEMBLANT).relancer; const pre = (J.rpc || J.p) + "_";
+    relancer[jeu] = J.lancer ? F[J.lancer] : (jeu === "poker" ? POKER : jeu === "crayon" ? CRAYON : jeu === "quiz" ? QUIZ : jeu === "lieux" ? LIEUX : SEMBLANT).relancer; const pre = (J.rpc || J.p) + "_";
     for (const nom of Object.keys(F).filter(n => n.startsWith(pre) && n !== J.lancer)) { const f = F[nom];
       F[nom] = (a) => { const r = f(a), v = r && r.existe ? r : r && r.salon && r.salon.existe ? r.salon : null; if (v) v.revanche = vue(jeu, v.code, amJ(a.p_joueur)); return r; }; }
   }

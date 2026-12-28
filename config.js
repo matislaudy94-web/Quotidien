@@ -104,6 +104,10 @@ window.QUOTIDIEN_CONFIG = {
   // niveau). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". La base doit avoir reçu sql/2026-12-27_quiz_eclair.sql, puis
   // la banque de questions (dépôt privé quotidien-contenu, dossier quiz_eclair) : sans elle, aucune partie ne part.
   quiz: "tous",
+  // Jeu « Où ça ? » (seul, de 2 à 12 joueurs, ou en équipes : placer une ville ou un monument sur une carte sans noms). Mêmes
+  // valeurs : "tous", "essai", "demo" ou "aucun". La base doit avoir reçu sql/2026-12-28_ou_ca.sql, puis la liste des lieux
+  // (dépôt privé quotidien-contenu, dossier ou_ca) : sans elle, aucune partie ne part.
+  lieux: "essai",
   // Jeu « Poker » (Texas Hold'em en jetons fictifs, de 1 à 6 joueurs : contre des robots, ou à une table entre amis). Mêmes
   // valeurs : "tous", "essai", "demo" ou "aucun". Pour les tables entre amis, la base doit avoir reçu sql/2026-12-27_poker.sql.
   poker: "tous",

@@ -11,4 +11,9 @@ Object.entries(V).forEach(([c, l], k) => {
   l.forEach(([nom, ou, lon, lat]) => mettre(nom, ou, "ville", lon, lat, 1));
   for (const n of [2, 3]) for (let i = 0; i < 9; i++) { const [x, y, dx, dy] = CADRE[c]; mettre(`Testville ${c[0].toUpperCase()}${n}${i + 1}`, `Zone ${i % 4}`, i % 3 ? "ville" : "monument", x + dx * ((i * 7 + n) % 9) / 9, y + dy * ((i * 5 + n) % 9) / 9, n); }
 });
-module.exports = { LIEUX, VILLES: V };
+// Trois pays, avec leur vraie forme (planispheres/pays.json) : [id, nom, continent, "", "pays", lon, lat, monde, europe, france, code, contour].
+const F = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "planispheres", "pays.json"), "utf8"));
+const contour = (code) => F.formes[code].map(s => { const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"; let i = 0, x = 0, y = 0; const l = [], n = () => { let v = 0, m = 1, c; do { c = A.indexOf(s[i++]); v += (c & 31) * m; m *= 32; } while (c & 32); return v % 2 ? -(v + 1) / 2 : v / 2; };
+  while (i < s.length) { x += n(); y += n(); l.push(Math.round((x / F.cote * 360 - 180) * 1e4) / 1e4, Math.round((2 * Math.atan(Math.exp((0.5 - y / F.cote) * 2 * Math.PI)) - Math.PI / 2) * 180 / Math.PI * 1e4) / 1e4); } return l; });
+const PAYS = [["Brésil", "Amérique du Sud", -53, -10, 1, null, "076"], ["Italie", "Europe", 12.5, 43, 1, 1, "380"], ["Russie", "Europe et Asie", 95, 62, 1, null, "643"]].map((p, i) => [901 + i, p[0], p[1], "", "pays", p[2], p[3], p[4], p[5], null, p[6], contour(p[6])]);
+module.exports = { LIEUX, VILLES: V, PAYS, contour };

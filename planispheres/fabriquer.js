@@ -1,4 +1,4 @@
-// Fabrique les trois fonds de carte de « Où ça ? » (monde.json, europe.json, france.json) à partir de Natural Earth
+// Fabrique les trois fonds de carte de « Où ça ? » (monde.json, europe.json, france.json) et la forme des pays (pays.json) à partir de Natural Earth
 // (domaine public, https://www.naturalearthdata.com), pris dans les paquets npm world-atlas (ISC) et sane-topojson (MIT).
 // Prérequis, hors du dépôt : npm i world-atlas sane-topojson topojson-client topojson-simplify
 // puis : NODE_PATH=<dossier>/node_modules node planispheres/fabriquer.js
@@ -48,11 +48,15 @@ function preparer(topo, P, min) {
 }
 // Le bord de la carte (méridien 180, pôle) n'est pas une côte.
 const bord = (l, cote) => { const s = []; let c = null; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], m = [a, b].every(p => p[0] < 2 || p[0] > cote - 2) || [a, b].every(p => p[1] > cote * .98); if (m) { c = null; continue; } if (!c) s.push(c = [a]); c.push(b); } return s; };
+const FORMES = {}, UNITE = CARTES.europe.cote;   // numéro ISO du pays : sa forme, en unités de la carte d'Europe
 for (const [nom, R] of Object.entries(CARTES)) {
   const P = projeter(R.cote), boite = (b) => { const [x0, y1] = P([b[0], b[1]]), [x1, y0] = P([b[2], b[3]]); return [x0, y0, x1, y1]; }, F = boite(R.fond), C = boite(R.cadre).map(Math.round);
   const topo = preparer(lire(`world-atlas/countries-${R.source}.json`), P, R.min), pays = topo.objects.countries, C1 = R.cote, ox = Math.round(F[0]), oy = Math.round(F[1]), c = (l) => l.map(x => coder(x, ox, oy)).filter(Boolean);
   pays.geometries = pays.geometries.filter(g => g.id !== "010");
   const surfaces = (l) => T.feature(topo, T.mergeArcs(topo, l)).geometry.coordinates.flat().flatMap(r => tours(r, C1)).map(r => couperSurface(r.slice(0, -1), F)).filter(r => r.length > 2 && aire(r) >= R.ile), rings = surfaces(pays.geometries);
+  // Quand il faut trouver un pays, sa forme est celle qu'on voit sur la carte : fine en Europe, plus simple ailleurs.
+  if (nom !== "france") for (const g of pays.geometries) { if (!g.id) continue; const l = T.feature(topo, g).geometry, r = (l.type === "Polygon" ? [l.coordinates] : l.coordinates).flat().flatMap(x => tours(x, C1)).map(x => couperSurface(x.slice(0, -1), nom === "monde" ? F : [0, 0, C1, C1])).filter(x => x.length > 2 && aire(x) >= R.ile);
+    const [ex, ey] = [P([-25, 0])[0], P([45, 0])[0]], dedans = r.flat().filter(p => p[0] > ex && p[0] < ey && p[1] > C[1] - 1 && p[1] < C[3] + 1).length > r.flat().length * .6; if (r.length && (nom === "monde" || dedans)) FORMES[g.id] = r.map(x => coder(x.map(p => [p[0] * UNITE / C1, p[1] * UNITE / C1]), 0, 0)).filter(Boolean); }
   const grandes = new Set(rings.flatMap(r => r.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1))));
   const lignes = (f) => T.mesh(topo, pays, f).coordinates.flatMap(l => tours(l, C1)).flatMap(l => bord(l, C1)).flatMap(l => couperLigne(l, F));
   const sortie = { nom, cote: R.cote, origine: [ox, oy], cadre: C, fond: F.map(Math.round), terre: c(rings), pays: nom === "france" ? c(surfaces(pays.geometries.filter(g => g.id === "250"))) : [], cote_lignes: c(lignes((a, b) => a === b).filter(l => l.some(p => grandes.has(p[0].toFixed(1) + "," + p[1].toFixed(1))))), frontieres: c(lignes((a, b) => a !== b)) };
@@ -62,3 +66,4 @@ for (const [nom, R] of Object.entries(CARTES)) {
   sortie.fleuves = R.fleuves ? c(T.feature(eau, eau.objects.rivers).features.flatMap(f => f.geometry ? (f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates) : []).flatMap(l => couperLigne(l, F))) : [];
   const f = path.join(__dirname, nom + ".json"); fs.writeFileSync(f, JSON.stringify(sortie)); console.log(nom, (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.fromEntries(["terre", "cote_lignes", "frontieres", "lacs", "fleuves"].map(k => [k, sortie[k].length])));
 }
+{ const f = path.join(__dirname, "pays.json"); fs.writeFileSync(f, JSON.stringify({ cote: UNITE, formes: FORMES })); console.log("pays", (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.keys(FORMES).length); }

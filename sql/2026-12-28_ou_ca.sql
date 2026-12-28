@@ -1,7 +1,8 @@
 -- Quotidien — jeu « Où ça ? », seul, chacun pour soi ou en équipes (28/12/2026).
 --
--- Un lieu s'affiche (ville ou monument). Chacun le place du doigt sur une carte sans noms, en 20 secondes. De 0 à 100 points,
+-- Un lieu s'affiche (ville, monument ou pays entier). Chacun le place du doigt sur une carte sans noms, en 20 secondes. De 0 à 100 points,
 -- selon la distance seulement : 100 × exp(-km / échelle), l'échelle étant de 2 000 km (monde), 500 (Europe) ou 200 (France).
+-- Un pays : 0 km partout à l'intérieur, sinon la distance à sa frontière ou à sa côte.
 -- Le dernier lieu compte double. La vitesse ne sert qu'à départager une égalité au total.
 --
 -- SECRETS. La position du lieu ne part qu'une fois le temps fini ou quand tout le monde a répondu ; le point des autres aussi
@@ -13,6 +14,8 @@
 -- équipe, chacun pose son point, que les autres voient ; un porte-parole, qui change à chaque lieu, valide le sien. Sans
 -- validation à la fin du temps, son dernier point compte, à défaut celui d'un équipier.
 -- Phases (ou_salons.phase) : attente → depart (« Prêt ? », une fois) → [question → resultat] … → fin.
+-- Chaque question commence par une roulette de 3 secondes (les noms défilent et s'arrêtent sur le lieu) : phase_le est l'heure
+-- où elle s'arrête. Le temps ne compte qu'à partir de là, et aucun point n'est accepté avant.
 -- Pas de tâche planifiée : le premier appel après l'heure dite fait avancer d'une phase (_ou_avancer). Seul, il n'y a de
 -- chrono que pour répondre : une partie quittée se reprend plus tard.
 -- « pas » : numéro qui change à chaque phase ; un envoi fait sur un écran périmé est écarté.
@@ -30,13 +33,16 @@ create table if not exists public.ou_lieux (
   nom text not null check (length(nom) between 2 and 40),
   pays text not null default '',                   -- ce qui est dit avec la réponse : « Portugal », « Agra, Inde »
   region text not null default '',                 -- la même chose sur la carte de France
-  sorte text not null check (sorte in ('ville', 'monument', 'nature')),
+  sorte text not null check (sorte in ('ville', 'monument', 'nature', 'pays')),
   lon double precision not null check (lon between -180 and 180),
   lat double precision not null check (lat between -60 and 84),
   monde int check (monde between 1 and 3),         -- niveau sur chaque carte, de 1 (facile) à 3 ; null : jamais sur cette carte
   europe int check (europe between 1 and 3),
   france int check (france between 1 and 3),
-  actif boolean not null default true
+  actif boolean not null default true,
+  code text,                                       -- un pays : son numéro ISO, pour que le téléphone montre sa forme (planispheres/pays.json)
+  contour jsonb,                                   -- et cette même forme : [[lon, lat, lon, lat…], …], une liste par morceau
+  check ((sorte = 'pays') = (contour is not null and code is not null))
 );
 
 -- ---------- Les salons ----------
@@ -130,6 +136,18 @@ create or replace function public._ou_km(p_lon1 double precision, p_lat1 double 
 language sql immutable set search_path to '' as $$
   select 2 * 6371 * asin(least(1, sqrt(sin(radians(p_lat2 - p_lat1) / 2) ^ 2 + cos(radians(p_lat1)) * cos(radians(p_lat2)) * sin(radians(p_lon2 - p_lon1) / 2) ^ 2)))
 $$;
+-- Un pays : 0 à l'intérieur, sinon le plus court chemin jusqu'à son contour. (Un point dans une enclave est dehors.)
+create or replace function public._ou_ecart(p_contour jsonb, p_lon double precision, p_lat double precision) returns double precision
+language sql stable set search_path to '' as $$
+  with n as (select r.i, c.o, c.v::text::double precision as v from jsonb_array_elements(p_contour) with ordinality as r(l, i), jsonb_array_elements(r.l) with ordinality as c(v, o)),
+    p as (select i, (o + 1) / 2 as k, max(v) filter (where o % 2 = 1) as x, max(v) filter (where o % 2 = 0) as y from n group by i, (o + 1) / 2),
+    s as (select x as x1, y as y1, coalesce(lead(x) over w, first_value(x) over w) as x2, coalesce(lead(y) over w, first_value(y) over w) as y2 from p window w as (partition by i order by k)),
+    -- Vu du point : écarts en degrés, ceux de longitude ramenés au plus court et à l'échelle de sa latitude.
+    e as (select *, (x1 - p_lon) - 360 * round((x1 - p_lon) / 360) as a, y1 - p_lat as b, x2 - x1 as dx, y2 - y1 as dy, cos(radians(p_lat)) ^ 2 as q from s),
+    t as (select *, case when dx = 0 and dy = 0 then 0 else greatest(0, least(1, -(a * dx * q + b * dy) / nullif(dx * dx * q + dy * dy, 0))) end as z from e)
+  select case when count(*) filter (where (y1 > p_lat) <> (y2 > p_lat) and p_lon < x1 + (p_lat - y1) / nullif(y2 - y1, 0) * (x2 - x1)) % 2 = 1 then 0
+    else min(public._ou_km(p_lon, p_lat, x1 + coalesce(z, 0) * dx, y1 + coalesce(z, 0) * dy)) end from t
+$$;
 create or replace function public._ou_points(p_km double precision, p_carte text) returns numeric
 language sql immutable set search_path to '' as $$
   select round((100 * exp(-greatest(p_km, 0) / case p_carte when 'monde' then 2000 when 'europe' then 500 else 200 end))::numeric, 1)
@@ -142,7 +160,7 @@ language sql immutable set search_path to '' as $$ select case when p_calme then
 -- Les lieux en service sur cette carte, avec leur niveau : 1 en facile, 1 et 2 en moyen, 2 et 3 en difficile.
 create or replace function public._ou_tirables(p_carte text, p_niveau text) returns table (id int, n int, zone text)
 language sql stable set search_path to '' as $$
-  select x.id, x.n, x.zone from (select l.id, case p_carte when 'monde' then l.monde when 'europe' then l.europe else l.france end as n, case when p_carte = 'france' then l.region else regexp_replace(l.pays, '^.*, ', '') end as zone from public.ou_lieux l where l.actif) x
+  select x.id, x.n, x.zone from (select l.id, case p_carte when 'monde' then l.monde when 'europe' then l.europe else l.france end as n, case when l.sorte = 'pays' then l.nom when p_carte = 'france' then l.region else regexp_replace(l.pays, '^.*, ', '') end as zone from public.ou_lieux l where l.actif) x
   where x.n = any(case p_niveau when 'facile' then array[1] when 'moyen' then array[1, 2] else array[2, 3] end)
 $$;
 create or replace function public._ou_vue(p_code text, p_joueur text) returns jsonb
@@ -159,9 +177,10 @@ begin
     v_ou := nullif(case when s.carte = 'france' then l.region else l.pays end, '');
     v_manche := jsonb_build_object('phase', s.phase, 'pas', s.pas, 'manche', s.manche, 'nb_lieux', s.nb_lieux, 'double', s.manche = s.nb_lieux, 'je_joue', moi.joue, 'complete', s.phase = 'fin' and s.complete, 'carte', s.carte,
       'reste_ms', case when s.phase_fin is not null then greatest(0, extract(epoch from s.phase_fin - now()) * 1000)::int end,
+      'tirage_ms', case when s.phase = 'question' then greatest(0, extract(epoch from s.phase_le - now()) * 1000)::int else 0 end,   -- la roulette tourne encore
       -- En facile, le pays est dit avec le nom. La position ne part qu'avec les résultats.
       'lieu', case when l.id is not null then jsonb_build_object('nom', l.nom, 'sorte', l.sorte, 'ou', case when s.phase = 'resultat' or (s.niveau = 'facile' and s.carte <> 'france') then v_ou end)
-        || case when s.phase = 'resultat' then jsonb_build_object('lon', l.lon, 'lat', l.lat) else '{}'::jsonb end end,
+        || case when s.phase = 'resultat' then jsonb_strip_nulls(jsonb_build_object('lon', l.lon, 'lat', l.lat, 'code', l.code)) else '{}'::jsonb end end,
       'moi', case when c.camp is not null and not v_hors then jsonb_build_object('camp', c.camp, 'porte', c.porte, 'suite', moi.suite, 'repondu', c.repondu_le is not null, 'point', case when c.lon is not null then jsonb_build_object('lon', c.lon, 'lat', c.lat) end,
         'props', (select coalesce(jsonb_agg(jsonb_build_object('siege', m.siege, 'lon', m.lon, 'lat', m.lat) order by m.siege), '[]'::jsonb) from public.ou_membres m where m.salon = s.code and m.joue and m.camp = c.camp and m.lon is not null and s.mode = 'equipes')) end,
       'camps', (select coalesce(jsonb_agg(jsonb_build_object('camp', k.camp, 'points', k.points, 'temps', k.temps, 'repondu', k.repondu_le is not null)
@@ -219,7 +238,8 @@ begin
     porte = (select m.siege from public.ou_membres m where m.salon = p_code and m.joue and m.camp = k.camp order by (m.vu_le > now() - interval '12 seconds') desc, m.porte_le, m.siege limit 1) where k.salon = p_code;
   update public.ou_membres m set porte_le = s.manche + 1 from public.ou_camps k where m.salon = p_code and k.salon = p_code and k.camp = m.camp and k.porte = m.siege;
   update public.ou_salons set manche = manche + 1, lieu = v_lieu, sortis = sortis || v_lieu where code = p_code;
-  perform public._ou_phase(p_code, 'question', public._ou_duree(s.calme));
+  perform public._ou_phase(p_code, 'question', public._ou_duree(s.calme) + 3);
+  update public.ou_salons set phase_le = phase_le + interval '3 seconds' where code = p_code;   -- la roulette
 end $$;
 -- Peut-on partir ? Seul : toujours. Sinon deux joueurs présents, et en équipes deux équipes représentées.
 create or replace function public._ou_assez(p_code text) returns boolean
@@ -241,7 +261,7 @@ begin
   delete from public.ou_camps where salon = p_code;
   insert into public.ou_camps (salon, camp) select distinct salon, camp from public.ou_membres where salon = p_code and joue;
   update public.ou_salons set partie = partie + 1, manche = 0, complete = false, sortis = '{}', lieu = null where code = p_code;
-  perform public._ou_phase(p_code, 'depart', 4);   -- « Prêt ? » : le temps que la carte arrive sur tous les téléphones
+  perform public._ou_phase(p_code, 'depart', 3);   -- « Prêt ? » : le temps que la carte arrive sur tous les téléphones
   return true;
 end $$;
 -- Fin du temps : les distances et les points d'un coup, et la vraie position montrée à tous.
@@ -254,7 +274,7 @@ begin
   update public.ou_camps k set lon = x.lon, lat = x.lat, repondu_le = now(), ms = v_max
     from (select distinct on (m.camp) m.camp, m.lon, m.lat from public.ou_membres m join public.ou_camps c on c.salon = m.salon and c.camp = m.camp where m.salon = p_code and m.joue and m.lon is not null order by m.camp, m.siege is distinct from c.porte, m.siege) x
     where k.salon = p_code and k.camp = x.camp and k.repondu_le is null;
-  update public.ou_camps set km = public._ou_km(lon, lat, l.lon, l.lat) where salon = p_code and repondu_le is not null;
+  update public.ou_camps set km = case when l.contour is null then public._ou_km(lon, lat, l.lon, l.lat) else public._ou_ecart(l.contour, lon, lat) end where salon = p_code and repondu_le is not null;
   update public.ou_camps set gain = case when km is null then 0 else public._ou_points(km, s.carte) * case when s.manche = s.nb_lieux then 2 else 1 end end, temps = temps + coalesce(least(ms, v_max), v_max) where salon = p_code;
   update public.ou_camps set points = points + gain, histo = histo || jsonb_build_object('m', s.manche, 'n', l.nom, 'o', case when s.carte = 'france' then l.region else l.pays end, 'km', round(km::numeric, 1), 'p', gain, 'ms', ms) where salon = p_code;
   perform public._ou_phase(p_code, 'resultat', case when s.solo then null when s.calme then 25 else 15 end);
@@ -423,7 +443,7 @@ begin
   v_non := public._ou_refuser(v_code, v_j, p_pas, '{question}');
   if v_non is null then
     select * into s from public.ou_salons where code = v_code; select * into m from public.ou_membres where salon = v_code and joueur = v_j; select * into c from public.ou_camps where salon = v_code and camp = m.camp;
-    v_non := case when c.repondu_le is not null then 'deja' when not coalesce(p_lon between -180 and 180 and p_lat between -85 and 85, false) then 'point' when coalesce(p_valider, false) and c.porte is distinct from m.siege then 'porte' end;
+    v_non := case when c.repondu_le is not null then 'deja' when now() < s.phase_le then 'attends' when not coalesce(p_lon between -180 and 180 and p_lat between -85 and 85, false) then 'point' when coalesce(p_valider, false) and c.porte is distinct from m.siege then 'porte' end;
     if v_non is null and not coalesce(p_valider, false) then update public.ou_membres set lon = p_lon, lat = p_lat where salon = v_code and joueur = v_j;
     elsif v_non is null then
       v_ms := extract(epoch from now() - s.phase_le) * 1000;

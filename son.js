@@ -31,6 +31,7 @@
     echecs: jeu("echecs", 1.347, 21.630),
     expression: jeu("expression", 5.805, 25.810),
     intrus: jeu("intrus", 0.464, 27.393),
+    lieux: jeu("caches", 0.743, 20.744), // même musique que les mots cachés
     mystere: jeu("mystere", 3.019, 30.317),
     navale: jeu("navale", 0.325, 30.309),
     poker: jeu("cartes", 3.019, 25.008), // même musique qu'Ultimo

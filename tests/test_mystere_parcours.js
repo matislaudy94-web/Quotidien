@@ -69,7 +69,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     await page.waitForFunction(() => !!window.QUOTIDIEN_MYSTERE_MOTS);
     const acc = await texte(page);
     ok(/LE MOT MYSTÈRE/i.test(acc) && /un mot à deviner en 6 essais/.test(acc) && new RegExp(`Aujourd'hui : ${L} lettres`).test(acc) && /le même pour tout le monde/.test(acc), `écran du jeu : 6 essais, le même mot pour tous, « Aujourd'hui : ${L} lettres »`);
-    ok(await page.locator(".my-legende li").count() === 3 && /Bien placée/.test(acc) && /Ailleurs/.test(acc) && /Absente/.test(acc) && /indice se débloque après ton 2e essai/.test(acc) && /Pas d'XP/.test(acc), "les trois marques expliquées, l'indice, les mots libres, pas d'XP");
+    ok(await page.locator(".my-legende li").count() === 3 && /Bien placée/.test(acc) && /Ailleurs/.test(acc) && /Absente/.test(acc) && /indice se débloque après ton 2e essai/.test(acc) && !/Pas d'XP/.test(acc), "les trois marques expliquées, l'indice, les mots libres");
     ok(!acc.toUpperCase().includes(J.mot) && !(await page.content()).includes(`>${J.affiche}<`), "le mot du jour n'est écrit nulle part sur l'écran");
     ok(/pas de série en cours/i.test(acc) && /Aucun mot du jour joué/i.test(acc), "aucune série ni score inventés avant la première partie");
     ok(dico === 1, "le dictionnaire est téléchargé à l'ouverture du jeu, une seule fois");
@@ -243,7 +243,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     await page.click('#nav-bas [data-ecran="progression"]'); await page.waitForSelector("#ecran-progression:not(.hidden)");
     const pr = await texte(page, "#ecran-progression");
     ok(/Premier mot/.test(pr) && /Coup d'éclat/.test(pr) && /Tête froide/.test(pr) && /Sept à la suite/.test(pr) && /le mot intrus et le mot mystère/.test(pr), "Progression : les 4 trophées du mot mystère, avec ceux du Défi et du mot intrus");
-    ok(/0 XP/.test(await texte(page, "#prog-personnage")), "toujours 0 XP : le mot mystère n'en rapporte pas");
+    ok(!/Niveau 1 — Débutant 0 XP/.test((await texte(page, "#prog-personnage")).replace(/\s+/g, " ")), "le mot mystère rapporte de l'XP (depuis le 28/12/2026)");
     await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     const sta = await texte(page, "#ecran-stats");
     ok(/1\/1 Mots du jour trouvés/i.test(sta) && /4,0 Essais en moyenne/i.test(sta) && /0 trouvé sans indice/i.test(sta) && /mots libres : 0\/1 trouvés/i.test(sta), "Statistiques : 1/1 mot du jour, 4,0 essais en moyenne, mots libres 0/1");

@@ -373,7 +373,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(mini.every(e => [A, B].includes(e.participant_id)) && !JSON.stringify(mini).match(/Bleu|Banane|Brest|Bayonne|Alice|Bob/), "seuls les participants laissent des traces ; elles ne contiennent ni réponses ni pseudos");
     ok(!d5.evenements.some(e => ["debut", "essai", "fin", "defi", "entrainement"].includes(e.type)), "aucun événement de la grille du jour, du Défi ou de l'entraînement");
     const xp = await pa.evaluate(() => Object.keys(localStorage).filter(k => /journal|prog/i.test(k)).map(k => localStorage.getItem(k)).join(""));
-    ok(!/bac/i.test(xp), "aucune XP : le petit bac n'écrit rien dans la progression");
+    ok(!/bac/i.test(xp), "le petit bac n'écrit rien dans le journal des grilles (son XP est rangée à part)");
 
     console.log("11. Départ automatique : il faut 2 joueurs en ligne");
     const s2 = await rpc("b_creer", { p_joueur: "appareil-hote", p_pseudo: "Hugo", p_nom: "Duo" }), C2 = s2.code, etat2 = (j) => rpc("b_etat", { p_code: C2, p_joueur: j }), manches2 = async () => (await db()).bac_manches.filter(x => x.salon === C2).length;

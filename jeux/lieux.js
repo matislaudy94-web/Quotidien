@@ -145,6 +145,8 @@
     D.limite = m && m.reste_ms != null ? performance.now() + m.reste_ms : null; if (m) D.tirage = m.tirage_ms > 0 ? performance.now() + m.tirage_ms : 0;
     const etape = m ? [g.partie.numero, m.pas].join("|") : "", neuf = etape !== D.etape, premier = D.etape === undefined;
     if (neuf) { D.etape = etape; D.pas = m && m.pas; D.parti = false; if (!premier && !enJeu) fermerConfirmation(); if (enJeu && $("dlg-podium").open) $("dlg-podium").close(); }
+    // Entre amis, l'XP est comptée avant de dessiner la fin : elle est dans le podium, qui s'ouvre aussitôt.
+    if (neuf && !premier && !g.solo && m && m.phase === "fin" && m.complete) { const c = campsLx(g).find(x => x.moi); if (c) garderXp(D, g.partie.numero, xpDirect("lieux", g.code + "-" + g.partie.numero, c.points > 0 && rangLx(classesLx(g), classesLx(g).find(x => x.moi)) === 0, true)); }
     if (!enJeu) { const a = document.activeElement, saisie = a && a.tagName === "INPUT" && !a.readOnly && el.contains(a); if (!saisie || g.membre) rendreSalonLx(g); }
     else rendreMancheLx(g);
     if (neuf && m) annoncerLx(g, premier);
@@ -188,7 +190,7 @@
     } else if (m.phase === "fin" && m.complete) {
       const l = classesLx(g), gagne = c && c.points > 0 && rangLx(l, c) === 0, record = g.solo && c ? LXX.noterSolo(profilDefi(), LXX.cleRecord(g.reglages), c.points) : false; D.record = record;
       if (c) journalLx("partie_finie", { mode: g.solo ? "seul" : g.reglages.mode, joueurs: g.membres.filter(x => x.joue).length, lieux: m.nb_lieux, carte: m.carte, niveau: g.reglages.niveau, points: Math.round(c.points), gagne: !!gagne });
-      if (record) { vueLx = null; rendreSalonLx(g); }
+      if (g.solo && c) { garderXp(D, g.partie.numero, xpDirect("lieux", g.code + "-" + g.partie.numero, record, false)); vueLx = null; rendreSalonLx(g); }
       const fete = g.solo ? record : gagne; effetCh(fete || (g.solo && c && c.points) ? "victoire" : "defaite", fete ? [60, 40, 60] : 0); if (fete) confettis();
     }
     const cible = $("lx-titre"); if (cible) cible.focus({ preventScroll: true });
@@ -201,7 +203,7 @@
     return `<h2 id="podium-titre">Partie terminée</h2><p class="podium-phrase" id="podium-phrase">🏆 ${phrase}</p>
       <ol class="podium" id="podium">${l.slice(0, 3).map((x, i) => { const r = rangLx(l, x) + 1; return `<li class="marche p${i + 1}${x.moi ? " moi" : ""}" data-pseudo="${esc(x.nom)}" data-rang="${r}"><span class="marche-av">${x.img(i ? 60 : 78)}</span><b class="marche-nom">${esc(x.nom)}${x.moi && !eq ? " (toi)" : ""}</b><span class="marche-pts">${ptsLx(x.points)}</span><span class="marche-bloc">${r}<sup>${r === 1 ? "er" : "e"}</sup></span></li>`; }).join("")}</ol><div class="podium-socle" aria-hidden="true"></div>
       ${l.length > 3 ? `<ol class="podium-suite" id="podium-suite" start="4">${l.slice(3).map(x => `<li class="${x.moi ? "moi" : ""}"><span class="rang">${rangLx(l, x) + 1}</span><span class="av">${x.img(36)}</span><span class="nom">${nomCampLx(g, x)}</span><span class="pts">${ptsLx(x.points)}</span></li>`).join("")}</ol>` : ""}
-      <div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Fermer</button></div>`;
+      ${xpGardee(salonLx, g.partie.numero)}<div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Fermer</button></div>`;
   }
   function ouvrirPodiumLx(g) {
     const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumLx(g); $("podium-fermer").addEventListener("click", () => d.close()); if (!d.open) { d.showModal(); d.scrollTop = 0; }
@@ -266,7 +268,7 @@
         corps = `<h2 class="titre-ecran" style="margin-top:4px">Partie terminée</h2>
           <div class="panel" id="lx-fin"><p style="margin:0;font-weight:800">${m.complete ? "" : "La partie s'est arrêtée : il n'y avait plus assez de joueurs. "}${l.length ? htmlPodiumLx(g).match(/🏆 [^<]*/)[0] : ""}</p>
             <p class="small" style="margin:6px 0 0">Victoires dans ce salon : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>
-            <div class="actions-fin">${g.ouvert ? zoneRv("lieux", m.je_joue ? "Revanche" : "Nouvelle partie") : ""}${l.length ? `<button class="btn btn-large" id="lx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
+            ${xpGardee(D, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("lieux", m.je_joue ? "Revanche" : "Nouvelle partie") : ""}${l.length ? `<button class="btn btn-large" id="lx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
           ${htmlClassementLx(g)}${htmlDistinctionsLx(g)}${htmlParcoursLx(g)}${joueurs}${g.ouvert ? htmlReglagesLx(g) : ""}`;
       }
       el.innerHTML = badge + corps + signaler + retour;
@@ -292,7 +294,7 @@
     $("ecran-lieux").innerHTML = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${m.complete ? "Partie terminée" : "Partie arrêtée"}</h2>
       <div class="panel qz-score-seul" id="lx-fin"><p class="n">${LXX.nombre(c.points, 1)}</p><p class="u">points sur ${LXX.maximum(m.nb_lieux)}</p><p class="small">${longueurLx(g.reglages)}</p>
         ${salonLx.record ? `<p class="qz-record">🏆 Nouveau record !</p>` : m.complete && rec ? `<p class="small">Ton record : ${ptsLx(rec)}</p>` : ""}
-        <div class="actions-fin">${g.ouvert ? zoneRv("lieux", "Rejouer") : ""}${boutonAutresJeux()}</div></div>${htmlParcoursLx(g)}${retour}`;
+        ${xpGardee(salonLx, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("lieux", "Rejouer") : ""}${boutonAutresJeux()}</div></div>${htmlParcoursLx(g)}${retour}`;
   }
   function brancherReglagesLx(el) {
     const regler = async (r, cible) => { if (!r) return; refusLx(await gesteLx("ou_reglages", { p_reglages: r })); const f = el.querySelector(cible); if (f) f.focus({ preventScroll: true }); };

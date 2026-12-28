@@ -177,7 +177,7 @@ const message = (page) => texte(page, "#sk-message");
     console.log("11. Les traces");
     await page.waitForTimeout(500); const ev = (await db()).evenements.filter(e => e.participant === A || e.participant_id === A), sk = ev.filter(e => e.type === "minijeu" && e.donnees.jeu === "sudoku"), act = (x) => sk.filter(e => e.donnees.action === x);
     ok(act("ouverture").length >= 1 && act("debut").length === 2 && act("fin").length === 2 && act("indice").length === 1 && act("partage").length === 1, "ouverture, 2 débuts, 2 fins, 1 indice, 1 partage : " + sk.map(e => e.donnees.action).join(", "));
-    ok(!ev.some(e => ["debut", "essai", "fin", "indice", "recompense"].includes(e.type)), "aucun événement du test, aucune XP");
+    ok(!ev.some(e => ["debut", "essai", "fin", "indice", "recompense"].includes(e.type)), "aucun événement du test");
     ok(!/[1-9]{9}/.test(JSON.stringify(sk.map(e => e.donnees))), "la grille n'est jamais envoyée");
     ok(!erreurs.length, "aucune erreur dans la page" + (erreurs.length ? " : " + erreurs.slice(0, 3).join(" | ") : "")); await ctx.close();
   } catch (e) { echecs++; console.log("  ÉCHEC exception : " + (e.stack || e)); }

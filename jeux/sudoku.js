@@ -181,6 +181,8 @@
   function finirSk() {
     const P = partieSk; finSk = true; clearInterval(minuterieSk); minuterieSk = null;
     const res = SKX.terminer(profilDefi(), P);
+    if (P.type === "jour") P.idXp = P.iso;
+    res.xp = xpSeul("sudoku", P, true);
     journalMini("sudoku", "fin", { type: P.type, numero: P.numero, niveau: P.niveau, duree_s: P.duree_s, indices: P.indices, erreurs: P.fautes, record: res.nouveauRecord, serie: P.type === "jour" ? res.etat.serie : null });
     choisieSk = -1; majSk(); $("sk-grille").classList.add("gagnee"); messageSk("Grille réussie !"); vibrer(25); SON.jouer("victoire");
     setTimeout(() => { if (partieSk === P && ecranCourant === "sudoku") rendreSkFin(P, res); }, 900);
@@ -197,7 +199,7 @@
         <p class="sk-gros">${SKX.duree(P.duree_s)}</p><p style="margin:2px 0">${jour ? `Niveau ${nomNiveauSk(P.niveau)}. ` : ""}${SKX.texteAide(P).replace(/^./, c => c.toUpperCase())}.</p><p id="sk-record" style="margin:2px 0;font-weight:800">${record}</p>
         ${serie > 1 ? `<p class="my-serie">Série : <strong>${serie} jours de suite</strong>${serie === e.record ? " · ton record" : ""}</p>` : ""}
         ${jour ? `<p class="small" style="margin:10px 0 0">${P.iso === jourParis() ? "Prochain sudoku du jour : demain, dès minuit." : "Il est passé minuit : le nouveau sudoku du jour est arrivé."}</p>` : ""}
-        <div class="actions-fin"><button class="btn${grilleAttend ? "" : " primary"} btn-large" data-sk-niveau="${suite}">${jour ? `Jouer la grille ${k2} (${nomNiveauSk(suite)})` : `Grille suivante : ${k2} sur ${total}`}</button>
+        ${res.xp || ""}<div class="actions-fin"><button class="btn${grilleAttend ? "" : " primary"} btn-large" data-sk-niveau="${suite}">${jour ? `Jouer la grille ${k2} (${nomNiveauSk(suite)})` : `Grille suivante : ${k2} sur ${total}`}</button>
           ${!jour && dessus ? `<button class="btn btn-large" data-sk-niveau="${dessus.id}">Passer en ${dessus.nom.toLowerCase()}</button>` : ""}${rangFin("sk-partager", "Partager")}</div>
         <p class="small lien-partage hidden" id="sk-partage-ok"></p></div>
       <div class="continuer hidden" id="sk-continuer"></div>`;

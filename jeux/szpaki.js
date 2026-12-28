@@ -199,6 +199,7 @@
     if (!meme) {
       SZX.memoriserSalon(profilDefi(), { code: g.code, titre: "Avec " + (g.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "des amis") });
       partieSz = Object.assign({ table: true, niveau: null, carte: null, opts: [], sel: [], anim: false, envoi: false, robot: false, abandon: false, msg: null, suivant: null, presse: false, clos: false, fini: N.E.phase === "fin", direct: N.E.phase !== "fin" }, N);
+      if (N.E.phase !== "fin" && N.moi === 0) suivreXp("szpaki", g.code + "-" + N.numero);
       monterSz();
       if (N.E.phase !== "jeu") return montrerDecompteSz(false);
       if (N.journal.length) { partieSz.msg = N.E.tour === 0 ? null : resume(); rendreSz(); } else annoncerDonneSz();
@@ -508,6 +509,7 @@
   function finirSoloSz(abandon) {
     const P = partieSz, E = P.E; if (P.fini) return; P.fini = true; P.abandon = !!abandon;
     SZX.enregistrerPartie(profilDefi(), { niveau: P.niveau, noms: P.noms, scores: E.scores, gagnant: abandon ? null : E.gagnant, manches: E.manche, abandon: !!abandon, cible: SZX.cibleDe(E) });
+    xpSeul("szpaki", P, E.gagnant === 0, abandon);   // comptée tout de suite : quitter pendant les cartes qui tombent ne perd rien
     journalSz("solo_fin", { niveau: P.niveau, joueurs: E.nb, cible: SZX.cibleDe(E), gagne: !abandon && E.gagnant === 0, score: E.scores[0], manches: E.manche, fin: abandon ? "abandon" : "score" });
   }
   function mancheSuivanteSz() {
@@ -554,11 +556,12 @@
         ${htmlFeuilleSz(P, D, fin)}`;
     }
     const i = SZX.NIVEAUX.findIndex(n => n.id === P.niveau), plusFort = SZX.NIVEAUX[i + 1], suivant = (SZX.premierDe(E) + 1) % E.nb, commencera = `<p class="small" style="margin:0;text-align:center">${suivant === P.moi ? "Tu commenceras." : `${nom(suivant)} commencera.`}`;
-    if (T) html += fin ? `<p class="small" id="sz-victoires" style="text-align:center">Victoires : ${etatTableSz.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>
+    const xp = P.abandon || !fin ? "" : !T ? xpSeul("szpaki", P, gagne) : P.moi === 0 ? xpAmi("szpaki", etatTableSz.code + "-" + P.numero, gagne, parti(0)) : "";
+    if (T) html += fin ? `<p class="small" id="sz-victoires" style="text-align:center">Victoires : ${etatTableSz.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>${xp}
         <div class="actions-fin">${P.ouvert ? zoneRv("szpaki", P.moi === 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="sz-accueil">${tableSz.conv ? "Retour à la conversation" : "Retour à Szpaki"}</button>${boutonAutresJeux()}</div></div>`
       : `<div class="actions-fin">${!P.ouvert ? `<p class="small" style="margin:0">Cette table est fermée.</p>` : P.moi === 0 && !parti(0) ? `<button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera} ${P.delai > 3600 ? "Sans réponse, la manche part toute seule au bout de 3 jours." : "Sans réponse, la manche part toute seule à la fin du compte à rebours."}</p>`
         : `${commencera} Tu as abandonné : les autres joueurs lancent la manche suivante.</p>`}</div></div>`;
-    else html += fin || P.abandon ? `<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`
+    else html += fin || P.abandon ? `${xp}<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`
       : `<div class="actions-fin"><button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera}</p></div></div>`;
     z.innerHTML = html; brancherNav(z);
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };

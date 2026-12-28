@@ -97,7 +97,7 @@ async function jouerIntrus(page, fautes = []) {
     ok(mj.find(e => e.donnees.action === "fin").donnees.score === 4, "fin : score 4 enregistré");
     ok(ev.filter(e => TYPES_TEST.includes(e.type)).length === 0, "aucun événement du test (début, fin, partage…) : la série n'est pas comptée comme une grille");
     const xp = await page.evaluate((pid) => localStorage.getItem("quotidien_journal_" + pid), A);
-    ok(xp === null, "aucune XP : le journal de progression reste vide");
+    ok(xp === null, "le journal des grilles reste vide : la série n'y entre pas (son XP est rangée à part)");
 
     console.log("6. Records visibles partout");
     await page.click('#ecran-intrus [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");

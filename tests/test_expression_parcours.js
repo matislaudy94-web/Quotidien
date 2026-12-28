@@ -93,7 +93,7 @@ async function jouer(page, fautes = [], verif) {
     // La fonction jouer a déjà validé la question 1 dans `verif` : on vérifie le reste à la fin.
     const fin = await page.locator("#ecran-expression").innerText();
     ok(/4\/5/.test(fin) && /80 %/.test(fin) && /temps/i.test(fin), "résultat : 4/5, 80 %, temps total");
-    ok(/\+70 XP/.test(fin) && /4 expressions trouvées pour la première fois/.test(fin) && /Première expression mystère/.test(fin) && /Fin connaisseur/.test(fin), "XP réellement gagnées : 4 × 5 + objectifs (première partie 20, 4/5 30) = +70 XP");
+    ok(/\+100 XP/.test(fin) && /4 expressions trouvées pour la première fois/.test(fin) && /Première expression mystère/.test(fin) && /Fin connaisseur/.test(fin), "XP réellement gagnées : 4 × 5 + objectifs (première partie 20, 4/5 30, un autre jeu que la grille 30) = +100 XP");
     ok(await page.locator("#expr-rejouer").isVisible() && await page.locator("#expr-revoir").isVisible() && await page.locator('#ecran-expression [data-ecran="accueil"]').isVisible(), "boutons : Rejouer (principal), Revoir les expressions, Autres jeux");
     ok(await page.locator("#expr-revue .expl-intrus").count() === 5 && await page.locator("#expr-revue .expl-intrus.faux").count() === 1, "les 5 expressions de la partie, la ratée signalée");
     await page.click("#expr-revoir"); await page.waitForTimeout(500);
@@ -103,14 +103,14 @@ async function jouer(page, fautes = [], verif) {
     console.log("11-17. Persistance, rejeu, pas de double récompense");
     await page.reload(); await page.waitForSelector("#carte-jour");
     ok(/Meilleur : 4\/5/.test(await page.locator("#carte-expression").innerText()), "après rechargement : meilleur score 4/5 sur l'accueil");
-    ok(/70 XP/.test(await page.locator("#carte-xp").innerText()), "XP conservée : 70 XP");
+    ok(/100 XP/.test(await page.locator("#carte-xp").innerText()), "XP conservée : 100 XP");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-expression"); await page.click("#expr-go");
     const vues2 = await jouer(page, []);
     ok(vues2.every(id => !vues1.includes(id)) && new Set(vues2).size === 5, "rejouer : 5 nouvelles expressions, aucune déjà vue, aucune répétée");
     const fin2 = await page.locator("#ecran-expression").innerText();
     ok(/5\/5/.test(fin2) && /\+65 XP/.test(fin2) && /Sans fausse note/.test(fin2) && /Niveau supérieur/.test(fin2), "5/5 : +25 XP + objectif parfait (40) = +65 XP, passage au niveau 2");
     await page.reload(); await page.waitForSelector("#carte-xp");
-    ok(/135 XP/.test(await page.locator("#carte-xp").innerText()), "XP totale après rechargement : 135 (rien n'est crédité deux fois)");
+    ok(/165 XP/.test(await page.locator("#carte-xp").innerText()), "XP totale après rechargement : 165 (rien n'est crédité deux fois)");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     const st = (await page.locator("#ecran-stats").innerText()).replace(/\s+/g, " ");
     ok(/2 Parties terminées/i.test(st) && /5\/5 Meilleur score/i.test(st) && /90 % Réussite moyenne/i.test(st) && /9\/\d+ Expressions découvertes/i.test(st), "stats : 2 parties, meilleur 5/5, 90 % de réussite, 9 expressions découvertes");
@@ -129,7 +129,7 @@ async function jouer(page, fautes = [], verif) {
     const mj = ev.filter(e => e.type === "minijeu" && e.donnees.jeu === "expression");
     ok(mj.filter(e => e.donnees.action === "fin").length === 2 && mj.every(e => e.grille === null), "événements « minijeu » (jeu expression) : 2 fins de partie, sans grille");
     const fin1 = mj.find(e => e.donnees.action === "fin");
-    ok(fin1.donnees.score === 4 && fin1.donnees.xp === 70, "trace de fin : score 4 et XP 70");
+    ok(fin1.donnees.score === 4 && fin1.donnees.xp === 100, "trace de fin : score 4 et XP 100");
 
     console.log("19. Petit écran (iPhone SE)");
     const { page: ps } = await nouveau(devices["iPhone SE"]);

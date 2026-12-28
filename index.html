@@ -231,6 +231,10 @@
   #resume .titre-victoire { font-size: 30px !important; }
   #resume .stats { margin: 10px 0 4px; } #resume .stat { padding: 7px 4px 6px; } #resume .stat .v { font-size: 20px; }
   #resume .gain-heros { margin-top: 8px !important; font-size: 15px; padding: 4px 14px 5px; }
+  /* Les autres jeux : l'XP gagnée, au-dessus des boutons de fin. Elle fait partie du panneau : rien ne flotte sur la partie. */
+  .gain-jeu { margin-top: 12px; text-align: center; } .gain-jeu .gain-heros { margin-top: 0 !important; color: var(--c0); }
+  .gain-jeu .gain-ligne { margin: 6px 0 0; font-size: 14px; line-height: 1.35; font-weight: 700; color: var(--ink-soft); } .gain-jeu .gain-ligne b { color: var(--ink); }
+  .ch-page-fin > .gain-jeu .gain-ligne { color: #fff; } .ch-page-fin > .gain-jeu .gain-ligne b { color: var(--c0); }
   .gain-bonus { margin: 6px 0 0 !important; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
   #fin-actions .panel { margin-top: 14px; } #fin-actions .suite-rapide, #fin-actions .actions-fin { margin-top: 0; }
   #fin-partage h2 { margin-bottom: 8px; }
@@ -969,6 +973,11 @@
   .av-pastille { display: block; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 0 0 2px rgba(34,24,79,.18); }
   .av-info { min-height: 19px; margin: 0; font-size: 13px; line-height: 1.4; font-weight: 700; color: var(--ink-soft); }
   .av-editeur .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .av-editeur .actions .btn { width: 100%; }
+  .liste-niveaux { list-style: none; margin: 10px 0 0; padding: 0; } .liste-niveaux li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-top: 1px solid #e8e0d0; font-size: 14.5px; font-weight: 700; color: var(--ink-soft); }
+  .liste-niveaux .n { width: 28px; flex: none; text-align: center; font-family: var(--title); } .liste-niveaux .t { flex: 1; min-width: 0; } .liste-niveaux .x { white-space: nowrap; font-size: 13px; }
+  .liste-niveaux .termine, .liste-niveaux .en_cours { color: var(--ink); } .liste-niveaux [aria-current] { background: var(--c0); border-radius: var(--r-s); border-top-color: transparent; } .liste-niveaux [aria-current] + li { border-top-color: transparent; }
+  .table-xp { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 14px; } .table-xp th { text-align: left; font-size: 12.5px; color: var(--ink-soft); padding: 4px 6px 4px 0; vertical-align: bottom; } .table-xp td { padding: 8px 6px 8px 0; border-top: 1px solid #e8e0d0; vertical-align: top; }
+  .table-xp td + td, .table-xp th + th { white-space: nowrap; font-weight: 800; padding-right: 0; padding-left: 8px; } .table-xp th + th { white-space: normal; } .table-xp small { display: block; font-size: 12.5px; color: var(--ink-soft); line-height: 1.35; }
   .etape .av-objet { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; font-weight: 800; }
   .etape .av-objet .avatar-svg { flex: none; }
   @media (max-width: 350px) { .av-onglets { gap: 4px; } .av-onglets button { font-size: 11.5px; } .xp-rang { gap: 10px; } }
@@ -3077,7 +3086,7 @@
 
   // ---------- Écrans et navigation ----------
   const profil = () => DEMO ? "demo" : (participant ? participant.id : "inconnu");
-  const progression = () => PROG.calculer(PROG.lireJournal(profil()), jourParis());
+  const progression = () => PROG.calculer(PROG.lireJournal(profil()), jourParis(), PROG.lireJeux(profil()));
 
   // Catégories de l'accueil (voir « Les jeux ouverts, rangés par catégorie », plus bas) : déclarées ici, avant le premier écran affiché.
   let categorieOuverte = null;
@@ -3576,7 +3585,7 @@
   }
 
   // ---------- Défi express ----------
-  // Jeu chronométré à part : aucune XP, aucun événement du test (seulement des traces « defi »), records et badges locaux.
+  // Jeu chronométré à part : aucun événement du test (seulement des traces « defi »), records et badges locaux.
   const DF = window.QuotidienDefi;
   let visiteurDefi = false;          // venu par un lien de défi sans participer au test
   let partieDefi = null, minuterieDefi = null, defiOuvertTrace = false;
@@ -3660,7 +3669,7 @@
   // ---------- Mini-jeu « Petit bac » (à plusieurs téléphones) ----------
   // Un salon à code, comme les groupes du Défi ; l'hôte lance des manches : une lettre, 5 catégories, un chrono.
   // Le serveur (fonctions b_*, voir README) garde les copies, les notes et les points ; le navigateur de l'hôte tire les
-  // catégories dans bac.json. Aucune XP, aucun événement du test : seulement des traces « minijeu » (jeu = bac).
+  // catégories dans bac.json. L'XP est comptée sur l'appareil (xpSeul, xpDirect) ; aucun événement du test : seulement des traces « minijeu » (jeu = bac).
   const BAC = window.QuotidienBac;
   let visiteurBac = false, salonOuvert = null, sondeBac = null, ticBac = null, etatSalon = null, vueSalon = null, saisieBac = null, soloBac = null;
   const bacActif = () => !!BAC && ((CFG.bac || "tous") === "tous" || (CFG.bac === "demo" && DEMO) || visiteurBac);
@@ -4219,7 +4228,7 @@
   // Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur (puissance4.js), rien n'est envoyé.
   // Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur tient la partie et vérifie chaque coup
   // (fonctions p4_*, voir README) : on peut fermer Quotidien et reprendre plus tard. Temps choisi à la création : sans
-  // chrono, ou quelques minutes par joueur. Aucune XP, seulement des traces « minijeu ».
+  // chrono, ou quelques minutes par joueur. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const P4 = window.QuotidienPuissance;
   // duelP4 : { code, conv (conversation d'où vient le duel), vientDeCreer } ; partieP4 : la partie affichée, solo ou duel.
   let visiteurP4 = false, p4OuvertTrace = false, duelP4 = null, etatDuelP4 = null, sondeP4 = null, vueP4 = null, partieP4 = null, ticP4 = null, robotP4 = null;
@@ -4242,7 +4251,7 @@
   // Seul : 250 robots du plus faible au plus fort, en 10 ligues ; tout se passe dans ce navigateur (echecs.js), rien n'est
   // envoyé. Entre amis : un duel, ou un mini-tournoi de 3 à 8 joueurs où chacun rencontre tous les autres (code, lien ou
   // carte dans une conversation). Le serveur tient les parties et vérifie chaque coup (fonctions ec_*, voir README).
-  // Temps choisi à la création : sans chrono, ou 1 à 20 minutes par joueur. Aucune XP, seulement des traces « minijeu ».
+  // Temps choisi à la création : sans chrono, ou 1 à 20 minutes par joueur. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const ECX = window.QuotidienEchecs;
   // salonEc : { code, conv (conversation d'où vient le salon), vientDeCreer, partie (numéro de la partie affichée ; null :
   // la page du salon, ou la partie en cours d'un duel), vues (parties ouvertes d'office) } ; partieEc : la partie affichée.
@@ -4270,7 +4279,7 @@
   // Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur garde les deux flottes, vérifie chaque
   // tir et ne montre jamais la flotte adverse avant la fin (fonctions bn_*, voir README) : on peut fermer Quotidien et
   // reprendre plus tard. Temps choisi à la création : sans chrono, ou quelques minutes par joueur.
-  // Aucune XP, seulement des traces « minijeu ».
+  // L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const BN = window.QuotidienNavale;
   // duelBn : { code, conv (conversation d'où vient le duel), vientDeCreer } ; partieBn : la partie affichée, solo ou duel.
   // partieBn.phase : « placement » (je pose ma flotte), « tirs », ou « fin » (duel fini avant que j'aie posé ma flotte).
@@ -4292,7 +4301,7 @@
   // Le jeu de dames joué en France (100 cases). Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur
   // (dames.js), rien n'est envoyé. Entre amis : un duel (code, lien ou carte dans une conversation). Le serveur tient la
   // partie et vérifie chaque coup (fonctions dm_*, voir README) : on peut fermer Quotidien et reprendre plus tard. Temps
-  // choisi à la création : sans chrono, ou de 3 à 15 minutes par joueur. Aucune XP, seulement des traces « minijeu ».
+  // choisi à la création : sans chrono, ou de 3 à 15 minutes par joueur. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const DMX = window.QuotidienDames;
   // duelDm : { code, conv (conversation d'où vient le duel), vientDeCreer } ; partieDm : la partie affichée, solo ou duel.
   let visiteurDames = false, dmOuvertTrace = false, duelDm = null, etatDuelDm = null, sondeDm = null, vueDm = null, partieDm = null, ticDm = null, robotDm = null;
@@ -4314,7 +4323,7 @@
   // 12 niveaux au chrono (étoiles) et trois défis express (30 s, 60 s, « sans filet »), tout se passe dans ce navigateur
   // (couleur.js), rien n'est envoyé. Entre amis : une course à deux sur le même parcours, en même temps (code, lien ou
   // carte dans une conversation). Le serveur donne le parcours, le départ et tient l'horloge (fonctions pc_*, voir
-  // README) ; chaque téléphone joue sa bille et annonce sa hauteur. Aucune XP, seulement des traces « minijeu ».
+  // README) ; chaque téléphone joue sa bille et annonce sa hauteur. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const PCX = window.QuotidienCouleur;
   // duelPc : { code, conv (conversation d'où vient la course), vientDeCreer } ; jeuPc : la partie affichée, solo ou course.
   let visiteurCouleur = false, pcOuvertTrace = false, duelPc = null, etatDuelPc = null, sondePc = null, vuePc = null, jeuPc = null;
@@ -4331,7 +4340,7 @@
   // Cinq dés, treize tours, une grille à remplir. Seul : contre un robot à trois niveaux, tout se passe dans ce navigateur
   // (yams.js), rien n'est envoyé. Entre amis : une table de 2 à 4 (code, lien ou carte dans une conversation). Le serveur
   // lance les dés, compte les points et tient les tours (fonctions ym_*, voir README) : on peut fermer Quotidien et
-  // reprendre plus tard. Aucune XP, seulement des traces « minijeu ».
+  // reprendre plus tard. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   const YMX = window.QuotidienYams;
   // tableYm : { code, conv (conversation d'où vient la table), vientDeCreer } ; partieYm : la partie affichée, contre le
   // robot ou à une table. Dans une partie, un joueur est désigné par son rang dans partieYm.joueurs (pas par son siège).
@@ -4357,7 +4366,7 @@
   // ---------- Mini-jeu « Szpaki » (le jeu du 11) ----------
   // Un jeu de cartes traditionnel : on joue une carte qui fait 11 avec des cartes du centre pour les ramasser ; le
   // premier à 21 points gagne (ou 11, 15 ou 25 : le but se choisit avant la partie, depuis le 23/12/2026). De 2 à 4 joueurs : moi et 1 à 3 robots, à trois niveaux. Tout se passe dans ce navigateur
-  // (szpaki.js tient les règles et refuse tout coup interdit), rien n'est envoyé. Aucune XP, seulement des traces « minijeu ».
+  // (szpaki.js tient les règles et refuse tout coup interdit), rien n'est envoyé. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   // partieSz : { niveau, noms (le joueur 0, c'est moi), E (l'état du moteur), aff (ce que l'écran montre : pendant une
   // animation, il a un coup de retard sur E), carte (celle de ma main que j'ai choisie), opts (ses prises possibles),
   // sel (les cartes du centre choisies) }.
@@ -4406,7 +4415,7 @@
   // ---------- Mini-jeu « Bataille » (le jeu de cartes) ----------
   // Chacun retourne la carte du dessus de son tas : la plus forte ramasse tout ; à égalité, bataille. Le dernier à avoir
   // des cartes gagne. De 2 à 4 joueurs : moi et 1 à 3 robots (sans niveau : personne ne choisit rien, c'est du hasard).
-  // Tout se passe dans ce navigateur (bataille.js tient les règles), rien n'est envoyé. Aucune XP, seulement des traces « minijeu ».
+  // Tout se passe dans ce navigateur (bataille.js tient les règles), rien n'est envoyé. L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   // partieBt : { noms (le joueur 0, c'est moi), E (l'état du moteur), aff (ce que l'écran montre : pendant une animation,
   // il a un retournement de retard sur E), rythme ("main", "auto" ou "rapide" ; jamais gardé d'une partie à l'autre),
   // tours, batailles, serie (ce que j'ai vu de la partie : quand je suis éliminé, les robots la finissent sans moi) }.
@@ -4431,7 +4440,7 @@
   // ---------- Mini-jeu « Faux-semblant » (entre amis seulement) ----------
   // Tous les joueurs ont le même mot, sauf les infiltrés : le Décalé a un mot proche, le Sans-Mot n'en a pas. Un indice
   // chacun, une discussion, un vote. Le serveur tire les mots et les rôles et garde le secret : ce téléphone ne reçoit que
-  // le mot de son joueur (fonctions fx_*, sql/2026-12-25_faux_semblant.sql). Aucune XP, seulement des traces « minijeu ».
+  // le mot de son joueur (fonctions fx_*, sql/2026-12-25_faux_semblant.sql). L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   // salonFx : { code, conv (conversation d'où il vient), vientDeCreer, limite (fin du chrono, heure du téléphone) }.
   const FXX = window.QuotidienSemblant;
   let visiteurSemblant = false, fxOuvertTrace = false, salonFx = null, etatSalonFx = null, sondeFx = null;
@@ -4475,8 +4484,8 @@
 
   // ---------- Mini-jeu « Quiz éclair » (seul, chacun pour soi ou en équipes) ----------
   // Un thème, une note de 1 à 10 donnée à l'aveugle, puis la question de ce niveau. Tout se passe sur le serveur, même seul
-  // (fonctions qz_*, sql/2026-12-27_quiz_eclair.sql) : les questions et les réponses n'arrivent qu'au bon moment. Aucune XP,
-  // seulement des traces « minijeu ».
+  // (fonctions qz_*, sql/2026-12-27_quiz_eclair.sql) : les questions et les réponses n'arrivent qu'au bon moment. L'XP est comptée sur l'appareil ;
+  // au serveur, seulement des traces « minijeu ».
   // salonQz : { code, conv, vientDeCreer, limite (fin du chrono), note (touchée, pas encore validée) }.
   const QZX = window.QuotidienQuiz;
   let visiteurQuiz = false, qzOuvertTrace = false, salonQz = null, etatSalonQz = null, sondeQz = null;
@@ -4496,7 +4505,7 @@
 
   // ---------- Mini-jeu « Où ça ? » (seul, chacun pour soi ou en équipes) ----------
   // Un lieu s'affiche, chacun le place sur une carte sans noms. Tout se passe sur le serveur, même seul (fonctions ou_*,
-  // sql/2026-12-28_ou_ca.sql) : la position du lieu n'arrive qu'une fois le temps fini. Aucune XP, seulement des traces
+  // sql/2026-12-28_ou_ca.sql) : la position du lieu n'arrive qu'une fois le temps fini. L'XP est comptée sur l'appareil ; au serveur, seulement des traces
   // « minijeu ». La carte : planisphere.js, et ses fonds dans planispheres/.
   // salonLx : { code, conv, vientDeCreer, limite (fin du chrono), top (le lieu est affiché : le temps part), pose }.
   const LXX = window.QuotidienLieux;
@@ -4518,7 +4527,7 @@
 
   // ---------- Mini-jeu « Poker » ----------
   // Texas Hold'em de 1 à 6 joueurs, en jetons fictifs : contre des robots (tout se passe dans ce navigateur, poker.js), ou à
-  // une table entre amis (le serveur distribue et garde les cartes secrètes, fonctions pk_*, voir README). Aucune XP.
+  // une table entre amis (le serveur distribue et garde les cartes secrètes, fonctions pk_*, voir README). L'XP est comptée sur l'appareil.
   // partiePk : la partie affichée, mode « solo » ou « table » (voir jeux/poker.js). tablePk : { code, conv, vientDeCreer } ;
   // etatTablePk : le dernier état reçu du serveur.
   const PKX = window.QuotidienPoker;
@@ -4948,7 +4957,7 @@
   // ---------- Mini-jeu « Petits chevaux » ----------
   // Partie rapide : contre des robots, tout se passe dans ce navigateur (chevaux.js), rien n'est envoyé au serveur.
   // Salon : 1 à 4 joueurs chacun sur son téléphone, des robots pour compléter ; le serveur tire le dé et applique les
-  // règles (fonctions c_*, voir README). Aucune XP, aucun événement du test : seulement des traces « minijeu ».
+  // règles (fonctions c_*, voir README). L'XP est comptée sur l'appareil (xpSeul, xpDirect) ; aucun événement du test : seulement des traces « minijeu ».
   const CHX = window.QuotidienChevaux;
   let visiteurChevaux = false, chOuvertTrace = false, salonCh = null, etatSalonCh = null, sondeCh = null, vueCh = null, partieCh = null, decalageCh = 0, ticCh = null, tchatCh = null;
   const chevauxActif = () => !!CHX && (interrupteur(CFG.chevaux) || visiteurChevaux);
@@ -4997,7 +5006,7 @@
   // Un jeu de défausse : on pose une carte de la même famille ou de la même valeur, le premier sans carte gagne la manche.
   // Partie rapide : contre 1 à 5 robots, tout se passe dans ce navigateur (cartes.js), rien n'est envoyé au serveur.
   // Table entre amis : 1 à 6 joueurs chacun sur son téléphone, des robots pour compléter ; le serveur distribue, garde les
-  // mains secrètes et applique les règles (fonctions dc_*, voir README). Aucune XP : seulement des traces « minijeu ».
+  // mains secrètes et applique les règles (fonctions dc_*, voir README). L'XP est comptée sur l'appareil ; au serveur, seulement des traces « minijeu ».
   // L'écran ne connaît jamais que la « vue » de son siège (cartes.js, fonction vue) : sa main, et le nombre de cartes des autres.
   const DCX = window.QuotidienCartes;
   let visiteurCartes = false, dcOuvertTrace = false, salonDc = null, etatSalonDc = null, sondeDc = null, vueDc = null, partieDc = null, decalageDc = 0, ticDc = null, tchatDc = null;
@@ -5389,7 +5398,7 @@
   // Un mot de 5 à 7 lettres à deviner en 6 essais (moteur : mystere.js). Le mot du jour est le même pour tout le monde
   // et ne se joue qu'une fois ; ensuite, des mots libres, autant qu'on veut. Après chaque essai, chaque lettre est
   // marquée : bien placée (carré vert), ailleurs dans le mot (rond cerclé d'orange) ou absente (case sombre). Un indice
-  // se débloque après le 2e essai. Tout reste sur l'appareil : aucune XP, aucun événement du test, seulement des traces
+  // se débloque après le 2e essai. Tout reste sur l'appareil, XP comprise : aucun événement du test, seulement des traces
   // « minijeu » (jeu = mystere) pour les participants. Le dictionnaire des propositions (mystere_mots.js, environ
   // 290 Ko) n'est téléchargé qu'à l'ouverture du jeu.
   const MY = window.QuotidienMystere;
@@ -5462,7 +5471,7 @@
   // Deux façons de jouer. « Le mot dans le mot » : un mot court (un animal, une couleur, une ville…) se cache dans un mot
   // plus long ; on touche sa première lettre puis sa dernière (ou on glisse le doigt de l'une à l'autre) et on valide : un
   // seul essai par mot. « La grille » (plus bas) : 6 mots d'un thème cachés dans un carré de lettres. Les accents ne comptent pas.
-  // Tout reste dans le navigateur ; hors mesures du test (événements « minijeu »), rien ne passe par le serveur. Aucune XP.
+  // Tout reste dans le navigateur ; hors mesures du test (événements « minijeu »), rien ne passe par le serveur. L'XP est comptée comme pour les autres jeux.
   const MC = window.QuotidienCaches;
   const cachesActif = () => !!MC && MC.BANQUE.questions.length >= MC.TAILLE_SERIE && interrupteur(CFG.caches);
   const ICO_CACHES = "👀";
@@ -5836,6 +5845,11 @@
   function htmlBadge(b, obtenu) {
     return `<div class="badge ${obtenu ? "obtenu" : "verrouille"}" role="button" tabindex="0" aria-label="${esc(b.nom)} : ${esc(b.description)} ${obtenu ? "Obtenu" : "À débloquer"}."><div class="ico">${b.icone}</div><h3>${b.nom}</h3><p>${b.description}</p><span class="etat">${obtenu ? "✓ Obtenu" : "🔒 À débloquer"}</span></div>`;
   }
+  // Les jeux ouverts d'une durée, pour le barème. Un jeu fermé ou en essai pour les autres n'est pas nommé.
+  const NOMS_XP = { puissance: ["Puissance 4", () => puissanceActif()], couleur: ["Passe-couleur", () => couleurActif()], intrus: ["Mot intrus", () => intrusActif()], caches: ["Mots cachés", () => cachesActif()], defi: ["Défi express", () => defiActif()], "mystere-libre": ["mots mystère libres", () => mystereActif()],
+    mystere: ["Mot mystère du jour", () => mystereActif()], quiz: ["Quiz éclair", () => quizActif()], lieux: ["Où ça ?", () => lieuxActif()], dames: ["Dames", () => damesActif()], echecs: ["Échecs", () => echecsActif()], navale: ["Bataille navale", () => navaleActif()], yams: ["Yams", () => yamsActif()], sudoku: ["Sudoku", () => sudokuActif()],
+    crayon: ["Coup de crayon", () => crayonActif()], cartes: ["Ultimo", () => cartesActif()], poker: ["Poker", () => pokerActif()], bac: ["Petit bac", () => bacActif()], chevaux: ["Petits chevaux", () => chevauxActif()], szpaki: ["Szpaki", () => szpakiActif()], bataille: ["Bataille", () => batailleActif()], semblant: ["Faux-semblant", () => semblantActif()] };
+  const jeuxParDuree = (d) => Object.keys(NOMS_XP).filter(k => PROG.DUREES[k] === d && NOMS_XP[k][1]()).map(k => NOMS_XP[k][0]).join(", ");
   function rendreProgression(cible) {
     const p = progression(), b = barreXp(p);
     const lib = { termine: "Terminé", en_cours: "En cours", accessible: "Prochain", verrouille: "Verrouillé" };
@@ -5846,6 +5860,8 @@
     const pseudoAv = store.get("quotidien_pseudo"), objetSuivant = avatarActif() ? AV.prochainObjet(p.niveau.n) : null;
     // Objectifs (24/12/2026) : les trois prochains à faire ; les autres (à faire plus tard, ou déjà réalisés) sont repliés.
     const objVus = p.objectifs.filter(o => !o.termine).slice(0, 3), objReste = p.objectifs.filter(o => !objVus.includes(o));
+    // Niveaux (20 depuis le 28/12/2026) : le mien et les quatre suivants, en détail ; la liste entière est repliée dessous.
+    const debut = Math.min(p.niveau.n - 1, p.niveaux.length - 5), proches = p.niveaux.slice(debut, debut + 5), nbXp = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
     const el = $("ecran-progression");
     el.innerHTML = `${avatarActif() ? `<div class="carte-xp" style="margin-top:4px" id="prog-personnage"><div class="xp-rang"><div class="av-rond">${AV.svg(monAvatar(), { taille: 92, niveau: p.niveau.n, titre: "Ton personnage" })}</div>
           <div class="xp-corps">${pseudoAv ? `<div class="av-pseudo">${esc(pseudoAv)}</div>` : ""}<div class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></div><div class="xp-txt" style="margin-top:2px">${p.xp} XP</div></div></div>
@@ -5875,18 +5891,24 @@
         ${ek ? `<h3 class="titre-stats"><span class="mode-badge caches">Mots cachés</span></h3><div class="grille-badges">${MC.BADGES.map(x => htmlBadge(x, ek.badges[x.id])).join("")}</div>` : ""}` : ""}
       <h2 class="titre-ecran" id="prog-niveaux">Niveaux</h2>
       <p class="sous-ecran">Les niveaux se débloquent avec l'XP, sans condition de jours consécutifs. La grille du jour reste toujours accessible.</p>
-      <div class="parcours">${p.niveaux.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
+      <div class="parcours">${proches.map(n => `<div class="etape ${n.etat}"><div class="rond">${n.etat === "termine" ? "✓" : n.etat === "verrouille" ? "🔒" : n.n}</div>
         <div class="corps"><h3>${n.nom} <span class="tag ${n.etat === "termine" ? "ok" : ""}">${lib[n.etat]}</span></h3><p>${n.description}</p>
         <div class="cond">${n.xp === 0 ? "Niveau de départ." : `Se débloque à ${n.xp} XP${n.etat === "accessible" || n.etat === "verrouille" ? ` · il te manque ${n.xp - p.xp} XP` : ""}.`}</div>
         <p>${n.cible}</p>${htmlObjetsNiveau(n, p.niveau.n)}</div></div>`).join("")}</div>
-      <details class="panel repli"><summary>Comment gagner de l'XP</summary>
+      <details class="panel repli" id="tous-niveaux"><summary>Voir les ${p.niveaux.length} niveaux</summary><ol class="liste-niveaux">${p.niveaux.map(n =>
+        `<li class="${n.etat}"${n.n === p.niveau.n ? ` aria-current="true"` : ""}><span class="n">${n.n}</span><span class="t">${n.nom}${n.n === p.niveau.n ? " <small>ton niveau</small>" : ""}</span><span class="x">${nbXp(n.xp)} XP</span></li>`).join("")}</ol></details>
+      <details class="panel repli" id="prog-xp"><summary>Comment gagner de l'XP</summary>
         <p>Grille résolue : <strong>${PROG.BAREME.resolue.facile}</strong> (facile), <strong>${PROG.BAREME.resolue.intermediaire}</strong> (moyen) ou <strong>${PROG.BAREME.resolue.difficile}</strong> XP (difficile).</p>
         <p>Résolue sans erreur : <strong>+${PROG.BAREME.sansFaute}</strong> XP. Partie terminée sans résoudre : <strong>${PROG.BAREME.terminee}</strong> XP.</p>
         <p>Objectif réalisé : de 30 à 250 XP. Badge débloqué : <strong>+${PROG.BAREME.badge}</strong> XP.</p>
+        <p><strong>Les autres jeux</strong>, à chaque partie finie :</p>
+        <table class="table-xp"><thead><tr><th>Jeux</th><th>Partie finie</th><th>Bonus</th></tr></thead><tbody>${[["court", "Courts"], ["moyen", "Moyens"], ["long", "Longs"]].map(([d, nom]) =>
+          `<tr><td><b>${nom}</b><small>${jeuxParDuree(d)}</small></td><td>${PROG.BAREME.jeux[d].fini} XP</td><td>+${PROG.BAREME.jeux[d].bonus}</td></tr>`).join("")}</tbody></table>
+        <p class="small">Le bonus : une victoire ; seul, sans adversaire, un sans-faute, un record, un mot mystère trouvé ou un sudoku fini. <strong>Avec un ami : +${PROG.BAREME.ami} XP</strong> à chaque partie. Les ${PROG.BAREME.parJour} premières parties de chaque jeu comptent chaque jour. Une partie que tu abandonnes ne rapporte rien.</p>
         <p class="small">Chaque grille ne compte qu'une fois, à la première partie terminée. Rejouer une grille ne rapporte rien.</p>
         <p class="small"><strong>Entraînement :</strong> même barème, mais seulement à la première réussite d'un exercice. Un échec ou un exercice passé ne rapportent rien. Réussir après un échec ne donne pas le bonus sans erreur.</p>
         <p class="small"><strong>Expression mystère :</strong> +${PROG.BAREME.expression} XP par expression trouvée pour la première fois (une expression ne rapporte qu'une fois, rejouer ne rapporte rien de plus), et 4 objectifs dédiés. Ces parties ne comptent ni comme des grilles, ni dans le taux de réussite, ni dans la série.</p>
-        <p class="small"><strong>Défi express, mot intrus, mot mystère et mots cachés :</strong> pas d'XP, seulement des records et des trophées, pour ne pas mélanger ces jeux avec la grille ${DEMO ? "de démo" : "du jour"}.</p></details>`;
+        <p class="small">Les parties des autres jeux ne comptent jamais dans tes statistiques de grilles.</p></details>`;
     // Badges et trophées en grille serrée (24/12/2026) : l'icône et le nom ; un toucher écrit sous la grille comment
     // l'obtenir. Avant, 29 cartes avec leur phrase faisaient plus de quatre écrans de haut, presque toutes grises.
     el.querySelectorAll(".grille-badges").forEach(g => {
@@ -6208,6 +6230,37 @@
     if (g.badges.length) quoi.push(`${g.badges.length} badge${g.badges.length > 1 ? "s" : ""}`);
     return `<p class="gain-heros">+${g.xpPartie} XP${g.montee ? " · niveau supérieur !" : ""}</p>`
       + (bonus > 0 ? `<p class="gain-bonus">+${bonus} XP de bonus${quoi.length ? " : " + quoi.join(" et ") : ""}</p>` : "");
+  }
+
+  // ---------- XP des autres jeux (28/12/2026) ----------
+  // Chaque jeu appelle xpSeul ou xpAmi quand une partie finit et place le texte rendu au-dessus de ses boutons de fin. Le calcul
+  // (barème, trois parties par jeu et par jour) est dans progression.js. Redessiner la même fin rend le même texte sans recompter.
+  // Un visiteur venu par un lien n'a pas de progression : rien n'est compté ni affiché.
+  // Rien de plus n'est envoyé au serveur : la fin de chaque partie a déjà sa trace « minijeu ».
+  const gainsJeux = {};
+  function xpJeu(jeu, id, o) {
+    const cle = jeu + "|" + id; if (cle in gainsJeux) return gainsJeux[cle];
+    if (!DEMO && !participant) return "";
+    const r = PROG.enregistrerJeu(profil(), Object.assign({ jeu, id, jour: jourParis() }, o), jourParis());
+    if (r.deja) return "";
+    return gainsJeux[cle] = htmlGainJeu(r);
+  }
+  // Seul : la partie P porte son numéro (l'heure du jour et un tirage : six ou sept lettres). bonus : victoire, sans-faute, record, mot trouvé ou sudoku fini.
+  const xpSeul = (jeu, P, bonus, abandon) => abandon ? "" : xpJeu(jeu, P.idXp || (P.idXp = Math.floor(Date.now() / 1000 % 86400).toString(36) + Math.floor(Math.random() * 46656).toString(36)), { bonus: !!bonus });
+  // Entre amis, id = code du salon et numéro de la partie. suivreXp, à l'ouverture d'une partie en cours : elle comptera même si elle finit pendant que je suis ailleurs.
+  // abandon : c'est moi qui ai quitté la partie. xpDirect : les jeux où tout le monde est là en même temps, dont la fin se passe
+  // sous mes yeux ; ami est faux quand il n'y a que des robots, ou quand on joue seul.
+  const suivreXp = (jeu, id) => { if (DEMO || participant) PROG.suivreJeu(profil(), jeu, String(id)); };
+  const xpAmi = (jeu, id, bonus, abandon) => xpJeu(jeu, String(id), { bonus: !!bonus, ami: true, suivie: true, abandon: !!abandon });
+  const xpDirect = (jeu, id, bonus, ami) => xpJeu(jeu, String(id), { bonus: !!bonus, ami: !!ami });
+  // Les salons en direct gardent le texte de la dernière partie finie, pour le remettre à chaque nouveau dessin de l'écran.
+  const garderXp = (D, numero, html) => { if (D) D.xp = { numero, html }; };
+  const xpGardee = (D, numero) => D && D.xp && D.xp.numero === numero ? D.xp.html : "";
+  function htmlGainJeu(r) {
+    const g = r.gains, ligne = (t) => `<p class="gain-ligne">${t}</p>`;
+    return `<div class="gain-jeu" role="status">${g.xpPartie ? `<p class="gain-heros">+${g.xpPartie} XP</p>` : ""}${r.limite ? ligne(`Pas d'XP : déjà ${PROG.BAREME.parJour} parties de ce jeu comptées aujourd'hui.`) : ""}`
+      + g.objectifs.map(x => ligne(`🎯 Objectif réalisé : <b>${x.titre}</b>, +${x.xp} XP`)).join("") + g.badges.map(x => ligne(`${x.icone} Badge : <b>${x.nom}</b>, +${PROG.BAREME.badge} XP`)).join("")
+      + (g.montee ? ligne(`⭐ Niveau ${g.niveauApres.n} : <b>${g.niveauApres.nom}</b> !`) : "") + objetsGagnes(g).map(x => ligne(`🎁 Pour ton personnage : <b>${x.nom}</b>`)).join("") + `</div>`;
   }
 
   function htmlRecompenses(g) {

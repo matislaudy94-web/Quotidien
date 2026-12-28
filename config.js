@@ -27,7 +27,7 @@ window.QUOTIDIEN_CONFIG = {
   // Il rapporte de l'XP (+5 par expression trouvée la 1re fois), sans toucher aux statistiques de la grille du jour.
   expression: "tous",
   // Mini-jeu « Petit bac » (salons de 2 à 6 joueurs, chacun sur son téléphone) : "tous", "demo" ou "aucun".
-  // Hors mesures du test (événements « minijeu »), aucune XP. Changer cette valeur change le produit testé : le noter
+  // Hors mesures du test (événements « minijeu »). Changer cette valeur change le produit testé : le noter
   // dans le journal du README. Le lien d'un salon (?bac=CODE) reste jouable par un visiteur qui ne participe pas au test.
   bac: "tous",
   // Mini-jeu « Petits chevaux » (partie rapide contre des robots, salons de 1 à 4 joueurs complétés par des robots) :
@@ -77,16 +77,16 @@ window.QUOTIDIEN_CONFIG = {
   yams: "tous",
   // Mini-jeu « Le mot mystère » (un mot de 5 à 7 lettres à deviner en 6 essais : le mot du jour, le même pour tout le
   // monde, puis des mots libres). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
-  // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP. C'est un rendez-vous quotidien de
+  // reste dans le navigateur. Hors mesures du test (événements « minijeu »). C'est un rendez-vous quotidien de
   // plus : changer cette valeur change le produit testé, le noter dans le journal du README.
   mystere: "tous",
   // Sudoku (une grille du jour, la même pour tout le monde, et 2 500 grilles de la plus facile à la plus dure). Mêmes valeurs : "tous",
   // "essai" (seulement les appareils qui ont ouvert le site une fois avec ?essai=1), "demo" ou "aucun". Rien ne passe par le
-  // serveur : tout reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
+  // serveur : tout reste dans le navigateur. Hors mesures du test (événements « minijeu »).
   sudoku: "tous",
   // Mini-jeu « Mots cachés » (un mot court caché dans un mot plus long : un animal, une couleur, une ville… ; 6 mots par
   // série, un seul essai par mot). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
-  // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
+  // reste dans le navigateur. Hors mesures du test (événements « minijeu »).
   caches: "tous",
   // Mini-jeu « Szpaki » (le jeu du 11 : on joue une carte qui fait 11 avec des cartes du centre pour les ramasser,
   // premier à 21 points ; contre 1 à 3 robots à trois niveaux). Mêmes valeurs : "tous", "essai", "demo" ou "aucun".

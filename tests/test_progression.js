@@ -24,10 +24,10 @@ ok(r4.apres.stats.meilleure.grille === "g1", "meilleur résultat = g1 (0 erreur)
 const prof = "u";
 for (let i = 1; i <= 14; i++) P.enregistrerPartie(prof, { grille: "x" + i, niveau: "difficile", jour: "2026-11-" + String(i).padStart(2, "0"), gagne: true, erreurs: 0, groupes: 4, duree_s: 200 }, "2026-11-14");
 const c = P.calculer(P.lireJournal(prof), "2026-11-14");
-ok(c.niveau.n === 5 && c.badges.find(b => b.id === "maitre").obtenu, "14 difficiles sans faute → niveau 5 + badge Maître (XP " + c.xp + ")");
-ok(c.niveaux.map(n => n.etat).join() === "termine,termine,termine,termine,termine", "états des niveaux au max : " + c.niveaux.map(n => n.etat).join());
+ok(c.niveau.n === 6 && c.badges.find(b => b.id === "maitre").obtenu, "14 difficiles sans faute → niveau 6 + badge Maître (XP " + c.xp + ")");
+ok(c.niveaux.map(n => n.etat).join() === ["termine", "termine", "termine", "termine", "termine", "en_cours", "accessible"].concat(Array(13).fill("verrouille")).join(), "à " + c.xp + " XP : cinq niveaux terminés, Tacticien en cours, Virtuose ensuite, les 13 autres verrouillés");
 const c0 = P.calculer([], J);
-ok(c0.xp === 0 && c0.niveau.n === 1 && c0.stats.taux === null && c0.niveaux.map(n => n.etat).join() === "en_cours,accessible,verrouille,verrouille,verrouille", "profil vide : 0 XP, Débutant en cours, Curieux accessible, reste verrouillé");
+ok(c0.xp === 0 && c0.niveau.n === 1 && c0.stats.taux === null && c0.niveaux.map(n => n.etat).join() === ["en_cours", "accessible"].concat(Array(18).fill("verrouille")).join(), "profil vide : 0 XP, Débutant en cours, Curieux accessible, reste verrouillé");
 P.reinitialiser("t"); ok(P.lireJournal("t").length === 0, "réinitialisation");
 // ---- Entraînement ----
 const pe = "e";

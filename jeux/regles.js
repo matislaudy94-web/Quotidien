@@ -64,7 +64,7 @@
           "Pas de chrono : tu as tout ton temps pour réfléchir."]],
         ["Les points", [
           `Un score sur ${IN.TAILLE_SERIE}, ton record, et des trophées à gagner (par exemple en réussissant un sans-faute).`,
-          "Ce jeu ne donne pas d'XP."]],
+          "Une série finie rapporte de l'XP, comme les autres jeux : le barème est dans l'onglet Progression."]],
         ["Astuces pour débuter", [
           "Cherche d'abord ce que <b>trois</b> mots ont en commun : l'intrus se montre tout seul.",
           "Lis la consigne au-dessus des mots. Le point commun n'est pas toujours le sens : c'est parfois la <b>forme</b> du mot (un mot caché dedans, les mêmes lettres dans un autre ordre…)."]]] }),
@@ -382,7 +382,7 @@
         ["Une série", [
           `<b>${MC.TAILLE_SERIE} mots</b>, de plus en plus difficiles : d'abord cachés au début ou à la fin du mot, puis en plein milieu.`,
           "Chaque mot de la série a un thème différent.",
-          `Pas de chrono, pas d'XP : un score sur ${MC.TAILLE_SERIE}, et ton record.`]],
+          `Pas de chrono : un score sur ${MC.TAILLE_SERIE}, et ton record.`]],
         ["Les accents", [
           "Ils ne comptent pas : É vaut E, Ç vaut C. Les cases sont écrites sans accent ; la correction rend le mot avec ses accents."]],
         ["L'indice", [

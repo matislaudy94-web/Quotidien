@@ -110,7 +110,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const etatA = await pa.evaluate((pid) => JSON.parse(localStorage.getItem("quotidien_defi_" + pid)), A);
     ok(etatA.record.paliers === 4 && etatA.parties === 1, "record local : 4 paliers, 1 partie");
     const xp = await pa.evaluate((pid) => localStorage.getItem("quotidien_journal_" + pid), A);
-    ok(xp === null, "le Défi ne crédite aucune XP (journal de progression vide)");
+    ok(xp === null, "le Défi n'écrit rien dans le journal des grilles (son XP est rangée à part)");
     await pa.screenshot({ path: path.join(CAPT, "defi_4_fin_solo.png"), fullPage: true });
 
     console.log("3. Aléatoire : deux parties solo ne se ressemblent pas");

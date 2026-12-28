@@ -59,7 +59,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await page.screenshot({ path: path.join(CAPT, "mc_1_accueil.png"), fullPage: true });
     await page.click("#btn-caches"); await page.waitForSelector("#mc-go");
     let t = await texte(page);
-    ok(/À quoi veux-tu jouer/i.test(t) && /Un seul essai par mot/.test(t) && /Les accents ne comptent pas : É = E, Ç = C/.test(t) && /Une série = 6 mots/.test(t) && /pas d'XP/.test(t), "règles : un seul essai, les accents ne comptent pas, 6 mots, pas d'XP");
+    ok(/À quoi veux-tu jouer/i.test(t) && /Un seul essai par mot/.test(t) && /Les accents ne comptent pas : É = E, Ç = C/.test(t) && /Une série = 6 mots/.test(t) && !/pas d'XP/.test(t), "règles : un seul essai, les accents ne comptent pas, 6 mots");
     ok((await page.$$eval(".mc-mot.mc-ex .mc-l", x => x.map(b => b.textContent + (b.classList.contains("sel") ? "*" : "")).join(""))) === "C*H*A*T*AIGNE" && /Dans CHÂTAIGNE se cache un animal : le CHAT/.test(t), "un exemple montre le CHAT de CHÂTAIGNE, lettres relevées");
     ok(/pas encore de score/i.test(t) && new RegExp(`0 série jouée · ${B.questions.length} mots dans la banque`).test(t) && await page.locator("#mc-reprendre").count() === 0, "pas encore de score ; la taille de la banque est annoncée");
     ok(await page.locator("#btn-quitter").innerText() === "←" && await page.locator("#btn-quitter").isVisible() && await page.locator('#nav-bas [data-ecran="accueil"].on').count() === 1, "flèche « ← » en haut, onglet Accueil allumé");

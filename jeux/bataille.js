@@ -296,6 +296,7 @@
     const c = BTX.classement(E); P.rangs = abandon ? c.filter(j => j !== 0 && !E.elimines.includes(j)).concat([0], c.filter(j => j !== 0 && E.elimines.includes(j))) : c;
     const gagnant = abandon || E.nul ? null : E.gagnant;
     BTX.enregistrerPartie(profilDefi(), { jeu: E.jeu, noms: P.noms, rangs: P.rangs, gagnant, tours: P.tours, batailles: P.batailles, serie: P.serie, abandon: !!abandon, nul: !abandon && E.nul });
+    P.xp = xpSeul("bataille", P, gagnant === 0, abandon);
     journalBt("solo_fin", { cartes: E.jeu, joueurs: E.nb, gagne: gagnant === 0, rang: P.rangs.indexOf(0) + 1, tours: P.tours, batailles: P.batailles, fin: abandon ? "abandon" : E.limite ? "limite" : E.nul ? "nul" : "cartes" });
   }
   // Fin de la partie : le gagnant, le classement, ce qui s'est passé. direct : la partie vient de finir sous mes yeux (bruit, confettis).
@@ -312,7 +313,7 @@
       <p id="bt-texte-fin">${texte}${E.nb > 2 && !P.abandon ? `<br>${P.rangs.map((j, i) => `${i + 1}. ${nom(j)}`).join(" · ")}` : ""}</p>
       <p class="bt-bilan" id="bt-stats">${pluriel(P.tours, "retournement")} · ${pluriel(P.batailles, "bataille")}${P.serie > 1 ? ` · ${P.serie} batailles d'affilée` : ""}</p>
       <p class="small" style="margin-top:6px">${E.jeu} cartes : ${bilanBt(mem.bilans[E.jeu])}</p>
-      <div class="actions-fin"><button class="btn primary btn-large" id="bt-rejouer">Rejouer</button>${rangFin("bt-accueil", "Réglages et historique")}</div></div>`;
+      ${P.xp || ""}<div class="actions-fin"><button class="btn primary btn-large" id="bt-rejouer">Rejouer</button>${rangFin("bt-accueil", "Réglages et historique")}</div></div>`;
     brancherNav(z);
     $("bt-rejouer").addEventListener("click", () => lancerSoloBt(false)); $("bt-accueil").addEventListener("click", () => ouvrirBataille());
     window.scrollTo(0, 0); fermerConfirmation(); barreBac(false);
@@ -479,7 +480,7 @@
       limite: 0, coupLimite: -1, cleLimite: 0, sig: "" };
     // Un siège, une liste de sièges : leur rang à l'écran (moi : 0), dans l'ordre de l'écran.
     P.rang = (siege) => P.sieges.indexOf(siege); P.rangs = (l) => (l || []).map(P.rang).filter(j => j >= 0).sort((x, y) => x - y);
-    majJoueursBt(P, g); P.aff = affTableBt(P, g);
+    majJoueursBt(P, g); P.aff = affTableBt(P, g); if (!P.fini && !P.temoin) suivreXp("bataille", g.code + "-" + p.numero);
     monterBt();
     if (P.fini) { rendreBt(); return montrerFinTableBt(false); }
     const a = P.aff;
@@ -572,12 +573,13 @@
     const titre = nul ? "Partie nulle" : gagne ? `🏆 Tu gagnes la partie${p.fin === "abandon" ? " par abandon" : ""} !` : `${esc(G.pseudo)} gagne la partie${p.fin === "abandon" ? " par abandon" : ""}`;
     const texte = p.fin === "limite" ? `La partie s'est arrêtée après ${p.tours} retournements : ${nul ? "les plus gros tas sont à égalité" : "le plus gros tas gagne"}.` : nul ? "Plus personne n'a de carte : personne ne gagne."
       : p.fin === "abandon" ? (moi && moi.abandon ? "Tu as abandonné cette partie." : gagne ? "Tu es le dernier à la table." : `${esc(G.pseudo)} est le dernier à la table.`) : gagne ? `Tu as ramassé les ${total} cartes.` : `${esc(G.pseudo)} a ramassé les ${total} cartes.`;
+    const xp = P.temoin || !moi ? "" : xpAmi("bataille", g.code + "-" + P.numero, gagne, moi.abandon);
     const html = `<div class="panel p4-resultat"><h2 id="bt-titre-fin" tabindex="-1">${titre}</h2>
       <p id="bt-texte-fin">${texte}</p>
       <p class="bt-bilan" id="bt-stats">${pluriel(p.tours, "retournement")} · ${pluriel(p.batailles, "bataille")}</p>
       ${scoreFinal(g.membres.map(m => ({ nom: m.moi ? "Toi" : m.pseudo, v: m.victoires | 0, gagne: !nul && m.siege === p.gagnant })))}
       <p class="small" id="bt-victoires" style="margin-top:6px">Victoires à cette table : ${g.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${attente.length ? `<br>${attente.map(esc).join(", ")} ${attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>
-      <div class="actions-fin">${g.ouvert ? `${zoneRv("bataille", moi && moi.joue ? "" : "Nouvelle partie")}` : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="bt-accueil">${tableBt.conv ? "Retour à la conversation" : "Retour à la bataille"}</button>${boutonAutresJeux()}</div></div>`;
+      ${xp}<div class="actions-fin">${g.ouvert ? `${zoneRv("bataille", moi && moi.joue ? "" : "Nouvelle partie")}` : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="bt-accueil">${tableBt.conv ? "Retour à la conversation" : "Retour à la bataille"}</button>${boutonAutresJeux()}</div></div>`;
     if (z.dataset.sig !== html) {
       z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
       $("bt-accueil").addEventListener("click", quitterTableBt);

@@ -370,6 +370,7 @@
     // Pendant l'animation « Palier réussi », le palier en cours est déjà gagné.
     const paliers = raison === "complet" ? DF.MAX_PALIERS : (P.pause ? P.n : P.n - 1);
     const res = DF.enregistrerPartie(profilDefi(), { paliers, temps_ms: P.temps, serieSansErreur: P.serieMax, meilleurPalierMs: P.meilleur, salon: P.groupe ? P.groupe.code : null });
+    if (raison !== "abandon") P.xp = P.groupe ? xpDirect("defi", P.groupe.code + "-" + P.groupe.numero, res.nouveauRecord && paliers > 0, true) : xpSeul("defi", P, res.nouveauRecord && paliers > 0);
     journalDefi("fin", { paliers, temps_ms: P.temps, erreurs: P.erreurs, groupe: !!P.groupe, raison });
     if (P.groupe) { try { await API.rpc("g_score", { p_code: P.groupe.code, p_joueur: joueurDefi(), p_numero: P.groupe.numero, p_paliers: paliers, p_temps_ms: Math.max(P.temps, paliers * 500) }); store.del(CLE_ENCOURS); } catch (e) { /* renvoyé au prochain chargement */ } }
     if (raison === "temps") { flottant("Temps écoulé !"); await new Promise(r => setTimeout(r, 700)); }
@@ -391,7 +392,7 @@
         <div class="stats"><div class="stat"><div class="v">${paliers}</div><div class="l">Paliers</div></div><div class="stat"><div class="v">${P.erreurs}</div><div class="l">Erreur${P.erreurs > 1 ? "s" : ""}</div></div><div class="stat"><div class="v">${ed.record ? ed.record.paliers : 0}</div><div class="l">Record</div></div></div>
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e)">Nouveau record !</p>` : ""}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Badge : ${b.nom}</li>`).join("")}</ul></div>` : ""}
-        <div class="actions-fin">${P.groupe ? `<button class="btn primary btn-large" id="fin-classement">Voir les résultats du groupe</button>`
+        ${P.xp || ""}<div class="actions-fin">${P.groupe ? `<button class="btn primary btn-large" id="fin-classement">Voir les résultats du groupe</button>`
           : `<button class="btn primary btn-large" id="fin-rejouer">Rejouer (nouveau tirage)</button><button class="btn btn-large" id="fin-defier">Jouer avec des amis (créer un groupe)</button>`}
           <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn autres" data-ecran="accueil">Autres jeux</button>`}</div>
           <button class="lien-discret" id="fin-defi">Retour au Défi</button></div>

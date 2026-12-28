@@ -180,6 +180,7 @@
       ouvert: g.ouvert && p.ouverte, nulle: p.nulle, blanc: p.blanc, noir: p.noir, tournoi: !!p.tournoi, ronde: p.ronde };
     if (!meme) {
       partieEc = Object.assign({ mode: "salon", envoi: false, direct: p.gagnant == null, retourne: p.mon_camp === 1 }, suivi);
+      if (p.gagnant == null && p.mon_camp != null) suivreXp("echecs", g.code + "-" + p.id);
       monterPlateauEc(); if (P && P.mode === "salon" && !tournoi) effetCh("tour");
       return;
     }
@@ -513,7 +514,9 @@
       if (m) sous += finDuel(m, a, m.nulles | 0);
       boutons = `${P.ouvert || etatSalonEc.ouvert ? zoneRv("echecs") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="ec-accueil">${salonEc.conv ? "Retour à la conversation" : "Retour aux échecs"}</button>${boutonAutresJeux()}`;
     }
-    const html = `<div class="panel p4-resultat"><h2 id="ec-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${sous}</div><div class="actions-fin">${boutons}</div></div>`;
+    const quitte = ["abandon", "forfait"].includes(P.fin) && !gagne && !nul;
+    const xp = solo ? xpSeul("echecs", P, gagne, quitte) : joueur && !annulee ? xpAmi("echecs", etatSalonEc.code + "-" + P.id, gagne, quitte) : "";
+    const html = `<div class="panel p4-resultat"><h2 id="ec-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${sous}</div>${xp}<div class="actions-fin">${boutons}</div></div>`;
     if (z.dataset.sig !== html) { z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
       z.querySelectorAll("[data-robot]").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.robot); lancerSoloEc(n, n === P.niveau ? 1 - P.moi : P.moi); }));
       $("ec-accueil").addEventListener("click", () => solo ? ouvrirEchecs() : sortirPartieEc());

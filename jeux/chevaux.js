@@ -145,7 +145,7 @@
     vueCh = null;
     if (!partieCh || partieCh.mode !== "salon" || partieCh.numero !== p.numero) {
       // Nouvelle partie (ou page rouverte en cours de partie) : on part de l'état du serveur, sans rejouer le passé.
-      partieCh = { mode: "salon", numero: p.numero, sieges: p.sieges, moi: p.mon_siege, etat: clone(p.etat), cible: p.etat, file: [], vu: p.etat.n, anim: false, attente: false, limite: p.limite_le, fini: false, de: null };
+      partieCh = { mode: "salon", numero: p.numero, direct: !p.finie, sieges: p.sieges, moi: p.mon_siege, etat: clone(p.etat), cible: p.etat, file: [], vu: p.etat.n, anim: false, attente: false, limite: p.limite_le, fini: false, de: null };
       monterPlateauCh(g.nom);
       viderFileCh();
       return;
@@ -582,6 +582,8 @@
     if (P.mode === "solo") { CHX.enregistrerPartie(profilDefi(), gagne); journalCh("solo_fin", { gagne, lancers: P.lancers, joueurs: P.sieges.length, chevaux: e.nb }); }
     else if (P.moi != null) journalCh("partie_finie", { gagne, numero: P.numero });
     // Le dernier cheval vient d'arriver : on laisse voir le plateau un instant, puis la page du podium prend sa place.
+    // L'XP est comptée tout de suite. Une partie rouverte après sa fin ne rapporte rien : un robot a tenu la place.
+    P.xp = P.mode === "solo" ? xpSeul("chevaux", P, gagne) : P.moi != null && P.direct ? xpDirect("chevaux", etatSalonCh.code + "-" + P.numero, gagne, P.sieges.some(s => !s.bot && !s.moi)) : "";
     if (P.dernierJ == null) return montrerPodiumCh(rangs, gagne);
     setTimeout(() => { if (partieCh === P && ecranCourant === "chevaux") montrerPodiumCh(rangs, gagne); }, 1300);
   }
@@ -595,7 +597,7 @@
     const bilan = solo ? CHX.lire(profilDefi()) : null;
     $("ch-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="ch-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(gagnant.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
-      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button>${rangFin("ch-vers-salon", "Jouer avec des amis")}`
+      ${P.xp || ""}<div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="ch-rejouer">Rejouer</button>${rangFin("ch-vers-salon", "Jouer avec des amis")}`
         : `${etatSalonCh && etatSalonCh.ouvert ? zoneRv("chevaux") : ""}<button class="btn btn-large" id="ch-vers-attente">${etatSalonCh && etatSalonCh.hote ? "Changer les réglages" : "Retour au salon"}</button>${boutonAutresJeux()}`}</div>
       <div class="panel"><h2>Classement général</h2><table class="classement" id="ch-general">${rangs.map((r, i) => { const s = P.sieges[r.j]; return `<tr class="${s.moi ? "moi" : ""}"><td class="rang">${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${htmlNomSiegeCh(s, r.j, s.moi && s.pseudo !== "Toi")}</td><td class="num">${r.rentres}/${e.nb} à la maison</td></tr>`; }).join("")}</table>
         ${solo ? `<p class="small" style="margin:10px 0 0">Tes parties rapides : ${pluriel(bilan.victoires, "victoire")} sur ${pluriel(bilan.parties, "partie")}.</p>` : ""}</div>

@@ -418,7 +418,7 @@
   function finPc(J, raison) {
     if (J.clos) return; J.clos = true; J.phase = "fin"; fermerConfirmation(); barreBac(false);
     const z = $("pc-fin"), E = J.E, secondes = E.tic * PCX.DT, m = PCX.metres(E.haut), q = $("pc-quitter"); if (q) q.classList.add("hidden");
-    let titre, corps, boutons, gagne = false;
+    let titre, corps, boutons, gagne = false, xp = "";
     if (J.mode === "niveau") {
       const n = J.niveau, suivant = PCX.NIVEAUX[n.id]; gagne = raison === "arrivee";
       if (gagne) { const nb = PCX.etoiles(n, secondes, E.chutes), r = PCX.noterNiveau(profilDefi(), n.id, nb, secondes);
@@ -435,10 +435,13 @@
       const g = etatDuelPc, moi = g.membres.find(x => x.moi), autre = g.membres.find(x => !x.moi); gagne = g.manche.gagnant === g.manche.mon_siege;
       titre = titreFinDuelPc(g); corps = `${detailFinDuelPc(g)}${detailFinDuelPc(g) ? "<br>" : ""}Toi ${moi.victoires} · ${esc(autre.pseudo)} ${autre.victoires}`;
       boutons = `${g.ouvert ? `<button class="btn primary btn-large" id="pc-revanche">Revanche</button>` : `<p class="small" style="margin:0">Cette course est fermée.</p>`}<button class="btn btn-large" id="pc-accueil">${duelPc.conv ? "Retour à la conversation" : "Retour à Passe-couleur"}</button>${boutonAutresJeux()}`;
+      const quitte = g.manche.fin === "abandon" && !gagne && g.manche.gagnant !== 2;
+      if (!quitte) xp = xpDirect("couleur", g.code + "-" + g.manche.numero, gagne, true);
       journalPc("partie_finie", { mode: "duel", format: g.format, gagne, nul: g.manche.gagnant === 2, fin: g.manche.fin });
     }
+    if (J.mode !== "duel") xp = xpSeul("couleur", J, gagne);
     annoncePc(J, "");
-    z.innerHTML = `<div class="panel p4-resultat"><h2 id="pc-titre-fin" tabindex="-1">${titre}</h2><p>${corps}</p><div class="actions-fin">${boutons}</div></div>`; brancherNav(z);
+    z.innerHTML = `<div class="panel p4-resultat"><h2 id="pc-titre-fin" tabindex="-1">${titre}</h2><p>${corps}</p>${xp}<div class="actions-fin">${boutons}</div></div>`; brancherNav(z);
     const rj = z.querySelector("[data-rejouer]"); if (rj) rj.addEventListener("click", () => lancerSoloPc(J.mode, J.id));
     const sv = z.querySelector("[data-suivant]"); if (sv) sv.addEventListener("click", () => lancerSoloPc("niveau", Number(sv.dataset.suivant)));
     $("pc-accueil").addEventListener("click", () => J.mode === "duel" ? quitterDuelPc() : ouvrirCouleur());

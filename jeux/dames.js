@@ -129,7 +129,7 @@
     if (!meme) {
       DMX.memoriserSalon(profilDefi(), { code: g.code, titre: "Contre " + autre.pseudo });
       partieDm = Object.assign({ mode: "duel", envoi: false, direct: p.gagnant == null }, suivi);
-      monterPlateauDm(); if (P && P.mode === "duel") effetCh("tour");
+      if (p.gagnant == null) suivreXp("dames", g.code + "-" + p.numero); monterPlateauDm(); if (P && P.mode === "duel") effetCh("tour");
       return;
     }
     const neuf = p.coups !== P.coups; Object.assign(P, suivi); if (neuf) P.choix = [];
@@ -353,7 +353,8 @@
     let sous = "";
     if (solo) sous = `Niveau ${nomNiveauDm(P.niveau).toLowerCase()} : ${bilanDm(DMX.memoire(profilDefi()).bilans[P.niveau])}`;
     else { const m = etatDuelDm.membres.find(x => x.moi), nulles = m.parties - m.victoires - (a.victoires | 0); sous = finDuel(m, a, nulles); }
-    const html = `<div class="panel p4-resultat"><h2 id="dm-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${raison ? raison + "<br>" : ""}${sous}</div>
+    const quitte = P.fin === "abandon" && !gagne, xp = solo ? xpSeul("dames", P, gagne, quitte) : xpAmi("dames", etatDuelDm.code + "-" + P.numero, gagne, quitte);
+    const html = `<div class="panel p4-resultat"><h2 id="dm-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${raison ? raison + "<br>" : ""}${sous}</div>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("dm-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
         : `${P.ouvert ? zoneRv("dames") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="dm-accueil">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button>${boutonAutresJeux()}`}</div></div>`;
     if (z.dataset.sig === html) return majRv("dames"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);

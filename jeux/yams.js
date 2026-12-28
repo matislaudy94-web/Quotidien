@@ -141,6 +141,7 @@
     if (!meme) {
       YMX.memoriserSalon(profilDefi(), { code: g.code, titre: "Avec " + (g.membres.filter(m => !m.moi).map(m => m.pseudo).join(", ") || "des amis") });
       partieYm = Object.assign({ mode: "table", envoi: false, direct: p.gagnant == null, garde: aucunYm(), choix: null, dernier: null, relance: null }, suivi);
+      if (p.gagnant == null && partieYm.moi >= 0) suivreXp("yams", g.code + "-" + p.numero);
       monterYm(); if (P && P.mode === "table") effetCh("tour");
       return;
     }
@@ -364,7 +365,8 @@
     let sous = "";
     if (solo) { const m = YMX.memoire(profilDefi()); sous = `${P.recordBattu ? `Nouveau record : ${m.record} points ! ` : m.record ? `Ton record : ${m.record} points. ` : ""}Niveau ${nomNiveauYm(P.niveau).toLowerCase()} : ${bilanYm(m.bilans[P.niveau])}`; }
     else sous = `Victoires : ${etatTableYm.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}`;
-    const html = `<div class="panel p4-resultat"><h2 id="ym-titre-fin" tabindex="-1">${titre}</h2>${scoreFinal(J.map((x, k) => ({ nom: x.moi ? "Toi" : x.robot ? "Robot" : x.pseudo, v: YMX.total(x.grille), gagne: k === P.gagnant })).sort((a, b) => b.v - a.v))}<p><span class="cache-txt">${scores}</span>${sous}</p>
+    const xp = solo ? xpSeul("yams", P, gagne || P.recordBattu, P.fin === "abandon" && !gagne) : P.moi >= 0 ? xpAmi("yams", etatTableYm.code + "-" + P.numero, gagne, J[P.moi].abandon) : "";
+    const html = `<div class="panel p4-resultat"><h2 id="ym-titre-fin" tabindex="-1">${titre}</h2>${scoreFinal(J.map((x, k) => ({ nom: x.moi ? "Toi" : x.robot ? "Robot" : x.pseudo, v: YMX.total(x.grille), gagne: k === P.gagnant })).sort((a, b) => b.v - a.v))}<p><span class="cache-txt">${scores}</span>${sous}</p>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("ym-accueil", visiteurDefi ? "Changer de niveau ou inviter des amis" : "Niveaux et amis")}`
         : `${P.ouvert ? zoneRv("yams", P.moi >= 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="ym-accueil">${tableYm.conv ? "Retour à la conversation" : "Retour au yams"}</button>${boutonAutresJeux()}`}</div></div>`;
     if (z.dataset.sig === html) return majRv("yams"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);

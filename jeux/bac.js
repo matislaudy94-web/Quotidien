@@ -438,7 +438,7 @@
     const note = liste.some(x => departageBac(liste, x)) ? `<p class="podium-note" id="podium-note">À points égaux, le plus rapide passe devant : c'est le temps mis à écrire ses réponses, toutes manches comprises.</p>` : "";
     return `<h2 id="podium-titre">Partie terminée</h2><p class="podium-phrase" id="podium-phrase">🏆 ${phrase}</p>
       ${marches ? `<ol class="podium" id="podium">${marches}</ol><div class="podium-socle" aria-hidden="true"></div>` : ""}
-      ${suite ? `<ol class="podium-suite" id="podium-suite" start="4">${suite}</ol>` : ""}${note}
+      ${suite ? `<ol class="podium-suite" id="podium-suite" start="4">${suite}</ol>` : ""}${note}${xpGardee(salonOuvert, g.manche && g.manche.numero)}
       <div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Voir les réponses</button></div>`;
   }
   function ouvrirPodiumBac(g, cle) {
@@ -485,7 +485,10 @@
       const phrase = !joues.length || !max ? "Personne n'a marqué de point." : gagnants.length > 1 ? `Égalité : ${gagnants.map(x => esc(x.pseudo)).join(" et ")}, ${ptsBac(max)} chacun.`
         : aPoints.length > 1 ? `${gagnants[0].moi ? "Tu gagnes" : esc(gagnants[0].pseudo) + " gagne"} la partie au temps : ${ptsBac(max)} comme ${aPoints.slice(1).map(x => esc(x.pseudo)).join(" et ")}, en ${fmtTempsBac(gagnants[0].temps, auDixiemeBac(joues))}.`
         : gagnants[0].moi ? `Tu gagnes la partie avec ${ptsBac(max)} !` : `${esc(gagnants[0].pseudo)} gagne la partie avec ${ptsBac(max)} !`;
-      fin = `<div class="panel" id="bac-fin"><h2>Partie terminée</h2><p style="margin:0;font-weight:800">🏆 ${phrase}</p>
+      // Comptée si je viens de jouer la dernière manche ici : une partie finie que je rouvre ne rapporte rien.
+      const ma = joues.find(x => x.moi);
+      if (ma && saisieBac && saisieBac.code === g.code && saisieBac.numero === m.numero) garderXp(salonOuvert, m.numero, xpDirect("bac", g.code + "-" + m.numero, ma.points > 0 && rangBac(joues, ma) === 0, true));
+      fin = `<div class="panel" id="bac-fin"><h2>Partie terminée</h2><p style="margin:0;font-weight:800">🏆 ${phrase}</p>${xpGardee(salonOuvert, m && m.numero)}
         ${joues.length ? `<div class="actions" style="margin-top:10px"><button class="btn" id="bac-voir-podium">Voir le podium</button></div>` : ""}</div>`;
     }
     const classement = g.general.some(x => x.manches) ? `<div class="panel" id="bac-classement"><h2>${partie ? "Classement de la partie" : "Classement"}</h2><table class="classement">${g.general.map(x => { const i = rangBac(g.general, x); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${htmlNomJoueur(g, x)}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table></div>` : "";
@@ -693,7 +696,7 @@
       <div class="panel" style="margin-top:8px"><h2>${score}/${s.categories.length} avec la lettre ${s.lettre}</h2>
         <p class="small">${res.record && score ? "Nouveau record. " : ""}En solo, personne ne valide tes réponses : seule la première lettre est contrôlée (une lettre seule ne compte pas).</p>
         <div class="bac-vote"><ul>${lignes.map(l => `<li class="${l.ok ? "" : "nul"}"><div class="txt"><span class="qui">${esc(l.nom)}</span><span class="rep">${l.v ? esc(l.v) : "—"}</span></div><span class="pts${l.ok ? "" : " zero"}">${l.ok ? "✓" : "✗"}</span></li>`).join("")}</ul></div>
-        <div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button>${rangFin("bac-vers-salon", "Jouer à plusieurs")}</div></div>`;
+        ${xpSeul("bac", s, res.record && score)}<div class="actions-fin"><button class="btn primary btn-large" id="bac-rejouer">Rejouer</button>${rangFin("bac-vers-salon", "Jouer à plusieurs")}</div></div>`;
     $("bac-rejouer").addEventListener("click", lancerBacSolo);
     $("bac-vers-salon").addEventListener("click", () => { soloBac = null; ouvrirBac(); });
     brancherNav($("ecran-bac"));

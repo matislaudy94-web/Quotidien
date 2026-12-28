@@ -240,7 +240,7 @@
     vueDc = null;
     if (!partieDc || partieDc.mode !== "salon" || partieDc.numero !== p.numero) {
       // Nouvelle partie (ou page rouverte en cours de partie) : on part de l'état du serveur, sans rejouer le passé.
-      partieDc = { mode: "salon", numero: p.numero, sieges: p.sieges, moi: p.mon_siege, aff: clone(p.etat), cible: p.etat, file: [], vu: p.etat.n, anim: false, attente: false, limite: p.limite_le, suite: p.suite_le, fini: false };
+      partieDc = { mode: "salon", numero: p.numero, direct: !p.finie, sieges: p.sieges, moi: p.mon_siege, aff: clone(p.etat), cible: p.etat, file: [], vu: p.etat.n, anim: false, attente: false, limite: p.limite_le, suite: p.suite_le, fini: false };
       monterTableDc(g.nom);
       // Lancée à l'instant : la donne est rejouée, pour voir les cartes arriver.
       const donne = p.journal.length === 1 && p.journal[0].t === "donne" && p.etat.n === p.journal[0].n ? p.journal[0] : null;
@@ -731,6 +731,8 @@
     if (P.mode === "solo") { DCX.enregistrerPartie(profilDefi(), gagne, v.scores[0]); journalDc("solo_fin", Object.assign({ gagne, coups: P.coups, joueurs: P.sieges.length, manches: v.manche }, v.regles)); }
     else if (P.moi != null) journalDc("partie_finie", { gagne, numero: P.numero, manches: v.manche });
     // La dernière carte vient d'être posée : on laisse voir la table un instant, puis la page du podium prend sa place.
+    // L'XP est comptée tout de suite. Une partie rouverte après sa fin ne rapporte rien : un robot a tenu la place.
+    P.xp = P.mode === "solo" ? xpSeul("cartes", P, gagne) : P.moi != null && P.direct ? xpDirect("cartes", etatSalonDc.code + "-" + P.numero, gagne, P.sieges.some(s => !s.bot && !s.moi)) : "";
     if (P.dernierJ == null) return montrerPodiumDc(rangs, gagne);
     setTimeout(() => { if (partieDc === P && ecranCourant === "cartes") montrerPodiumDc(rangs, gagne); }, 1300);
   }
@@ -745,7 +747,7 @@
     $("dc-bilan").innerHTML = ""; cacherSuiteDc();
     $("dc-fin").innerHTML = `<div class="ch-page-fin"><h2 class="titre-ecran" id="dc-titre-fin" tabindex="-1">${gagne ? "🏆 Victoire !" : `${esc(champion.pseudo)} gagne la partie`}</h2>
       <ol class="ch-podium" aria-label="Podium">${marche(0)}${marche(1)}${marche(2)}</ol>
-      <div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="dc-rejouer">Rejouer</button>${rangFin("dc-vers-salon", "Jouer avec des amis")}`
+      ${P.xp || ""}<div class="actions-fin">${solo ? `<button class="btn primary btn-large" id="dc-rejouer">Rejouer</button>${rangFin("dc-vers-salon", "Jouer avec des amis")}`
         : `${etatSalonDc && etatSalonDc.ouvert ? zoneRv("cartes") : ""}<button class="btn btn-large" id="dc-vers-attente">${etatSalonDc && etatSalonDc.hote ? "Changer les réglages" : "Retour à la table"}</button>${boutonAutresJeux()}`}</div>
       <div class="panel"><h2>Classement de la partie</h2><div id="dc-general">${htmlBilanDc(P, v)}</div>
         <p class="small" style="margin:10px 0 0">${pluriel(v.manche, "manche")} jouée${v.manche > 1 ? "s" : ""}. À égalité de manches, celui à qui il est resté le moins de points en main passe devant.</p>

@@ -29,7 +29,7 @@
         <li>Un mot court se cache dans un mot plus long : un <strong>animal</strong>, une <strong>couleur</strong>, une <strong>ville</strong>… La question te dit quoi chercher.</li>
         <li>Touche sa <strong>première lettre</strong>, puis sa <strong>dernière</strong> (ou glisse le doigt de l'une à l'autre), et valide. <strong>Un seul essai</strong> par mot.</li>
         <li>Le mot caché se lit lettre par lettre, d'un seul tenant. <strong>Les accents ne comptent pas</strong> : É = E, Ç = C.</li>
-        <li>Une série = <strong>${T} mots</strong>, de plus en plus difficiles. Pas de chrono, pas d'XP : un score sur ${T}, ton record et des trophées.</li></ul></div>`;
+        <li>Une série = <strong>${T} mots</strong>, de plus en plus difficiles. Pas de chrono : un score sur ${T}, ton record et des trophées.</li></ul></div>`;
     const panneauGrille = () => `<div class="panel" id="mc-panneau"><h2 style="margin-top:0">La grille</h2>
         <p class="mc-titre" id="mg-t-mots">Pour trouver les ${MC.MOTS_GRILLE} mots</p>
         <div class="bac-themes" id="mg-indices" role="group" aria-labelledby="mg-t-mots">${pilule("indices", 0, !C.indices, "La liste des mots")}${pilule("indices", 1, C.indices, "Des indices seulement")}</div>
@@ -157,7 +157,7 @@
         <p>${msg}</p>${pastillesIntrus(P)}
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : ""}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
-        <div class="actions-fin"><button class="btn primary btn-large" id="mc-rejouer">Rejouer (${total} nouveaux mots)</button>
+        ${xpSeul("caches", P, score === total || res.nouveauRecord)}<div class="actions-fin"><button class="btn primary btn-large" id="mc-rejouer">Rejouer (${total} nouveaux mots)</button>
           <div class="rang"><button class="btn" id="mc-partager">Partager mon score</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
         <p class="small lien-partage hidden" id="mc-partage-ok"></p></div>
       <div class="panel"><h2>Où ils se cachaient</h2>${P.serie.map((q, k) => { const r = P.reponses[k], d = MC.decouper(q);
@@ -259,6 +259,7 @@
     if (!P || P.fini) return; P.fini = true; oublierMini("cachesgrille");
     const G = P.grille, duree_s = Math.max(1, Math.round(((P.termine || Date.now()) - P.debut) / 1000));
     const res = MC.enregistrerGrille(profilDefi(), { theme: G.theme, duree_s });
+    const xp = xpSeul("caches", P, res.nouveauRecord);
     journalMini("caches", "grille_fin", Object.assign({ theme: G.theme, mots: G.mots.length, duree_s }, P.indices ? { indices: true, lettres: P.lettres.length } : {}));
     if (ecranCourant !== "caches" || grilleMc !== P) return; // quittée pendant la courte attente : le résultat est enregistré, l'écran n'est pas repris
     $("ecran-caches").innerHTML = `<span class="mode-badge caches">Mots cachés · la grille</span>
@@ -267,7 +268,7 @@
         ${res.nouveauRecord ? `<p style="font-family:var(--title);font-weight:700;font-size:20px;color:var(--c3e);margin:8px 0 0">Nouveau record !</p>` : `<p class="small" style="margin:6px 0 0">Ton record : ${MC.duree(res.etat.meilleurTemps)}</p>`}
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Trophée : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         <div class="mg-grille mini" aria-hidden="true">${htmlCasesMg(P, "span")}</div>
-        <div class="actions-fin"><button class="btn primary btn-large" id="mg-rejouer">Nouvelle grille</button>
+        ${xp}<div class="actions-fin"><button class="btn primary btn-large" id="mg-rejouer">Nouvelle grille</button>
           <div class="rang"><button class="btn" id="mg-partager">Partager mon temps</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div></div>
         <p class="small lien-partage hidden" id="mg-partage-ok"></p></div>`;
     confettis(); SON.jouer("victoire");

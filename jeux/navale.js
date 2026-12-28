@@ -137,7 +137,7 @@
     if (!meme) {
       BN.memoriserSalon(profilDefi(), { code: g.code, titre: "Contre " + autre.pseudo });
       partieBn = Object.assign({ mode: "duel", envoi: false, direct: p.gagnant == null, phase, placement: phase === "placement" ? placementBn() : null, choisi: null }, suivi);
-      monterBn(); if (P && P.mode === "duel") effetCh("tour");
+      if (p.gagnant == null) suivreXp("navale", g.code + "-" + p.numero); monterBn(); if (P && P.mode === "duel") effetCh("tour");
       return;
     }
     Object.assign(P, suivi);
@@ -486,7 +486,8 @@
     let sous = "";
     if (solo) sous = `Niveau ${nomNiveauBn(P.niveau).toLowerCase()} : ${bilanBn(BN.memoire(profilDefi()).bilans[P.niveau])}`;
     else { const m = etatDuelBn.membres.find(x => x.moi); sous = finDuel(m, a, 0); }
-    const html = `<div class="panel p4-resultat bn-resultat"><h2 id="bn-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${detail}${sous}</div>
+    const quitte = P.fin === "abandon" && !gagne, xp = solo ? xpSeul("navale", P, gagne, quitte) : xpAmi("navale", etatDuelBn.code + "-" + P.numero, gagne, quitte);
+    const html = `<div class="panel p4-resultat bn-resultat"><h2 id="bn-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${detail}${sous}</div>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("bn-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
         : `${P.ouvert ? zoneRv("navale") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>${boutonAutresJeux()}`}</div></div>`;
     if (z.dataset.sig === html) return majRv("navale"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);

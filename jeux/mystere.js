@@ -51,7 +51,7 @@
       <li>${htmlCaseMy("C", "a")}<span><strong>Absente</strong> : elle n'est pas dans le mot.</span></li></ul>
     <ul class="regles-defi"><li>Bloqué ? Un <strong>indice</strong> se débloque après ton ${MY.ESSAIS_AVANT_INDICE}e essai.</li>
       <li>Une fois le mot du jour joué, des <strong>mots libres</strong> t'attendent, autant que tu veux.</li>
-      <li>Pas d'XP : une série de jours et des trophées.</li></ul>`;
+      <li>À gagner : une série de jours et des trophées.</li></ul>`;
   function rendreMyAccueil() {
     const el = $("ecran-mystere"), prof = profilDefi(), iso = jourParis(), M = MY.motDuJour(iso), pj = MY.partieDuJour(prof, iso), e = MY.lire(prof), libre = MY.libreEnCours(prof);
     const serie = MY.serieActuelle(e, iso), fait = !!(pj && pj.fini), libLibre = libre && libre.essais.length ? "Reprendre mon mot libre" : "Jouer un mot libre";
@@ -162,6 +162,8 @@
     }
     // Partie finie : le résultat est enregistré tout de suite (quitter pendant l'animation ne perd rien), l'écran de fin suit.
     const res = MY.terminer(prof, P);
+    if (P.type === "jour") P.idXp = P.iso;
+    res.xp = xpSeul(P.type === "jour" ? "mystere" : "mystere-libre", P, P.gagne);
     journalMini("mystere", "fin", { type: P.type, numero: P.numero, lettres: P.mot.length, gagne: P.gagne, essais: P.essais.length, indice: !!P.indiceVu, duree_s: P.duree_s, serie: P.type === "jour" ? res.serie : null });
     vibrer(P.gagne ? 25 : [40, 30, 40]); SON.jouer(P.gagne ? "victoire" : "defaite");
     myVerrou = true; rendreMyPartie(k);
@@ -181,7 +183,7 @@
         ${jour && P.gagne && serie > 1 ? `<p class="my-serie">Série : <strong>${serie} jours de suite</strong>${serie === e.record ? " · ton record" : ""}</p>` : ""}
         ${res.badges.length ? `<ul class="my-trophees">${res.badges.map(b => `<li><span aria-hidden="true">${b.icone}</span> Trophée : <strong>${esc(b.nom)}</strong></li>`).join("")}</ul>` : ""}
         ${jour ? `<p class="small" style="margin:10px 0 0">Prochain mot du jour : demain, dès minuit.</p>` : ""}
-        <div class="actions-fin"><button class="btn${grilleAttend ? "" : " primary"} btn-large" id="my-libre">${jour ? "Jouer un mot libre" : "Mot libre suivant"}</button>${rangFin("my-partager", "Partager")}</div>
+        ${res.xp || ""}<div class="actions-fin"><button class="btn${grilleAttend ? "" : " primary"} btn-large" id="my-libre">${jour ? "Jouer un mot libre" : "Mot libre suivant"}</button>${rangFin("my-partager", "Partager")}</div>
         <p class="small lien-partage hidden" id="my-partage-ok"></p></div>
       <div class="continuer hidden" id="my-continuer"></div>
       ${jour ? `<div class="panel" id="my-stats"><h2>Tes mots du jour</h2>

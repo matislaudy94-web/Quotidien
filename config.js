@@ -83,7 +83,7 @@ window.QUOTIDIEN_CONFIG = {
   // Sudoku (une grille du jour, la même pour tout le monde, et 2 500 grilles de la plus facile à la plus dure). Mêmes valeurs : "tous",
   // "essai" (seulement les appareils qui ont ouvert le site une fois avec ?essai=1), "demo" ou "aucun". Rien ne passe par le
   // serveur : tout reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
-  sudoku: "essai",
+  sudoku: "tous",
   // Mini-jeu « Mots cachés » (un mot court caché dans un mot plus long : un animal, une couleur, une ville… ; 6 mots par
   // série, un seul essai par mot). Mêmes valeurs : "tous", "essai", "demo" ou "aucun". Rien ne passe par le serveur : tout
   // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.

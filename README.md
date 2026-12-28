@@ -168,7 +168,7 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 - **Jeux de mots** : Petit bac, Défi express, Expression mystère, Mots cachés, Le mot intrus, Faux-semblant, Entraînement ;
 - **Jeux de plateau** : Puissance 4, Petits chevaux, Échecs, Bataille navale, Dames ;
 - **Jeux de cartes** : Poker, Szpaki, Ultimo, Bataille ;
-- **Autres jeux** : Quiz éclair, Où ça ?, Sudoku (en essai), Yams, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
+- **Autres jeux** : Quiz éclair, Où ça ?, Sudoku, Yams, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
 
 Depuis le 27/12/2026, **les plus joués viennent d'abord** dans chaque rangée (demande du fondateur), d'après les ouvertures relevées ce jour-là dans la base ; à égalité ou presque (une ouverture d'écart), le jeu le plus connu.
 
@@ -968,7 +968,7 @@ Test : `node tests/test_premier_sql.js`.
 
 **Interrupteur** `caches` dans `config.js` (`"tous"`, `"essai"`, `"demo"` ou `"aucun"`) : éteint, la tuile, les trophées et les statistiques du jeu disparaissent.
 
-## Sudoku (depuis le 28/12/2026, en essai)
+## Sudoku (depuis le 28/12/2026)
 
 **Le jeu.** Une grille de 81 cases : chaque ligne, chaque colonne et chaque carré de 3 × 3 contient les chiffres de 1 à 9. Seul, sans XP. La version entre amis (une course sur la même grille) reste à faire : elle demandera un fichier SQL.
 
@@ -1000,7 +1000,7 @@ Mesuré le 28/12/2026 (Node, pas un téléphone) : 33 ms au plus pour préparer 
 
 **Limites connues.** 1) La solution se calcule dans le navigateur : quelqu'un d'averti peut la retrouver ; aucun enjeu (ni XP, ni classement). 2) La date est celle de l'appareil ramenée à l'heure de Paris. 3) Rien n'est gardé sur un autre téléphone.
 
-**Interrupteur** `sudoku` dans `config.js` (`"tous"`, `"essai"`, `"demo"` ou `"aucun"`), à `"essai"` : seuls les appareils qui ont ouvert le site avec `?essai=1` voient le jeu. **Tests** : `node tests/test_sudoku.js`, `node tests/test_sudoku_parcours.js`, `node tests/test_sudoku_robot.js`.
+**Interrupteur** `sudoku` dans `config.js` (`"tous"`, `"essai"`, `"demo"` ou `"aucun"`), à `"tous"` : ouvert à tout le monde à la demande du fondateur, après un essai fermé (`"essai"` : seuls les appareils qui ont ouvert le site avec `?essai=1` voient le jeu). **Tests** : `node tests/test_sudoku.js`, `node tests/test_sudoku_parcours.js`, `node tests/test_sudoku_robot.js`.
 
 ## Partage des résultats
 
@@ -1356,7 +1356,7 @@ Règle : aucune règle de comptabilisation ne change pendant un test. Tout chang
 | 25/12/2026 | **Faux-semblant** : nouveau jeu de mots et de bluff entre amis, de 3 à 10 joueurs (voir « Faux-semblant »). Interrupteur `semblant` à `"essai"` : invisible pour les autres joueurs. | Ne change rien tant que l'interrupteur est à `"essai"`. Ensuite : nouveaux événements `minijeu` avec `jeu = semblant` ; aucune XP, aucune règle de comptabilisation ne change. |
 | 27/12/2026 | **Poker** : nouveau jeu de cartes (Texas Hold'em, jetons fictifs), de 1 à 6 joueurs, seul contre des robots ou entre amis (voir « Poker »). Interrupteur `poker` à `"essai"`, puis à `"tous"` le soir même (demande du fondateur). En tête de la rangée « Jeux de cartes ». | Depuis l'ouverture à tous : un jeu de plus sur l'accueil, à ne pas confondre avec un changement du retour à la grille. |
 | 27/12/2026 | **Coup de crayon** : nouveau jeu de dessin entre amis, de 2 à 8 joueurs (voir « Coup de crayon »). Interrupteur `crayon` à `"essai"`, puis à `"tous"` le soir même, rangé dans « Autres jeux » (demandes du fondateur). | Depuis l'ouverture à tous : nouveaux événements `minijeu` avec `jeu = crayon` ; aucune XP, aucune règle de comptabilisation ne change. |
-| 28/12/2026 | **Sudoku** : nouveau jeu, seul, 2 500 grilles en cinq niveaux et une grille du jour (voir « Sudoku »). Interrupteur `sudoku` à `"essai"`. | Nouveaux événements `minijeu` avec `jeu = sudoku`. Aucune XP, aucune règle de comptage changée. |
+| 28/12/2026 | **Sudoku** : nouveau jeu, seul, 2 500 grilles en cinq niveaux et une grille du jour (voir « Sudoku »). Interrupteur `sudoku` à `"essai"`, puis à `"tous"` à la demande du fondateur. | Nouveaux événements `minijeu` avec `jeu = sudoku`. Aucune XP, aucune règle de comptage changée. |
 | 28/12/2026 | **Grille : dire combien de mots sont bons après une erreur** (demande du fondateur). « Presque ! Il en manque un. » devient « Presque ! 3 mots bons sur 4 » ; « Ce n'est pas un groupe. » devient « 2 mots bons sur 4 » ou « 4 mots de 4 groupes différents ». Un essai déjà fait rappelle ce qu'il valait. Jamais quels mots, ni de quel groupe. Message affiché 2,8 s au lieu de 1,7 s. | **Change le produit testé** : la grille est un peu plus facile, à compter à part dans les taux de réussite. Règles, cœurs, XP et événements (`essai`, `un_de_moins`) inchangés. |
 | 28/12/2026 | **Où ça ? : carte redessinée et zoom refait** (demande du fondateur). Pays en couleur, mer dégradée vers la côte ; zoom à deux doigts, élan et boutons corrigés. | Aucune règle de points ne change, sauf un point posé en Crimée, compté en Ukraine. Les couleurs aident à voir les frontières : comparer les écarts avant et après avec prudence. |
 | 28/12/2026 | **Où ça ?** : nouveau jeu, seul, chacun pour soi ou en équipes (voir « Où ça ? »). Interrupteur `lieux` à `"tous"` dès la publication, à la demande du fondateur. **Coup de crayon** : de 1 à 10 manches au choix de l'hôte (demande du fondateur). | Nouveaux événements `minijeu` avec `jeu = lieux`. Aucune XP. L'événement `partie_finie` de Coup de crayon peut porter `tours` jusqu'à 10. |

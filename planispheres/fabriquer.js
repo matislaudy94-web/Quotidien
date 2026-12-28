@@ -16,9 +16,9 @@ const lire = (f) => {
 };
 const CARTES = {
   // cadre : ce que l'on voit en entier. fond : ce qui est dessiné autour. pas : unités par degré ; min : surface d'un détail gardé.
-  monde: { cadre: [-180, -57, 180, 80], fond: [-180, -60, 180, 84], source: "50m", cote: 32768, min: 40, ile: 24, fleuves: 0 },
-  europe: { cadre: [-25, 34, 45, 71.5], fond: [-60, 18, 90, 80], source: "10m", cote: 131072, min: 150, ile: 700, fleuves: 60 },
-  france: { cadre: [-5.6, 41.2, 9.8, 51.3], fond: [-22, 30, 27, 60], source: "10m", cote: 524288, min: 900, ile: 9000, fleuves: 200 },
+  monde: { cadre: [-180, -57, 180, 80], fond: [-180, -60, 180, 84], source: "50m", cote: 32768, min: 40, ile: 24, ilot: 1, seul: 120, fleuves: 0 },
+  europe: { cadre: [-25, 34, 45, 71.5], fond: [-60, 18, 90, 80], source: "10m", cote: 131072, min: 150, ile: 700, ilot: 60, seul: 40, fleuves: 60 },
+  france: { cadre: [-5.6, 41.2, 9.8, 51.3], fond: [-22, 30, 27, 60], source: "10m", cote: 524288, min: 900, ile: 9000, ilot: 1200, seul: 60, fleuves: 200 },
 };
 const rad = Math.PI / 180, ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const projeter = (cote) => ([lon, lat]) => [(lon + 180) / 360 * cote, (0.5 - Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * rad / 2)) / (2 * Math.PI)) * cote];
@@ -72,6 +72,11 @@ for (const [nom, R] of Object.entries(CARTES)) {
     const [ex, ey] = [P([-25, 0])[0], P([45, 0])[0]], dedans = r.flat().filter(p => p[0] > ex && p[0] < ey && p[1] > C[1] - 1 && p[1] < C[3] + 1).length > r.flat().length * .6; if (r.length && (nom === "monde" || dedans)) FORMES[g.id] = r.map(x => coder(x.map(p => [p[0] * UNITE / C1, p[1] * UNITE / C1]), 0, 0)).filter(Boolean); }
   const grandes = new Set(rings.flatMap(r => r.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1))));
   const lignes = (f) => T.mesh(topo, pays, f).coordinates.flatMap(l => tours(l, C1)).flatMap(l => bord(l, C1)).flatMap(l => couperLigne(l, F));
+  // Les petites îles isolées (à plus de « seul » unités de toute terre dessinée, d'une surface d'au moins « ilot ») sont dessinées aussi,
+  // et toujours visibles : on doit pouvoir trouver les Bermudes, l'île d'Yeu ou Stromboli. Leur forme n'est pas allégée.
+  const ilots = [], entier = preparer(lire(`world-atlas/countries-${R.source}.json`), P, 0), bas = (r) => [0, 1].flatMap(k => [Math.min(...r.map(p => p[k])), Math.max(...r.map(p => p[k]))]), loin = (a, r) => r.every((p, i) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], u = Math.max(0, Math.min(1, ((a[0] - p[0]) * dx + (a[1] - p[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] + u * dx - a[0], p[1] + u * dy - a[1]) > R.seul; }), dedans = (a, r) => r.reduce((d, p, i) => { const q = r[(i + r.length - 1) % r.length]; return (p[1] > a[1]) !== (q[1] > a[1]) && a[0] < (q[0] - p[0]) * (a[1] - p[1]) / (q[1] - p[1]) + p[0] ? !d : d; }, false);
+  { const l = entier.objects.countries.geometries.filter(g => g.id !== "010").flatMap(g => { const f = T.feature(entier, g).geometry; return (f.type === "Polygon" ? [f.coordinates] : f.coordinates).map(q => q[0]).flatMap(x => tours(x, C1)).map(x => couperSurface(x.slice(0, -1), F)).filter(x => x.length > 2 && aire(x) >= R.ilot).map(r => ({ r, g })); }).sort((a, b) => aire(b.r) - aire(a.r)), gardes = rings.map(r => ({ r, b: bas(r) }));
+    for (const x of l) { const b = bas(x.r), a = [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2]; if (gardes.every(k => k.b[0] > a[0] + R.seul || k.b[1] < a[0] - R.seul || k.b[2] > a[1] + R.seul || k.b[3] < a[1] - R.seul || (loin(a, k.r) && !dedans(a, k.r)))) { ilots.push(x); gardes.push({ r: x.r, b }); } } }
   const sortie = { nom, cote: R.cote, origine: [ox, oy], cadre: C, fond: F.map(Math.round), terre: c(rings), pays: nom === "france" ? c(surfaces(pays.geometries.filter(g => g.id === "250"))) : [], cote_lignes: c(lignes((a, b) => a === b).filter(l => l.some(p => grandes.has(p[0].toFixed(1) + "," + p[1].toFixed(1))))), frontieres: c(lignes((a, b) => a !== b)) };
   if (nom !== "france") {
     const dehors = (g) => { const l = T.feature(topo, g).geometry; return (l.type === "Polygon" ? [l.coordinates] : l.coordinates).map(q => q[0]).flatMap(x => tours(x, C1)).map(x => couperSurface(x.slice(0, -1), F)).filter(x => x.length > 2 && aire(x) >= R.ile); };
@@ -83,6 +88,8 @@ for (const [nom, R] of Object.entries(CARTES)) {
   const eau = preparer(lire("sane-topojson/dist/world_50m.json"), P, R.min / 3);
   sortie.lacs = c(T.feature(eau, eau.objects.lakes).features.flatMap(f => f.geometry ? (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).map(p => p[0]) : []).map(r => couperSurface(r.slice(0, -1), F)).filter(r => r.length > 2 && aire(r) >= R.ile * 8));
   sortie.fleuves = R.fleuves ? c(T.feature(eau, eau.objects.rivers).features.flatMap(f => f.geometry ? (f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates) : []).flatMap(l => couperLigne(l, F))) : [];
-  const f = path.join(__dirname, nom + ".json"); fs.writeFileSync(f, JSON.stringify(sortie)); console.log(nom, (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.fromEntries(["terre", "pays", "cote_lignes", "frontieres", "lacs", "fleuves"].map(k => [k, sortie[k].length])));
+  // En dernier dans « terre » et « cote_lignes », pour que le téléphone sache lesquelles montrer même toutes petites.
+  { const l = ilots.map(x => ({ ...x, s: coder(x.r, ox, oy) })).filter(x => x.s); sortie.ilots = l.length; sortie.terre.push(...l.map(x => x.s)); sortie.cote_lignes.push(...l.map(x => coder([...x.r, x.r[0]], ox, oy))); if (nom === "france") sortie.pays.push(...l.filter(x => x.g.id === "250").map(x => x.s)); else sortie.teintes += l.map(x => TEINTES[cle(x.g)]).join(""); }
+  const f = path.join(__dirname, nom + ".json"); fs.writeFileSync(f, JSON.stringify(sortie)); console.log(nom, (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.fromEntries(["terre", "pays", "cote_lignes", "frontieres", "lacs", "fleuves"].map(k => [k, sortie[k].length])), sortie.ilots + " îlots : " + ilots.map(x => x.g.properties.name).join(", ").slice(0, 900));
 }
 { const f = path.join(__dirname, "pays.json"); fs.writeFileSync(f, JSON.stringify({ cote: UNITE, formes: FORMES })); console.log("pays", (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.keys(FORMES).length); }

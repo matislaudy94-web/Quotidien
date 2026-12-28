@@ -25,11 +25,13 @@
       return { pts, b, ferme, teinte, traces: {} };
     };
     const l = (k, ferme, t) => f[k].map((s, i) => lire(s, ferme, t && t[i] !== "-" ? Number(t[i]) : -1));
-    return f.pret = { terre: l("terre", true, f.teintes), pays: l("pays", true, f.teintes_pays), cote: l("cote_lignes"), frontieres: l("frontieres"), lacs: l("lacs", true), fleuves: l("fleuves") };
+    const q = { terre: l("terre", true, f.teintes), pays: l("pays", true, f.teintes_pays), cote: l("cote_lignes"), frontieres: l("frontieres"), lacs: l("lacs", true), fleuves: l("fleuves") };
+    for (const k of ["terre", "cote"]) for (let i = 1; i <= (f.ilots || 0); i++) q[k][q[k].length - i].ilot = true;   // une île isolée se voit toujours, même minuscule
+    return f.pret = q;
   }
   // Le tracé d'un morceau, sans les points plus serrés que « ecart » (arrondi à une puissance de deux, pour en garder peu).
   function trace(m, ecart) {
-    const e = ecart < 2 ? 0 : 2 ** Math.floor(Math.log2(ecart)); if (m.traces[e]) return m.traces[e];
+    const e = ecart < 2 || m.ilot ? 0 : 2 ** Math.floor(Math.log2(ecart)); if (m.traces[e]) return m.traces[e];
     const p = new Path2D(), q = m.pts, n = q.length; let x = q[0], y = q[1], c = 1; p.moveTo(x, y);
     for (let i = 2; i < n; i += 2) { const a = q[i] - x, b = q[i + 1] - y; if (a * a + b * b < e * e && i < n - 2) continue; x = q[i]; y = q[i + 1]; p.lineTo(x, y); c++; } if (m.ferme) p.closePath();
     return m.traces[e] = { p, n: c };
@@ -52,7 +54,7 @@
   function* peindre(g, fond, zMin, v, l, h) {
     const tr = preparer(fond), C = fond.cote;
     const X = v.x - l / v.z / 2, Y = v.y - h / v.z / 2, B = [X, Y, X + l / v.z, Y + h / v.z], t = (n) => n / v.z, zoom = borner(v.z / zMin, 1, 8), M = t(12), vu = (b) => b[2] >= B[0] - M && b[0] <= B[2] + M && b[3] >= B[1] - M && b[1] <= B[3] + M;
-    const visibles = (k, taille) => tr[k].filter(m => vu(m.b) && (m.b[2] - m.b[0] > t(taille) || m.b[3] - m.b[1] > t(taille))), terre = visibles("terre", .7), cote = visibles("cote", .7);
+    const visibles = (k, taille) => tr[k].filter(m => vu(m.b) && (m.ilot || m.b[2] - m.b[0] > t(taille) || m.b[3] - m.b[1] > t(taille))), terre = visibles("terre", .7), cote = visibles("cote", .7);
     g.save(); g.fillStyle = COULEURS.mer; g.fillRect(0, 0, l, h); g.scale(v.z, v.z); g.translate(-X, -Y); g.lineJoin = g.lineCap = "round"; yield 1;
     const trait = function* (morceaux, couleur, largeur, finesse) { g.strokeStyle = couleur; g.lineWidth = t(largeur); for (const m of morceaux) { const q = trace(m, t(finesse)); g.stroke(q.p); yield q.n * (largeur > 5 ? 3 : 1); } }, plein = function* (morceaux, couleur) { for (const m of morceaux) { const c = typeof couleur === "string" ? couleur : couleur(m); if (!c) continue; g.fillStyle = c; const q = trace(m, t(.4)); g.fill(q.p); yield q.n; } };
     // Les hauts-fonds, puis les méridiens et les parallèles, sous la terre.

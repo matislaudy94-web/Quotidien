@@ -41,6 +41,10 @@ const LIEU = { monde: [31.2357, 30.0444], europe: [12.4839, 41.8947], france: [4
       await neuf(); await E(() => carte.montrer({ lon: 2, lat: 46, nom: "Ici" }, [{ lon: 5, lat: 44, nom: "Toi", km: 1 }])); await w(150); await t("touchStart", [mx, my]); await t("touchEnd"); await w(1000); ok(await E(() => { const cv = carte.canvas, d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 205) < 3 && Math.abs(d[i + 1] - 245) < 3 && Math.abs(d[i + 2] - 100) < 4) n++; return n > 100; }), N + "toucher pendant la réponse n'empêche pas le vrai lieu d'apparaître");
       await E(() => dispatchEvent(new Event("blur")));
     }
+    // Aucune île demandée ne manque sur la carte, même vue en entier : au point exact, il y a de la terre (ni mer, ni haut-fond).
+    for (const [c, l] of [["monde", { Bermudes: [-64.75, 32.31], "Sainte-Hélène": [-5.71, -15.96], Malte: [14.4, 35.9] }], ["europe", { Stromboli: [15.21, 38.79], Malte: [14.4, 35.9] }], ["france", { Ouessant: [-5.09, 48.46], "Île d'Yeu": [-2.34, 46.71], "Belle-Île": [-3.19, 47.33] }]]) {
+      await E(n => ouvrir(n), c); await w(500); const absentes = await E((l) => Object.entries(l).filter(([, [lon, lat]]) => { const cv = carte.canvas, k = cv.width / cv.clientWidth, [x, y] = carte.versEcran({ lon, lat }), d = cv.getContext("2d").getImageData(Math.round(x * k) - 4, Math.round(y * k) - 4, 9, 9).data; for (let i = 0; i < d.length; i += 4) if (d[i] > 225) return false; return true; }).map(x => x[0]), l); ok(!absentes.length, `${tel}, ${c} : les petites îles isolées se voient sur la carte entière`, absentes);
+    }
     ok(await E(() => ["076", "380", "643", "250"].every(c => QuotidienPlanisphere.forme(formes, c)) && QuotidienPlanisphere.forme(formes, "000") === null), tel + " : les formes des pays"); ok(!err.length, tel + " : aucune erreur", err); await cx.close();
   };
   try { await Promise.all(["iPhone SE", "iPhone 13"].map(telephone)); } catch (e) { ok(false, "interrompu : " + String(e.stack).slice(0, 600)); } finally { await b.close(); s.close(); }

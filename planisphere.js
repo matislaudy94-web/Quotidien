@@ -122,7 +122,7 @@
       // En mouvement, une version légère suffit à l'œil ; la version nette attend que la carte se pose.
       if (detail.suite && !calmee && !ouvrier) detail.suite = null;
       if (!detail.suite) { const m = detail.a, e = vue.z / m.v.z, sort = !couvre(m, vue, L, H, 1.08); if (calmee ? e !== 1 || sort || !m.nette : ouvrier && (e > 1.5 || e < .6 || sort)) preparerCouche(detail, vue, L, H, calmee ? dpr : Math.min(dpr, 1.5), calmee); else if (e !== 1 || !m.nette || sort) { clearTimeout(repos); repos = setTimeout(redessiner, 100); } }
-      if (!ensemble.a && !ensemble.suite && calmee) { const l = (x1 - x0) * 1.24, h = (y1 - y0) * 1.24, z = zMin * Math.min(2, Math.sqrt(4.5e6 / (l * h * zMin * zMin * dpr * dpr))); preparerCouche(ensemble, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z }, Math.round(l * z), Math.round(h * z), dpr, true); }
+      if (!ensemble.a && !ensemble.suite && calmee) { const l = Math.max((x1 - x0) * 1.1, L / zMin * 1.2), h = Math.max((y1 - y0) * 1.1, H / zMin * 1.2), z = zMin * Math.min(2, Math.sqrt(4.5e6 / (l * h * zMin * zMin * dpr * dpr))); preparerCouche(ensemble, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z }, Math.round(l * z), Math.round(h * z), dpr, true); }
       const k = [fine, detail, ensemble].find(k => k.suite && k.suite !== "ailleurs"); if (k) { avancer(k, ms, points); redessiner(); } else if (!ensemble.a) { clearTimeout(repos); repos = setTimeout(redessiner, 100); }
     }
     // Une épingle : sa pointe est exactement sur le lieu.
@@ -190,7 +190,7 @@
     const pincer = () => { arreter(); const p = pince(); geste = { type: "pince", d: p.d, z: vue.z, lieu: carte(p.x, p.y), traces: [] }; };
     const glisser = (id, x, y) => { geste = { type: "glisser", id, px: x, py: y, traces: [] }; };
     // Au-delà des limites, le zoom résiste comme un élastique, puis revient quand on lâche.
-    const elastique = (z) => { const a = zMin, b = zMax(); return z < a ? a * Math.max(.72, (z / a) ** .4) : z > b ? b * Math.min(1.3, (z / b) ** .3) : z; };
+    const elastique = (z) => { const a = zMin, b = zMax(); return z < a ? a * Math.max(.85, (z / a) ** .3) : z > b ? b * Math.min(1.3, (z / b) ** .3) : z; };
     // La vitesse, sur les derniers instants du geste seulement.
     const noter = (t, ...v) => { const l = geste.traces; l.push([t, ...v]); while (l.length > 2 && t - l[0][0] > 90) l.shift(); }, vitesse = (l, t) => { const a = l[0], b = l[l.length - 1]; return !a || t - b[0] > 50 || b[0] - a[0] < 12 ? null : b.slice(1).map((v, i) => (v - a[i + 1]) / (b[0] - a[0])); };
     const viser = (x, y, dx, dy) => { geste = { type: "viser", id: geste.id, dx: dx || 0, dy: dy || 0, avant: moi, x, y, t: performance.now() }; loupe = { x, y }; poser(carte(x + geste.dx, y + geste.dy)); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {} };

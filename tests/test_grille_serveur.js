@@ -100,8 +100,8 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     await aller(z.page, `${BASE}/?p=${Z}`);
     await z.page.waitForSelector(".tile");
     const g1 = G.find(g => g.id === d.sessions[0].calendrier[auj]);
-    const txtZ = await essai(z.page, [g1.groupes[0].mots[0], g1.groupes[0].mots[1], g1.groupes[1].mots[0], g1.groupes[1].mots[1]], "pas un groupe");
-    ok(/pas un groupe/.test(txtZ) && await coeurs(z.page) === 3, "interrupteur éteint : la grille locale se joue comme avant (essai faux, 3 cœurs)");
+    const txtZ = await essai(z.page, [g1.groupes[0].mots[0], g1.groupes[0].mots[1], g1.groupes[1].mots[0], g1.groupes[1].mots[1]], "2 mots bons sur 4");
+    ok(/^2 mots bons sur 4/.test(txtZ) && await coeurs(z.page) === 3, "interrupteur éteint : la grille locale se joue comme avant (essai faux, 3 cœurs)");
     ok(!z.appels.some(n => ["q_grille", "q_essai", "q_indice"].includes(n)), "interrupteur éteint : q_grille, q_essai et q_indice ne sont jamais appelées (" + [...new Set(z.appels)].join(", ") + ")");
     ok((await (await fetch(BASE + "/config.js")).text()).includes("grilleServeur") === false, "interrupteur éteint : config.js servi sans grilleServeur");
 
@@ -164,12 +164,12 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     const presque = ["GRUMIER", "TRINQUE", "BALUFRE", "ZORBAK"];
     await choisir(a.page, presque); await a.page.click("#btn-valider");
     await a.page.waitForSelector("#message .bulle:has-text('Presque')");
-    ok(/Presque ! Il en manque un\./.test(await a.page.locator("#message").innerText()) && await coeurs(a.page) === 3, "essai à 3 mots sur 4 : « Presque ! Il en manque un. », un cœur perdu");
+    ok((await a.page.locator("#message").innerText()) === "Presque ! 3 mots bons sur 4" && await coeurs(a.page) === 3, "essai à 3 mots sur 4 : « Presque ! 3 mots bons sur 4 », un cœur perdu");
     ok(await a.page.locator(".tile.sel").count() === 4, "après une erreur, la sélection reste en place (comme en local)");
     // Essai répété : rien ne part, rien n'est compté
     const nbEssaisAvant = a.appels.filter(n => n === "q_essai").length;
     await a.page.click("#btn-valider"); await a.page.waitForSelector("#message .bulle:has-text('Déjà essayé')");
-    ok(a.appels.filter(n => n === "q_essai").length === nbEssaisAvant && await coeurs(a.page) === 3, "essai répété : « Déjà essayé ! », aucun appel au serveur, aucune erreur");
+    ok(a.appels.filter(n => n === "q_essai").length === nbEssaisAvant && await coeurs(a.page) === 3, "essai répété : aucun appel au serveur, aucune erreur"); ok((await a.page.locator("#message").innerText()) === "Déjà essayé : 3 mots bons sur 4", "… et ce qu'il valait est rappelé");
     const rep = await rpc("q_essai", { p_id: A, p_mots: presque.slice().reverse() });
     ok(rep.corps.ok === true && rep.corps.deja === true && (await db()).parties.find(p => p.participant_id === A).erreurs === 1, "serveur : le même ensemble renvoyé directement → {ok, deja}, toujours 1 erreur");
     await a.page.click("#btn-effacer");
@@ -193,7 +193,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     ok((await ordre(a.page)).join() === ordreMelange.join(), "rechargement en cours de partie : même ordre des mots qu'avant (mélange compris)");
     ok(await coeurs(a.page) === 3 && await a.page.locator(".tile.indice").count() === 2 && await a.page.locator("#indice-restant").innerText() === "0", "rechargement : 1 erreur, indice toujours visible et déjà consommé");
     await choisir(a.page, presque); await a.page.click("#btn-valider"); await a.page.waitForSelector("#message .bulle:has-text('Déjà essayé')");
-    ok(await coeurs(a.page) === 3, "rechargement : l'essai déjà tenté est toujours reconnu, sans coût");
+    ok(await coeurs(a.page) === 3, "rechargement : l'essai déjà tenté est toujours reconnu, sans coût"); ok(/3 mots bons sur 4/.test(await a.page.locator("#message").innerText()), "rechargement : ce qu'il valait revient du serveur");
     await a.page.click("#btn-effacer");
 
     // Groupe 1 trouvé, puis rechargement, puis les autres
@@ -278,8 +278,11 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     ok(!(await b.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), "aucun défilement horizontal (iPhone SE)");
     ok((await ordre(b.page)).join() !== ordreA.join(), "l'ordre des mots dépend du participant");
     await choisir(b.page, T1.groupes[2].mots); await b.page.click("#btn-valider"); await b.page.waitForSelector("#trouves .group");
-    for (let i = 0; i < 3; i++) { const t = await essai(b.page, fauxT1[i], "pas un groupe"); if (!/pas un groupe/.test(t)) ok(false, "essai faux n° " + (i + 1) + " : message attendu, reçu « " + t + " »"); }
+    for (let i = 0; i < 3; i++) { const t = await essai(b.page, fauxT1[i], "2 mots bons sur 4"); if (!/^2 mots bons sur 4/.test(t)) ok(false, "essai faux n° " + (i + 1) + " : message attendu, reçu « " + t + " »"); }
     ok(await coeurs(b.page) === 1, "3 erreurs : il reste 1 cœur");
+    for (const l of [375, 320]) { await b.page.setViewportSize({ width: l, height: 667 }); const t = await b.page.evaluate(() => [[3], [2], [1], [undefined, true], [undefined, false]].map(x => { toastErreur(...x); const e = document.querySelector("#message .bulle"), r = e.getBoundingClientRect(); return [e.textContent, r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1]; }).concat([1, 2, 3].map(n => { etat.essais.push({ signature: "x" + n, bons: n }); toastDeja("x" + n); etat.essais.pop(); const e = document.querySelector("#message .bulle"), r = e.getBoundingClientRect(); return [e.textContent, r.left >= 0 && r.right <= innerWidth]; })));
+      ok(t.every(x => x[1]) && t.slice(0, 5).map(x => x[0]).join("|") === "Presque ! 3 mots bons sur 4|2 mots bons sur 4|4 mots de 4 groupes différents|Presque ! 3 mots bons sur 4|Ce n'est pas un groupe.", "chaque message tient sur l'écran à " + l + " px ; sans le nombre (ancien serveur), le message d'avant " + JSON.stringify(t.filter(x => !x[1]))); }
+    await b.page.setViewportSize({ width: 375, height: 667 });
     ok(await b.page.locator("#indice-restant").innerText() === "2", "après 2 erreurs, un second indice est disponible (2 indices)");
     const fuAvantB = await fuites(b, secrets(T1, [0, 1, 3]));
     ok(fuAvantB.length === 0 && jsonRecus(b, "q_essai").every(r => !("solution" in r) && !("niveau" in r)), "après 3 erreurs, avant la fin : aucune catégorie ni explication des 3 groupes non trouvés (réseau, page, stockage) " + fuAvantB.join(" ; "));
@@ -318,7 +321,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     ok(/rien n'a été compté/.test(await c.page.locator("#message").innerText()) && await coeurs(c.page) === 4, "panne réseau pendant un essai : message clair, aucune erreur comptée à l'écran");
     ok(!(await db()).parties.some(p => p.participant_id === C) && (await evts(C, ["essai"])).length === 0, "panne réseau : rien d'enregistré côté serveur, aucun événement « essai »");
     ok(await c.page.locator("#btn-valider:not([disabled])").count() === 1 && await c.page.locator(".tile.sel").count() === 4 && /Valider/.test(await c.page.locator("#btn-valider").innerText()), "après la panne : sélection conservée, bouton Valider de nouveau actif");
-    await c.page.click("#btn-valider"); await c.page.waitForSelector("#message .bulle:has-text('pas un groupe')");
+    await c.page.click("#btn-valider"); await c.page.waitForSelector("#message .bulle:has-text('2 mots bons sur 4')");
     await c.page.waitForTimeout(250);
     ok(await coeurs(c.page) === 3 && (await db()).parties.find(p => p.participant_id === C).erreurs === 1 && (await evts(C, ["essai"])).length === 1, "réessai : l'essai est jugé, 1 erreur à l'écran et sur le serveur, 1 événement « essai »");
     await c.page.click("#btn-effacer");
@@ -328,7 +331,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     await c.page.waitForSelector("#message .bulle:has-text('Connexion impossible')");
     ok(await coeurs(c.page) === 3 && (await db()).parties.find(p => p.participant_id === C).erreurs === 2, "réponse perdue : l'écran montre encore 1 erreur alors que le serveur en a enregistré 2");
     const nbQE = c.appels.filter(n => n === "q_essai").length;
-    await c.page.click("#btn-valider"); await c.page.waitForSelector("#message .bulle:has-text('pas un groupe')");
+    await c.page.click("#btn-valider"); await c.page.waitForSelector("#message .bulle:has-text('2 mots bons sur 4')");
     await c.page.waitForTimeout(250);
     ok(await coeurs(c.page) === 2 && (await db()).parties.find(p => p.participant_id === C).erreurs === 2 && c.appels.filter(n => n === "q_essai").length === nbQE, "réessai après réponse perdue : la partie est relue sur le serveur, l'essai n'est ni renvoyé ni compté deux fois (2 erreurs)");
     const evC = await evts(C, ["essai"]);
@@ -342,7 +345,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     ok(await c.page.locator("#btn-valider[disabled]").count() === 1 && /Vérification/.test(await c.page.locator("#btn-valider").innerText()), "pendant l'appel : bouton Valider verrouillé (« Vérification… »)");
     await c.page.locator(".tile:not(.sel)").first().click({ force: true }).catch(() => {});
     ok(await c.page.locator(".tile.sel").count() === 4, "pendant l'appel : la sélection ne peut pas être modifiée");
-    await c.page.waitForSelector("#message .bulle:has-text('pas un groupe')");
+    await c.page.waitForSelector("#message .bulle:has-text('2 mots bons sur 4')");
     await c.page.waitForTimeout(200);
     ok(c.appels.filter(n => n === "q_essai").length === nbQE + 1 && await coeurs(c.page) === 1 && (await db()).parties.find(p => p.participant_id === C).erreurs === 3, "double toucher : un seul envoi, une seule erreur comptée (3 erreurs)" + ` [envois ${c.appels.filter(n => n === "q_essai").length - nbQE}, cœurs ${await coeurs(c.page)}, erreurs serveur ${(await db()).parties.find(p => p.participant_id === C).erreurs}]`);
     await c.page.click("#btn-effacer");

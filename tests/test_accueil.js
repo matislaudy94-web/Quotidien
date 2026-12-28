@@ -52,8 +52,10 @@ const ORDRE = Object.values(CATEGORIES).flat();
     const nav = await haut(page, "#nav-bas");
     // Depuis le 23/12/2026, le mot mystère du jour a sa carte entre la grille du jour et les tuiles : à la première visite,
     // les deux rendez-vous du jour tiennent en entier sur le premier écran et les tuiles commencent juste dessous.
-    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#mini-jeux") && await bas(page, "#carte-mystere") <= nav && await haut(page, "#carte-defi") < nav,
-      "grille du jour puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
+    // Depuis le 28/12/2026, « Jouer avec un ami » passe entre les deux (68 px) : dans Safari avec ses barres (664 px), les
+    // cartes tiennent toujours et les tuiles commencent sous la barre du bas ; en plein écran (844 px), elles se voient.
+    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#mini-jeux") && await bas(page, "#carte-mystere") <= nav && await haut(page, "#carte-defi") < nav + 60 && await haut(page, "#carte-ami") >= await bas(page, "#carte-jour") && await bas(page, "#carte-ami") <= await haut(page, "#carte-mystere"),
+      "grille du jour, « Jouer avec un ami » puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
     ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "carte du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
     const tailles = await page.$$eval("#mini-jeux .mini-zone, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
     ok(tailles.length === 23 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
@@ -141,8 +143,11 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
     const cj = (await page.locator("#carte-jour").innerText()).replace(/\s+/g, " ");
     ok(/À jouer/.test(cj) && /16 mots, 4 groupes à retrouver, 4 erreurs permises\./.test(cj) && !/Une nouvelle grille chaque jour|une seule solution/.test(cj), "carte du jour : les règles tiennent en une ligne → " + cj);
-    // Depuis le 24/12/2026, la première rangée est « Tes jeux » (ce joueur a ouvert des jeux à l'étape 2).
+    // Depuis le 24/12/2026, la première rangée est « Tes jeux » (ce joueur a ouvert des jeux à l'étape 2). Mesurée en plein
+    // écran (844 px) depuis que « Jouer avec un ami » est au-dessus : à 664 px, elle est juste sous la barre du bas.
+    const taille = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
     ok(await page.locator('#mini-jeux .rangee').first().getAttribute("data-rangee") === "recents" && await bas(page, "#mini-jeux .rangee:first-child .rangee-piste .mini-jeu") <= await haut(page, "#nav-bas") && await page.$eval("#mini-jeux .rangee:first-child", e => { const t = e.querySelector(".rangee-tete").getBoundingClientRect(), p = e.querySelector(".rangee-piste").getBoundingClientRect(), j = e.querySelector(".mini-jeu").getBoundingClientRect(); return p.left >= t.right && p.right >= innerWidth - 1 && p.width >= 240 && j.height >= 48 && getComputedStyle(e.querySelector(".mini-jeu")).backgroundColor !== "rgba(0, 0, 0, 0)"; }), "sous les deux cartes du jour, la première rangée de tuiles (« Tes jeux » : le titre à gauche, les jeux à sa droite jusqu'au bord de l'écran) est entière sur le premier écran (bas de la rangée : " + await bas(page, "#mini-jeux .rangee:first-child .rangee-piste .mini-jeu") + " px, barre du bas : " + await haut(page, "#nav-bas") + " px ; haut de la rangée : " + await haut(page, "#mini-jeux .rangee:first-child .rangee-piste") + " px, contre " + hautAvant + " px à la première visite)");
+    await page.setViewportSize(taille);
     await page.click("#btn-jouer"); await page.waitForSelector(".tile");
     await page.locator(".tile").first().click(); await page.waitForTimeout(300);
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");

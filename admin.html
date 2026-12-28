@@ -580,6 +580,8 @@
       ["Poker : a joué à une table entre amis", x => x.ev.some(mini("poker", "partie_jouee"))],
       ["Amis : a créé son profil", x => x.ev.some(mini("amis", "profil"))],
       ["Amis : a au moins un ami", x => x.ev.some(mini("amis", "ajout"))],
+      ["Accueil : a touché « Jouer avec un ami »", x => x.ev.some(mini("amis", "jouer_ami"))],
+      ["Accueil : a envoyé le lien d'une partie", x => x.ev.some(mini("amis", "lien_partie"))],
       ["Amis : a invité un ami à jouer", x => x.ev.some(mini("amis", "invitation_envoyee"))],
       ["Amis : a accepté une invitation", x => x.ev.some(mini("amis", "invitation_acceptee"))],
     ];

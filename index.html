@@ -552,6 +552,7 @@
   .rangee.courte .rangee-tete .mini-titre { font-size: 16.5px; }
   .rangee.courte .rangee-piste { flex: 1; min-width: 0; margin: 0 -14px 0 0; padding: 1px 14px 6px 1px; scroll-padding-left: 1px; }
   .rangee.courte .mini-jeu { flex: 0 0 auto; }
+  @media (max-width: 360px) { .rangee-piste { margin: 0 -10px; padding-left: 10px; padding-right: 10px; scroll-padding-left: 10px; } .rangee.courte .rangee-piste { margin: 0 -10px 0 0; padding-left: 1px; padding-right: 10px; } }
   .rangee.courte .mini-zone { flex-direction: row; align-items: center; gap: 8px; min-height: 50px; padding: 6px 14px 6px 7px; }
   .rangee.courte .mini-jeu .ico { flex: none; width: 36px; height: 36px; font-size: 20px; }
   .rangee.courte .mini-jeu h3 { white-space: nowrap; }
@@ -1536,6 +1537,15 @@
      (à gauche le titre et les cases du mot, à droite le bouton), pour laisser les autres jeux le plus haut possible.
      Les cases rétrécissent pour un mot de 7 lettres ; sur un écran très étroit, le bouton passe dessous. */
   .carte-mot { margin-top: 10px; padding: 11px 14px 13px 16px; }
+  /* « Jouer avec un ami » : une bande basse, un seul bouton, entre la grille et le mot mystère du jour. */
+  .carte-ami { margin-top: 10px; padding: 0; overflow: clip; }
+  .carte-ami::before { background: #ff9ec4; width: 90px; height: 90px; top: -45px; right: -30px; }
+  .ca-zone { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 7px 14px 7px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ca-zone:focus-visible { outline: 3px solid var(--focus); outline-offset: -4px; border-radius: var(--r-l); }
+  .ca-ico { flex: none; width: 42px; height: 42px; border-radius: 14px; background: #ffd3e4; box-shadow: 0 3px 0 #f0a9c6; display: grid; place-items: center; font-size: 23px; }
+  .ca-zone .cj-txt .en-ligne { color: #1d7a41; } .ca-zone .cj-txt .en-ligne::before { content: "● "; font-size: .8em; }
+  .ca-fleche { flex: none; font-family: var(--title); font-weight: 700; font-size: 24px; line-height: 1; color: var(--ink); }
+  #dlg-joueur .ami-code { width: 100%; min-height: 44px; margin: 0; } #dlg-joueur .ami-code + .choix-jeux { margin-top: 4px; }
   .carte-mot::before { background: #7fd67a; width: 96px; height: 96px; top: -56px; right: -44px; }
   .carte-mot .cm-rang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .carte-mot .cm-gauche { flex: none; min-width: 0; display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -2148,6 +2158,7 @@
   <section id="ecran-accueil" class="ecran hidden" aria-label="Accueil">
     <div class="carte-xp" id="carte-xp"></div>
     <div class="carte-jour" id="carte-jour"></div>
+    <div class="carte-jour carte-ami hidden" id="carte-ami"></div>
     <div class="carte-jour carte-mot hidden" id="carte-mystere"></div>
     <div class="continuer hidden" id="accueil-continuer"></div>
     <div id="accueil-en-cours"></div>
@@ -3746,7 +3757,7 @@
   let vueAmis = null;
   function majVuesAmis() {
     const zl = $("amis-zone"), zb = $("amis-zone-bas"), actif = document.activeElement, saisie = !!(zl && actif && actif.tagName === "INPUT" && (zl.contains(actif) || (zb && zb.contains(actif)))); // « Ajouter un ami » est dans la zone du bas
-    const sig = sigAmis();
+    const sig = sigAmis(); if (ecranCourant === "accueil") rendreCarteAmi();
     if (ecranCourant === "amis" && sig !== vueAmis && !saisie) rendreListeAmis();
     const z = zoneAmis(); if (z && z.dataset.sig !== sig) { z.dataset.sig = sig; z.innerHTML = z.id === "ch-amis" || z.id === "p4-amis" || z.id === "bn-amis" || z.id === "dm-amis" || z.id === "pc-amis" || z.id === "ym-amis" || z.id === "dc-amis" || z.id === "ec-amis" || (z.id === "fx-amis" && !z.dataset.salon) || z.classList.contains("panel") ? htmlAmisEnLigne(z.dataset.salon || "") : htmlZoneAmis(z.dataset.salon); brancherAmisEnLigne(z); }
   }
@@ -3895,20 +3906,77 @@
       store.set("quotidien_pseudo", ps);
       if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "szpaki") journalSz("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai, cible: duree.cible }); else if (jeu === "bataille") journalBt("salon_cree", { amis: liens.length, places: duree.places, cartes: duree.jeu }); else if (jeu === "semblant") journalFx("salon_cree", { amis: liens.length }); else if (jeu === "crayon") journalCr("salon_cree", { amis: liens.length }); else if (jeu === "quiz") journalQz("salon_cree", { amis: liens.length }); else if (jeu === "lieux") journalLx("salon_cree", { amis: liens.length }); else if (jeu === "poker") journalPk("salon_cree", { amis: liens.length }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
-      amis.aPrevenir = hors.length ? { code: r.code, noms: hors } : null; amis.choix = null;
+      amis.aPrevenir = hors.length || (!liens.length && !conv) ? { code: r.code, noms: hors } : null; amis.choix = null;
       if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "szpaki") ouvrirTableSz(r.code, true, conv); else if (jeu === "bataille") ouvrirTableBt(r.code, true, conv); else if (jeu === "semblant") ouvrirSalonFx(r.code, true, conv); else if (jeu === "crayon") ouvrirSalonCr(r.code, true, conv); else if (jeu === "quiz") ouvrirSalonQz(r.code, true, conv); else if (jeu === "lieux") ouvrirSalonLx(r.code, true, conv); else if (jeu === "poker") ouvrirTablePk(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
   function htmlAPrevenir(code) {
     const ap = amis.aPrevenir; if (!ap || ap.code !== code) return "";
+    if (!ap.noms.length) return `<div class="panel a-prevenir" id="a-prevenir"><p><strong>Partie créée !</strong> Envoie le lien : il suffit de le toucher pour te rejoindre.</p>
+      <div class="actions"><button class="btn primary btn-large" id="a-prevenir-btn">Envoyer le lien</button></div></div>`;
     const n = ap.noms.length, noms = n > 2 ? `${ap.noms.slice(0, 2).join(", ")} et ${pluriel(n - 2, "autre")}` : ap.noms.join(" et ");
     return `<div class="panel a-prevenir" id="a-prevenir"><p><strong>${esc(noms)}</strong> ${n > 1 ? "sont" : "est"} hors ligne : envoie-${n > 1 ? "leur" : "lui"} l'invitation par message.</p>
       <div class="actions"><button class="btn primary btn-large" id="a-prevenir-btn">Envoyer l'invitation</button></div></div>`;
   }
   function brancherAPrevenir(partager) {
     const b = $("a-prevenir-btn"); if (!b) return;
-    b.addEventListener("click", async () => { await partager(); amis.aPrevenir = null; const z = $("a-prevenir"); if (z) z.remove(); });
+    b.addEventListener("click", async () => { if (amis.aPrevenir && !amis.aPrevenir.noms.length) journalAmis("lien_partie", {}); await partager(); amis.aPrevenir = null; const z = $("a-prevenir"); if (z) z.remove(); });
+  }
+
+  // ---------- « Jouer avec un ami », en haut de l'accueil (28/12/2026) ----------
+  // Avant, il fallait passer par l'onglet Amis, déplier « Créer une partie » et remplir le formulaire du jeu. Ici : le
+  // jeu, le pseudo s'il manque, et la salle d'attente s'ouvre sur « Envoyer le lien ». Avec des amis, on choisit d'abord
+  // à qui l'on propose la partie. La création passe par defierAmis, comme partout ailleurs.
+  function rendreCarteAmi() {
+    const el = $("carte-ami"), actif = amisActif() && !visiteurDefi && jeuxAmis().length > 0;
+    el.classList.toggle("hidden", !actif); if (!actif) { el.innerHTML = ""; el.dataset.sig = ""; return; }
+    const n = amis.profil ? amis.enLigne : 0, seul = n === 1 ? amisOk().filter(a => a.en_ligne) : [];
+    const detail = n ? (seul.length === 1 ? `${esc(seul[0].pseudo)} est en ligne` : `${pluriel(n, "ami")} en ligne`) : "Choisis un jeu, envoie le lien";
+    if (el.dataset.sig === detail) return; el.dataset.sig = detail;
+    el.innerHTML = `<button type="button" class="ca-zone" id="btn-ami"><span class="ca-ico" aria-hidden="true">👥</span>
+      <span class="cj-txt"><b>Jouer avec un ami</b><span${n ? ` class="en-ligne"` : ""}>${detail}</span></span><span class="ca-fleche" aria-hidden="true">›</span></button>`;
+    $("btn-ami").addEventListener("click", ouvrirJouerAmi);
+  }
+  const htmlAmiCode = `<button type="button" class="lien-texte ami-code" id="ami-code">J'ai un code</button>`;
+  function brancherAmiCode() { $("ami-code").addEventListener("click", () => { fermerJoueur(); ouvrirAmis(); const c = $("rejoindre-code"); if (c) { c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); } }); }
+  function ouvrirJouerAmi() {
+    journalAmis("jouer_ami", {});
+    const l = amis.profil ? amisOk().slice().sort((a, b) => !!b.en_ligne - !!a.en_ligne) : [];
+    if (!l.length) return choisirJeuAmi(null);
+    vueJoueur("Avec qui ?", `<ul class="amis-liste" id="ami-qui">${l.map((a, i) => `<li class="${a.en_ligne ? "" : "hors"}">${htmlPersoListe(a, i, a.en_ligne)}<span class="nom"><b>${esc(a.pseudo)}</b><small>${a.en_ligne ? (LIB_ACTIVITE[a.activite] || "en ligne") : "hors ligne"}</small></span>
+        <button type="button" class="btn${a.en_ligne ? " primary" : ""}" style="width:auto" data-ami="${a.lien}" aria-label="${a.en_ligne ? "Jouer avec" : "Inviter"} ${esc(a.pseudo)}">${a.en_ligne ? "Jouer" : "Inviter"}</button></li>`).join("")}</ul>${htmlAmiCode}`,
+      [["Quelqu'un d'autre, par un lien", () => choisirJeuAmi(null), l[0].en_ligne ? "" : "primary"], ["Annuler", fermerJoueur]]);
+    $("joueur-corps").querySelectorAll("[data-ami]").forEach(b => b.addEventListener("click", () => choisirJeuAmi(l.find(a => a.lien === Number(b.dataset.ami)))));
+    brancherAmiCode();
+  }
+  // ami : à qui la partie est proposée ; null : le lien de la partie sera envoyé par message.
+  function choisirJeuAmi(ami) {
+    const jeux = jeuxAmis();
+    vueJoueur("À quoi jouer ?", `<p>${ami ? `${esc(ami.pseudo)} reçoit l'invitation dans Quotidien.` : "Choisis le jeu, puis envoie le lien à ton ami."}</p>${ami ? "" : htmlAmiCode}${htmlChoixJeux(jeux, x => `data-jeu="${x.id}"`)}`, [["Annuler", fermerJoueur]]);
+    $("dlg-joueur").scrollTop = 0; if (!ami) brancherAmiCode();
+    jeux.forEach(x => $("joueur-corps").querySelector(`[data-jeu="${x.id}"]`).addEventListener("click", () => creerPourAmi(ami, x.id)));
+  }
+  async function creerPourAmi(ami, jeu) {
+    const bts = $("joueur-corps").querySelectorAll("button"); bts.forEach(b => { b.disabled = true; });
+    if (!amis.profil && !(await assurerProfilAmis())) { // pas encore de pseudo, ou serveur injoignable
+      if (pseudoPropre(store.get("quotidien_pseudo"))) { bts.forEach(b => { b.disabled = false; }); fermerJoueur(); return toastNav("Connexion impossible."); }
+      return demanderPseudoAmi(jeu);
+    }
+    const avant = $("joueur-titre"); await defierAmis(ami ? [ami.lien] : [], jeu);
+    if ($("joueur-titre") === avant) fermerJoueur(); // sinon, le jeu demande encore quelque chose (temps, places…)
+  }
+  function demanderPseudoAmi(jeu) {
+    vueJoueur("Ton pseudo", `<p>C'est le nom que ton ami verra.</p><form id="ami-form"><input class="champ" id="ami-pseudo" maxlength="16" autocomplete="nickname" placeholder="Ex. Mat" aria-labelledby="joueur-titre" required>
+      <div class="actions"><button class="btn primary" type="submit">Continuer</button></div></form>`, [["Annuler", fermerJoueur]]);
+    $("ami-pseudo").focus();
+    $("ami-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault(); const ps = pseudoPropre($("ami-pseudo").value), err = $("joueur-err"), dire = (t) => { err.textContent = t; err.classList.remove("hidden"); };
+      if (!ps) return dire("Choisis un pseudo.");
+      const bt = ev.target.querySelector("[type=submit]"); bt.disabled = true;
+      if (!(await assurerProfilAmis(ps))) { bt.disabled = false; return dire("Connexion impossible. Vérifie ta connexion puis réessaie."); }
+      store.set("quotidien_pseudo", ps); await creerPourAmi(null, jeu);
+    });
   }
 
   function ouvrirAmis(codeAAjouter) {
@@ -5731,6 +5799,7 @@
     // Le mot mystère du jour n'est pas une tuile : il a sa carte, juste sous celle de la grille du jour (second rendez-vous
     // de la journée). Un seul bouton vert à la fois : celui de la grille tant qu'elle reste à jouer, puis celui du mot.
     rendreCarteMystere(!DEMO && (!grille || terminee));
+    rendreCarteAmi();
     // Grille du jour faite : « Continue à jouer » met un jeu en avant, juste sous la carte du jour ; les tuiles restent
     // dessous, à leur place (avant le 22/12/2026, d'autres tuiles, dans un autre ordre, les remplaçaient). Depuis le
     // 23/12/2026, ce bloc ne sert qu'à la grille bonus : une fois toutes les grilles faites, il disparaît (« toutFini »).

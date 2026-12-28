@@ -531,7 +531,7 @@
       ["Yams : a fini une partie entre amis", x => x.ev.some(mini("yams", "partie_finie"))],
       ["Sudoku : a ouvert le jeu", x => x.ev.some(mini("sudoku", "ouverture"))],
       ["Sudoku : a fini un sudoku du jour", x => x.ev.some(e => mini("sudoku", "fin")(e) && e.donnees.type === "jour")],
-      ["Sudoku : a fini une grille libre", x => x.ev.some(e => mini("sudoku", "fin")(e) && e.donnees.type === "libre")],
+      ["Sudoku : a fini une grille numérotée", x => x.ev.some(e => mini("sudoku", "fin")(e) && e.donnees.type === "libre")],
       ["Mot mystère : a ouvert le jeu", x => x.ev.some(mini("mystere", "ouverture"))],
       ["Mot mystère : a fini un mot du jour", x => x.ev.some(e => mini("mystere", "fin")(e) && e.donnees.type === "jour")],
       ["Mot mystère : a trouvé un mot du jour", x => x.ev.some(e => mini("mystere", "fin")(e) && e.donnees.type === "jour" && e.donnees.gagne)],

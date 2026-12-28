@@ -26,9 +26,9 @@ const message = (page) => texte(page, "#sk-message");
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 800));
   const browser = await chromium.launch(), erreurs = [];
-  const nouveau = async (device = devices["iPhone 13"], graine) => {
+  const nouveau = async (device = devices["iPhone 13"]) => {
     const ctx = await browser.newContext({ ...device, permissions: ["clipboard-read", "clipboard-write"] });
-    await ctx.addInitScript((g) => { try { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); } catch (e) {} if (g != null) window.QuotidienSudokuGraine = g; }, graine);
+    await ctx.addInitScript(() => { try { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); } catch (e) {} });
     const page = await ctx.newPage();
     page.on("pageerror", e => erreurs.push(String(e)));
     page.on("console", m => { if (m.type() === "error" && !/401/.test(m.text())) erreurs.push(m.text()); });
@@ -44,10 +44,10 @@ const message = (page) => texte(page, "#sk-message");
     console.log("1. La tuile et l'accueil du jeu");
     const { page, ctx } = await nouveau();
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#btn-sudoku");
-    ok(/Sudoku Une grille par jour/.test(await texte(page, "#carte-sudoku")) && await page.locator('[data-rangee="autres"] #carte-sudoku').count() === 1, "tuile « Sudoku · Une grille par jour » dans « Autres jeux »");
+    ok(/Sudoku 2.500 grilles/.test(await texte(page, "#carte-sudoku")) && await page.locator('[data-rangee="autres"] #carte-sudoku').count() === 1, "tuile « Sudoku · 2 500 grilles » dans « Autres jeux »");
     await page.click("#btn-sudoku"); await page.waitForSelector("#sk-jour");
     const acc = await texte(page);
-    ok(new RegExp(`Sudoku du jour n° ${numero} · ${niveauJour}`).test(acc) && /Facile/.test(acc) && /Moyen/.test(acc) && /Difficile/.test(acc) && /pas de série en cours/i.test(acc) && /Aucun sudoku du jour fini/.test(acc), "sudoku du jour, trois niveaux de grilles libres, aucun score inventé");
+    ok(new RegExp(`Le sudoku du jour Niveau ${niveauJour}`).test(acc) && /2.500 grilles De la plus facile à la plus dure/.test(acc) && /Débutant Grille 1 sur 500 Facile Grille 1 sur 500 Moyen Grille 1 sur 500 Difficile Grille 1 sur 500 Expert Grille 1 sur 500$/.test(acc) && !/Série/.test(acc), "le sudoku du jour, puis 2 500 grilles en cinq niveaux, du plus facile au plus dur ; aucun score inventé");
     ok(await page.locator("#ecran-sudoku .btn.primary").count() === 1 && await page.locator('#nav-bas [data-ecran="accueil"].on').count() === 1, "un seul bouton vert, onglet Accueil allumé");
 
     console.log("2. La grille à l'écran");
@@ -65,15 +65,18 @@ const message = (page) => texte(page, "#sk-message");
 
     console.log("3. Écrire, se tromper, noter, annuler");
     await ecrire(page, a, sol[a]); c = await lire(page);
-    ok(+c[a].c === sol[a] && !c[a].cl.includes("depart") && new RegExp(`${vides.length - 1} cases à remplir`).test(await message(page)), "le chiffre s'écrit, le nombre de cases à remplir baisse");
+    ok(+c[a].c === sol[a] && !/depart|faute/.test(c[a].cl) && new RegExp(`${vides.length - 1} cases à remplir`).test(await message(page)), "le chiffre s'écrit, le nombre de cases à remplir baisse");
+    await page.click("#sk-effacer"); ok(/juste : il ne bouge plus/.test(await message(page)) && +(await lire(page))[a].c === sol[a], "un bon chiffre ne se perd pas d'un geste");
     const b = vides[1], dbl = +depart.find((x, i) => x.c !== "0" && parente(b, i)).c; await ecrire(page, b, dbl); c = await lire(page);
-    ok(c[b].cl.includes("double") && await page.locator(`[data-case="${b}"] i`).innerText() === "!" && /en double/.test(c[b].lib) && new RegExp(`déjà un ${dbl}`).test(await message(page)), "chiffre déjà présent : rouge, avec un « ! » et une phrase (jamais la couleur seule)");
+    ok(c[b].cl.includes("faute") && await page.locator(`[data-case="${b}"] i`).innerText() === "✗" && /, erreur$/.test(c[b].lib) && new RegExp(`déjà un ${dbl}`).test(await message(page)), "chiffre déjà présent : rouge tout de suite, avec une croix et une phrase (jamais la couleur seule)");
     await page.screenshot({ path: path.join(CAPT, "sk_2_erreur.png") });
+    await page.click("#sk-effacer"); const cache = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(d => d !== sol[b] && !depart.some((x, k) => +x.c === d && parente(b, k)) && !(sol[a] === d && parente(a, b)));
+    if (cache) { await chiffre(page, cache); ok((await lire(page))[b].cl.includes("faute") && /pas le bon chiffre/.test(await message(page)), "erreur qui ne se voit pas d'elle-même : signalée aussi tout de suite"); } else await chiffre(page, dbl);
     await page.click("#sk-annuler"); c = await lire(page); ok(c[b].c === "0" && +c[a].c === sol[a], "Annuler retire seulement le dernier coup");
     await page.click("#sk-notes"); await case_(page, b); for (const d of [2, 5, 9]) await chiffre(page, d); await chiffre(page, 5);
     ok((await lire(page))[b].notes === "29" && /vide, notes 2, 9$/.test((await lire(page))[b].lib) && await page.locator('#sk-notes[aria-pressed="true"]').innerText() === "Notes : oui", "mode notes : petits chiffres, un second toucher les enlève, le bouton dit « Notes : oui »");
     await page.click("#sk-annuler"); ok((await lire(page))[b].notes === "259", "Annuler marche aussi pour les notes"); await page.click("#sk-notes");
-    await chiffre(page, 0); ok((await lire(page))[b].notes === "", "Effacer vide les notes de la case");
+    await page.click("#sk-effacer"); ok((await lire(page))[b].notes === "", "Effacer vide les notes de la case");
 
     console.log("4. Le chrono, quitter et reprendre");
     const secondes = async () => { const [m, x] = (await page.locator("#sk-chrono").innerText()).split(":").map(Number); return m * 60 + x; };
@@ -85,19 +88,19 @@ const message = (page) => texte(page, "#sk-message");
     const t3 = await secondes(); await page.locator("#dlg-quitter button", { hasText: /Oui/ }).click(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(/Partie en cours/.test(await texte(page, "#carte-sudoku")), "la tuile dit « Partie en cours »");
     await page.waitForTimeout(1500); await page.reload(); await page.waitForSelector("#btn-sudoku"); await page.click("#btn-sudoku"); await page.waitForSelector("#sk-jour");
-    ok(/Reprendre le sudoku du jour/.test(await texte(page, "#sk-jour")), "page rechargée : « Reprendre le sudoku du jour »");
+    ok(/^Reprendre$/.test(await texte(page, "#sk-jour")), "page rechargée : « Reprendre »");
     await page.click("#sk-jour"); await page.waitForSelector("#sk-grille"); const t4 = await secondes();
     ok(+(await lire(page))[a].c === sol[a] && Math.abs(t4 - t3) <= 1, `la grille revient telle quelle, le temps d'absence ne compte pas (${t3} s puis ${t4} s)`);
 
     console.log("5. Finir le sudoku du jour");
     await finir(page, sol); const fin = await texte(page, "#sk-fin");
-    ok(/Grille réussie/.test(fin) && new RegExp(`Niveau ${niveauJour}, sans aide`).test(fin) && /Premier record/.test(fin) && /demain, dès minuit/.test(fin), "écran de fin : temps, niveau, sans aide, premier record, prochain demain");
+    ok(/Grille réussie/.test(fin) && new RegExp(`Niveau ${niveauJour}\\. \\d erreurs?, sans indice`, "i").test(fin) && /Premier record/.test(fin) && /demain, dès minuit/.test(fin), "écran de fin : temps, niveau, erreurs, sans indice, premier record, prochain demain");
     await page.waitForTimeout(3000); await page.screenshot({ path: path.join(CAPT, "sk_3_fin.png"), fullPage: true });
     await page.evaluate(() => { navigator.share = undefined; }); await page.click("#sk-partager"); await page.waitForSelector("#sk-partage-ok:not(.hidden)");
-    const colle = await page.evaluate(() => navigator.clipboard.readText()); ok(new RegExp(`^QUOTIDIEN · Sudoku du jour n° ${numero} \\(${niveauJour}\\) : .+ · sans aide$`).test(colle) && !/http|\d{5}/.test(colle), "partage : le temps, jamais la grille ni un lien → " + colle);
-    await page.click('#ecran-sudoku .rang [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)"); ok(/Fait en/.test(await texte(page, "#carte-sudoku")), "la tuile dit en combien de temps il a été fait");
+    const colle = await page.evaluate(() => navigator.clipboard.readText()); ok(new RegExp(`^QUOTIDIEN · Sudoku du jour n° ${numero} \\(${niveauJour}\\) : .+ · \\d erreurs?, sans indice$`).test(colle) && !/http|\d{5}/.test(colle), "partage : le temps, jamais la grille ni un lien → " + colle);
+    await page.click('#ecran-sudoku .rang [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)"); ok(/Du jour : /.test(await texte(page, "#carte-sudoku")), "la tuile dit en combien de temps il a été fait");
     await page.click("#btn-sudoku"); await page.waitForSelector("#sk-carte-jour"); const apres = await texte(page);
-    ok(/Le sudoku du jour est fait/.test(apres) && await page.locator("#sk-jour").count() === 0 && /1 jour de suite/i.test(apres), "le sudoku du jour ne se rejoue pas ; série : 1 jour");
+    ok(/Réussi en/.test(apres) && await page.locator("#sk-jour").count() === 0 && /Série : 1 jour/i.test(apres), "le sudoku du jour ne se rejoue pas ; série : 1 jour");
     await page.click('#nav-bas [data-ecran="progression"]'); await page.click('#volets-profil [data-ecran="stats"]'); await page.waitForSelector("#ecran-stats:not(.hidden)");
     ok(/SUDOKU 1 Sudokus du jour série : 1 · record : 1/i.test(await texte(page, "#ecran-stats")), "statistiques : le sudoku a sa partie, avec le bon compte");
 
@@ -106,45 +109,40 @@ const message = (page) => texte(page, "#sk-message");
     await p2.goto(`${BASE}/?p=${B}`); await p2.waitForSelector("#btn-sudoku"); await p2.click("#btn-sudoku"); await p2.click("#sk-jour"); await p2.waitForSelector("#sk-grille");
     ok((await lire(p2)).map(x => x.c).join("") === depart.map(x => x.c).join(""), "un autre joueur, sur un autre téléphone, a exactement la même grille du jour");
     await p2.click('#ecran-sudoku [data-ecran="accueil"]'); ok(/rien n'est perdu/.test(await texte(p2, "#dlg-quitter")), "quitter sans avoir rien écrit : rien à garder, et c'est dit"); await p2.locator("#dlg-quitter button", { hasText: /Oui/ }).click();
-    await p2.waitForSelector("#ecran-accueil:not(.hidden)"); ok(/Une grille par jour/.test(await texte(p2, "#carte-sudoku")), "aucune partie gardée dans ce cas");
+    await p2.waitForSelector("#ecran-accueil:not(.hidden)"); ok(/2.500 grilles/.test(await texte(p2, "#carte-sudoku")), "aucune partie gardée dans ce cas");
     await c2.close();
 
-    console.log("7. Grille libre : indice, vérification, record, partie en cours");
-    await page.evaluate(() => { window.QuotidienSudokuGraine = 21; }); await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-sudoku"); await page.click('[data-sk-niveau="facile"]'); await page.waitForSelector("#sk-grille");
+    console.log("7. Une grille numérotée : indice, record, partie en cours, suivante");
+    await page.click('#nav-bas [data-ecran="accueil"]'); await page.click("#btn-sudoku"); await page.click('[data-sk-niveau="debutant"]'); await page.waitForSelector("#sk-grille");
+    ok(/Débutant · n° 1/i.test(await texte(page, "#ecran-sudoku .mode-badge")), "un toucher sur le niveau ouvre sa première grille");
     const g7 = await lire(page), s7 = resoudre(g7.map(x => x.c)), v7 = g7.map((x, i) => x.c === "0" ? i : -1).filter(i => i >= 0);
-    await page.click("#sk-verifier"); ok(/rien à vérifier/.test(await message(page)), "Vérifier sur une grille intacte : rien à vérifier, rien de compté");
-    // Un chiffre faux qui n'est en double nulle part : seul « Vérifier » peut le trouver.
-    const cache = v7.flatMap(i => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => d !== s7[i] && !g7.some((x, k) => +x.c === d && parente(i, k))).map(d => [i, d]))[0];
-    await ecrire(page, cache[0], cache[1]); ok(!/double|faute/.test((await lire(page))[cache[0]].cl) && /cases à remplir/.test(await message(page)), "erreur qui ne se voit pas : le jeu ne la signale pas de lui-même");
-    await page.click("#sk-verifier"); ok(/pas de record de temps/.test(await message(page)) && !(await lire(page))[cache[0]].cl.includes("faute"), "première aide : le jeu prévient qu'il n'y aura pas de record et attend un second toucher");
-    await page.click("#sk-verifier"); ok(/^1 erreur, marquée d'une croix/.test(await message(page)) && await page.locator(`[data-case="${cache[0]}"] i`).innerText() === "✗", "Vérifier marque l'erreur d'une croix");
-    await page.screenshot({ path: path.join(CAPT, "sk_4_verifier.png") });
-    await ecrire(page, cache[0], s7[cache[0]]); ok(!(await lire(page))[cache[0]].cl.includes("faute"), "corrigée, la croix disparaît");
-    const v = v7.find(i => i !== cache[0]); await case_(page, v); await page.click("#sk-indice"); ok(+(await lire(page))[v].c === s7[v] && /va ici/.test(await message(page)), "Indice remplit la case choisie avec le bon chiffre");
-    await page.click('#ecran-sudoku [data-ecran="accueil"]'); ok(/24 heures/.test(await texte(page, "#dlg-quitter")), "quitter une grille libre : gardée 24 heures"); await page.locator("#dlg-quitter button", { hasText: /Oui/ }).click(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    ok(new RegExp(`Sudoku facile · ${v7.length - 2} cases à remplir`).test(await texte(page, "#ecran-accueil")), "elle est dans « Parties en cours » de l'accueil, avec ce qu'il reste à remplir");
-    await page.click("#btn-sudoku"); await page.click("#sk-reprendre"); await page.waitForSelector("#sk-grille"); await finir(page, s7);
-    const f7 = await texte(page, "#sk-fin"); ok(/1 indice, 1 vérification/.test(f7) && /ne compte pas pour le record/.test(f7) && /Une autre grille/.test(f7) && /Passer en moyen/.test(f7), "fin d'une grille aidée : aides dites, pas de record, niveau au-dessus proposé");
-    await page.click('#sk-fin [data-sk-niveau="moyen"]'); await page.waitForSelector("#sk-grille"); ok(/Sudoku moyen/i.test(await texte(page, "#ecran-sudoku .mode-badge")) && await page.locator("#sk-annuler").isDisabled(), "« Passer en moyen » lance une grille neuve");
+    await case_(page, v7[0]); await page.click("#sk-indice"); ok(/pas de record de temps/.test(await message(page)) && (await lire(page))[v7[0]].c === "0", "premier indice : le jeu prévient qu'il n'y aura pas de record et attend un second toucher");
+    await page.click("#sk-indice"); ok(+(await lire(page))[v7[0]].c === s7[v7[0]] && /va ici/.test(await message(page)), "Indice remplit la case choisie avec le bon chiffre");
+    await page.click('#ecran-sudoku [data-ecran="accueil"]'); ok(/24 heures/.test(await texte(page, "#dlg-quitter")), "quitter une grille numérotée : gardée 24 heures"); await page.locator("#dlg-quitter button", { hasText: /Oui/ }).click(); await page.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(new RegExp(`Sudoku débutant, grille 1 · ${v7.length - 1} cases à remplir`).test(await texte(page, "#ecran-accueil")), "elle est dans « Parties en cours » de l'accueil, avec ce qu'il reste à remplir");
+    await page.click("#btn-sudoku"); ok(/Débutant Reprendre la grille 1 sur 500/.test(await texte(page, '[data-sk-niveau="debutant"]')), "le niveau dit « Reprendre la grille 1 »");
+    await page.click('[data-sk-niveau="debutant"]'); await page.waitForSelector("#sk-grille"); ok(+(await lire(page))[v7[0]].c === s7[v7[0]], "le même bouton la reprend"); await finir(page, s7);
+    const f7 = await texte(page, "#sk-fin"); ok(/Sans erreur, 1 indice/.test(f7) && /ne compte pas pour le record/.test(f7) && /Grille suivante : 2 sur 500/.test(f7) && /Passer en facile/.test(f7), "fin d'une grille avec indice : pas de record, « Grille suivante : 2 sur 500 », niveau au-dessus proposé");
+    await page.click('#sk-fin [data-sk-niveau="debutant"]'); await page.waitForSelector("#sk-grille"); ok(/Débutant · n° 2/i.test(await texte(page, "#ecran-sudoku .mode-badge")) && await page.locator("#sk-annuler").isDisabled(), "« Grille suivante » lance la n° 2, neuve");
 
     console.log("8. Tailles d'écran");
-    for (const [nom, o, min] of [["320 × 568", { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 30], ["iPhone 13", devices["iPhone 13"], 35], ["390 × 844 (appli installée)", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 38], ["768 × 1024", { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, 55]]) {
-      const { page: p, ctx: cx } = await nouveau(o, 12); await p.goto(`${BASE}/?demo=1`); await p.waitForSelector("#btn-sudoku"); await p.click("#btn-sudoku"); await p.waitForSelector("#sk-jour");
+    for (const [nom, o, min] of [["320 × 568", { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 32], ["iPhone 13", devices["iPhone 13"], 39], ["390 × 844 (appli installée)", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, 39], ["768 × 1024", { viewport: { width: 768, height: 1024 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, 55]]) {
+      const { page: p, ctx: cx } = await nouveau(o); await p.goto(`${BASE}/?demo=1`); await p.waitForSelector("#btn-sudoku"); await p.click("#btn-sudoku"); await p.waitForSelector("#sk-jour");
       const large = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth); await p.waitForTimeout(400); await p.screenshot({ path: path.join(CAPT, `sk_1_accueil_${o.viewport.width}x${o.viewport.height}.png`), fullPage: true });
       await p.click('[data-sk-niveau="difficile"]'); await p.waitForSelector("#sk-grille"); await p.waitForTimeout(400);
       const m = await p.evaluate(() => { const r = (x) => x.getBoundingClientRect(), g = r(document.getElementById("sk-grille")), t = [...document.querySelectorAll(".sk-outil, .sk-chiffre")].map(r), ms = r(document.getElementById("sk-message")), e = r(document.querySelector("#ecran-sudoku .ch-entete"));
-        return { c: Math.round(r(document.querySelector(".sk-case")).width * 10) / 10, defile: document.documentElement.scrollHeight - innerHeight, large: document.documentElement.scrollWidth <= innerWidth, touche: Math.min(...t.map(x => Math.min(x.width, x.height))), bas: Math.max(...t.map(x => x.bottom)) <= innerHeight, ordre: e.bottom <= g.top && g.bottom <= ms.top + 1, dedans: g.left >= 0 && g.right <= innerWidth, carre: Math.abs(g.width - g.height) < 1 }; });
+        return { c: Math.round(r(document.querySelector(".sk-case")).width * 10) / 10, defile: document.documentElement.scrollHeight - innerHeight, large: document.documentElement.scrollWidth <= innerWidth, touche: Math.min(...t.map(x => x.height)), doigt: Math.min(...t.map(x => x.width)), bas: Math.max(...t.map(x => x.bottom)) <= innerHeight, ordre: e.bottom <= g.top && g.bottom <= ms.top + 1, dedans: g.left >= 0 && g.right <= innerWidth, carre: Math.abs(g.width - g.height) < 1 }; });
       ok(large && m.large && m.defile <= 0 && m.bas && m.dedans && m.carre && m.ordre, `${nom} : tout tient sans défiler, rien ne couvre la grille`);
-      ok(m.c >= min && m.touche >= 44, `${nom} : cases de ${m.c} px, boutons d'au moins ${Math.round(m.touche)} px`);
+      ok(m.c >= min && m.touche >= 44 && m.doigt >= 30, `${nom} : cases de ${m.c} px ; boutons d'au moins ${Math.round(m.touche)} px de haut et ${Math.round(m.doigt)} de large`);
       await p.screenshot({ path: path.join(CAPT, `sk_5_jeu_${o.viewport.width}x${o.viewport.height}.png`) }); await cx.close();
     }
 
     console.log("9. Au clavier, sur un ordinateur");
-    const { page: po, ctx: co } = await nouveau({ viewport: { width: 1280, height: 800 } }, 33);
+    const { page: po, ctx: co } = await nouveau({ viewport: { width: 1280, height: 800 } });
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#btn-sudoku"); await po.click("#btn-sudoku"); await po.click('[data-sk-niveau="facile"]'); await po.waitForSelector("#sk-grille");
     const g9 = await lire(po), v9 = g9.findIndex(x => x.c === "0"); await case_(po, v9); await po.keyboard.press("n"); await po.keyboard.press("3"); await po.keyboard.press("n"); ok((await lire(po))[v9].notes === "3", "N écrit des notes, puis les quitte");
-    await po.keyboard.press("7"); const ecrit = (await lire(po))[v9].c; await po.keyboard.press("Backspace"); ok(ecrit === "7" && (await lire(po))[v9].c === "0", "les chiffres écrivent, Retour arrière efface");
-    await po.keyboard.press("Control+z"); ok((await lire(po))[v9].c === "7", "Ctrl + Z annule"); await case_(po, 0); await po.keyboard.press("ArrowLeft"); await po.keyboard.press("ArrowDown"); await po.keyboard.press("ArrowRight");
+    const f9 = resoudre(g9.map(x => x.c))[v9] === 7 ? 8 : 7; await po.keyboard.press(String(f9)); const ecrit = (await lire(po))[v9]; await po.keyboard.press("Backspace"); ok(+ecrit.c === f9 && (await lire(po))[v9].c === "0", "les chiffres écrivent, Retour arrière efface");
+    await po.keyboard.press("Control+z"); ok(+(await lire(po))[v9].c === f9, "Ctrl + Z annule"); await case_(po, 0); await po.keyboard.press("ArrowLeft"); await po.keyboard.press("ArrowDown"); await po.keyboard.press("ArrowRight");
     ok((await lire(po))[10].cl.includes("choisie") && await po.evaluate(() => document.activeElement.dataset.case) === "10", "les flèches déplacent la case choisie sans sortir de la grille"); await co.close();
 
     console.log("10. L'interrupteur");

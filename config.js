@@ -80,7 +80,7 @@ window.QUOTIDIEN_CONFIG = {
   // reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP. C'est un rendez-vous quotidien de
   // plus : changer cette valeur change le produit testé, le noter dans le journal du README.
   mystere: "tous",
-  // Sudoku (une grille du jour, la même pour tout le monde, et des grilles libres en trois niveaux). Mêmes valeurs : "tous",
+  // Sudoku (une grille du jour, la même pour tout le monde, et 2 500 grilles de la plus facile à la plus dure). Mêmes valeurs : "tous",
   // "essai" (seulement les appareils qui ont ouvert le site une fois avec ?essai=1), "demo" ou "aucun". Rien ne passe par le
   // serveur : tout reste dans le navigateur. Hors mesures du test (événements « minijeu »), aucune XP.
   sudoku: "essai",

@@ -24,7 +24,7 @@ const JEUX = [
   ["navale", "navale", "Bataille navale", ["5 navires", "porte-avions", "ne se touchent jamais", "Touché-coulé", "À l'eau"]],
   ["dames", "dames", "Dames", ["10 cases sur 10", "Prendre est obligatoire", "rafle", "le plus de pièces", "dernière rangée", "dame"]],
   ["couleur", "couleur", "Passe-couleur", ["bond", "de sa couleur", "pastille", "palier", "étoile"]],
-  ["sudoku", "sudoku", "Sudoku", ["chaque ligne", "chaque colonne", "chaque carré", "une seule solution", "Notes", "Indice", "Vérifier", "sudoku du jour", "24 heures"]],
+  ["sudoku", "sudoku", "Sudoku", ["chaque ligne", "chaque colonne", "chaque carré", "une seule solution", "Notes", "Indice", "Effacer", "rouge", "sudoku du jour", "24 heures"]],
   ["yams", "yams", "Yams", ["deux relances", "Brelan", "Carré", "Full", "Petite suite", "Grande suite", "Chance", "63 points", "13 tours"]],
   ["mystere", "mystere", "Le mot mystère", ["6 essais", "Bien placée", "Ailleurs", "Absente", "POIRE", "accents", "indice", "mot du jour", "mots libres"]],
   ["caches", "caches", "Mots cachés", ["CHÂTAIGNE", "un seul essai", "Valider", "É vaut E", "Combien de lettres", "6 mots d'un même thème", "jamais à l'envers", "temps"]],

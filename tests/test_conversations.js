@@ -17,7 +17,7 @@ const attendre = async (f, ms = 14000) => { const fin = Date.now() + ms; for (;;
 const sansDebord = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("#ecran-conv *, #conv-liste *")].filter(e => e.offsetWidth && !e.closest(".conv-palmares") && !e.closest("svg")).every(e => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; }));
 const onglet = (page) => page.click('#nav-bas [data-ecran="amis"]');
 const textes = (page) => page.locator("#conv-fil .texte").allInnerTexts();
-const dire = async (page, t) => { await outil("conv_vieillir?ms=40000"); await page.fill("#conv-champ", t); await page.press("#conv-champ", "Enter"); await page.waitForFunction(() => document.querySelector("#conv-champ").value === ""); };
+const dire = async (page, t) => { await outil("conv_vieillir?ms=40000"); await page.fill("#conv-champ", t); await page.press("#conv-champ", "Enter"); await page.waitForFunction(() => document.querySelector("#conv-champ").value === "" && !document.querySelector("#conv-envoyer").disabled); }; // le champ se vide avant la fin de l'envoi ; le bouton se rallume une fois le message affiché
 const bouton = (page, nom) => page.locator("#joueur-corps").getByRole("button", { name: nom, exact: true });
 
 (async () => {

@@ -224,7 +224,7 @@
       h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
         <p class="sous-ecran">Code <strong id="ec-code">${esc(g.code)}</strong> · ${libTempsEc(g.duree)}</p>
         ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${S.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint. Les couleurs sont tirées au sort."}</p>
-          <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>${htmlInviterEc(g, !S.conv)}</div>
+          <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>${g.duree ? "" : htmlNotifAttente()}${htmlInviterEc(g, !S.conv)}</div>
         ${amisActif() && !S.conv ? `<div class="panel" id="ec-amis" data-jeu="echecs" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}`;
     } else if (!T) {
       h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2><p class="sous-ecran">Code <strong id="ec-code">${esc(g.code)}</strong> · ${libTempsEc(g.duree)} · 3 à 8 joueurs</p>

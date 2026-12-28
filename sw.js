@@ -1,5 +1,5 @@
 // Service worker de Quotidien. Deux rôles, indépendants :
-// 1) afficher la notification de la grille du jour, même Quotidien fermé (voir notification.js) ;
+// 1) afficher les notifications (grille du jour, invitations et tours de jeu), même Quotidien fermé (voir notification.js) ;
 // 2) garder le site sur le téléphone, pour qu'il s'ouvre aussitôt (depuis le 24/12/2026, interrupteur « memoire » de config.js).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -89,23 +89,26 @@ self.addEventListener("fetch", (e) => {
   if (/\.(js|woff2|png)$/.test(f) && f !== "sw.js" && q.url.indexOf("?") < 0) sans(fichierGarde(q, e.clientId));
 });
 
-// ---------- La notification de la grille du jour ----------
+// ---------- Les notifications ----------
 
 // Adresse ouverte par la notification : le lien personnel du joueur, avec « n=1 » pour que la visite soit classée
-// « venue par la notification » et non « retour spontané ».
-function adresse(p) {
-  const id = String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return self.registration.scope + (id ? "?p=" + id + "&n=1" : "?n=1");
+// « venue par la notification » et non « retour spontané ». Entre amis, l'adresse porte aussi la partie : « &puissance=CODE ».
+function adresse(p, jeu, code) {
+  const propre = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), id = propre(p), c = propre(code).slice(0, 8);
+  return self.registration.scope + (id ? "?p=" + id + "&n=1" : "?n=1") + (id && c && /^[a-z]{3,12}$/.test(jeu || "") ? "&" + jeu + "=" + c : "");
 }
 
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  const parties = d.genre === "parties", code = String(d.code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
   e.waitUntil(self.registration.showNotification(String(d.titre || "La grille du jour t'attend").slice(0, 60), {
     body: String(d.texte || "4 groupes à trouver. À toi de jouer !").slice(0, 160),
     icon: "icones/icone-192.png", badge: "icones/icone-192.png",
-    tag: "grille-du-jour", // une seule notification à la fois : celle du jour remplace celle de la veille
-    data: { url: adresse(d.p) },
+    // Une seule notification par sujet : celle du jour remplace celle de la veille, un nouveau tour remplace le précédent
+    // de la même partie (et sonne de nouveau).
+    tag: parties ? "partie-" + code : "grille-du-jour", renotify: parties,
+    data: { url: adresse(d.p, d.jeu, d.code) },
   }));
 });
 
@@ -113,7 +116,7 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
-    // Quotidien déjà ouvert : on y revient et on recharge sur la grille du jour ; sinon on l'ouvre.
+    // Quotidien déjà ouvert : on y revient et on recharge sur la grille du jour ou sur la partie ; sinon on l'ouvre.
     const f = fenetres.find(c => c.url.indexOf(self.registration.scope) === 0);
     if (f && f.navigate) return f.navigate(url).then(c => (c || f).focus()).catch(() => self.clients.openWindow(url));
     return self.clients.openWindow(url);

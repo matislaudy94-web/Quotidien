@@ -9,15 +9,15 @@ window.QUOTIDIEN_CONFIG = {
   entrainement: "tous",
   // Grilles bonus (3 par jour, après la grille du jour, participants seulement) : "tous" ou "aucun". Même remarque.
   bonus: "tous",
-  // Notification de la grille du jour (un message chaque matin sur l'appareil du joueur qui l'a demandé, s'il a une
-  // grille et n'est pas encore venu) : "tous", "essai" ou "aucun". Le bouton « Activer la notification » remplace alors
-  // « Oui, je veux jouer la prochaine » dans « Rendez-vous demain », sur les appareils qui le permettent. Il faut que
-  // sql/2026-12-22_notifications.sql soit appliqué et que la fonction « notif-quotidien » soit en ligne AVANT d'ouvrir.
+  // Notifications, demandées par le joueur, en deux choix séparés : la grille du jour (chaque matin, s'il a une grille et
+  // n'est pas encore venu) et les parties entre amis (un ami l'invite, c'est à lui de jouer). "tous", "essai" ou "aucun".
+  // Il faut que sql/2026-12-22_notifications.sql puis sql/2026-12-28_notifications_amis.sql soient appliqués et que la
+  // fonction « notif-quotidien » soit en ligne AVANT de publier.
   // Une notification est un rappel : elle change le produit testé et la lecture des retours (voir README).
-  // 22/12/2026 : base et fonction en service ; "essai" = bouton visible sur les seuls appareils passés par ?essai=1.
+  // 22/12/2026 : "essai" (appareils passés par ?essai=1). 28/12/2026 : "tous", avec les invitations et les tours de jeu.
   // « notificationCle » : clé publique d'envoi, donnée par la base une fois la fonction lancée
   // (select valeur from notif_reglages where cle = 'vapid_publique'). Vide : aucun bouton, quel que soit l'interrupteur.
-  notification: "essai",
+  notification: "tous",
   notificationCle: "BEw3uWIQLFgIvvyoBtdiVCPcK-RxbXv_BUjIWCfRqsneLfUzCZCfObuG0gAb9HZnUVPdZ8JZoR3AKYbJqoqiU4s",
   // Défi express (jeu chronométré, groupes entre amis) : "tous", "demo" ou "aucun". Même remarque.
   defi: "tous",

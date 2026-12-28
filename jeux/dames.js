@@ -158,7 +158,7 @@
     el.innerHTML = `${mentionVisiteurDm()}<span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
       <p class="sous-ecran">Code <strong id="dm-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelDm.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
-        <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>
+        <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>${g.duree ? "" : htmlNotifAttente()}
         <details ${duelDm.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelDm(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="dm-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="dm-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>

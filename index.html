@@ -2181,6 +2181,7 @@
     <div class="mini-jeux hidden" id="mini-jeux"></div>
     <div class="cpt-invite hidden" id="accueil-maj"><p>Une nouvelle version de Quotidien est prête.</p><button class="btn btn-jaune" id="btn-maj">Mettre à jour</button></div>
     <div class="cpt-invite hidden" id="accueil-compte"></div>
+    <div class="cpt-invite hidden" id="accueil-notif"></div>
     <div class="panel hidden" id="carte-grilles"></div>
     <div class="panel hidden" id="accueil-recents"></div>
     <div class="panel" id="accueil-objectifs"></div>
@@ -2375,20 +2376,17 @@
   <button type="button" class="reglage-son" role="switch" aria-checked="false" data-son="bruitages"><span class="ico" aria-hidden="true">🔔</span><span class="txt"><b>Bruitages</b><small>Tic-tac des dernières secondes, bonnes et mauvaises réponses, dé, chevaux et jetons.</small></span><span class="bascule" aria-hidden="true"></span></button>
   <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
   <button type="button" class="reglage-son hidden" role="switch" aria-checked="false" id="reglage-notif"><span class="ico" aria-hidden="true">📲</span><span class="txt"><b>Notification de la grille du jour</b><small></small></span><span class="bascule" aria-hidden="true"></span></button>
+  <button type="button" class="reglage-son hidden" role="switch" aria-checked="false" id="reglage-notif-parties"><span class="ico" aria-hidden="true">👥</span><span class="txt"><b>Invitations et tours de jeu</b><small></small></span><span class="bascule" aria-hidden="true"></span></button>
   <p class="small" id="notif-msg" role="status" style="margin:8px 0 14px"></p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
 
 <dialog id="dlg-notif" aria-labelledby="notif-titre"><div class="dlg">
-  <h2 id="notif-titre">Notification sur iPhone</h2>
-  <p>Sur iPhone et iPad, un site ne peut envoyer de notification que s'il est installé sur l'écran d'accueil.</p>
-  <ol class="etapes-notif">
-    <li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>.</li>
-    <li>Ouvre Quotidien depuis sa nouvelle icône.</li>
-    <li>Touche 🔊 en haut de l'écran, puis <b>« Notification de la grille du jour »</b>.</li>
-  </ol>
-  <p class="small">Il faut iOS 16.4 ou plus récent. Ta progression (XP, personnage, amis) reste dans Safari : elle ne suit pas encore dans l'application installée.</p>
-  <div class="actions"><button class="btn primary" data-close>J'ai compris</button></div>
+  <h2 id="notif-titre">Notifications sur iPhone</h2>
+  <p>Sur iPhone et iPad, il faut d'abord mettre Quotidien sur l'écran d'accueil. C'est à faire une seule fois.</p>
+  <ol class="etapes-notif" id="etapes-notif"></ol>
+  <p class="small">Il faut iOS 16.4 ou plus récent.</p>
+  <div class="actions" id="notif-actions"></div>
 </div></dialog>
 
 <dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
@@ -2406,7 +2404,7 @@
     <li>tes visites (date, et si tu es venu par un lien de rappel ou de toi-même) ;</li>
     <li>tes essais, tes erreurs, les groupes trouvés et la durée de la partie ;</li>
     <li>tes clics sur « partager » et « prochaine grille » ;</li>
-    <li>si tu actives la notification : l'adresse technique que ton navigateur fournit pour t'envoyer ce message, et les jours où il t'a été envoyé. Elle est effacée quand tu désactives la notification ;</li>
+    <li>si tu actives les notifications : l'adresse technique que ton navigateur fournit pour t'envoyer ces messages, ce que tu as choisi de recevoir (grille du jour, parties entre amis) et quand ils t'ont été envoyés. Elle est effacée quand tu les désactives. Tes amis peuvent voir que tu seras prévenu quand ils t'invitent ;</li>
     <li>tes réponses au questionnaire, si tu le remplis.</li>
   </ul>
   <p><strong>Compte (facultatif) :</strong> si tu en crées un, nous gardons ton nom d'utilisateur, une empreinte de ton mot de passe et de ton code de secours (jamais le mot de passe ni le code eux-mêmes) et une copie de ta progression, de tes records et de tes réglages de jeu, jusqu'à ce que tu supprimes le compte dans l'onglet Progression. Aucune adresse e-mail n'est demandée.</p>
@@ -2540,6 +2538,7 @@
   const quizParam = (params.get("quiz") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const lieuxParam = (params.get("lieux") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   const pokerParam = (params.get("poker") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+  const propreCode = (v) => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
   const amiParam = (params.get("ami") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
   // Valeur « essai » d'un interrupteur de config.js : le jeu n'apparaît que sur les appareils qui ont ouvert une fois
   // l'adresse avec ?essai=1, ou reçu un lien de salon de petits chevaux, de duel de puissance 4, de bataille navale ou de dames, de course de Passe-couleur, de table de yams, de Szpaki ou de bataille, de salon de Faux-semblant, de Coup de crayon, de Quiz éclair ou d'Où ça ?, de table de cartes ou un lien d'ami (les invités du testeur).
@@ -2568,7 +2567,7 @@
   let mode = "jour";          // "jour" = grille du jour (ou grille de démo) ; "entr" = exercice d'entraînement
   let sauvegardeJour = null;  // grille du jour mise de côté pendant l'entraînement : { grille, etat }
   // Notification de la grille du jour (notification.js). Sans le fichier ou sans la clé d'envoi : « indisponible ».
-  const NOTIF = window.QuotidienNotif || { etat: () => "indisponible", activer: async () => ({ ok: false, raison: "appareil" }), desactiver: async () => ({ ok: true }), verifier() {}, preparerInstallation() {}, installe: () => false };
+  const NOTIF = window.QuotidienNotif || { etat: () => "indisponible", activer: async () => ({ ok: false, raison: "appareil" }), desactiver: async () => ({ ok: true }), verifier: async () => {}, preparerInstallation() {}, installe: () => false };
   let infoGain = null;        // en entraînement, raison d'une réussite sans XP : "deja" ou "solution"
   let entrOuvertTrace = false;
 
@@ -2968,7 +2967,9 @@
     // comme le lien d'un salon de petits chevaux, d'un duel de puissance 4 ou de bataille navale et le lien d'ami.
     // « notification » : arrivé en touchant la notification de la grille du jour (sw.js ajoute n=1 au lien personnel)
     // → visite classée « retour_notification » par la base, jamais « retour_spontane ».
-    let entree = token ? "rappel" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || quizParam || lieuxParam || pokerParam || amiParam ? "defi" : params.get("n") != null && pParam ? "notification" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // La partie qu'annonçait la notification (invitation ou tour de jeu) est dans l'adresse, comme dans un lien de salon.
+    const parNotif = params.get("n") != null && !!pParam, partieNotif = parNotif ? Object.keys(LIB_JEU_AMIS).map(j => ({ jeu: j, code: propreCode(params.get(j)) })).find(x => x.code) : null;
+    let entree = token ? "rappel" : parNotif ? "notification" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || quizParam || lieuxParam || pokerParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
     let pid = CPT.pid() || pParam || store.get("quotidien_pid"); // un compte connecté l'emporte sur un ancien lien personnel
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -3011,12 +3012,13 @@
       }
       API.rpc("q_visite", { p_id: pid, p_visite: visiteId, p_entree: entree, p_token: token, p_grille: grille ? grille.id : null, p_appareil: appareilId }).catch(() => {});
       viderFile();
-      if (notifActif()) NOTIF.verifier(pid);
+      if (notifActif()) NOTIF.verifier(pid, joueurDefi()).then(rendreInviteNotif);
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
       demarrerAmis();
-      if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
+      if (partieNotif && jeuxAmis().some(x => x.id === partieNotif.jeu)) ouvrirPartieNotif(partieNotif);
+      else if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
       else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (quizParam && quizActif()) ouvrirSalonQz(quizParam); else if (lieuxParam && lieuxActif()) ouvrirSalonLx(lieuxParam); else if (pokerParam && pokerActif()) ouvrirTablePk(pokerParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
     } catch (e) {
       throw e;
@@ -3750,7 +3752,7 @@
       if (r && r.ok) {
         amis.profil = { code: r.code, pseudo: r.pseudo };
         if ("avatar" in r) publierAvatarSiBesoin({ code: "amis", membre: true, membres: [{ moi: true, avatar: r.avatar }] });
-        amis.invitations = r.invitations || []; amis.demandes = r.demandes || []; amis.enLigne = r.en_ligne | 0;
+        amis.invitations = r.invitations || []; accepterArrivee(); amis.demandes = r.demandes || []; amis.enLigne = r.en_ligne | 0;
         if (r.amis) {
           // Une demande que j'avais envoyée vient d'être acceptée : je l'apprends ici.
           if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); }); }
@@ -3818,6 +3820,13 @@
       if (oui && r && r.ok) { journalAmis("ajout", { par: "demande" }); toastNav(`${dem.pseudo} et toi êtes maintenant amis.`); }
     } catch (e) { amis.demIgnorees.delete(dem.lien); toastNav("Connexion impossible."); }
     pouls();
+  }
+  // Venu en touchant une notification : on entre dans la partie comme avec le bouton « Rejoindre » du bandeau, sans rien
+  // demander de plus. L'invitation, connue au premier signe de vie, est alors rangée : elle ne se réaffiche pas.
+  function ouvrirPartieNotif(x) { amis.arrivee = x; journalAmis("notification_ouverte", { jeu: x.jeu }); return entrerPartie(x.jeu, x.code); }
+  function accepterArrivee() {
+    const x = amis.arrivee; if (!x) return; amis.arrivee = null;
+    amis.invitations.filter(i => i.jeu === x.jeu && i.code === x.code && !amis.ignorees.has(i.id)).forEach(i => { amis.ignorees.add(i.id); API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: i.id, p_accepter: true }).catch(() => {}); });
   }
   async function repondreInvitation(inv, oui) {
     amis.ignorees.add(inv.id); rendreInvitation();
@@ -3923,16 +3932,21 @@
       store.set("quotidien_pseudo", ps);
       if (jeu === "chevaux") journalCh("salon_cree", { amis: liens.length }); else if (jeu === "bac") journalBac("salon_cree", { amis: liens.length }); else if (jeu === "puissance") journalP4("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "navale") journalBn("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "dames") journalDm("salon_cree", { amis: liens.length, temps: duree }); else if (jeu === "couleur") journalPc("salon_cree", { amis: liens.length, format: duree }); else if (jeu === "yams") journalYm("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai }); else if (jeu === "szpaki") journalSz("salon_cree", { amis: liens.length, places: duree.places, rythme: duree.delai, cible: duree.cible }); else if (jeu === "bataille") journalBt("salon_cree", { amis: liens.length, places: duree.places, cartes: duree.jeu }); else if (jeu === "semblant") journalFx("salon_cree", { amis: liens.length }); else if (jeu === "crayon") journalCr("salon_cree", { amis: liens.length }); else if (jeu === "quiz") journalQz("salon_cree", { amis: liens.length }); else if (jeu === "lieux") journalLx("salon_cree", { amis: liens.length }); else if (jeu === "poker") journalPk("salon_cree", { amis: liens.length }); else if (jeu === "cartes") journalDc("salon_cree", { amis: liens.length }); else if (jeu === "echecs") journalEc("salon_cree", { amis: liens.length, temps: duree.duree, tournoi: duree.genre === "tournoi" }); else journalDefi("groupe_cree", {});
       if (conv) await poserPartie(conv, jeu, r.code); else if (liens.length) await inviterAmis(liens, jeu, r.code);
-      amis.aPrevenir = hors.length || (!liens.length && !conv) ? { code: r.code, noms: hors } : null; amis.choix = null;
+      const prevenus = hors.length ? await amisPrevenus(liens) : [];
+      amis.aPrevenir = hors.length || (!liens.length && !conv) ? { code: r.code, noms: hors, prevenus: hors.length > 0 && amisOk().filter(a => liens.includes(a.lien) && !a.en_ligne).every(a => prevenus.includes(a.lien)) } : null; amis.choix = null;
       if (jeu === "puissance") ouvrirDuelP4(r.code, true, conv); else if (jeu === "echecs") ouvrirSalonEc(r.code, true, conv); else if (jeu === "navale") ouvrirDuelBn(r.code, true, conv); else if (jeu === "dames") ouvrirDuelDm(r.code, true, conv); else if (jeu === "couleur") ouvrirDuelPc(r.code, true, conv); else if (jeu === "yams") ouvrirTableYm(r.code, true, conv); else if (jeu === "szpaki") ouvrirTableSz(r.code, true, conv); else if (jeu === "bataille") ouvrirTableBt(r.code, true, conv); else if (jeu === "semblant") ouvrirSalonFx(r.code, true, conv); else if (jeu === "crayon") ouvrirSalonCr(r.code, true, conv); else if (jeu === "quiz") ouvrirSalonQz(r.code, true, conv); else if (jeu === "lieux") ouvrirSalonLx(r.code, true, conv); else if (jeu === "poker") ouvrirTablePk(r.code, true, conv); else if (jeu === "chevaux") ouvrirSalonCh(r.code, true); else if (jeu === "cartes") ouvrirSalonDc(r.code, true); else if (jeu === "bac") ouvrirSalon(r.code, true); else ouvrirGroupe(r.code, true);
     } catch (e) { toastNav("Connexion impossible."); amis.choix = null; majVuesAmis(); }
   }
+  // Ceux de ces amis qui viennent de recevoir une notification sur leur téléphone. Sans réponse : aucun, on propose le lien.
+  async function amisPrevenus(liens) { try { const r = await API.rpc("am_prevenables", { p_joueur: joueurDefi(), p_liens: liens }); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
   // Dans la salle d'attente d'un salon créé pour des amis hors ligne : un bouton pour leur envoyer le lien par message.
   function htmlAPrevenir(code) {
     const ap = amis.aPrevenir; if (!ap || ap.code !== code) return "";
     if (!ap.noms.length) return `<div class="panel a-prevenir" id="a-prevenir"><p><strong>Partie créée !</strong> Envoie le lien : il suffit de le toucher pour te rejoindre.</p>
       <div class="actions"><button class="btn primary btn-large" id="a-prevenir-btn">Envoyer le lien</button></div></div>`;
     const n = ap.noms.length, noms = n > 2 ? `${ap.noms.slice(0, 2).join(", ")} et ${pluriel(n - 2, "autre")}` : ap.noms.join(" et ");
+    if (ap.prevenus) return `<div class="panel a-prevenir" id="a-prevenir"><p>🔔 <strong>${esc(noms)}</strong> ${n > 1 ? "reçoivent" : "reçoit"} une notification : un toucher, et la partie s'ouvre.</p>
+      <div class="actions"><button class="btn btn-large" id="a-prevenir-btn">Envoyer aussi le lien</button></div></div>`;
     return `<div class="panel a-prevenir" id="a-prevenir"><p><strong>${esc(noms)}</strong> ${n > 1 ? "sont" : "est"} hors ligne : envoie-${n > 1 ? "leur" : "lui"} l'invitation par message.</p>
       <div class="actions"><button class="btn primary btn-large" id="a-prevenir-btn">Envoyer l'invitation</button></div></div>`;
   }
@@ -4052,6 +4066,7 @@
     el.innerHTML = `
       ${amis.demandes.length ? `<div class="panel"><h2>${pluriel(amis.demandes.length, "demande")} d'ami</h2><ul class="amis-liste">${amis.demandes.map((d, i) => `<li>${htmlPersoListe(d, i)}<span class="nom"><b>${esc(d.pseudo)}</b><small>veut t'ajouter</small></span>
         <button class="btn primary" data-accepter="${d.lien}">Accepter</button><button class="btn" data-refuser="${d.lien}">Refuser</button>${btnOptions({ lien: d.lien }, d.pseudo)}</li>`).join("")}</ul></div>` : ""}
+      ${ok.length ? htmlNotifAmis() : ""}
       ${htmlListeConv(ok.length)}
       ${ok.length || attente.length || !amis.liste ? `<div class="panel"><h2>${ok.length ? "Mes amis" : !amis.liste ? "Mes amis" : "Pas encore d'ami"}</h2>
         ${ok.length ? `<p class="small" id="amis-resume" style="margin:0">${enLigne.length ? `${enLigne.length} en ligne` : "Personne en ligne"} sur ${pluriel(ok.length, "ami")}.</p>` : ""}
@@ -4142,6 +4157,7 @@
     const el = $("accueil-compte"), c = CPT.etat(), voir = comptesActif() && (c ? c.expire : !store.get("quotidien_compte_plus_tard"));
     el.classList.toggle("hidden", !voir); if (!voir) { el.innerHTML = ""; return; }
     el.innerHTML = c ? `<p>Ta session est fermée : tes parties ne sont plus enregistrées sur ton compte.</p><button class="btn btn-jaune" type="button" data-compte="connecter">Me reconnecter</button>`
+      : NOTIF.installe() ? `<p>Tu as déjà un compte ? Connecte-toi pour retrouver tes amis et ton XP.</p><button class="btn btn-jaune" type="button" data-compte="connecter">Se connecter</button><button class="btn" type="button" data-compte="creer">Créer un compte</button><button class="cpt-non" type="button" data-compte="plus-tard">Plus tard</button>`
       : `<p>Garde ta progression, même si tu changes de téléphone.</p><button class="btn btn-jaune" type="button" data-compte="creer">Créer un compte</button><button class="btn" type="button" data-compte="connecter">Se connecter</button><button class="cpt-non" type="button" data-compte="plus-tard">Plus tard</button>`;
   }
   const majCompte = () => { rendreInviteCompte(); const z = $("compte-zone"); if (z) z.outerHTML = htmlCompte(); };
@@ -5740,7 +5756,7 @@
   }
 
   function rendreAccueil() {
-    rendreInviteCompte();
+    rendreInviteCompte(); rendreInviteNotif();
     const p = progression();
     const b = barreXp(p);
     // Niveau (22/12/2026) : une bande basse, cliquable en entier (elle mène à la progression, comme l'onglet et le
@@ -6872,11 +6888,11 @@
   }
   const notifActif = () => !DEMO && !!participant && !!CFG.notification
     && (CFG.notification === "essai" ? !!store.get("quotidien_essai_notif") : interrupteur(CFG.notification));
-  const etatNotif = () => notifActif() ? NOTIF.etat(participant.id) : "indisponible";
+  const etatNotif = (genre) => notifActif() ? NOTIF.etat(participant.id, genre) : "indisponible";
   // Sous le compte à rebours : la notification quand l'appareil la permet, sinon le bouton d'origine.
   function rendreActionRdv(message) {
     const z = $("rdv-action"); if (!z) return;
-    const e = etatNotif(), fait = demandeFaite();
+    const e = etatNotif("grille"), fait = demandeFaite();
     const ancien = `<div class="actions"><button class="btn primary btn-large" id="btn-demande" ${fait ? "disabled" : ""}>${fait ? "C'est noté !" : "Oui, je veux jouer la prochaine"}</button></div>
       <div id="apres-demande" class="${fait ? "" : "hidden"}">${blocLienPersonnel()}</div>`;
     const note = message ? `<p class="small notif-note" role="status">${message}</p>` : "";
@@ -6890,38 +6906,86 @@
       noterDemande();
       bd.disabled = true; bd.textContent = "C'est noté !"; $("apres-demande").classList.remove("hidden");
     });
-    const bn = $("btn-notif"); if (bn) bn.addEventListener("click", () => { bn.disabled = true; activerNotif(); });
-    const bo = $("btn-notif-off"); if (bo) bo.addEventListener("click", () => { bo.disabled = true; desactiverNotif(); });
+    const bn = $("btn-notif"); if (bn) bn.addEventListener("click", () => { bn.disabled = true; activerNotif(["grille"]); });
+    const bo = $("btn-notif-off"); if (bo) bo.addEventListener("click", () => { bo.disabled = true; desactiverNotif("grille"); });
     brancherCopie(z);
   }
   const NOTIF_ECHEC = { refusee: "", ignoree: "Notification non activée : tu n'as pas répondu à la question du navigateur.",
     serveur: "Impossible d'activer la notification. Vérifie ta connexion et réessaie.", appareil: "La notification n'a pas pu être activée sur cet appareil." };
   // Le toucher du joueur lance la question du navigateur. Réussie : la demande de la prochaine grille est notée aussi.
-  async function activerNotif() {
-    if (etatNotif() === "iphone") {
-      NOTIF.preparerInstallation();
-      // Le jeu installé a sa propre mémoire : à l'essai, l'adresse que l'iPhone va garder dit que cet appareil en fait partie.
-      if (CFG.notification === "essai") history.replaceState(history.state, "", location.pathname + "?p=" + participant.id + "&essai=1");
-      $("dlg-son").close(); $("dlg-notif").showModal(); rendreReglageNotif(); rendreActionRdv(); return;
-    }
-    const r = await NOTIF.activer(participant.id);
+  // genres : "grille" (chaque matin), "parties" (un ami invite, c'est à toi de jouer), ou les deux.
+  async function activerNotif(genres) {
+    if (etatNotif() === "iphone") { ouvrirEtapesIphone(); return majNotif(); }
+    const r = await NOTIF.activer(participant.id, joueurDefi(), genres), dit = r.ok ? "" : NOTIF_ECHEC[r.raison];
     // Activée depuis « Rendez-vous demain » : c'est aussi une demande de la prochaine grille. Depuis la fenêtre 🔊,
     // à un autre moment de la journée, ce n'est qu'un réglage.
-    if (r.ok && $("rdv-action")) noterDemande("notification");
-    rendreReglageNotif(r.ok ? "" : NOTIF_ECHEC[r.raison]); rendreActionRdv(r.ok ? "" : NOTIF_ECHEC[r.raison]);
+    const rdv = !!$("rdv-action") && !!$("rdv-action").offsetParent;
+    if (r.ok && genres.includes("grille") && rdv) noterDemande("notification");
+    majNotif(dit);
+    if (!$("dlg-son").open && !rdv) toastNav(r.ok ? "🔔 C'est activé sur ce téléphone." : dit || "Les notifications sont bloquées : autorise-les dans les réglages du navigateur.");
   }
-  async function desactiverNotif() {
-    await NOTIF.desactiver(participant.id);
-    rendreReglageNotif(); rendreActionRdv("Notification désactivée.");
+  async function desactiverNotif(genre) {
+    await NOTIF.desactiver(participant.id, joueurDefi(), genre);
+    majNotif(); if (genre === "grille") rendreActionRdv("Notification désactivée.");
   }
-  // Le même réglage dans la fenêtre « Son et notification » (bouton 🔊 de l'en-tête), pour l'arrêter à tout moment.
+  // Tout ce qui parle des notifications à l'écran, remis à jour ensemble.
+  function majNotif(message) {
+    rendreReglageNotif(message); rendreActionRdv(message); rendreInviteNotif();
+    if (ecranCourant === "amis" && amis.profil) rendreListeAmis();
+    document.querySelectorAll(".notif-attente").forEach(z => { z.innerHTML = corpsAttente(); });
+  }
+  // iPhone : la marche à suivre. Le jeu installé a sa propre mémoire : seul un compte y ramène les amis et l'XP. On le
+  // propose donc d'abord, à qui n'en a pas.
+  function ouvrirEtapesIphone() {
+    NOTIF.preparerInstallation();
+    // À l'essai, l'adresse que l'iPhone va garder dit que cet appareil en fait partie.
+    if (CFG.notification === "essai") history.replaceState(history.state, "", location.pathname + "?p=" + participant.id + "&essai=1");
+    const c = comptesActif() ? CPT.etat() : null, sans = comptesActif() && !c;
+    $("etapes-notif").innerHTML = (sans ? `<li><b>Crée ton compte</b> : il garde tes amis et ton XP, et les ramène dans l'application.</li>` : "")
+      + `<li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l'écran d'accueil »</b>.</li>
+      <li>Ouvre Quotidien depuis sa <b>nouvelle icône</b>${comptesActif() ? `, puis touche <b>« Se connecter »</b>${c ? ` (ton nom : ${esc(c.nom)})` : ""}` : ""}.</li>
+      <li>Sur l'accueil, touche <b>« Activer les notifications »</b>.</li>`;
+    $("notif-actions").innerHTML = sans ? `<button type="button" class="btn primary" id="notif-compte">Créer mon compte</button><button type="button" class="btn" data-close>Plus tard</button>` : `<button type="button" class="btn primary" data-close>J'ai compris</button>`;
+    $("notif-actions").querySelector("[data-close]").addEventListener("click", () => $("dlg-notif").close());
+    if (sans) $("notif-compte").addEventListener("click", () => { $("dlg-notif").close(); creerCompte(); });
+    if ($("dlg-son").open) $("dlg-son").close();
+    if (!$("dlg-notif").open) $("dlg-notif").showModal();
+  }
+  // Dernière étape de l'installation : sur l'accueil du jeu installé, tant que rien n'est activé.
+  function rendreInviteNotif() {
+    const el = $("accueil-notif"), voir = notifActif() && NOTIF.installe() && etatNotif() === "possible" && !store.get("quotidien_notif_non");
+    // Tant qu'il reste cette étape, le compte et les notifications passent en haut de l'accueil ; ensuite, à leur place d'origine.
+    const compte = $("accueil-compte"); if (voir) $("ecran-accueil").prepend(compte, el); else if (compte.previousElementSibling !== $("accueil-maj")) $("accueil-maj").after(compte, el);
+    el.classList.toggle("hidden", !voir); if (!voir) { el.innerHTML = ""; return; }
+    el.innerHTML = `<p>🔔 Reçois un message quand un ami t'invite, quand c'est à toi de jouer, et le matin pour ta grille.</p><button class="btn btn-jaune" type="button" data-notif="grille parties">Activer les notifications</button><button class="cpt-non" type="button" data-notif="non">Plus tard</button>`;
+  }
+  // Dans l'onglet Amis : proposé à qui a au moins un ami, jusqu'à ce qu'il réponde.
+  function htmlNotifAmis() {
+    const e = etatNotif("parties"); if ((e !== "possible" && e !== "iphone") || store.get("quotidien_notif_non")) return "";
+    return `<div class="panel" id="notif-amis"><h2>🔔 Quand un ami t'invite</h2><p class="small">Reçois un message sur ce téléphone quand un ami t'invite ou quand c'est à toi de jouer. Un toucher ouvre la partie.</p>
+      <div class="actions"><button type="button" class="btn primary" data-notif="parties">Activer</button><button type="button" class="btn" data-notif="non">Non merci</button></div></div>`;
+  }
+  // Dans la salle d'attente d'une partie sans chrono, là où l'on dit qu'on peut partir.
+  function corpsAttente() {
+    const e = etatNotif("parties");
+    return e === "active" ? "🔔 Une notification te dira quand c'est à toi." : e === "possible" || e === "iphone" ? `<button type="button" class="lien-texte" data-notif="parties">🔔 Me prévenir quand c'est à moi</button>` : "";
+  }
+  const htmlNotifAttente = () => { const c = corpsAttente(); return c ? `<p class="small notif-attente" style="margin:4px 0 0">${c}</p>` : ""; };
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-notif]"); if (!b) return;
+    if (b.dataset.notif !== "non") { b.disabled = true; activerNotif(b.dataset.notif.split(" ")).finally(() => { b.disabled = false; }); return; }
+    store.set("quotidien_notif_non", 1); majNotif(); toastNav("Tu pourras les activer avec le bouton 🔊, en haut.");
+  });
+  // Les mêmes réglages dans la fenêtre « Son et notifications » (bouton 🔊 de l'en-tête), pour les arrêter à tout moment.
   function rendreReglageNotif(message) {
-    const b = $("reglage-notif"), e = etatNotif();
-    b.classList.toggle("hidden", e === "indisponible"); $("notif-msg").textContent = message || "";
-    $("son-titre").textContent = e === "indisponible" ? "Son" : "Son et notification";
-    b.disabled = false; b.setAttribute("aria-checked", e === "active" ? "true" : "false");
-    b.querySelector("small").textContent = e === "refusee" ? "Bloquée sur cet appareil : autorise-la dans les réglages du navigateur."
-      : e === "iphone" ? "Sur iPhone : ajoute d'abord Quotidien à ton écran d'accueil." : "Un message chaque matin où une grille t'attend, si tu n'as pas encore joué.";
+    const general = etatNotif(); $("notif-msg").textContent = message || "";
+    $("son-titre").textContent = general === "indisponible" ? "Son" : "Son et notifications";
+    [["reglage-notif", "grille", "Un message chaque matin où une grille t'attend, si tu n'as pas encore joué."], ["reglage-notif-parties", "parties", "Un message quand un ami t'invite ou quand c'est à toi de jouer."]].forEach(([id, genre, texte]) => {
+      const b = $(id), e = etatNotif(genre), voir = e !== "indisponible" && (genre === "grille" || amisActif());
+      b.classList.toggle("hidden", !voir); b.disabled = false; b.setAttribute("aria-checked", e === "active" ? "true" : "false");
+      b.querySelector("small").textContent = e === "refusee" ? "Bloquée sur cet appareil : autorise-la dans les réglages du navigateur."
+        : e === "iphone" ? "Sur iPhone : ajoute d'abord Quotidien à ton écran d'accueil." : texte;
+    });
   }
 
   // Écran de fin de la grille du jour : trois blocs seulement (résultat, rendez-vous de demain, solution). Le détail de
@@ -7166,7 +7230,7 @@
     document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.setAttribute("aria-checked", r[i.dataset.son] ? "true" : "false"));
   }
   $("btn-son").addEventListener("click", () => { rendreSon(); rendreReglageNotif(); $("dlg-son").showModal(); });
-  $("reglage-notif").addEventListener("click", () => { const e = etatNotif(); if (e === "refusee") return; $("reglage-notif").disabled = true; if (e === "active") desactiverNotif(); else activerNotif(); });
+  [["reglage-notif", "grille"], ["reglage-notif-parties", "parties"]].forEach(([id, genre]) => $(id).addEventListener("click", () => { const e = etatNotif(genre); if (e === "refusee") return; $(id).disabled = true; if (e === "active") desactiverNotif(genre); else activerNotif([genre]); }));
   document.querySelectorAll("#dlg-son [data-son]").forEach(i => i.addEventListener("click", () => { SON.regler(i.dataset.son, !SON.reglages()[i.dataset.son]); rendreSon(); }));
   rendreSon();
   document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));

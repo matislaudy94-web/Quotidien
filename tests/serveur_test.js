@@ -127,15 +127,17 @@ const F = {
     db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: p_visite, grille: p_grille, type: "visite", donnees: { entree: p_entree, classe, token: !!p_token, appareil: p_appareil || null }, created_at: now.toISOString() });
     return { ok: true, classe }; },
   // ---- Notification de la grille du jour (reproduit sql/2026-12-22_notifications.sql) ----
-  q_notif_abonner({ p_id, p_abonnement }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
+  q_notif_abonner({ p_id, p_abonnement, p_joueur, p_choix }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
     const a = p_abonnement || {}, h = (/^https:\/\/([A-Za-z0-9.-]+)\//.exec(a.endpoint || "") || [])[1];
     if (!h || String(a.endpoint).length > 600 || !(h === "fcm.googleapis.com" || /\.push\.apple\.com$|\.push\.services\.mozilla\.com$|\.notify\.windows\.com$/.test(h))) return { ok: false, raison: "adresse" };
     if (!/^[A-Za-z0-9_-]{87}$/.test(a.p256dh || "") || !/^[A-Za-z0-9_-]{22}$/.test(a.auth || "")) return { ok: false, raison: "cles" };
-    const deja = db.notif_abonnements.some(x => x.endpoint === a.endpoint && x.participant_id === p.id);
-    db.notif_abonnements = db.notif_abonnements.filter(x => x.endpoint !== a.endpoint).concat([{ endpoint: a.endpoint, participant_id: p.id, p256dh: a.p256dh, auth: a.auth, cree_le: maintenant().toISOString(), envoyee_le: null }]);
+    const avant = db.notif_abonnements.find(x => x.endpoint === a.endpoint && x.participant_id === p.id), deja = !!avant, c = p_choix || {};   // joueur et choix : sql/2026-12-28_notifications_amis.sql
+    const joueur = amJ(p_joueur) || (avant && avant.joueur) || null, grille = typeof c.grille === "boolean" ? c.grille : avant ? avant.grille : true, parties = typeof c.parties === "boolean" ? c.parties : avant ? avant.parties : false;
+    db.notif_abonnements = db.notif_abonnements.filter(x => x.endpoint !== a.endpoint).concat([{ endpoint: a.endpoint, participant_id: p.id, p256dh: a.p256dh, auth: a.auth, joueur, grille, parties, cree_le: avant ? avant.cree_le : maintenant().toISOString(), envoyee_le: avant ? avant.envoyee_le : null }]);
     const miens = db.notif_abonnements.filter(x => x.participant_id === p.id); if (miens.length > 5) { const trop = miens.slice(0, miens.length - 5); db.notif_abonnements = db.notif_abonnements.filter(x => !trop.includes(x)); }
-    if (!deja) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "activee" }, created_at: maintenant().toISOString() });
+    if (!deja || avant.grille !== grille || avant.parties !== parties) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: deja ? "choix" : "activee", grille, parties }, created_at: maintenant().toISOString() });
     return { ok: true }; },
+  am_prevenables({ p_joueur, p_liens }) { const j = amJ(p_joueur); return db.amis_liens.filter(l => (p_liens || []).includes(l.id) && l.etat === "ok" && (l.a === j || l.b === j) && db.notif_abonnements.some(n => n.parties && n.joueur === (l.a === j ? l.b : l.a))).map(l => l.id); },
   q_notif_desabonner({ p_id, p_endpoint }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
     const avant = db.notif_abonnements.length; db.notif_abonnements = db.notif_abonnements.filter(x => !(x.endpoint === p_endpoint && x.participant_id === p.id));
     if (db.notif_abonnements.length < avant) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "desactivee" }, created_at: maintenant().toISOString() });

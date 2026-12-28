@@ -395,10 +395,12 @@
         retours_defi: cls("retour_defi").length,
         retours_rappel_probable: cls("retour_rappel_probable").length,
         // Notification de la grille du jour (22/12/2026) : visites venues d'une notification (jamais comptées comme
-        // spontanées), et état actuel de l'abonnement (dernière trace « activee » ou « desactivee »).
+        // spontanées), et état actuel de l'abonnement (dernière trace « activee », « choix » ou « desactivee » ; depuis le 28/12/2026,
+        // un appareil peut n'avoir demandé que les parties entre amis : « grille » vaut alors false).
         retours_notification: cls("retour_notification").length,
-        notif_active: (ev.filter(e => e.type === "notification" && ["activee", "desactivee"].includes(e.donnees.action)).pop() || { donnees: {} }).donnees.action === "activee",
-        notif_activee: ev.some(e => e.type === "notification" && e.donnees.action === "activee"),
+        notif_active: ev.filter(e => e.type === "notification" && ["activee", "choix", "desactivee"].includes(e.donnees.action)).slice(-1).some(e => e.donnees.action !== "desactivee" && e.donnees.grille !== false),
+        notif_activee: ev.some(e => e.type === "notification" && ["activee", "choix"].includes(e.donnees.action) && e.donnees.grille !== false),
+        notif_parties: ev.some(e => e.type === "notification" && e.donnees.parties === true),
         partages: partages.length,
         appareils: new Set(visites.map(v => v.donnees.appareil).filter(Boolean)).size,
         rappels_envoyes: rappels.length,
@@ -432,6 +434,7 @@
       ["A demandé une autre grille", x => x.a_demande],
       ["Revenu après un rappel", x => x.retours_apres_rappel > 0],
       ["A activé la notification de la grille du jour", x => x.notif_activee],
+      ["A activé la notification des parties entre amis (invitations, à toi de jouer)", x => x.notif_parties],
       ["Revenu après une notification (pas compté comme spontané)", x => x.retours_notification > 0],
       ["Revenu sans rappel (au moins 1 jour)", x => x.retours_spontanes_jours > 0, true],
       ["Revenu par le lien d'un ami : groupe, salon ou ajout d'ami (pas compté comme spontané)", x => x.retours_defi > 0],

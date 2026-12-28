@@ -44,13 +44,14 @@ export async function chiffrer(clair, p256dh, auth) {
 }
 
 // Réponse : { ok } si le service a accepté, { mort } si l'appareil n'existe plus (abonnement à retirer), sinon { erreur }.
-export async function envoyer(appareil, message, cles, contact, requete = fetch) {
+// reglages : { ttl, urgence, sujet } ; sans eux, ceux de la grille du jour.
+export async function envoyer(appareil, message, cles, contact, requete = fetch, reglages = {}) {
   try {
     const r = await requete(appareil.endpoint, { method: "POST", headers: {
       Authorization: await jetonVapid(appareil.endpoint, cles, contact),
       "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
-      TTL: "43200",                // l'appareil éteint a 12 heures pour le recevoir ; après, le message est abandonné
-      Urgency: "normal", Topic: "grille-du-jour", // un message pas encore livré est remplacé par le suivant
+      TTL: String(reglages.ttl || 43200),      // l'appareil éteint a ce temps (12 heures) pour le recevoir ; après, le message est abandonné
+      Urgency: reglages.urgence || "normal", Topic: reglages.sujet || "grille-du-jour", // un message pas encore livré est remplacé par le suivant du même sujet
     }, body: await chiffrer(enc.encode(JSON.stringify(message)), appareil.p256dh, appareil.auth) });
     if (r.status === 404 || r.status === 410) return { mort: true };
     return r.status >= 200 && r.status < 300 ? { ok: true } : { erreur: r.status };

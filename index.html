@@ -3833,7 +3833,7 @@
   }
   // Venu en touchant une notification : on entre dans la partie comme avec le bouton « Rejoindre » du bandeau, sans rien
   // demander de plus. L'invitation, connue au premier signe de vie, est alors rangée : elle ne se réaffiche pas.
-  function ouvrirPartieNotif(x) { amis.arrivee = x; journalAmis("notification_ouverte", { jeu: x.jeu }); venuRejouer = { jeu: x.jeu, code: x.code, t: Date.now() }; return entrerPartie(x.jeu, x.code); }
+  function ouvrirPartieNotif(x) { amis.arrivee = x; journalAmis("notification_ouverte", { jeu: x.jeu }); return venirRejouer(x.jeu, x.code); }
   function accepterArrivee() {
     const x = amis.arrivee; if (!x) return; amis.arrivee = null;
     amis.invitations.filter(i => i.jeu === x.jeu && i.code === x.code && !amis.ignorees.has(i.id)).forEach(i => { amis.ignorees.add(i.id); API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: i.id, p_accepter: true }).catch(() => {}); });
@@ -3843,7 +3843,13 @@
     API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: inv.id, p_accepter: oui }).catch(() => {});
     if (!oui) return;
     journalAmis("invitation_acceptee", { jeu: inv.jeu });
-    venuRejouer = { jeu: inv.jeu, code: inv.code, t: Date.now() }; return entrerPartie(inv.jeu, inv.code);
+    return venirRejouer(inv.jeu, inv.code);
+  }
+  // Un ami attend pour rejouer : mon arrivée vaut un oui (voir majRv). Seulement à l'ouverture de la salle : une partie finie
+  // plus tard, même quelques secondes après, redemande mon accord.
+  async function venirRejouer(jeu, code) {
+    const v = venuRejouer = { jeu, code, t: Date.now() };
+    try { return await entrerPartie(jeu, code); } finally { if (venuRejouer === v) venuRejouer = null; }
   }
   // Entrer dans le salon d'une invitation, reçue en bandeau ou posée dans une conversation.
   async function entrerPartie(jeu, code, conv) {

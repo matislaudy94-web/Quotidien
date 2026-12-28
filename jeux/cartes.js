@@ -181,7 +181,7 @@
   async function rejoindreSalonDc(code) {
     const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
     if (pseudo) { try { const r = await API.rpc("dc_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalDc("salon_rejoint", { par: "invitation" }); } catch (e) {} }
-    ouvrirSalonDc(code);
+    return ouvrirSalonDc(code);
   }
 
   async function ouvrirSalonDc(code, vientDeCreer) {

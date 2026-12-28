@@ -79,6 +79,12 @@ const sansDebord = (page, e) => page.evaluate((s) => document.documentElement.sc
     await pa.goto(`${BASE}/?p=${pa.id}&puissance=${C2}`); await pa.waitForSelector("#p4-revanche"); await pa.waitForTimeout(300); await fetch(`${BASE}/__test/p4_absents?code=${C2}`).catch(() => {}); await pa.click("#p4-revanche");
     ok(await attendre(async () => /Bob n'est plus là : la partie repart dès son retour/.test(await rv(pa)) && await btn(pa) === "✓ Rejouer 1/2", 16000), "Bob a quitté l'écran : Alice le sait", await rv(pa)); await photo(pa, "4b_absent");
     if (await pb.waitForSelector("#invitation:not(.hidden)", { timeout: 26000 }).catch(() => null)) { await pb.click("#inv-oui"); ok(await attendre(async () => await nbP(C2) === 2 && await jetons(pb) === 0 && await pb.locator("#p4-plateau").isVisible()), "Bob touche « Rejoindre » sur le bandeau : la partie repart aussitôt, sans second bouton"); } else ok(false, "bandeau chez Bob");
+    // Invité à une NOUVELLE partie, finie dans les secondes qui suivent son arrivée : son « Rejoindre » ne vaut pas un oui pour la revanche.
+    const C3 = (await rpc("p4_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_duree: 0 })).code, lien = (await db()).amis_liens.find(l => [l.a, l.b].includes(pa.j) && [l.a, l.b].includes(pb.j)).id;
+    await pb.goto(`${BASE}/?p=${pb.id}`); await pb.waitForSelector("#nav-bas:not(.hidden)"); await pa.goto(`${BASE}/?p=${pa.id}&puissance=${C3}`); await pa.waitForSelector("#p4-code");
+    await rpc("am_inviter", { p_joueur: pa.j, p_liens: [lien], p_jeu: "puissance", p_code: C3 }); await pb.waitForSelector("#invitation:not(.hidden)", { timeout: 26000 }); await pb.click("#inv-oui"); await pb.waitForSelector("#p4-plateau");
+    await rpc("p4_abandonner", { p_code: C3, p_joueur: pa.j, p_partie: 1 }); await pa.waitForSelector("#p4-revanche"); await pb.waitForSelector("#p4-revanche"); await pa.click("#p4-revanche");
+    ok(await attendre(async () => await btn(pb) === "Rejouer 1/2", 5000) && await nbP(C3) === 1, "nouvelle partie finie aussitôt : on demande à Bob s'il veut rejouer, rien ne part sans lui", await nbP(C3));
 
     console.log("5. Ultimo : trait immobile, score, revanche à la table");
     const D = (await rpc("dc_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_nom: "Table" })).code; await rpc("dc_rejoindre", { p_code: D, p_joueur: pb.j, p_pseudo: "Bob" });

@@ -87,7 +87,7 @@
   async function rejoindreSalonCh(code) {
     const pseudo = (amis.profil && amis.profil.pseudo) || pseudoPropre(store.get("quotidien_pseudo"));
     if (pseudo) { try { const r = await API.rpc("c_rejoindre", { p_code: code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (r && r.ok && !r.deja) journalCh("salon_rejoint", { par: "invitation" }); } catch (e) {} }
-    ouvrirSalonCh(code);
+    return ouvrirSalonCh(code);
   }
 
   async function ouvrirSalonCh(code, vientDeCreer) {

@@ -38,7 +38,7 @@ ok(e.parties === 2 && e.meilleur === 5 && e.parfaites === 1 && e.bonnes === 9 &&
 console.log("4. XP dans le système de progression existant");
 const ids = B.map(x => x.id);
 let g = P.enregistrerExpression("p", { id: "1", trouvees: ids.slice(0, 4), score: 4, total: 5, duree_s: 90, jour: J }, J);
-ok(g.gains.xpPartie === 20 && g.gains.xp === 70 && g.gains.objectifs.map(o => o.id).sort().join() === "expr_premiere,expr_quatre", "4 expressions nouvelles : 4 × 5 = 20 XP + objectifs « première partie » (20) et « 4/5 » (30) = 70 XP");
+ok(g.gains.xpPartie === 20 && g.gains.xp === 100 && g.gains.objectifs.map(o => o.id).sort().join() === "expr_premiere,expr_quatre,jeu_premier", "4 expressions nouvelles : 4 × 5 = 20 XP + objectifs « première partie » (20) « 4/5 » (30) et « Changement de décor » (30) = 100 XP");
 g = P.enregistrerExpression("p", { id: "1", trouvees: ids.slice(0, 4), score: 4, total: 5, jour: J }, J);
 ok(g.deja, "la même partie (même identifiant) ne crédite rien une seconde fois");
 g = P.enregistrerExpression("p", { id: "2", trouvees: ids.slice(0, 4), score: 4, total: 5, jour: J }, J);

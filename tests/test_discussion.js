@@ -22,7 +22,7 @@ const attendreBulle = (page) => page.waitForSelector("#btn-discussion:not(.hidde
 const pastille = async (page) => await page.locator("#discussion-nb").isVisible() ? page.locator("#discussion-nb").innerText() : "";
 const feuille = (page) => page.evaluate(() => document.querySelector("#dlg-discussion").open);
 const textes = (page) => page.locator("#conv-fil .texte").allInnerTexts();
-const ecrire = async (page, t) => { await outil("conv_vieillir?ms=40000"); await page.fill("#conv-champ", t); await page.press("#conv-champ", "Enter"); await page.waitForFunction(() => document.querySelector("#conv-champ").value === ""); };
+const ecrire = async (page, t) => { await outil("conv_vieillir?ms=40000"); await page.fill("#conv-champ", t); await page.press("#conv-champ", "Enter"); await page.waitForFunction(() => document.querySelector("#conv-champ").value === "" && !document.querySelector("#conv-envoyer").disabled); };   // premier envoi fini : sinon « Entrée » est ignorée
 // La bulle n'a que deux places : en bas à droite de l'écran (au-dessus de la barre d'onglets quand elle est là), ou tout
 // en haut de l'écran du jeu, à droite, sur la ligne de son nom (à gauche de « Quitter » pendant une partie).
 const place = (page) => page.evaluate(() => { const e = document.querySelector("#btn-discussion"), b = e.getBoundingClientRect(), n = document.querySelector("#nav-bas"), nav = n.classList.contains("hidden") ? null : n.getBoundingClientRect(), haut = e.classList.contains("en-haut");

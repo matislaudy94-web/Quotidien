@@ -14,7 +14,7 @@ const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m
   await db.exec("create role anon; create role authenticated; alter default privileges in schema public grant execute on functions to anon; create function public._verifier_admin(c text) returns void language plpgsql as $$ begin if c <> 'admin' then raise exception 'code'; end if; end $$;");
   const COMMUNES = ["_conv_salon", "_conv_bilan", "am_inviter", "_amis_bloquer", "_amis_cible", "am_signaler", "_rv_salon", "_rv_pret", "_rv_etat", "rv_repondre"];
   const corps = async () => Object.fromEntries((await db.query("select proname n, prosrc s from pg_proc where pronamespace = 'public'::regnamespace and proname = any($1)", [COMMUNES])).rows.map(x => [x.n, x.s]));
-  for (const f of FICHIERS.filter(x => x !== QZ)) await db.exec(lire(f));
+  for (const f of FICHIERS.slice(0, FICHIERS.indexOf(QZ))) await db.exec(lire(f));
   const avant = await corps(); await db.exec(lire(QZ)); const apres = await corps(); await db.exec(lire(QZ)); const encore = await corps();
   ok(JSON.stringify(apres) === JSON.stringify(encore), "le fichier SQL s'installe après tous les autres, et se rejoue tel quel");
   const perdues = []; for (const n of COMMUNES) { const b = apres[n].split("\n"); let i = 0; for (const l of avant[n].split("\n")) { const k = b.findIndex((x, m) => m >= i && x === l); if (k < 0) perdues.push(n + " : " + l.trim().slice(0, 70)); else i = k + 1; } }

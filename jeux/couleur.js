@@ -179,10 +179,10 @@
     el.innerHTML = `${tete}<h2 class="titre-ecran" style="margin-top:4px">${finie ? "" : m.numero > 1 ? "Revanche : " : ""}${finie ? titreFinDuelPc(g) : `Course contre ${esc(autre.pseudo)}`}</h2>
       <p class="sous-ecran">${libFormatPc(g.format)[0].toUpperCase() + libFormatPc(g.format).slice(1)}.</p>
       <div class="panel">${htmlJoueurs(g.membres, !finie)}<p class="pc-score">Toi ${moi.victoires} · ${esc(autre.pseudo)} ${autre.victoires}</p>${finie ? `<p style="margin:6px 0 0;text-align:center">${detailFinDuelPc(g)}</p>` : ""}</div>
-      ${!g.ouvert ? `<div class="panel"><p style="margin:0">Cette course est fermée.</p></div>` : finie ? `<div class="actions-fin"><button class="btn primary btn-large" id="pc-revanche">Revanche</button></div>`
-        : `<div class="panel"><p style="margin:0" id="pc-etat-pret" aria-live="polite">${moi.pret ? (autre.en_ligne ? `En attente de ${esc(autre.pseudo)}…` : `${esc(autre.pseudo)} n'est pas là : il est prévenu.`) : autre.pret ? `${esc(autre.pseudo)} t'attend sur la ligne de départ.` : "Le départ est donné 4 secondes après que vous êtes prêts tous les deux."}</p>
-          <div class="actions-fin"><button class="btn primary btn-large" id="pc-pret" ${moi.pret ? "disabled" : ""}>${moi.pret ? "Prêt ✓" : "Je suis prêt"}</button></div></div>`}${finie ? `<div class="actions-fin" style="margin-top:10px">${boutonAutresJeux()}</div>` : ""}${retour}`;
-    on("pc-pret", () => { debloquerSonCh(); appelDuelPc("pc_pret", $("pc-pret")); });
+      ${!g.ouvert ? `<div class="panel"><p style="margin:0">Cette course est fermée.</p></div>` : finie ? `<div class="actions-fin">${htmlRejouer("Rejouer", 0, 2, false, "pc-revanche")}</div>`
+        : `<div class="panel"><p style="margin:0" id="pc-etat-pret" aria-live="polite">${moi.pret ? (autre.en_ligne ? `En attente de ${esc(autre.pseudo)}…` : `${esc(autre.pseudo)} n'est pas là : il est prévenu.`) : autre.pret ? m.numero > 1 ? `<b>${esc(autre.pseudo)} veut rejouer !</b> Le départ est donné 4 secondes après ton accord.` : `${esc(autre.pseudo)} t'attend sur la ligne de départ.` : "Le départ est donné 4 secondes après que vous êtes prêts tous les deux."}</p>
+          <div class="actions-fin">${m.numero > 1 ? htmlRejouer("Rejouer", (moi.pret ? 1 : 0) + (autre.pret ? 1 : 0), 2, moi.pret, "pc-pret") : `<button class="btn primary btn-large" id="pc-pret" ${moi.pret ? "disabled" : ""}>${moi.pret ? "Prêt ✓" : "Je suis prêt"}</button>`}</div></div>`}${finie ? `<div class="actions-fin" style="margin-top:10px">${boutonAutresJeux()}</div>` : ""}${retour}`;
+    on("pc-pret", () => { if (moi.pret) return; debloquerSonCh(); appelDuelPc("pc_pret", $("pc-pret")); });
     on("pc-revanche", () => { debloquerSonCh(); appelDuelPc("pc_rejouer", $("pc-revanche")); });
     on("pc-retour", quitterDuelPc); brancherNav(el);
   }
@@ -434,7 +434,7 @@
     } else {
       const g = etatDuelPc, moi = g.membres.find(x => x.moi), autre = g.membres.find(x => !x.moi); gagne = g.manche.gagnant === g.manche.mon_siege;
       titre = titreFinDuelPc(g); corps = `${detailFinDuelPc(g)}${detailFinDuelPc(g) ? "<br>" : ""}Toi ${moi.victoires} · ${esc(autre.pseudo)} ${autre.victoires}`;
-      boutons = `${g.ouvert ? `<button class="btn primary btn-large" id="pc-revanche">Revanche</button>` : `<p class="small" style="margin:0">Cette course est fermée.</p>`}<button class="btn btn-large" id="pc-accueil">${duelPc.conv ? "Retour à la conversation" : "Retour à Passe-couleur"}</button>${boutonAutresJeux()}`;
+      boutons = `${g.ouvert ? `${htmlRejouer("Rejouer", 0, 2, false, "pc-revanche")}` : `<p class="small" style="margin:0">Cette course est fermée.</p>`}<button class="btn btn-large" id="pc-accueil">${duelPc.conv ? "Retour à la conversation" : "Retour à Passe-couleur"}</button>${boutonAutresJeux()}`;
       const quitte = g.manche.fin === "abandon" && !gagne && g.manche.gagnant !== 2;
       if (!quitte) xp = xpDirect("couleur", g.code + "-" + g.manche.numero, gagne, true);
       journalPc("partie_finie", { mode: "duel", format: g.format, gagne, nul: g.manche.gagnant === 2, fin: g.manche.fin });

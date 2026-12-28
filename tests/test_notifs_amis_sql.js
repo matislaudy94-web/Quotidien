@@ -122,6 +122,10 @@ const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m
     await raz(); await tour(jeu, () => admin(p === "ec" ? "select public._ec_prevenir($1, $2, $3)" : p === "ym" || p === "sz" ? `select public._${p}_prevenir($1, $2, false)` : `select public._${p}_prevenir($1, $2)`, p === "ec" ? [k, J.A, J.B] : [k, J.A]), jeu, "Alice t'attend " + nom + ".");
     amis[jeu] = k;
   }
+  // Partie finie : « Rejouer » prévient l'ami parti, avec ses mots à lui, même la nuit ; un toucher suffira (voir test_revanche_parcours.js).
+  await aHeure(2); const fini = (await v("select partie from public.p4_salons where code = $1", [c])); await f("p4_abandonner", c, J.B, fini); await raz(); await parti("B"); await admin("update public.p4_membres set vu_le = now() - interval '1 hour' where salon = $1 and joueur = $2", [c, J.B]);
+  const rj = await f("rv_repondre", "puissance", c, J.A, fini, true, null); e = await envois(); ok(rj.ok && !rj.lancee && e.length === 1 && e[0].genre === "rejouer" && e[0].code === c && e[0].titre === "Alice veut rejouer" && e[0].texte === "Puissance 4 : touche pour relancer la partie.", "« Rejouer » → « " + (e[0] || {}).titre + " » / « " + (e[0] || {}).texte + " »", [rj.ok, e]);
+  await aHeure(12);
   await raz(); await parti("B"); await aHeure(2);
   await admin("select public._dm_prevenir($1, $2)", [amis.dames, J.A]); await admin("select public._ec_prevenir($1, $2, $3)", [amis.echecs, J.A, J.B]);
   ok((await envois()).length === 0, "à 2 h du matin : « à toi de jouer » attend");

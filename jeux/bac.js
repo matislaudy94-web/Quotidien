@@ -439,12 +439,13 @@
     return `<h2 id="podium-titre">Partie terminée</h2><p class="podium-phrase" id="podium-phrase">🏆 ${phrase}</p>
       ${marches ? `<ol class="podium" id="podium">${marches}</ol><div class="podium-socle" aria-hidden="true"></div>` : ""}
       ${suite ? `<ol class="podium-suite" id="podium-suite" start="4">${suite}</ol>` : ""}${note}${xpGardee(salonOuvert, g.manche && g.manche.numero)}
-      <div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Voir les réponses</button></div>`;
+      <div class="actions-fin">${g.ouvert && !(g.membres.find(x => x.moi) || {}).pret ? htmlRejouer("Rejouer", 0, 0, false, "podium-rejouer") : ""}<button class="btn btn-large" id="podium-fermer">Voir les réponses</button></div>`;
   }
   function ouvrirPodiumBac(g, cle) {
     const d = $("dlg-podium"); if (!d) return;
     $("podium-corps").innerHTML = htmlPodiumBac(g);
     $("podium-fermer").addEventListener("click", () => d.close());
+    if ($("podium-rejouer")) $("podium-rejouer").addEventListener("click", () => { d.close(); const b = $("bac-lancer") || $("bac-pret"); if (b && !b.disabled) b.click(); const z = $("bac-manche"); if (z) z.scrollIntoView({ block: "center" }); });
     if (d.open) return;
     podiumOuvert = cle; d.addEventListener("close", () => { podiumOuvert = null; }, { once: true });
     d.showModal(); d.scrollTop = 0; // le navigateur descend jusqu'au bouton (6 joueurs sur un petit écran) : on montre d'abord le titre et le podium
@@ -501,20 +502,22 @@
     const attendus = g.membres.filter(x => !x.moi && !x.pret && (x.en_ligne || x.hote)), enLigne = g.membres.filter(x => !x.moi && x.en_ligne).length;
     const liste = (xs) => xs.map(x => `<strong>${esc(x.pseudo)}</strong>${x.en_ligne ? "" : " (absent)"}`).join(xs.length === 2 ? " et " : ", ");
     const attente = attendus.length ? `En attente de ${liste(attendus)}.` : !enLigne ? "Aucun autre joueur n'est en ligne dans le salon." : "Tout le monde est prêt : la partie démarre…";
-    const libLancer = g.hote ? (partie ? "Rejouer une partie" : "Lancer la partie") : "Je suis prêt";
+    const libLancer = partie ? "Rejouer" : g.hote ? "Lancer la partie" : "Je suis prêt";
+    // Après une partie : « Rejouer 1/3 », comme dans les autres jeux entre amis.
+    const prets = g.membres.filter(x => x.pret).length, concernes = g.membres.filter(x => x.moi || x.pret || x.en_ligne || x.hote).length;
     const action = manque ? (g.hote ? `<button class="btn primary btn-large" id="bac-lancer" disabled>${libLancer}</button><p class="small" style="margin:6px 0 0">${manque}</p>`
           : `<p style="margin:0">${manque}</p>`)
-      : jePret ? `<p style="margin:0" id="bac-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attente}</p>
+      : jePret ? `${partie ? htmlRejouer(libLancer, prets, concernes, true, "") : ""}<p style="margin:${partie ? "8px 0 0" : "0"}" id="bac-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attente}</p>
           <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que tout le monde est prêt.</p>
           <div class="actions" style="margin-top:10px"><button class="btn" id="bac-pas-pret">Annuler</button></div>`
-      : `<button class="btn primary btn-large" id="${g.hote ? "bac-lancer" : "bac-pret"}">${libLancer}</button>
+      : `${partie ? htmlRejouer(libLancer, prets, concernes, false, g.hote ? "bac-lancer" : "bac-pret") : `<button class="btn primary btn-large" id="${g.hote ? "bac-lancer" : "bac-pret"}">${libLancer}</button>`}
           <p class="small" id="bac-attente" style="margin:6px 0 0">${g.hote ? "La partie démarre quand les autres joueurs sont prêts aussi : personne ne joue sans les autres. La lettre est tirée au sort devant tout le monde, puis les manches s'enchaînent toutes seules."
             : `La partie démarre quand tout le monde est prêt, <strong>${esc(hoteNom)}</strong> compris.`}</p>`;
     const lancement = enCours ? "" : `<div class="panel" id="bac-manche"><h2>${partie ? "Nouvelle partie" : "La partie"}</h2>
       ${action}
       <p class="small" id="bac-resume" style="margin:8px 0 0;font-weight:800">${resume}</p></div>`;
     // Le même bouton, flottant en bas de l'écran quand le vrai est sorti de la vue (on règle les colonnes, les manches, la durée plus bas).
-    const flottant = enCours || manque || jePret ? "" : `<div class="bac-flottant hidden" id="bac-flottant"><button class="btn primary" id="bac-flottant-btn">${libLancer}</button></div>`;
+    const flottant = enCours || manque || jePret ? "" : `<div class="bac-flottant hidden" id="bac-flottant"><button class="btn primary" id="bac-flottant-btn">${libLancer}${partie && prets ? ` <span class="rv-nb">${prets}/${concernes}</span>` : ""}</button></div>`;
     const puce = (c) => `<button type="button" data-col="${c.id}" class="${ids.includes(c.id) ? "on" : ""}" aria-pressed="${ids.includes(c.id) ? "true" : "false"}">${esc(c.nom)}</button>`;
     const vedettes = (B.vedettes || []).map(id => B.categories.find(c => c.id === id)).filter(Boolean);
     const reglages = enCours ? "" : `<div class="panel" id="bac-themes"><h2>Colonnes de la partie</h2>

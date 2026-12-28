@@ -48,7 +48,8 @@ async function testerFonction() {
     ok((await demander({ genre: "parties" }, "court")).status === 401 && !appels.length, "fonction d'envoi : refusée sans le secret");
     let r = await demander({ genre: "parties" }, S); const res = appels.find(a => a[0] === "n_parties_resultat");
     ok(r.envoyees === 1 && r.mortes === 1 && !appels.some(a => a[0] === "n_a_envoyer") && res && res[1].p_envoyees[0].endsWith("/ok") && res[1].p_mortes[0].endsWith("/mort"), "entre amis : la liste des parties est envoyée, le résultat rendu, la grille du jour n'est pas touchée", r);
-    ok(envois[0].Topic === "partie-K7QX" && envois[0].Urgency === "high" && envois[0].TTL === "1800" && envois[1].Topic === "parties" && envois[1].TTL === "43200", "une invitation est urgente et ne vaut qu'une demi-heure ; un tour attend 12 heures", envois.map(e => [e.Topic, e.TTL]));
+    const e = (sujet) => envois.find(x => x.Topic === sujet) || {};   // les envois partent en parallèle : l'ordre ne compte pas
+    ok(e("partie-K7QX").Urgency === "high" && e("partie-K7QX").TTL === "1800" && e("parties").TTL === "43200", "une invitation est urgente et ne vaut qu'une demi-heure ; un tour attend 12 heures", envois.map(x => [x.Topic, x.TTL]));
     r = await demander({}, S); ok(r.envoyees === 1 && envois[0].Topic === "grille-du-jour" && envois[0].Urgency === "normal" && envois[0].TTL === "43200" && appels.some(a => a[0] === "n_resultat") && !appels.some(a => /parties/.test(a[0])), "la grille du matin : inchangée");
   } finally { global.fetch = vrai; delete global.Deno; fs.rmSync(T, { recursive: true, force: true }); }
 }

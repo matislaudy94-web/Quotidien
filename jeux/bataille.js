@@ -67,7 +67,7 @@
         <p class="small" id="bt-desc" style="margin:4px 0 0">${desc[r.jeu]} <span id="bt-bilan">${r.jeu} cartes : ${bilanBt(ec.bilans[r.jeu])}.</span></p>
         <div class="actions-fin"><button class="btn ${ec.solo ? "" : "primary "}btn-large" id="bt-nouvelle">Nouvelle partie</button></div></div>
       <div class="panel"><h2>Entre amis</h2>
-        <p class="small" style="margin:0">De 2 à 4 joueurs, chacun sur son téléphone : le serveur distribue les cartes, chacun retourne la sienne. Revanche si tout le monde accepte : la table compte les victoires.</p>
+        <p class="small" style="margin:0">De 2 à 4 joueurs, chacun sur son téléphone : le serveur distribue les cartes, chacun retourne la sienne. On rejoue dès que tout le monde a touché « Rejouer » : la table compte les victoires.</p>
         <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="bt-creer">Créer une table</button><button class="btn" id="bt-rejoindre">J'ai un code</button></div></div></div>
       <div id="bt-form"></div>
       ${amisActif() ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
@@ -325,7 +325,7 @@
   // ---------- Entre amis : une table de 2 à 4 ----------
   // Le serveur distribue et garde les cartes (fonctions bt_*, voir README). Chaque joueur attendu touche « Retourner » :
   // les cartes se retournent quand tous l'ont fait. Passé 10 secondes, le serveur retourne à la place des retardataires
-  // (« auto »), jusqu'à ce qu'ils retouchent le bouton. Revanche si tout le monde accepte : la table compte les victoires de chacun.
+  // (« auto »), jusqu'à ce qu'ils retouchent le bouton. On rejoue dès que tout le monde a touché « Rejouer » : la table compte les victoires de chacun.
   // À l'écran, les joueurs sont rangés à partir de moi (rang 0), dans l'ordre des sièges : le tapis sert aux deux modes.
   const lienTableBt = (code) => location.origin + location.pathname + "?bataille=" + code;
   const mentionVisiteurBt = () => visiteurBataille ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à la bataille.</p>` : "";

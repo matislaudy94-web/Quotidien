@@ -316,7 +316,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     ok(fin.partie.finie && fin.partie.manche === 3 && fin.manche.suite_le === null && fin.general.map(x => `${x.pseudo} ${x.points} ${x.victoires}`).join(", ") === "Alice 10 1, Chloé 9 1, Bob 8 1, Dan 1 0",
       "après la 3e manche, la partie est finie : Alice 10 (7 + 2 + 1), Chloé 9, Bob 8 (6 + 0 + 2), Dan 1 (même mot qu'Alice)");
     ok(/Partie terminée/.test(await texte(pa)) && /Tu gagnes la partie avec 10 pts/.test(await texte(pa)) && /Alice gagne la partie avec 10 pts/.test(await texte(pb)) && (await pb.locator("#bac-suite").count()) === 0
-      && /Rejouer une partie/.test(await pa.locator("#bac-lancer").innerText()) && (await pa.locator("#bac-themes").count()) === 1 && (await pc.locator("#bac-pret").count()) === 1, "« Partie terminée », le gagnant est annoncé, plus de compte à rebours ; l'hôte peut rejouer et les colonnes redeviennent modifiables");
+      && /^Rejouer$/.test(await pa.locator("#bac-lancer").innerText()) && (await pa.locator("#bac-themes").count()) === 1 && (await pc.locator("#bac-pret").count()) === 1, "« Partie terminée », le gagnant est annoncé, plus de compte à rebours ; l'hôte peut rejouer et les colonnes redeviennent modifiables");
     ok((await Promise.all([pa, pb, pc, pd].map(p => p.waitForSelector("#dlg-podium[open]", { timeout: 6000 }).then(() => p.locator("#podium .marche.p1").getAttribute("data-pseudo"), () => null)))).every(x => x === "Alice"), "le podium s'ouvre chez les 4 joueurs, Alice sur la première marche");
     for (const p of [pa, pb, pc, pd]) await p.click("#podium-fermer");
     await pa.screenshot({ path: path.join(CAPT, "bac_7_fin_partie.png"), fullPage: true });
@@ -327,7 +327,7 @@ const remplir = async (page, reponses) => { for (let i = 0; i < reponses.length;
     await pa.click("#bac-lancer"); await Promise.all([pa, pb].map(p => p.waitForSelector("#bac-roulette", { timeout: 8000 })));
     const s4 = await salon(), e4 = await rpc("b_etat", { p_code: CODE, p_joueur: "espion" });
     ok(s4.partie.debut === 4 && s4.partie.nb === 3 && e4.partie.manche === 1 && e4.general.every(x => x.points === 0 && x.manches === 0) && e4.manches_jouees === 0 && /Manche 1 sur 3/.test(await texte(pb)),
-      "« Rejouer une partie » : nouvelle partie de 3 manches avec les mêmes colonnes, le classement repart de zéro");
+      "« Rejouer » : nouvelle partie de 3 manches avec les mêmes colonnes, le classement repart de zéro");
     await Promise.all([pa, pb].map(p => p.waitForSelector("#bac-r0", { timeout: 12000 })));
     await fetch(`${BASE}/__test/bac_fin?code=${CODE}&dans=300`);
     await Promise.all([pa, pb].map(p => p.waitForSelector("#bac-resultats", { timeout: 12000 })));

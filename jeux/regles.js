@@ -469,7 +469,7 @@
           "Chacun touche <b>« Retourner »</b> : les cartes se retournent <b>quand tout le monde l'a fait</b>. Une coche montre qui a déjà retourné.",
           "Tu as <b>10 secondes</b>. Passé ce délai, le jeu <b>retourne tes cartes à ta place</b> pour ne pas bloquer les autres, jusqu'à ce que tu touches <b>« Reprendre la main »</b>.",
           "Si un joueur <b>abandonne</b>, ses cartes sont remises en jeu : le gagnant du pli suivant les ramasse. À deux, l'autre joueur gagne.",
-          "À la fin, <b>« Revanche »</b> relance une partie avec les mêmes joueurs. La table <b>compte les victoires</b> de chacun.",
+          "À la fin, <b>« Rejouer »</b> relance une partie avec les mêmes joueurs dès que tout le monde l'a touché. La table <b>compte les victoires</b> de chacun.",
           "Tu peux avoir <b>plusieurs tables</b> en même temps : elles sont dans « Mes tables »."]],
         ["Dans l'appli", [
           "Touche <b>ton tas</b> ou le bouton <b>« Retourner ma carte »</b>. La plus forte carte est entourée de jaune.",
@@ -502,7 +502,7 @@
           "Un joueur <b>absent</b> passe son tour de dessiner. S'il part en plein dessin, on passe au suivant après 20 secondes.",
           "Si tu <b>abandonnes</b>, tu regardes la fin de la partie. À moins de 2 joueurs, elle s'arrête, sans gagnant.",
           "On peut <b>arriver en cours de partie</b> : tu devines aussitôt et tu dessineras à ton tour.",
-          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
+          "<b>« Rejouer »</b> : la partie suivante part dès que tous les joueurs présents l'ont touché."]]] }),
     quiz: () => ({ ico: "🧠", nom: "Quiz éclair",
       but: "Te noter au plus juste sur chaque thème, réussir ta question, et finir avec le plus de points.",
       blocs: [
@@ -532,7 +532,7 @@
           "Un joueur absent est attendu jusqu'à la fin du temps, jamais plus. On peut <b>arriver en cours de partie</b>, avec 0 point.",
           "Si tu <b>abandonnes</b>, tu regardes la fin. Quand il ne reste qu'un joueur ou qu'une équipe, la partie s'arrête, sans gagnant.",
           "Le total le plus haut gagne. En cas d'<b>égalité</b>, la victoire est partagée.",
-          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée. Les thèmes déjà joués passent après les autres."]]] }),
+          "<b>« Rejouer »</b> : la partie suivante part dès que tous les joueurs présents l'ont touché. Les thèmes déjà joués passent après les autres."]]] }),
     lieux: () => ({ ico: "📍", nom: "Où ça ?",
       but: "Placer chaque lieu au plus près sur une carte sans noms, et finir avec le plus de points.",
       blocs: [
@@ -561,7 +561,7 @@
         ["Absents, retards et fin", [
           "Un joueur absent est attendu jusqu'à la fin du temps, jamais plus. On peut <b>arriver en cours de partie</b>, avec 0 point.",
           "Si tu <b>abandonnes</b>, tu regardes la fin. Quand il ne reste qu'un joueur ou qu'une équipe, la partie s'arrête, sans gagnant.",
-          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée. Les lieux déjà joués passent après les autres."]]] }),
+          "<b>« Rejouer »</b> : la partie suivante part dès que tous les joueurs présents l'ont touché. Les lieux déjà joués passent après les autres."]]] }),
     poker: () => ({ ico: ICO_POKER, nom: "Poker",
       but: "Gagner tous les jetons de la table, avec la meilleure main… ou en faisant croire que tu l'as.",
       blocs: [
@@ -590,7 +590,7 @@
           "Tu as <b>30 secondes</b> par décision. Passé ce délai, tu fais parole ou tu te couches, et tu es <b>en pause</b> jusqu'à ce que tu touches « Je reprends ma place ».",
           "Arrivé en cours de partie, tu <b>regardes</b> et tu joues la suivante.",
           "Si tu <b>abandonnes</b>, tes jetons sortent du jeu.",
-          "<b>Revanche</b> : elle part quand tous les joueurs présents l'ont acceptée."]]] }),
+          "<b>« Rejouer »</b> : la partie suivante part dès que tous les joueurs présents l'ont touché."]]] }),
     semblant: () => ({ ico: "🎭", nom: "Faux-semblant",
       but: "Trouver qui n'a pas le même mot que les autres… ou ne pas se faire démasquer.",
       blocs: [
@@ -629,7 +629,7 @@
           "Crée un <b>salon</b> et envoie le lien ou le code, ou lance une partie depuis une conversation. Elle démarre quand les joueurs connectés sont prêts.",
           "Un joueur <b>absent</b> ne bloque personne : son tour passe à la fin du chrono. S'il <b>abandonne</b>, il sort de la manche, sans essai.",
           "Arrivé en cours de manche, tu <b>regardes</b> et tu joues la suivante.",
-          "À la fin, <b>« Revanche »</b> relance une partie quand tous les présents l'acceptent."]]] })
+          "À la fin, <b>« Rejouer »</b> relance une partie dès que tous les présents l'ont touché."]]] })
   };
   // « grille » : les règles de la grille (grille du jour, grilles bonus, entraînement) ont déjà leur fenêtre en trois étapes.
   function ouvrirReglesJeu(id) {

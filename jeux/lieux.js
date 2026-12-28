@@ -203,10 +203,10 @@
     return `<h2 id="podium-titre">Partie terminée</h2><p class="podium-phrase" id="podium-phrase">🏆 ${phrase}</p>
       <ol class="podium" id="podium">${l.slice(0, 3).map((x, i) => { const r = rangLx(l, x) + 1; return `<li class="marche p${i + 1}${x.moi ? " moi" : ""}" data-pseudo="${esc(x.nom)}" data-rang="${r}"><span class="marche-av">${x.img(i ? 60 : 78)}</span><b class="marche-nom">${esc(x.nom)}${x.moi && !eq ? " (toi)" : ""}</b><span class="marche-pts">${ptsLx(x.points)}</span><span class="marche-bloc">${r}<sup>${r === 1 ? "er" : "e"}</sup></span></li>`; }).join("")}</ol><div class="podium-socle" aria-hidden="true"></div>
       ${l.length > 3 ? `<ol class="podium-suite" id="podium-suite" start="4">${l.slice(3).map(x => `<li class="${x.moi ? "moi" : ""}"><span class="rang">${rangLx(l, x) + 1}</span><span class="av">${x.img(36)}</span><span class="nom">${nomCampLx(g, x)}</span><span class="pts">${ptsLx(x.points)}</span></li>`).join("")}</ol>` : ""}
-      ${xpGardee(salonLx, g.partie.numero)}<div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Fermer</button></div>`;
+      ${xpGardee(salonLx, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("lieux") : ""}<button class="btn btn-large" id="podium-fermer">Fermer</button></div>`;
   }
   function ouvrirPodiumLx(g) {
-    const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumLx(g); $("podium-fermer").addEventListener("click", () => d.close()); if (!d.open) { d.showModal(); d.scrollTop = 0; }
+    const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumLx(g); $("podium-fermer").addEventListener("click", () => d.close()); majRv("lieux"); if (!d.open) { d.showModal(); d.scrollTop = 0; }
   }
   // Mon parcours : chaque lieu, à combien de kilomètres, et ce que ça a rapporté.
   function htmlParcoursLx(g) {
@@ -268,7 +268,7 @@
         corps = `<h2 class="titre-ecran" style="margin-top:4px">Partie terminée</h2>
           <div class="panel" id="lx-fin"><p style="margin:0;font-weight:800">${m.complete ? "" : "La partie s'est arrêtée : il n'y avait plus assez de joueurs. "}${l.length ? htmlPodiumLx(g).match(/🏆 [^<]*/)[0] : ""}</p>
             <p class="small" style="margin:6px 0 0">Victoires dans ce salon : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>
-            ${xpGardee(D, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("lieux", m.je_joue ? "Revanche" : "Nouvelle partie") : ""}${l.length ? `<button class="btn btn-large" id="lx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
+            ${xpGardee(D, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("lieux", m.je_joue ? "Rejouer" : "Nouvelle partie") : ""}${l.length ? `<button class="btn btn-large" id="lx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
           ${htmlClassementLx(g)}${htmlDistinctionsLx(g)}${htmlParcoursLx(g)}${joueurs}${g.ouvert ? htmlReglagesLx(g) : ""}`;
       }
       el.innerHTML = badge + corps + signaler + retour;

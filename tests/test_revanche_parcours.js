@@ -1,4 +1,4 @@
-// Tests de bout en bout du lot « parties entre amis » du 24/12/2026 : la revanche doit être acceptée, le direct (l'autre
+// Tests de bout en bout du lot « parties entre amis » du 24/12/2026 : « Rejouer 1/2 » (la partie repart quand tout le monde l'a touché), le direct (l'autre
 // téléphone voit le coup tout de suite), le score bien visible, la musique de chaque jeu et la fin du temps.
 // Lancer : node tests/test_revanche_parcours.js (environ 1 min)
 const { chromium, devices } = require("playwright");
@@ -55,19 +55,30 @@ const sansDebord = (page, e) => page.evaluate((s) => document.documentElement.sc
     console.log("3. La revanche se demande et s'accepte");
     ok(await pa.locator("#p4-fin .score-final b").allInnerTexts().then(l => l.join()) === "1,0" && /Toi 1 · Bob 0/.test(await pa.locator("#p4-fin").innerText()), "fin de partie : le score en très grand"); await pa.waitForTimeout(900); await photo(pa, "2_fin");
     const parties = async () => (await db()).p4_salons.find(x => x.code === C).partie;
-    await pa.click("#p4-revanche"); ok(await attendre(async () => /on attend Bob/.test(await pa.locator(".rv").innerText())), "je propose : « on attend Bob »");
-    ok(await attendre(async () => /Alice propose une revanche/.test(await pb.locator(".rv").innerText())) && await parties() === 1, "Bob voit la demande ; aucune partie n'est lancée"); await pb.waitForTimeout(500); await photo(pb, "3_recue_320"); await photo(pa, "3_proposee");
-    ok(await sansDebord(pb, "#ecran-puissance") && await pb.locator(".rv .btn").evaluateAll(l => l.every(b => b.getBoundingClientRect().height >= 44)), "les deux boutons tiennent à 320 px, 44 px de haut au moins");
-    await pa.waitForTimeout(2500); ok(await parties() === 1 && await pa.locator("#p4-fin").isVisible(), "sans réponse, toujours pas de partie");
-    await pb.click("[data-rv-non]"); ok(await attendre(async () => /Bob préfère s'arrêter là/.test(await pa.locator(".rv").innerText())) && await parties() === 1, "« Non merci » : Alice l'apprend, pas de partie"); await photo(pa, "4_refus");
-    await pa.click("#p4-revanche"); await pa.locator("[data-rv-non]", { hasText: "Annuler" }).click(); ok(await attendre(async () => await pa.locator("#p4-revanche").innerText() === "Revanche" && await pb.locator("#p4-revanche", { hasText: "Accepter" }).count() === 0), "proposer encore, puis annuler : la demande disparaît");
-    await pb.click("#p4-revanche"); await pa.locator("#p4-revanche", { hasText: "Accepter" }).click(); ok(await attendre(async () => await jetons(pa) === 0 && await jetons(pb) === 0 && await parties() === 2), "Bob propose, Alice accepte : la partie 2 démarre des deux côtés");
+    const btn = async (p) => (await p.locator("#p4-revanche").innerText()).replace(/\s+/g, " "), rv = (p) => p.locator(".rv").innerText();
+    ok(await btn(pa) === "Rejouer" && await btn(pb) === "Rejouer", "le même bouton « Rejouer » chez les deux"); const place = await pa.locator("#p4-revanche").boundingBox();
+    await pa.click("#p4-revanche"); ok(await attendre(async () => await btn(pa) === "✓ Rejouer 1/2" && /On attend Bob/.test(await rv(pa))), "Alice touche : « ✓ Rejouer 1/2 », on attend Bob", await btn(pa));
+    ok(Math.abs((await pa.locator("#p4-revanche").boundingBox()).height - place.height) < 1, "le bouton garde sa taille");
+    ok(await attendre(async () => await btn(pb) === "Rejouer 1/2" && /Alice veut rejouer/.test(await rv(pb))) && await parties() === 1, "Bob voit « Rejouer 1/2 » et « Alice veut rejouer ! » ; aucune partie n'est lancée"); await pb.waitForTimeout(2400); await photo(pb, "3_recue_320"); await photo(pa, "3_proposee");
+    ok(await sansDebord(pb, "#ecran-puissance") && await pb.locator(".rv button").evaluateAll(l => l.every(b => b.getBoundingClientRect().height >= 44)), "tout tient à 320 px, 44 px de haut au moins", await pb.locator(".rv button").evaluateAll(l => l.map(b => b.getBoundingClientRect().height)));
+    await pa.click("#p4-revanche", { force: true }); await pa.waitForTimeout(500); ok(await btn(pa) === "✓ Rejouer 1/2" && await parties() === 1 && await pa.locator("#p4-fin").isVisible(), "un deuxième toucher d'Alice n'annule rien et ne lance rien");
+    await pb.click("[data-rv-non]"); ok(await attendre(async () => /Bob préfère s'arrêter là/.test(await rv(pa)) && await btn(pa) === "Rejouer") && await parties() === 1, "« Non merci » : Alice l'apprend, pas de partie"); await photo(pa, "4_refus");
+    await pa.click("#p4-revanche"); await pa.locator("[data-rv-non]", { hasText: "Annuler" }).click(); ok(await attendre(async () => await btn(pa) === "Rejouer" && await btn(pb) === "Rejouer"), "redemander, puis annuler : la demande disparaît");
+    await pb.click("#p4-revanche"); await pa.locator("#p4-revanche", { hasText: "1/2" }).click(); ok(await attendre(async () => await jetons(pa) === 0 && await jetons(pb) === 0 && await parties() === 2), "Bob touche, Alice touche : la partie 2 démarre des deux côtés, sans rien d'autre");
     ok(await pa.locator("#p4-joueurs .score").allInnerTexts().then(l => l.join()) === "1,0" && await pb.locator("#p4-joueurs .score").allInnerTexts().then(l => l.join()) === "0,1", "le score suit : 1 à 0");
 
     console.log("4. Adversaire parti");
     await pb.waitForSelector("#p4-plateau.a-toi"); await pa.click("#p4-quitter"); await pa.click("#quitter-oui"); await pb.waitForTimeout(300);
     await pa.goto(`${BASE}/?p=${pa.id}`); await pa.waitForSelector("#nav-bas:not(.hidden)"); ok((await direct(pa)).sujet === null, "hors d'une partie entre amis, aucune liaison directe n'est ouverte");
     ok(await attendre(async () => ["calme"].includes((await pa.click('#nav-bas [data-ecran="accueil"]'), await son(pa)).musique)), "à l'accueil : la musique calme");
+
+    console.log("4 bis. Il est parti faire autre chose : un seul toucher suffit");
+    const nbP = async (c) => (await db()).p4_salons.find(x => x.code === c).partie, C2 = (await rpc("p4_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_duree: 0 })).code; await rpc("p4_rejoindre", { p_code: C2, p_joueur: pb.j, p_pseudo: "Bob" });
+    const profils = (await db()).amis_profils, cod = (j) => profils.find(x => x.joueur === j).code; await rpc("am_ajouter", { p_joueur: pa.j, p_code: cod(pb.j) }); await rpc("am_ajouter", { p_joueur: pb.j, p_code: cod(pa.j) });
+    await rpc("p4_abandonner", { p_code: C2, p_joueur: pb.j, p_partie: 1 }); await pb.goto(`${BASE}/?p=${pb.id}`); await pb.waitForSelector("#nav-bas:not(.hidden)");
+    await pa.goto(`${BASE}/?p=${pa.id}&puissance=${C2}`); await pa.waitForSelector("#p4-revanche"); await pa.waitForTimeout(300); await fetch(`${BASE}/__test/p4_absents?code=${C2}`).catch(() => {}); await pa.click("#p4-revanche");
+    ok(await attendre(async () => /Bob n'est plus là : la partie repart dès son retour/.test(await rv(pa)) && await btn(pa) === "✓ Rejouer 1/2", 16000), "Bob a quitté l'écran : Alice le sait", await rv(pa)); await photo(pa, "4b_absent");
+    if (await pb.waitForSelector("#invitation:not(.hidden)", { timeout: 26000 }).catch(() => null)) { await pb.click("#inv-oui"); ok(await attendre(async () => await nbP(C2) === 2 && await jetons(pb) === 0 && await pb.locator("#p4-plateau").isVisible()), "Bob touche « Rejoindre » sur le bandeau : la partie repart aussitôt, sans second bouton"); } else ok(false, "bandeau chez Bob");
 
     console.log("5. Ultimo : trait immobile, score, revanche à la table");
     const D = (await rpc("dc_creer", { p_joueur: pa.j, p_pseudo: "Alice", p_nom: "Table" })).code; await rpc("dc_rejoindre", { p_code: D, p_joueur: pb.j, p_pseudo: "Bob" });

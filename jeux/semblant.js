@@ -181,10 +181,10 @@
     return `<h2 id="podium-titre">Partie terminée</h2><p class="podium-phrase" id="podium-phrase">🏆 ${phrase}</p>
       <ol class="podium" id="podium">${l.slice(0, 3).map((x, i) => { const r = rangFx(l, x) + 1; return `<li class="marche p${i + 1}${x.moi ? " moi" : ""}" data-pseudo="${esc(x.pseudo)}" data-rang="${r}"><span class="marche-av">${dessinFx(g, x, i ? 60 : 78)}</span><b class="marche-nom">${nom(x)}</b><span class="marche-pts">${ptsFx(x.points)}</span><span class="marche-bloc">${r}<sup>${r === 1 ? "er" : "e"}</sup></span></li>`; }).join("")}</ol><div class="podium-socle" aria-hidden="true"></div>
       ${l.length > 3 ? `<ol class="podium-suite" id="podium-suite" start="4">${l.slice(3).map(x => `<li class="${x.moi ? "moi" : ""}"><span class="rang">${rangFx(l, x) + 1}</span><span class="av">${dessinFx(g, x, 36)}</span><span class="nom">${nom(x)}</span><span class="pts">${ptsFx(x.points)}</span></li>`).join("")}</ol>` : ""}
-      ${xpGardee(salonFx, g.partie.numero)}<div class="actions" style="margin-top:16px"><button class="btn primary btn-large" id="podium-fermer">Voir la dernière manche</button></div>`;
+      ${xpGardee(salonFx, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("semblant") : ""}<button class="btn btn-large" id="podium-fermer">Voir la dernière manche</button></div>`;
   }
   function ouvrirPodiumFx(g) {
-    const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumFx(g); $("podium-fermer").addEventListener("click", () => d.close()); if (!d.open) { d.showModal(); d.scrollTop = 0; }
+    const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumFx(g); $("podium-fermer").addEventListener("click", () => d.close()); majRv("semblant"); if (!d.open) { d.showModal(); d.scrollTop = 0; }
   }
   function htmlReglagesFx(g) {
     const r = g.reglages, n = Math.max(FXX.MIN, g.membres.length), rep = r.repartition, choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
@@ -233,7 +233,7 @@
         corps = `<h2 class="titre-ecran" style="margin-top:4px">Partie terminée</h2>
           <div class="panel" id="fx-fin"><p style="margin:0;font-weight:800">${complete ? "" : "La partie s'est arrêtée : il n'y avait plus assez de joueurs. "}${classesFx(g).length ? htmlPodiumFx(g).match(/🏆 [^<]*/)[0] : ""}</p>
             <p class="small" style="margin:6px 0 0">Victoires dans ce salon : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>
-            ${xpGardee(D, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("semblant", moi.jouees ? "Revanche" : "Nouvelle partie") : ""}${classesFx(g).length ? `<button class="btn btn-large" id="fx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
+            ${xpGardee(D, g.partie.numero)}<div class="actions-fin">${g.ouvert ? zoneRv("semblant", moi.jouees ? "Rejouer" : "Nouvelle partie") : ""}${classesFx(g).length ? `<button class="btn btn-large" id="fx-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
           ${htmlResultatFx(g)}${htmlClassementFx(g)}${joueurs}${g.ouvert ? htmlReglagesFx(g) : ""}`;
       }
       el.innerHTML = badge + corps + signaler + retour;

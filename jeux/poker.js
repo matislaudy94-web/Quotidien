@@ -446,7 +446,7 @@
     } else {
       const e = p.etat, F = { A: e, noms: p.sieges.map(x => x.pseudo), joueurs: p.sieges }, c = e.champion;
       corps = `${htmlVitrinePk()}<div class="panel" id="pk-fin"><h2 id="pk-titre-fin">🏆 ${c === e.moi ? "Tu rafles tous les jetons !" : `${esc(F.noms[c])} gagne la partie`}</h2>${htmlPlacesPk(F)}<p class="small" style="margin:8px 0 0">Victoires à cette table : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>${xpGardee(D, p.numero)}
-        <div class="actions-fin">${g.ouvert ? zoneRv("poker", e.moi >= 0 ? "Revanche" : "Nouvelle partie") : ""}${boutonAutresJeux()}</div></div>${ferme}${joueurs}${g.ouvert ? htmlReglagesPk(g) : ""}`;
+        <div class="actions-fin">${g.ouvert ? zoneRv("poker", e.moi >= 0 ? "Rejouer" : "Nouvelle partie") : ""}${boutonAutresJeux()}</div></div>${ferme}${joueurs}${g.ouvert ? htmlReglagesPk(g) : ""}`;
     }
     el.innerHTML = badge + corps + signaler + retour; on("pk-retour", quitterTablePk); on("pk-signaler", choisirJoueurPk); on("pk-pret", () => envoyerPk("pk_pret", { p_pret: true }, $("pk-pret"))); on("pk-pas-pret", () => envoyerPk("pk_pret", { p_pret: false }, $("pk-pas-pret")));
     on("pk-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });

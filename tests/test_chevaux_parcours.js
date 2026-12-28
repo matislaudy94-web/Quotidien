@@ -386,7 +386,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pe.click("#ch-retour"); await pe.waitForSelector("#ch-solo");
     ok(await pe.locator("#nav-bas").isHidden(), "lien inconnu : « Salon introuvable », puis accueil des petits chevaux (sans le reste du jeu)");
     // Bouton « retour » du téléphone pendant une partie de salon : on reste dans la partie.
-    await pa.click("#ch-lancer"); for (const p of [pb, pc, pd]) await p.locator("#ch-revanche", { hasText: "Accepter" }).click(); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
+    await pa.click("#ch-lancer"); for (const p of [pb, pc, pd]) await p.locator("#ch-revanche", { hasText: /\d\/\d/ }).click(); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
     ok((await pb.locator(".ch-joueur").count()) === 4 && !/🤖/.test(await pb.locator(".ch-joueurs").innerText()), "partie 2 : 4 joueurs, plus de robot (Dédé a pris la place)");
     await pb.goBack(); await pb.waitForSelector("#dlg-quitter[open]");
     ok(/Êtes-vous sûr de quitter/.test(await pb.locator("#dlg-quitter").innerText()), "geste « retour » pendant une partie de salon : la question est posée");

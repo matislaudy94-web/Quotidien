@@ -217,7 +217,7 @@
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="ch-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs</p>
       ${htmlAPrevenir(g.code)}${derniere}
-      <div class="panel"><h2>${p && !enCours ? "Nouvelle partie" : "La partie"}</h2>${p && !enCours && g.ouvert && (!g.hote || (g.revanche && (g.revanche.moi || g.revanche.qui.length || g.revanche.refus))) ? `<div style="margin-bottom:12px">${zoneRv("chevaux", `Proposer la partie ${p.numero + 1}`)}</div>` : ""}${lancement}</div>
+      <div class="panel"><h2>${p && !enCours ? "Nouvelle partie" : "La partie"}</h2>${p && !enCours && g.ouvert && (!g.hote || (g.revanche && (g.revanche.moi || g.revanche.qui.length || g.revanche.refus))) ? `<div style="margin-bottom:12px">${zoneRv("chevaux", "Rejouer")}</div>` : ""}${lancement}</div>
       <div class="panel"><h2>Joueurs</h2>
         <ul class="amis-liste">${g.membres.map((x, i) => `<li class="${x.en_ligne ? "" : "hors"}">${htmlPersoListe(x, i, x.en_ligne)}
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>

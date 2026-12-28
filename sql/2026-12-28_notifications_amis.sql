@@ -21,7 +21,7 @@ alter table public.amis_invitations add column if not exists notifiee_le timesta
 create table if not exists public.notif_parties (
   id bigint generated always as identity primary key,
   vers text not null, de text not null, jeu text not null, code text not null,
-  genre text not null check (genre in ('invitation', 'tour', 'attend')),
+  genre text not null check (genre in ('invitation', 'tour', 'attend', 'rejouer')),
   envoyee_le timestamptz not null default now()
 );
 create index if not exists notif_parties_vers on public.notif_parties (vers, envoyee_le);
@@ -146,12 +146,12 @@ language sql stable security definer set search_path to '' as $$
       and v.vu_le <= i.cree_le and not public._amis_en_ligne(v.vu_le, v.parti_le)
       and not public._amis_bloque(i.vers, i.de)
   ), g as (
-    select c.*, case when not (c.s ->> 'membre')::boolean then 'invitation' when coalesce((c.s ->> 'a_moi')::boolean, false) then 'tour' else 'attend' end as genre from c
+    select c.*, case when not (c.s ->> 'membre')::boolean then 'invitation' when coalesce((c.s ->> 'a_moi')::boolean, false) then 'tour' when jsonb_array_length(coalesce(public._rv_vue(c.jeu, c.code, c.vers) -> 'qui', '[]'::jsonb)) > 0 then 'rejouer' else 'attend' end as genre from c
     where (c.s ->> 'ouvert')::boolean and ((c.s ->> 'membre')::boolean or (c.s ->> 'nb')::int < (c.s ->> 'max')::int)
   )
   select g.id, g.vers, g.de, g.pseudo, g.jeu, g.code, g.genre, g.cree_le from g
-  where (g.genre <> 'attend' or g.cree_le > now() - interval '1 hour')
-    and (g.genre = 'invitation' or not g.lente or extract(hour from (now() at time zone 'Europe/Paris')) between 8 and 22)
+  where (g.genre not in ('attend', 'rejouer') or g.cree_le > now() - interval '1 hour')
+    and (g.genre in ('invitation', 'rejouer') or not g.lente or extract(hour from (now() at time zone 'Europe/Paris')) between 8 and 22)
     and not exists (select 1 from public.notif_parties n where n.vers = g.vers and n.code = g.code and n.jeu = g.jeu
                     and n.envoyee_le > now() - case when g.genre = 'invitation' then interval '10 minutes' else interval '2 minutes' end)
     and (select count(*) from public.notif_parties n where n.vers = g.vers and n.de = g.de and n.envoyee_le > now() - interval '1 hour') < 10
@@ -191,9 +191,10 @@ begin
   k as (select u.*, count(*) filter (where u.genre <> 'invitation') over (partition by u.vers) as nb from u),
   m as (
     select k.vers, k.jeu, k.code, k.genre,
-      case k.genre when 'invitation' then k.pseudo || ' t''invite à jouer' when 'tour' then 'À toi de jouer' else k.pseudo || ' t''attend' end as titre,
+      case k.genre when 'invitation' then k.pseudo || ' t''invite à jouer' when 'tour' then 'À toi de jouer' when 'rejouer' then k.pseudo || ' veut rejouer' else k.pseudo || ' t''attend' end as titre,
       case k.genre when 'invitation' then public._notif_jeu(k.jeu, false) || ' : touche pour rejoindre la partie.'
         when 'tour' then k.pseudo || ' t''attend ' || public._notif_jeu(k.jeu, true) || '.'
+        when 'rejouer' then public._notif_jeu(k.jeu, false) || ' : touche pour relancer la partie.'
         else public._notif_jeu(k.jeu, false) || ' : touche pour revenir dans la partie.' end as texte
     from k where k.genre = 'invitation' or k.nb = 1
     union all

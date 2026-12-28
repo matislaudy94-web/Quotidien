@@ -13,7 +13,7 @@ const CLE = "sb_publishable_ANnBVBUMDUfcZrmmfEVtbw_B6Zo-8Jh"; // clé publique, 
 const MESSAGE = { titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !" };
 
 // Une invitation n'a de sens que dans la demi-heure ; « à toi de jouer » peut attendre que le téléphone se rallume.
-const DUREE: Record<string, number> = { invitation: 1800, attend: 1800, tour: 43200 };
+const DUREE: Record<string, number> = { invitation: 1800, attend: 1800, tour: 43200, rejouer: 1800 };
 type Appareil = { endpoint: string; p256dh: string; auth: string; p: string; titre?: string; texte?: string; genre?: string; jeu?: string; code?: string };
 
 async function rpc(nom: string, params: Record<string, unknown>) {

@@ -78,7 +78,7 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     await pa.click('#nav-bas [data-ecran="accueil"]'); ok(/Bataille[\s\S]*Seul ou jusqu'à 4/.test(await pa.locator("#carte-bataille").innerText()), "la tuile annonce qu'on y joue seul ou jusqu'à 4 (même libellé que Szpaki et le yams)", await pa.locator("#carte-bataille").innerText());
     await pa.click("#btn-bataille"); await pa.waitForSelector("#bt-creer"); await pa.waitForTimeout(300); await photo(pa, "bt_amis_1_accueil", { fullPage: true });
     const acc = await pa.locator("#ecran-bataille").innerText();
-    ok(/Contre les robots/.test(acc) && /Entre amis[\s\S]*De 2 à 4 joueurs[\s\S]*Revanche si tout le monde accepte/.test(acc) && await pa.locator("#bt-creer").isVisible() && await pa.locator("#bt-rejoindre").isVisible() && await pa.locator("#bt-tables").count() === 0, "« Contre les robots » et « Entre amis » : créer une table, ou entrer un code");
+    ok(/Contre les robots/.test(acc) && /Entre amis[\s\S]*De 2 à 4 joueurs[\s\S]*On rejoue dès que tout le monde a touché « Rejouer »/.test(acc) && await pa.locator("#bt-creer").isVisible() && await pa.locator("#bt-rejoindre").isVisible() && await pa.locator("#bt-tables").count() === 0, "« Contre les robots » et « Entre amis » : créer une table, ou entrer un code");
     ok((await db()).bt_salons.length === 0, "tant qu'on ne crée pas de table, rien n'est envoyé au serveur");
 
     console.log("2. Une table à deux depuis la conversation");
@@ -139,8 +139,8 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     if (await actif(pa)) await retourner(pa); await retourner(pb);
     ok(await attendre(async () => /Tu gagnes la partie/.test(await fin(pa))) && await attendre(async () => /Alice gagne la partie/.test(await fin(pb))), "Bob n'a plus de cartes : Alice gagne, les deux le voient", [await fin(pa).catch(() => ""), await fin(pb).catch(() => "")]);
     await pa.waitForTimeout(500); await photo(pa, "bt_amis_5_fin");
-    ok(/Tu as ramassé les 3 cartes/.test(await texteFin(pa)) && /Victoires à cette table : toi 1 · Bob 0/.test(await texteFin(pa)) && /Victoires à cette table : Alice 1 · toi 0/.test(await texteFin(pb)) && await choixFin(pa) === "Revanche | Retour à la conversation | Autres jeux", "la table compte les victoires ; « Revanche » est proposée", [await texteFin(pa), await choixFin(pa)]);
-    await pb.click("#bt-revanche"); await pa.locator("#bt-revanche", { hasText: "Accepter" }).click();
+    ok(/Tu as ramassé les 3 cartes/.test(await texteFin(pa)) && /Victoires à cette table : toi 1 · Bob 0/.test(await texteFin(pa)) && /Victoires à cette table : Alice 1 · toi 0/.test(await texteFin(pb)) && await choixFin(pa) === "Rejouer | Retour à la conversation | Autres jeux", "la table compte les victoires ; « Revanche » est proposée", [await texteFin(pa), await choixFin(pa)]);
+    await pb.click("#bt-revanche"); await pa.locator("#bt-revanche", { hasText: /\d\/\d/ }).click();
     ok(await attendre(async () => await tas(pb) === "16 16") && await attendre(async () => await tas(pa) === "16 16") && /partie 2/i.test(await pa.locator("#bt-titre").innerText()) && await pa.locator("#bt-fin").innerText() === "", "Bob propose la revanche, Alice accepte : une deuxième partie commence chez les deux, sans rien recréer", await pa.locator("#bt-titre").innerText());
     await pb.click("#bt-abandon"); ok(/Ton adversaire gagne la partie/.test(await pb.locator("#quitter-texte").innerText()), "abandonner à deux : la confirmation dit que l'adversaire gagne"); await pb.click("#quitter-oui");
     ok(await attendre(async () => /Tu gagnes la partie par abandon/.test(await fin(pa))) && await attendre(async () => /Alice gagne la partie par abandon/.test(await fin(pb))) && /Tu as abandonné cette partie/.test(await texteFin(pb)) && /toi 2 · Bob 0/.test(await texteFin(pa)), "Bob abandonne : Alice gagne par abandon, deuxième victoire", [await fin(pa).catch(() => ""), await texteFin(pb)]);
@@ -151,7 +151,7 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     await pb.click("#btn-bataille"); await pb.waitForSelector("#bt-tables");
     ok(/Avec Alice/.test(await pb.locator("#bt-tables").innerText()), "« Mes tables » garde la table", await pb.locator("#bt-tables").innerText());
     ok((await table(C)).partie === 2, "sans son accord, rien n'est lancé");
-    await pb.locator("#bt-tables [data-table]").click(); await pb.locator("#bt-revanche", { hasText: "Accepter" }).click(); await attendre(async () => /partie 3/i.test(await pb.locator("#bt-titre").innerText()));
+    await pb.locator("#bt-tables [data-table]").click(); await pb.locator("#bt-revanche", { hasText: /\d\/\d/ }).click(); await attendre(async () => /partie 3/i.test(await pb.locator("#bt-titre").innerText()));
     // (Le bandeau a pu mettre plus de 10 secondes à arriver : le serveur a alors commencé à retourner pour les deux.)
     const memeTas = (page, moi) => attendre(async () => { const t = await table(C); return await tas(page) === `${t.membres[moi].tas.length} ${t.membres[1 - moi].tas.length}`; });
     ok(/partie 3/i.test(await pb.locator("#bt-titre").innerText()) && await memeTas(pb, 1), "Bob rouvre la table et accepte : la troisième partie est là, telle que le serveur la tient", await tas(pb));
@@ -203,12 +203,12 @@ const choixFin = (page) => page.locator("#bt-fin .actions-fin button").allInnerT
     await calme(pa); await calme(pc); await poser(T, [[V(2)], [V(9), V(4)], []], [[pa, 0], [pc, 1]], { pot: [V(5), V(6)] });
     await retourner(pa); await retourner(pc);
     ok(await attendre(async () => /Chloé gagne la partie/.test(await fin(pa))) && await attendre(async () => /Tu gagnes la partie/.test(await fin(pc))) && await attendre(async () => /Chloé gagne la partie/.test(await fin(pv))), "Alice n'a plus de cartes : Chloé, dernière en jeu, gagne ; les trois le voient", [await fin(pa).catch(() => ""), await fin(pc).catch(() => "")]);
-    ok(/Tu as ramassé les 5 cartes/.test(await texteFin(pc)) && /Victoires à cette table : Alice 0 · toi 1 · David 0/.test(await texteFin(pc)) && await choixFin(pv) === "Revanche | Retour à la bataille", "victoires de la table à trois ; le visiteur n'a pas « Autres jeux »", [await texteFin(pc), await choixFin(pv)]);
-    await pv.click("#bt-revanche"); await pa.locator("#bt-revanche", { hasText: "Accepter" }).click(); await pc.locator("#bt-revanche", { hasText: "Accepter" }).click(); ok(await attendre(async () => await tas(pa) === "17 17 17" && await tas(pv) === "17 17 17"), "le visiteur propose la revanche, les deux autres acceptent : tout le monde rejoue");
+    ok(/Tu as ramassé les 5 cartes/.test(await texteFin(pc)) && /Victoires à cette table : Alice 0 · toi 1 · David 0/.test(await texteFin(pc)) && await choixFin(pv) === "Rejouer | Retour à la bataille", "victoires de la table à trois ; le visiteur n'a pas « Autres jeux »", [await texteFin(pc), await choixFin(pv)]);
+    await pv.click("#bt-revanche"); await pa.locator("#bt-revanche", { hasText: /\d\/\d/ }).click(); await pc.locator("#bt-revanche", { hasText: /\d\/\d/ }).click(); ok(await attendre(async () => await tas(pa) === "17 17 17" && await tas(pv) === "17 17 17"), "le visiteur propose la revanche, les deux autres acceptent : tout le monde rejoue");
     // Alice joue deux tables à la fois : la table à deux l'attend toujours.
     await pa.click("#bt-quitter"); await pa.click("#quitter-oui"); await pa.waitForSelector("#bt-tables");
     ok(await pa.locator("#bt-tables [data-table]").count() === 2 && /Avec Chloé, David[\s\S]*Avec Bob/.test(await pa.locator("#bt-tables").innerText()), "« Mes tables » d'Alice : ses deux tables, la plus récente d'abord", await pa.locator("#bt-tables").innerText());
-    await pa.locator("#bt-tables [data-table]").nth(1).click(); await attendre(async () => /Tu gagnes|Bob gagne/.test(await fin(pa))); await pa.click("#bt-revanche"); if (await pb.locator("#bt-revanche").count()) await pb.locator("#bt-revanche", { hasText: "Accepter" }).click();
+    await pa.locator("#bt-tables [data-table]").nth(1).click(); await attendre(async () => /Tu gagnes|Bob gagne/.test(await fin(pa))); await pa.click("#bt-revanche"); if (await pb.locator("#bt-revanche").count()) await pb.locator("#bt-revanche", { hasText: /\d\/\d/ }).click();
     ok(await attendre(async () => await tas(pa) === "16 16") && (await table(C)).partie === 4 && (await table(T)).partie === 2 && (await table(T)).gagnant === null, "elle rouvre la table de Bob et lance une quatrième partie, pendant que l'autre table continue");
 
     console.log("6. Onglet Amis, interrupteur, traces");

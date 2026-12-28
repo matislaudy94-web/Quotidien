@@ -1281,8 +1281,11 @@
   .score-final span { flex: 1 1 0; min-width: 0; max-width: 150px; padding: 6px 8px 8px; border-radius: var(--r-m); background: #ece5ff; color: var(--ink); } .score-final .gagne { background: var(--c0); }
   .score-final b { display: block; font-family: var(--title); font-size: 38px; line-height: 1.05; font-variant-numeric: tabular-nums; } .score-final small { display: block; font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .score-final.n3 b, .score-final.n4 b { font-size: 29px; }
-  .rv { display: flex; flex-direction: column; gap: 8px; } .rv .rv-msg { margin: 0; font-weight: 800; color: var(--ink); text-align: center; } .rv-2 { display: flex; gap: 8px; } .rv-2 .btn { flex: 1; min-width: 0; }
-  .rv.recue { padding: 12px; border-radius: var(--r-m); background: #fff3c4; box-shadow: inset 0 0 0 2px var(--c0); } .ch-page-fin .actions-fin > .rv:not(.recue) .rv-msg { color: #fff; }
+  .rv { display: flex; flex-direction: column; gap: 6px; } .rv-msg { margin: 0; font-weight: 700; color: var(--ink); text-align: center; } .rv-msg .lien-discret { min-height: 44px; padding: 0 8px; color: inherit; }
+  .ch-page-fin .actions-fin > .rv .rv-msg { color: #fff; }
+  .rv-nb { display: inline-block; margin-left: 6px; padding: 1px 10px 2px; border-radius: var(--pill); background: rgba(255,255,255,.62); font-variant-numeric: tabular-nums; }
+  .btn.rv-btn.dit, .btn.rv-btn.dit:disabled { background: #d9f5df; color: #14532a; box-shadow: 0 var(--depth) 0 #9fd6ad; cursor: default; } .rv-btn.dit .rv-nb { background: #fff; }
+  .rv-btn.appelle { animation: rv-appelle .7s ease-in-out 3; } @keyframes rv-appelle { 50% { transform: scale(1.035); } } @media (prefers-reduced-motion: reduce) { .rv-btn.appelle { animation: none; } }
   .annonce-msg { position: fixed; z-index: 12; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); width: min(calc(100vw - 24px), 430px); min-height: 54px; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 0; border-radius: var(--r-m); background: #fff; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 6px 22px rgba(0,0,0,.4); cursor: pointer; animation: fondu-msg .2s ease-out; }
   .annonce-msg .ico { flex: none; font-size: 22px; } .annonce-msg .t { flex: 1; min-width: 0; } .annonce-msg b, .annonce-msg small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .annonce-msg b { font-size: 15px; } .annonce-msg small { font-size: 13.5px; font-weight: 600; }
   .annonce-msg.en-jeu { pointer-events: none; top: calc(env(safe-area-inset-top) + 4px); min-height: 0; padding: 6px 12px; border-radius: var(--pill); width: auto; max-width: min(calc(100vw - 16px), 430px); }
@@ -3146,32 +3149,39 @@
   const finDuel = (m, a, nulles) => { const v = m.victoires | 0, w = a.victoires | 0;
     return `${scoreFinal([{ nom: "Toi", v, gagne: v > w }, { nom: a.pseudo, v: w, gagne: w > v }])}<span class="cache-txt">Toi ${v} · ${esc(a.pseudo)} ${w}</span>${nulles > 0 ? `et ${pluriel(nulles, "nulle")}` : ""}`; };
 
-  // Revanche : elle ne part que si tous les joueurs présents l'ont acceptée (fonction rv_repondre de la base, qui seule relance).
-  // La zone se redessine à chaque état reçu : proposer, attendre, accepter ou refuser. lib : le mot du bouton de départ.
-  const zoneRv = (jeu, lib) => `<div class="rv" data-rv="${jeu}" data-lib="${lib || "Revanche"}"></div>`;
+  // « Rejouer » : un seul bouton pour tout le monde, avec le compte de ceux qui l'ont touché (1/2). La partie part au dernier
+  // (fonction rv_repondre de la base, qui seule relance). La zone se redessine à chaque état reçu ; elle peut être deux fois à
+  // l'écran (page de fin et podium) : seul le bouton de la page porte l'identifiant. lib : le mot du bouton.
+  const htmlRejouer = (lib, n, total, moi, id) => `<button class="btn primary btn-large rv-btn${moi ? " dit" : n ? " appelle" : ""}"${id ? ` id="${id}"` : ""}${moi ? ` aria-disabled="true"` : ""}${n ? ` aria-label="${lib}, ${n} sur ${total}${moi ? " : c'est noté" : ""}"` : ""}>${moi ? "✓ " : ""}${lib}${n ? ` <span class="rv-nb">${n}/${total}</span>` : ""}</button>`;
+  const zoneRv = (jeu, lib) => `<div class="rv" data-rv="${jeu}" data-lib="${lib || "Rejouer"}"></div>`;
   const nomsRv = (l) => l.length > 1 ? l.slice(0, -1).map(esc).join(", ") + " et " + esc(l[l.length - 1]) : esc(l[0] || "ton ami");
   function majRv(jeu) {
-    const S = SALONS[jeu], g = S.g(), z = document.querySelector(`.rv[data-rv="${jeu}"]`); if (!z || !g) return;
-    const R = g.revanche || {}, qui = R.qui || [], attend = R.attend || [], absents = R.absents || [], id = S.pre + "-revanche", recue = !R.moi && qui.length > 0;
-    const bouton = (lib) => `<button class="btn primary btn-large" id="${id}">${lib}</button>`, reste = attend.length ? attend : absents;
-    const html = R.moi ? `<p class="rv-msg" role="status">${attend.length || !absents.length ? `<span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> Revanche proposée : on attend ${nomsRv(reste)}.` : `${nomsRv(absents)} ${absents.length > 1 ? "sont absents" : "n'est plus là"} : la revanche partira dès ${absents.length > 1 ? "leur" : "son"} accord.`}</p><button class="btn" data-rv-non>Annuler</button>`
-      : recue ? `<p class="rv-msg" role="status">${nomsRv(qui)} ${qui.length > 1 ? "proposent" : "propose"} une revanche !</p><div class="rv-2">${`<button class="btn primary" id="${id}">Accepter</button>`}<button class="btn" data-rv-non>Non merci</button></div>`
-      : R.refus_moi ? `<p class="rv-msg" role="status">Tu as refusé la revanche.</p>${bouton(z.dataset.lib)}`
-      : R.refus ? `<p class="rv-msg" role="status">${esc(R.refus)} préfère s'arrêter là.</p>${bouton("Proposer encore")}` : bouton(z.dataset.lib);
-    if (z.dataset.sig !== html) { z.dataset.sig = html; z.classList.toggle("recue", recue); z.innerHTML = html;
-      $(id) && $(id).addEventListener("click", () => { debloquerSonCh(); repondreRv(jeu, true); });
-      const non = z.querySelector("[data-rv-non]"); if (non) non.addEventListener("click", () => repondreRv(jeu, false)); }
+    const S = SALONS[jeu], g = S.g(), zones = [...document.querySelectorAll(`.rv[data-rv="${jeu}"]`)]; if (!zones.length || !g) return;
+    const R = g.revanche || {}, qui = R.qui || [], attend = R.attend || [], absents = R.absents || [], recue = !R.moi && qui.length > 0, reste = attend.length ? attend : absents;
+    const total = Math.min(qui.length + attend.length + absents.length, Math.max(qui.length + attend.length, jeu === "semblant" ? 3 : 2));
+    const mot = R.moi ? [attend.length || !absents.length ? `On attend ${nomsRv(reste)}.` : `${nomsRv(absents)} ${absents.length > 1 ? "ne sont plus là : la partie repart dès leur" : "n'est plus là : la partie repart dès son"} retour.`, "Annuler"]
+      : recue ? [`<b>${nomsRv(qui)} ${qui.length > 1 ? "veulent" : "veut"} rejouer !</b>`, "Non merci"] : R.refus_moi ? ["Tu as dit non. Touche « Rejouer » si tu changes d'avis."] : R.refus ? [`${esc(R.refus)} préfère s'arrêter là.`] : null;
+    zones.forEach(z => {
+      const html = htmlRejouer(z.dataset.lib, qui.length, total, R.moi, z.closest("dialog") ? "" : S.pre + "-revanche") + (mot ? `<p class="rv-msg" role="status">${mot[0]}${mot[1] ? ` <button class="lien-discret" data-rv-non>${mot[1]}</button>` : ""}</p>` : "");
+      if (z.dataset.sig === html) return; z.dataset.sig = html; z.innerHTML = html;
+      const b = z.querySelector(".rv-btn"), non = z.querySelector("[data-rv-non]");
+      b.addEventListener("click", () => { if (R.moi) return; b.classList.add("dit"); debloquerSonCh(); repondreRv(jeu, true); });
+      if (non) non.addEventListener("click", () => repondreRv(jeu, false));
+    });
     const cle = jeu + g.code + (S.n ? S.n() : g.partie && g.partie.numero) + qui.join();
-    if (recue && S.vue !== cle) { S.vue = cle; effetCh("alerte", [40, 60, 40]); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    // Venu en touchant « Rejoindre » ou une notification pendant qu'un ami attend pour rejouer : c'est déjà un oui, pas de second toucher.
+    if (recue && venuRejouer && venuRejouer.jeu === jeu && venuRejouer.code === g.code && Date.now() - venuRejouer.t < 20000) { venuRejouer = null; S.vue = cle; repondreRv(jeu, true); return; }
+    if (recue && S.vue !== cle) { S.vue = cle; effetCh("alerte", [40, 60, 40]); if (!zones.some(z => z.closest("dialog[open]"))) zones[0].scrollIntoView({ behavior: "smooth", block: "nearest" }); }
     // Tout le monde a dit oui pendant que l'autre s'éloignait : on demande au serveur de lancer.
     if (R.moi && R.prete && Date.now() - (S.relance || 0) > 1500) { S.relance = Date.now(); repondreRv(jeu, true); }
   }
+  let venuRejouer = null;
   async function repondreRv(jeu, oui, params) {
     const S = SALONS[jeu], o = S.o(), g = S.g(); if (!o || !g || S.envoi) return null; S.envoi = true;
     const n = S.n ? S.n() : g.partie && g.partie.numero; document.querySelectorAll(`.rv[data-rv="${jeu}"] button`).forEach(b => { b.disabled = true; });
     let r = null; try { r = await API.rpc("rv_repondre", { p_jeu: jeu, p_code: o.code, p_joueur: joueurDefi(), p_partie: n, p_oui: oui, p_params: params || null }); } catch (e) { toastNav("Connexion impossible : réessaie."); }
-    S.envoi = false; document.querySelectorAll(`.rv[data-rv="${jeu}"] button`).forEach(b => { b.disabled = false; });
-    if (S.o() !== o) return r; if (r && !r.ok) toastNav("Revanche impossible pour le moment.");
+    S.envoi = false; document.querySelectorAll(`.rv[data-rv="${jeu}"] button`).forEach(b => { b.disabled = false; if (!r && !b.hasAttribute("aria-disabled")) b.classList.remove("dit"); });
+    if (S.o() !== o) return r; if (r && !r.ok) toastNav("Impossible de rejouer pour le moment.");
     if (r && r.salon) S.recevoir(r.salon); else if (r) S.raf(); return r;
   }
 
@@ -3823,7 +3833,7 @@
   }
   // Venu en touchant une notification : on entre dans la partie comme avec le bouton « Rejoindre » du bandeau, sans rien
   // demander de plus. L'invitation, connue au premier signe de vie, est alors rangée : elle ne se réaffiche pas.
-  function ouvrirPartieNotif(x) { amis.arrivee = x; journalAmis("notification_ouverte", { jeu: x.jeu }); return entrerPartie(x.jeu, x.code); }
+  function ouvrirPartieNotif(x) { amis.arrivee = x; journalAmis("notification_ouverte", { jeu: x.jeu }); venuRejouer = { jeu: x.jeu, code: x.code, t: Date.now() }; return entrerPartie(x.jeu, x.code); }
   function accepterArrivee() {
     const x = amis.arrivee; if (!x) return; amis.arrivee = null;
     amis.invitations.filter(i => i.jeu === x.jeu && i.code === x.code && !amis.ignorees.has(i.id)).forEach(i => { amis.ignorees.add(i.id); API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: i.id, p_accepter: true }).catch(() => {}); });
@@ -3833,7 +3843,7 @@
     API.rpc("am_invitation", { p_joueur: joueurDefi(), p_id: inv.id, p_accepter: oui }).catch(() => {});
     if (!oui) return;
     journalAmis("invitation_acceptee", { jeu: inv.jeu });
-    return entrerPartie(inv.jeu, inv.code);
+    venuRejouer = { jeu: inv.jeu, code: inv.code, t: Date.now() }; return entrerPartie(inv.jeu, inv.code);
   }
   // Entrer dans le salon d'une invitation, reçue en bandeau ou posée dans une conversation.
   async function entrerPartie(jeu, code, conv) {

@@ -155,6 +155,12 @@ const message = (page) => texte(page, "#sk-message");
       await p.screenshot({ path: path.join(CAPT, `sk_5_jeu_${o.viewport.width}x${o.viewport.height}.png`) }); await cx.close();
     }
 
+    { const { page: pl, ctx: cl } = await nouveau({ viewport: { width: 390, height: 664 }, hasTouch: true }); await pl.goto(`${BASE}/?demo=1`); await pl.click("#btn-sudoku"); await pl.click("#sk-jour"); await pl.waitForSelector("#sk-grille"); const g = await lire(pl), t = resoudre(g.map(x => x.c)), i = g.findIndex(x => x.c === "0"); await ecrire(pl, i, t[i]);
+      for (const [w, h] of [[844, 390], [750, 340], [568, 320]]) { await pl.setViewportSize({ width: w, height: h }); await pl.waitForTimeout(250);
+        const m = await pl.evaluate(() => { const r = (x) => document.querySelector(x).getBoundingClientRect(), a = r("#sk-grille"), b = r("#sk-chiffres"), t = [...document.querySelectorAll(".sk-outil, .sk-chiffre")]; return { tient: Math.max(a.bottom, b.bottom) <= innerHeight && b.right <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1, aCote: b.left >= a.right && r(".sk-outils").left >= a.right, haut: Math.min(...t.map(x => x.getBoundingClientRect().height)), coupe: t.some(x => x.scrollWidth > x.clientWidth + 1) }; });
+        ok(m.tient && m.aCote && m.haut >= 32 && !m.coupe && +(await lire(pl))[i].c === t[i], `téléphone couché ${w} × ${h} : la grille à gauche, les boutons à droite, tout à l'écran, la partie continue`); }
+      await cl.close(); }
+
     console.log("9. Au clavier, sur un ordinateur");
     const { page: po, ctx: co } = await nouveau({ viewport: { width: 1280, height: 800 } });
     await po.goto(`${BASE}/?demo=1`); await po.waitForSelector("#btn-sudoku"); await po.click("#btn-sudoku"); await po.click('[data-sk-niveau="facile"]'); await po.waitForSelector("#sk-grille");

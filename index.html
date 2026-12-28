@@ -1891,7 +1891,7 @@
   .sk-case i { position: absolute; top: 4px; right: 4px; font-style: normal; font-weight: 700; font-size: max(11px, calc(var(--c) * .32)); line-height: 1; }
   .sk-case:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; z-index: 2; }
   .sk-notes { position: absolute; inset: 1px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; font-family: var(--text); font-weight: 800; font-size: max(9.5px, calc(var(--c) * .29)); line-height: 1; color: #473d78; }
-  .sk-notes em { font-style: normal; } .sk-notes .non { visibility: hidden; } .sk-notes .vu { color: #fff; background: var(--ink); border-radius: 3px; padding: 0 2px; }
+  .sk-case.choisie .sk-notes { inset: 3px; font-size: max(9px, calc(var(--c) * .26)); } .sk-notes em { font-style: normal; } .sk-notes .non { visibility: hidden; } .sk-notes .vu { color: #fff; background: var(--ink); border-radius: 3px; padding: 0 2px; }
   .sk-grille.gagnee .sk-case { background: #c9f2c4; color: var(--ink); animation: sk-gagnee .5s ease-out; } @keyframes sk-gagnee { 40% { transform: scale(.86); } }
   .sk-message { display: grid; place-items: center; min-height: 36px; margin: 0 8px; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--light); } .sk-message.alerte { color: var(--c0); }
   .sk-outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .sk-outil { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: var(--th); padding: 0 2px; border: 0; border-radius: var(--r-s); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; cursor: pointer; }
@@ -1900,6 +1900,15 @@
   .sk-chiffre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: var(--tc); margin-bottom: 3px; padding: 0; border: 0; border-radius: var(--r-s); background: var(--cream); box-shadow: 0 3px 0 var(--cream-edge); color: var(--ink); font-family: var(--title); font-weight: 700; font-size: calc(var(--tc) * .52); line-height: 1; cursor: pointer; }
   .sk-chiffre small { font-family: var(--text); font-size: 12px; font-weight: 800; color: var(--ink-soft); } .sk-chiffre.plein { background: rgba(255,255,255,.14); box-shadow: none; color: var(--muted); } .sk-chiffre.plein small { color: var(--muted); }
   .sk-chiffres.en-notes .sk-chiffre b { font-size: calc(var(--tc) * .36); } .sk-chiffre:active { transform: translateY(3px); box-shadow: none; }
+  /* Téléphone couché : la grille à gauche, les outils et les chiffres à droite. Tout reste à l'écran. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    body:has(#sk-jeu) main { max-width: 660px; }
+    .sk-jeu { --th: clamp(32px, 11vh, 44px); display: grid; grid-template: auto auto auto 1fr / auto minmax(0, 1fr); gap: 6px 14px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    .sk-jeu .ch-entete { grid-area: 1 / 2; flex-wrap: wrap; gap: 4px 8px; margin: 0; min-height: 0; } .sk-jeu .ch-entete-actions { flex: 1; justify-content: space-between; } .sk-zone { grid-area: 1 / 1 / 5 / 2; place-items: start; } .sk-message { grid-area: 2 / 2; min-height: 30px; margin: 0; font-size: 12px; line-height: 1.2; }
+    .sk-outils { grid-area: 3 / 2; grid-template-columns: repeat(2, minmax(0, 1fr)); } .sk-outil { flex-direction: row; gap: 5px; } .sk-outil svg { width: 17px; height: 17px; }
+    .sk-chiffres { grid-area: 4 / 2; grid-template: repeat(3, 1fr) / repeat(3, minmax(0, 1fr)); } .sk-chiffre { flex-direction: row; gap: 7px; min-height: calc(var(--th) - 2px); font-size: 23px; } .sk-chiffres.en-notes .sk-chiffre b { font-size: 17px; }
+    .sk-grille { --c: max(26px, min(44px, calc((var(--ecran) - var(--haut) - 28px - env(safe-area-inset-bottom)) / 9))); }
+  }
   @media (max-height: 640px) { body:has(#sk-jeu) main { padding-top: 6px; } body:has(#sk-jeu) > main > header { display: none; } }
 
   /* ---------- Où ça ? ---------- */

@@ -27,11 +27,14 @@
 
   // La forme d'un pays (planispheres/pays.json) : un tracé, sa boîte et ses points, en unités de ce fichier.
   function forme(f, code) {
-    const p = new Path2D(), pts = [], b = [1e9, 1e9, -1e9, -1e9]; let grand = null;
-    for (const s of f.formes[code] || []) { let i = 0, x = 0, y = 0, n = 0; const c = [1e9, 1e9, -1e9, -1e9], entier = () => { let v = 0, m = 1, k; do { k = VAL[s[i++]]; v += (k & 31) * m; m *= 32; } while (k & 32); return v % 2 ? -(v + 1) / 2 : v / 2; };
-      while (i < s.length) { x += entier(); y += entier(); if (n++) p.lineTo(x, y); else p.moveTo(x, y); pts.push([x, y]); if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } p.closePath();
-      if (!grand || (c[2] - c[0]) * (c[3] - c[1]) > (grand[2] - grand[0]) * (grand[3] - grand[1])) grand = c; }
-    return pts.length ? { p, pts, b: grand, cote: f.cote } : null;   // b : la boîte du plus grand morceau (sans la Guyane pour la France)
+    const p = new Path2D(), pts = [], morceaux = [];
+    for (const s of f.formes[code] || []) { let i = 0, x = 0, y = 0, n = 0, aire = 0; const c = [1e9, 1e9, -1e9, -1e9], entier = () => { let v = 0, m = 1, k; do { k = VAL[s[i++]]; v += (k & 31) * m; m *= 32; } while (k & 32); return v % 2 ? -(v + 1) / 2 : v / 2; };
+      while (i < s.length) { const ax = x, ay = y; x += entier(); y += entier(); if (n++) { p.lineTo(x, y); aire += ax * y - x * ay; } else p.moveTo(x, y); pts.push([x, y]); if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } p.closePath();
+      const [dx, dy] = pts[pts.length - n]; morceaux.push([Math.abs(aire + x * dy - dx * y), c]); }
+    if (!pts.length) return null;
+    // b : la boîte des grands morceaux seulement (les deux îles de la Nouvelle-Zélande, mais pas la Guyane pour la France).
+    const seuil = .15 * Math.max(...morceaux.map(m => m[0])), grands = morceaux.filter(m => m[0] >= seuil).map(m => m[1]), b = [0, 1, 2, 3].map(k => (k < 2 ? Math.min : Math.max)(...grands.map(c => c[k])));
+    return { p, pts, b, cote: f.cote };
   }
 
   function creer(boite, fond, options) {
@@ -102,7 +105,8 @@
           for (const d of saut ? [0, -saut] : [0]) { const [ax, ay] = ecran({ x: j.x + d, y: j.y }), [bx, by] = ecran({ x: v.x + saut + d, y: v.y }); g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * t, ay + (by - ay) * t); g.stroke(); } g.restore();
         }
         for (const j of reponse.joueurs) { const [jx, jy] = ecran(j); epingle(jx, jy, j.couleur || "#ffd23f", 10); }
-        if (F) { if (t > .3 && v.nom) etiquette(v.nom, vx, vy, true); }
+        if (F) { const k = C / F.cote * vue.z, petit = (F.b[2] - F.b[0]) * k < 96 || (F.b[3] - F.b[1]) * k < 40;   // un petit pays garde son nom dessous, pour rester visible
+          if (t > .3 && v.nom) etiquette(v.nom, vx, petit ? H / 2 + (F.b[3] * C / F.cote - vue.y) * vue.z + 16 : vy, true); }
         else if (t > .55) { const k = (t - .55) / .45; g.save(); g.globalAlpha = k * .35; g.fillStyle = "#cdf564"; g.beginPath(); g.arc(vx, vy, 20 * k + 6, 0, 7); g.fill(); g.restore(); epingle(vx, vy, "#cdf564", 7 + 6 * k); if (v.nom) etiquette(v.nom, vx, vy + 17, true); }
         for (const j of [...reponse.joueurs].reverse()) if (j.nom) { const [jx, jy] = ecran(j); etiquette(j.nom, jx, jy - 40); }
       } else { for (const j of voisins) { const [jx, jy] = ecran(j); g.save(); g.globalAlpha = .85; epingle(jx, jy, j.couleur || "#fff", 8); g.restore(); if (j.nom) etiquette(j.nom, jx, jy - 33); } }

@@ -185,13 +185,17 @@
   function ouvrirPodiumCr(g) {
     const d = $("dlg-podium"); $("podium-corps").innerHTML = htmlPodiumCr(g); $("podium-fermer").addEventListener("click", () => d.close()); if (!d.open) { d.showModal(); d.scrollTop = 0; }
   }
-  function htmlReglagesCr(g) {
-    const r = g.reglages, n = Math.max(CRX.MIN, g.membres.length), minutes = Math.round(n * r.tours * 95 / 60), choix = (id, l, courant) => `<div class="bac-themes" id="${id}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
-    const duree = `À ${n} joueurs, compte ${minutes} minutes au plus.`, tours = { 1: "Une fois", 2: "Deux fois" };
-    if (!g.hote) return `<div class="panel" id="cr-reglages"><h2>Réglages</h2><p style="margin:0">Chacun dessine ${tours[r.tours].toLowerCase()} · mots : ${CRX.NIVEAUX[r.niveau].nom.toLowerCase()}</p><p class="small" style="margin:6px 0 0">${duree} Seul l'hôte change les réglages.</p></div>`;
-    return `<div class="panel" id="cr-reglages"><h2>Réglages</h2>
-      <p class="small" style="margin:0">Chacun dessine</p>${choix("cr-tours", CRX.TOURS.map(x => [x, tours[x]]), r.tours)}<p class="small" style="margin:2px 0 0">${duree}</p>
-      <p class="small" style="margin:12px 0 0">Mots à dessiner</p>${choix("cr-niveau", CRX.NIVEAUX.map(x => [x.id, x.nom]), r.niveau)}</div>`;
+  const choixCr = (id, l, courant, titre) => `<div class="bac-themes" id="${id}" role="group" aria-label="${titre}">${l.map(([v, lib]) => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant}">${lib}</button>`).join("")}</div>`;
+  // Une manche : chacun dessine une fois. L'hôte en choisit le nombre avant la partie, juste au-dessus de « Je suis prêt ».
+  function htmlManchesCr(g) {
+    const r = g.reglages, n = Math.max(CRX.MIN, g.membres.length), min = Math.round(n * r.tours * 95 / 60), h = Math.floor(min / 60), duree = `${pluriel(r.tours, "manche")} à ${n} joueurs : ${pluriel(n * r.tours, "dessin")}, ${h ? `${h} h ${min % 60 ? String(min % 60).padStart(2, "0") : ""}`.trim() : `${min} minutes`} au plus.`;
+    return `<div id="cr-manches">${g.hote ? `<p style="margin:0;font-weight:800">Combien de manches ?</p>${choixCr("cr-tours", CRX.TOURS.map(x => [x, x]), r.tours, "Nombre de manches")}` : ""}<p class="small" style="margin:2px 0 12px">Une manche : chacun dessine une fois. ${duree}</p></div>`;
+  }
+  function htmlReglagesCr(g, fin) {
+    const r = g.reglages;
+    if (!g.hote) return `<div class="panel" id="cr-reglages"><h2>Réglages</h2>${fin ? htmlManchesCr(g) : ""}<p style="margin:0">Mots : ${CRX.NIVEAUX[r.niveau].nom.toLowerCase()}</p><p class="small" style="margin:6px 0 0">Seul l'hôte change les réglages.</p></div>`;
+    return `<div class="panel" id="cr-reglages"><h2>${fin ? "Prochaine partie" : "Réglages"}</h2>${fin ? htmlManchesCr(g) : ""}
+      <p class="small" style="margin:0">Mots à dessiner</p>${choixCr("cr-niveau", CRX.NIVEAUX.map(x => [x.id, x.nom]), r.niveau, "Mots à dessiner")}</div>`;
   }
   function rendreSalonCr(g) {
     const el = $("ecran-crayon"), m = g.manche, D = salonCr, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); }, nb = g.membres.length, hote = g.membres.find(x => x.hote) || g.membres[0], moi = g.membres.find(x => x.moi) || {};
@@ -213,7 +217,7 @@
       let corps;
       if (phase === "attente") {
         const attendus = g.membres.filter(x => !x.moi && x.en_ligne && !x.pret).map(x => `<strong>${esc(x.pseudo)}</strong>`), enLigne = g.membres.filter(x => x.en_ligne || x.moi).length;
-        const lancer = !g.ouvert ? "" : `<div class="panel" id="cr-lancement"><h2>La partie</h2>${enLigne < CRX.MIN ? `<button class="btn primary btn-large" disabled>Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">Il faut au moins ${CRX.MIN} joueurs dans le salon : invite un ami.</p>`
+        const lancer = !g.ouvert ? "" : `<div class="panel" id="cr-lancement"><h2>La partie</h2>${htmlManchesCr(g)}${enLigne < CRX.MIN ? `<button class="btn primary btn-large" disabled>Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">Il faut au moins ${CRX.MIN} joueurs dans le salon : invite un ami.</p>`
           : moi.pret ? `<p style="margin:0" id="cr-attente" role="status"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> <strong>Tu es prêt.</strong> ${attendus.length ? `En attente de ${listeCr(attendus)}.` : "La partie démarre…"}</p><div class="actions" style="margin-top:10px"><button class="btn" id="cr-pas-pret">Annuler</button></div>`
           : `<button class="btn primary btn-large" id="cr-pret">Je suis prêt</button><p class="small" id="cr-attente" style="margin:8px 0 0">La partie démarre quand tous les joueurs connectés sont prêts.</p>`}</div>`;
         const zone = zoneAmisSalon("cr-amis", "crayon", g);
@@ -224,7 +228,7 @@
           <div class="panel" id="cr-fin"><p style="margin:0;font-weight:800">${complete ? "" : "La partie s'est arrêtée : il n'y avait plus assez de joueurs. "}${classesCr(g).length ? htmlPodiumCr(g).match(/🏆 [^<]*/)[0] : ""}</p>
             <p class="small" style="margin:6px 0 0">Victoires dans ce salon : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>
             <div class="actions-fin">${g.ouvert ? zoneRv("crayon", moi.joue ? "Revanche" : "Nouvelle partie") : ""}${classesCr(g).length ? `<button class="btn btn-large" id="cr-voir-podium">Voir le podium</button>` : ""}${boutonAutresJeux()}</div></div>${ferme}
-          ${htmlClassementCr(g)}${joueurs}${g.ouvert ? htmlReglagesCr(g) : ""}`;
+          ${htmlClassementCr(g)}${joueurs}${g.ouvert ? htmlReglagesCr(g, true) : ""}`;
       }
       el.innerHTML = badge + corps + signaler + retour;
       on("cr-retour", quitterSalonCr); on("cr-signaler", choisirJoueurCr); on("cr-voir-podium", () => ouvrirPodiumCr(etatSalonCr));
@@ -281,7 +285,7 @@
       $("cr-quitter").addEventListener("click", () => demanderQuitter()); $("cr-signaler").addEventListener("click", choisirJoueurCr);
       D.feuille = CRX.feuille($("cr-toile")); D.dessin = null; D.fil = null; D.chaud = null; cadrerCr(); brancherToileCr(D); brancherReponseCr(D);
     }
-    $("cr-badge").textContent = m.nb_tours > 1 ? `Coup de crayon · tour ${m.tour} sur ${m.nb_tours}` : "Coup de crayon";
+    $("cr-badge").textContent = m.nb_tours > 1 ? `Coup de crayon · manche ${m.tour} sur ${m.nb_tours}` : "Coup de crayon";
     $("cr-titre").textContent = m.phase === "revele" ? "Le mot était" : jeDessine ? (m.phase === "choix" ? "À toi de dessiner" : "Dessine") : m.phase === "choix" ? `Au tour de ${d.pseudo || "?"}` : `${d.pseudo || "?"} dessine`;
     $("cr-toile").setAttribute("aria-label", m.phase === "choix" ? "Feuille blanche" : `Dessin de ${jeDessine ? "toi" : d.pseudo || "?"}`);
     // Le mot pour ceux qui le connaissent, des cases pour les autres.

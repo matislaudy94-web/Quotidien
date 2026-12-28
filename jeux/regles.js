@@ -455,7 +455,7 @@
         ["Le principe", [
           "On joue de <b>2 à 8 joueurs</b>, chacun sur son téléphone.",
           "Chacun dessine <b>à son tour</b>. Les autres voient le dessin <b>en direct</b> et tapent leurs réponses.",
-          "L'hôte choisit si chacun dessine <b>une ou deux fois</b>. L'ordre est tiré au sort."], true],
+          "L'hôte choisit le <b>nombre de manches</b>, de 1 à 10. Une manche : chacun dessine <b>une fois</b>. L'ordre est tiré au sort."], true],
         ["Quand tu dessines", [
           "Tu as <b>15 secondes</b> pour choisir <b>un mot parmi trois</b>. Sans choix de ta part, le premier est pris.",
           "Tu as ensuite <b>80 secondes</b> pour le dessiner au doigt : 8 couleurs, 3 épaisseurs, une gomme.",

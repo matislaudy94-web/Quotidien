@@ -1,0 +1,16 @@
+// sql/2026-12-28_crimee.sql, joué dans un vrai PostgreSQL (pglite). Lancer : node tests/test_crimee_sql.js
+const { PGlite } = require("@electric-sql/pglite"), fs = require("fs"), path = require("path"), { contour } = require("./lieux_banque.js");
+const SQL = fs.readFileSync(path.join(__dirname, "..", "sql", "2026-12-28_crimee.sql"), "utf8"), OUCA = fs.readFileSync(path.join(__dirname, "..", "sql", "2026-12-28_ou_ca.sql"), "utf8");
+let echecs = 0, total = 0; const ok = (c, m, d) => { total++; console.log((c ? "  OK   " : "  ÉCHEC ") + m + (c || d === undefined ? "" : " → " + JSON.stringify(d).slice(0, 300))); if (!c) echecs++; };
+(async () => {
+  const db = new PGlite(), crimee = (l) => l.length > 60 && l.every((v, i) => i % 2 ? v > 44 && v < 46.6 : v > 32 && v < 37),   // l'autre morceau de cette zone est une petite île, ukrainienne aussi
+    ua = contour("804"), ru = contour("643"), piece = ua.filter(crimee), tri = (c) => JSON.stringify(c.map(m => JSON.stringify(m)).sort());
+  ok(piece.length === 1 && !ru.some(crimee), "la carte publiée met la Crimée en Ukraine", [piece.length, ru.filter(crimee).length]);
+  await db.exec("create table public.ou_lieux (id int, code text, contour jsonb); create role anon; create role authenticated;"); const f = OUCA.match(/create or replace function public\._ou_km[\s\S]*?\$\$;/)[0], g = OUCA.match(/create or replace function public\._ou_ecart[\s\S]*?\$\$;/)[0]; await db.exec(f + "\n" + g);
+  const mettre = async (l) => { await db.query("delete from public.ou_lieux"); for (const [i, [c, t]] of l.entries()) await db.query("insert into public.ou_lieux values ($1, $2, $3::jsonb)", [i, c, t && JSON.stringify(t)]); }, lire = async (c) => (await db.query("select contour from public.ou_lieux where code = $1", [c])).rows[0].contour, km = async (c, lon, lat) => (await db.query("select public._ou_ecart(contour, $2, $3) k from public.ou_lieux where code = $1", [c, lon, lat])).rows[0].k;
+  await mettre([["804", ua.filter(m => !crimee(m))], ["643", [...ru.slice(0, 2), piece[0], ...ru.slice(2)]], ["076", contour("076")], [null, null]]); ok(await km("643", 34.1, 45.2) === 0 && await km("804", 34.1, 45.2) > 0, "avant : Simferopol est comptée en Russie");
+  await db.exec(SQL); ok(await km("804", 34.1, 45.2) === 0 && await km("643", 34.1, 45.2) > 50, "après : elle est comptée en Ukraine", await km("643", 34.1, 45.2)); ok(tri(await lire("804")) === tri(ua) && JSON.stringify(await lire("643")) === JSON.stringify(ru), "les deux contours sont ceux de la carte publiée"); ok(tri(await lire("076")) === tri(contour("076")), "les autres pays ne changent pas");
+  await db.exec(SQL); ok((await lire("804")).length === ua.length && (await lire("643")).length === ru.length, "rejouable sans effet"); ok(await km("804", 30.52, 50.45) === 0 && await km("643", 37.6, 55.75) === 0, "Kiev et Moscou restent chez elles");
+  await mettre([["643", [piece[0], ru[0]]]]); let e = ""; await db.exec(SQL).catch(x => { e = x.message; }); ok(/rien n'est changé/.test(e) && (await lire("643")).length === 2, "liste inattendue : le fichier s'arrête sans rien changer", e); await mettre([]); await db.exec(SQL); ok(true, "liste vide : rien à faire");
+  console.log(`\n${total} vérifications, ${echecs} échec(s)`); process.exit(echecs ? 1 : 0);
+})().catch(e => { console.log("ERREUR", e.message); process.exit(1); });

@@ -4,9 +4,16 @@
 // puis : NODE_PATH=<dossier>/node_modules node planispheres/fabriquer.js
 //
 // Projection de Mercator, dans un carré de COTE unités pour le globe entier : x = (lon + 180) / 360 × COTE. Chaque fichier
-// garde des morceaux { terre (surfaces), pays (la France seule, sur sa carte), cote_lignes, frontieres, lacs, fleuves } : une chaîne par ligne, écarts entiers en base 64.
+// garde des morceaux { terre (surfaces), pays, cote_lignes, frontieres, lacs, fleuves } : une chaîne par ligne, écarts entiers en base 64.
+// Une couleur par pays, jamais la même que son voisin : « teintes » donne un chiffre par morceau de terre (« - » si plusieurs pays se
+// le partagent : ils sont alors dans « pays », du plus grand au plus petit), puis « teintes_pays ». Sur la carte de France, « pays » est la France seule.
 const fs = require("fs"), path = require("path"), T = require("topojson-client"), { presimplify, simplify } = require("topojson-simplify");
-const lire = (f) => JSON.parse(fs.readFileSync(require.resolve(f), "utf8"));
+const lireBrut = (f) => JSON.parse(fs.readFileSync(require.resolve(f), "utf8"));
+// Natural Earth range la Crimée en Russie ; ici elle est ukrainienne, comme pour la France et l'ONU.
+const lire = (f) => {
+  const t = lireBrut(f), o = t.objects.countries; if (!f.startsWith("world-atlas")) return t; const [ru, ua] = ["643", "804"].map(id => o.geometries.find(g => g.id === id)), formes = T.feature(t, ru).geometry.coordinates;
+  const i = formes.findIndex(p => p[0].every(([x, y]) => x > 32 && x < 37 && y > 44 && y < 46.6)); if (i < 0) throw new Error("Crimée introuvable"); if (ua.type === "Polygon") { ua.type = "MultiPolygon"; ua.arcs = [ua.arcs]; } ua.arcs.push(...ru.arcs.splice(i, 1)); return t;
+};
 const CARTES = {
   // cadre : ce que l'on voit en entier. fond : ce qui est dessiné autour. pas : unités par degré ; min : surface d'un détail gardé.
   monde: { cadre: [-180, -57, 180, 80], fond: [-180, -60, 180, 84], source: "50m", cote: 32768, min: 40, ile: 24, fleuves: 0 },
@@ -48,6 +55,12 @@ function preparer(topo, P, min) {
 }
 // Le bord de la carte (méridien 180, pôle) n'est pas une côte.
 const bord = (l, cote) => { const s = []; let c = null; for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], m = [a, b].every(p => p[0] < 2 || p[0] > cote - 2) || [a, b].every(p => p[1] > cote * .98); if (m) { c = null; continue; } if (!c) s.push(c = [a]); c.push(b); } return s; };
+// Cinq couleurs suffisent : les pays qui ont le plus de voisins choisissent d'abord, et la couleur la moins servie passe devant.
+const cle = (g) => g.id || g.properties.name, TEINTES = {};
+{ const V = {}; for (const e of ["50m", "10m"]) { const g = lire(`world-atlas/countries-${e}.json`).objects.countries.geometries; T.neighbors(g).forEach((l, i) => { const v = V[cle(g[i])] = V[cle(g[i])] || new Set(); l.forEach(j => cle(g[j]) !== cle(g[i]) && v.add(cle(g[j]))); }); }
+  const n = [0, 0, 0, 0, 0], ordre = Object.keys(V).sort((a, b) => V[b].size - V[a].size || (a < b ? -1 : 1));
+  while (ordre.length) { const pris = (k) => new Set([...V[k]].map(v => TEINTES[v]).filter(x => x !== undefined)); ordre.sort((a, b) => pris(b).size - pris(a).size); const k = ordre.shift(), non = pris(k), c = [0, 1, 2, 3, 4].filter(x => !non.has(x)).sort((a, b) => n[a] - n[b])[0]; if (c === undefined) throw new Error("couleurs : " + k); TEINTES[k] = c; n[c]++; }
+  for (const k in V) for (const v of V[k]) if (TEINTES[k] === TEINTES[v]) throw new Error("même couleur : " + k + " et " + v); }
 const FORMES = {}, UNITE = CARTES.europe.cote;   // numéro ISO du pays : sa forme, en unités de la carte d'Europe
 for (const [nom, R] of Object.entries(CARTES)) {
   const P = projeter(R.cote), boite = (b) => { const [x0, y1] = P([b[0], b[1]]), [x1, y0] = P([b[2], b[3]]); return [x0, y0, x1, y1]; }, F = boite(R.fond), C = boite(R.cadre).map(Math.round);
@@ -60,10 +73,16 @@ for (const [nom, R] of Object.entries(CARTES)) {
   const grandes = new Set(rings.flatMap(r => r.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1))));
   const lignes = (f) => T.mesh(topo, pays, f).coordinates.flatMap(l => tours(l, C1)).flatMap(l => bord(l, C1)).flatMap(l => couperLigne(l, F));
   const sortie = { nom, cote: R.cote, origine: [ox, oy], cadre: C, fond: F.map(Math.round), terre: c(rings), pays: nom === "france" ? c(surfaces(pays.geometries.filter(g => g.id === "250"))) : [], cote_lignes: c(lignes((a, b) => a === b).filter(l => l.some(p => grandes.has(p[0].toFixed(1) + "," + p[1].toFixed(1))))), frontieres: c(lignes((a, b) => a !== b)) };
+  if (nom !== "france") {
+    const dehors = (g) => { const l = T.feature(topo, g).geometry; return (l.type === "Polygon" ? [l.coordinates] : l.coordinates).map(q => q[0]).flatMap(x => tours(x, C1)).map(x => couperSurface(x.slice(0, -1), F)).filter(x => x.length > 2 && aire(x) >= R.ile); };
+    const seuls = new Map(), l = pays.geometries.flatMap(g => dehors(g).map(r => ({ r, t: TEINTES[cle(g)], a: aire(r), s: coder(r, ox, oy) }))).filter(x => x.s).sort((a, b) => b.a - a.a); const point = (r) => r.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).sort().join(";"); for (const x of l) seuls.set(point(x.r), x);
+    const terres = rings.map(r => [r, coder(r, ox, oy)]).filter(x => x[1]); sortie.teintes = terres.map(([r]) => { const x = seuls.get(point(r)); if (!x) return "-"; x.seul = true; return x.t; }).join("");
+    const reste = l.filter(x => !x.seul); sortie.pays = reste.map(x => x.s); sortie.teintes_pays = reste.map(x => x.t).join("");
+  }
   // Les lacs et les fleuves : les grands repères.
   const eau = preparer(lire("sane-topojson/dist/world_50m.json"), P, R.min / 3);
   sortie.lacs = c(T.feature(eau, eau.objects.lakes).features.flatMap(f => f.geometry ? (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).map(p => p[0]) : []).map(r => couperSurface(r.slice(0, -1), F)).filter(r => r.length > 2 && aire(r) >= R.ile * 8));
   sortie.fleuves = R.fleuves ? c(T.feature(eau, eau.objects.rivers).features.flatMap(f => f.geometry ? (f.geometry.type === "LineString" ? [f.geometry.coordinates] : f.geometry.coordinates) : []).flatMap(l => couperLigne(l, F))) : [];
-  const f = path.join(__dirname, nom + ".json"); fs.writeFileSync(f, JSON.stringify(sortie)); console.log(nom, (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.fromEntries(["terre", "cote_lignes", "frontieres", "lacs", "fleuves"].map(k => [k, sortie[k].length])));
+  const f = path.join(__dirname, nom + ".json"); fs.writeFileSync(f, JSON.stringify(sortie)); console.log(nom, (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.fromEntries(["terre", "pays", "cote_lignes", "frontieres", "lacs", "fleuves"].map(k => [k, sortie[k].length])));
 }
 { const f = path.join(__dirname, "pays.json"); fs.writeFileSync(f, JSON.stringify({ cote: UNITE, formes: FORMES })); console.log("pays", (fs.statSync(f).size / 1024).toFixed(0) + " ko", Object.keys(FORMES).length); }

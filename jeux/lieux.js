@@ -323,7 +323,7 @@
   async function poserCarteLx(D, nom) {
     if (D.fond === nom) return; D.fond = nom;
     try { const f = await fondLx(nom); if (salonLx !== D || !$("lx-fond") || carteLx) return;
-      carteLx = QuotidienPlanisphere.creer($("lx-fond"), f, { couleur: LXX.MOI, titre: `Carte sans noms : ${LXX.carte(nom).nom}. Touche pour poser ton point.`, auChoix: pointChoisiLx }); $("lx-attente").classList.add("hidden"); D.dessin = null; if (etatSalonLx && mancheLxEnCours()) rendreMancheLx(etatSalonLx);
+      carteLx = QuotidienPlanisphere.creer($("lx-fond"), f, { couleur: LXX.MOI, titre: `Carte sans noms : ${LXX.carte(nom).nom}. Touche pour poser ton point.`, auChoix: pointChoisiLx, zone: $("lx-cadre"), auGeste: () => { const a = $("lx-aide"); if (a) a.classList.add("hidden"); } }); $("lx-attente").classList.add("hidden"); D.dessin = null; if (etatSalonLx && mancheLxEnCours()) rendreMancheLx(etatSalonLx);
     } catch (e) { D.fond = null; if (salonLx === D && $("lx-attente")) { $("lx-attente").classList.remove("hidden"); $("lx-attente").textContent = "La carte n'arrive pas. Nouvel essai…"; setTimeout(() => { if (salonLx === D && mancheLxEnCours()) poserCarteLx(D, nom); }, 1500); } }
   }
   // Le point vient d'être posé ou déplacé. En équipes, les équipiers le voient : il part quand le doigt s'arrête.

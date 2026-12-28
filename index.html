@@ -1866,6 +1866,41 @@
   .qz-manches, .qz-titres { list-style: none; margin: 0; padding: 0; } .qz-manches li { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1.5px solid rgba(34, 24, 79, .09); } .qz-manches li:first-child { border: 0; } .qz-manches .i { font-size: 23px; } .qz-manches .t { flex: 1; min-width: 0; font-weight: 800; font-size: 14.5px; line-height: 1.25; } .qz-manches small, .qz-titres small { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); } .qz-manches > li > b { font-family: var(--title); font-size: 18px; } .qz-manches .ok > b { color: #2f7a35; } .qz-manches .non > b { color: #a33a31; }
   .qz-titres li { display: flex; align-items: center; gap: 11px; min-height: 54px; font-size: 15px; } .qz-titres li > span:last-child { min-width: 0; }
 
+  /* ---------- Sudoku ---------- */
+  .mode-badge.sudoku { background: #cfd6ff; box-shadow: 0 2px 0 #7c86cf; }
+  .mini-jeu.glycine { background: #cfd6ff; box-shadow: 0 5px 0 #7c86cf; animation-delay: .3s; }
+  .carte-jeu.glycine { --accent: #cfd6ff; --accent-e: #7c86cf; }
+  .panel .sk-sur { margin: 0; font-family: var(--title); font-weight: 700; font-size: 18px; } .panel .sk-gros { margin: 4px 0 0; font-family: var(--title); font-weight: 700; font-size: 34px; line-height: 1.1; }
+  .sk-niveaux { display: grid; gap: 10px; } .sk-niveau { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-radius: var(--r-m); background: #cfd6ff; box-shadow: 0 4px 0 #7c86cf; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .sk-niveau b { font-family: var(--title); font-size: 18px; } .sk-niveau span { font-size: 14px; font-weight: 700; text-align: right; } .sk-niveau:active { transform: translateY(3px); box-shadow: 0 1px 0 #7c86cf; }
+  /* Une partie tient d'un seul tenant : en-tête, grille au milieu de la place libre, puis le message, les outils et les chiffres
+     en bas, sous le pouce. La case (--c) suit la largeur et la hauteur du téléphone, de 29 à 62 px. --haut : voir caleSk. */
+  .sk-jeu { --th: clamp(44px, 6.6vh, 58px); --pb: clamp(8px, calc(2.4vh - 6px), 20px); --haut: 100px; display: flex; flex-direction: column; gap: 6px; min-height: calc(100vh - var(--haut)); min-height: calc(100dvh - var(--haut)); margin: 0 -8px calc(-24px - env(safe-area-inset-bottom)); padding-bottom: calc(var(--pb) + env(safe-area-inset-bottom)); box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .sk-jeu .ch-entete { margin: 0 8px; } .sk-jeu .btn-rouge { margin-bottom: 0; } .sk-chrono { font-family: var(--title); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; color: #fff; }
+  .sk-zone { flex: 1 1 auto; display: grid; place-items: center; }
+  .sk-grille { --c: max(29px, min(62px, calc((min(100vw, var(--col)) - 32px) / 9), calc((100dvh - var(--haut) - 144px - var(--pb) - 3 * var(--th) - env(safe-area-inset-bottom)) / 9)));
+    display: grid; grid-template: repeat(2, var(--c) var(--c) var(--c) 2px) var(--c) var(--c) var(--c) / repeat(2, var(--c) var(--c) var(--c) 2px) var(--c) var(--c) var(--c); gap: 1px; padding: 3px; border-radius: 10px; background: var(--ink); box-shadow: 0 4px 0 var(--plate-edge); }
+  .sk-case { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 2px; background: var(--cream); color: #1f4bb8; font-family: var(--title); font-weight: 600; font-size: calc(var(--c) * .62); line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sk-case.depart { color: var(--ink); font-weight: 700; background: #f0e4ca; }
+  .sk-case.voisine { background: #e4dcff; } .sk-case.depart.voisine { background: #d6cbf5; }
+  .sk-case.pareille { background: #ffe07a; box-shadow: inset 0 0 0 2px #c99a00; }
+  .sk-case.choisie { background: var(--c0); box-shadow: inset 0 0 0 3px var(--ink); z-index: 1; }
+  /* Une erreur se voit à la couleur ET au signe : « ! » pour un chiffre en double, « ✗ » pour une erreur trouvée par « Vérifier ». */
+  .sk-grille .sk-case:is(.double, .faute) { color: #a80f1f; background: #ffd0d0; } .sk-grille .sk-case.choisie:is(.double, .faute) { background: #ffb3b3; }
+  .sk-case i { position: absolute; top: 4px; right: 4px; font-style: normal; font-weight: 700; font-size: max(11px, calc(var(--c) * .32)); line-height: 1; }
+  .sk-case:focus-visible { outline: 3px solid var(--focus); outline-offset: -1px; z-index: 2; }
+  .sk-notes { position: absolute; inset: 1px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; font-family: var(--text); font-weight: 800; font-size: max(9.5px, calc(var(--c) * .29)); line-height: 1; color: #473d78; }
+  .sk-notes em { font-style: normal; } .sk-notes .non { visibility: hidden; } .sk-notes .vu { color: #fff; background: var(--ink); border-radius: 3px; padding: 0 2px; }
+  .sk-grille.gagnee .sk-case { background: #c9f2c4; color: var(--ink); animation: sk-gagnee .5s ease-out; } @keyframes sk-gagnee { 40% { transform: scale(.86); } }
+  .sk-message { display: grid; place-items: center; min-height: 36px; margin: 0 8px; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.25; color: var(--light); } .sk-message.alerte { color: var(--c0); }
+  .sk-outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .sk-outil { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: var(--th); padding: 0 2px; border: 0; border-radius: var(--r-s); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; cursor: pointer; }
+  .sk-outil svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .sk-outil:disabled { opacity: .45; cursor: default; } .sk-outil:active:not(:disabled) { transform: translateY(2px); } .sk-outil[aria-pressed="true"] { background: var(--c0); color: var(--ink); }
+  .sk-chiffres { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sk-chiffre { position: relative; min-width: 0; min-height: var(--th); margin-bottom: 3px; padding: 0; border: 0; border-radius: var(--r-s); background: var(--cream); box-shadow: 0 3px 0 var(--cream-edge); color: var(--ink); font-family: var(--title); font-weight: 700; font-size: calc(var(--th) * .58); line-height: 1; cursor: pointer; }
+  .sk-chiffre small { position: absolute; top: 5px; right: 7px; font-family: var(--text); font-size: 12px; font-weight: 800; color: var(--ink-soft); } .sk-chiffre.plein { background: #b9b0d6; box-shadow: 0 3px 0 #8279a8; } .sk-chiffre.plein small { color: var(--ink); }
+  .sk-chiffre.efface { font-size: 15px; } .sk-chiffres.en-notes .sk-chiffre b { font-size: calc(var(--th) * .42); } .sk-chiffre:active { transform: translateY(3px); box-shadow: none; }
+  @media (max-height: 640px) { body:has(#sk-jeu) main { padding-top: 6px; } body:has(#sk-jeu) > main > header { display: none; } }
+
   /* ---------- Où ça ? ---------- */
   .mode-badge.lieux { background: #ffdca8; box-shadow: 0 2px 0 #c08a3e; }
   .mini-jeu.sable { background: #ffdca8; box-shadow: 0 5px 0 #c08a3e; animation-delay: .3s; }
@@ -2129,6 +2164,7 @@
   <section id="ecran-couleur" class="ecran hidden" aria-label="Passe-couleur"></section>
   <section id="ecran-yams" class="ecran hidden" aria-label="Yams"></section>
   <section id="ecran-mystere" class="ecran hidden" aria-label="Le mot mystère"></section>
+  <section id="ecran-sudoku" class="ecran hidden" aria-label="Sudoku"></section>
   <section id="ecran-caches" class="ecran hidden" aria-label="Mots cachés"></section>
   <section id="ecran-szpaki" class="ecran hidden" aria-label="Szpaki"></section>
   <section id="ecran-bataille" class="ecran hidden" aria-label="Bataille"></section>
@@ -2382,6 +2418,7 @@
 <script src="mystere.js"></script>
 <script src="caches_banque.js"></script>
 <script src="caches.js"></script>
+<script src="sudoku.js"></script>
 <script src="szpaki.js"></script>
 <script src="bataille.js"></script>
 <script src="semblant.js"></script>
@@ -2412,7 +2449,7 @@
   let dernierGain = null;     // récompenses de la partie qui vient d'être terminée (affichées une seule fois)
   let ecranCourant = null;
   // Écran affiché → jeu dont le « ? » de l'en-tête ouvre les règles pendant une partie (voir « Règles détaillées de chaque jeu »).
-  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon", quiz: "quiz", lieux: "lieux", poker: "poker" };
+  const ECRAN_REGLES = { defi: "defi", "defi-jeu": "defi", intrus: "intrus", expression: "expression", bac: "bac", chevaux: "chevaux", puissance: "puissance", cartes: "cartes", echecs: "echecs", navale: "navale", dames: "dames", couleur: "couleur", yams: "yams", mystere: "mystere", caches: "caches", szpaki: "szpaki", bataille: "bataille", semblant: "semblant", crayon: "crayon", quiz: "quiz", lieux: "lieux", poker: "poker", sudoku: "sudoku" };
   const $ = (id) => document.getElementById(id);
 
   // ---------- Stockage local (protégé : peut être indisponible) ----------
@@ -2539,7 +2576,7 @@
   // l'accueil, l'onglet Amis et les autres jeux utilisent sans avoir ouvert le jeu : son état, ses réglages, ses messages.
   // Une fonction du jeu appelée d'ici doit figurer plus bas : « appeler » charge le jeu puis la lance ; les fonctions vides
   // ne servent qu'à un jeu ouvert. Le fichier du jeu, une fois chargé, les remplace toutes. Vérifié par tests/test_jeux_a_part.js.
-  const TEMOINS = { defi: "ouvrirGroupe", bac: "ouvrirSalon", puissance: "ouvrirDuelP4", echecs: "ouvrirSalonEc", navale: "ouvrirDuelBn", dames: "ouvrirDuelDm", couleur: "ouvrirDuelPc", yams: "ouvrirTableYm", szpaki: "ouvrirTableSz", bataille: "ouvrirTableBt", semblant: "ouvrirSalonFx", crayon: "ouvrirSalonCr", quiz: "ouvrirSalonQz", lieux: "ouvrirSalonLx", poker: "ouvrirTablePk", chevaux: "ouvrirSalonCh", cartes: "ouvrirSalonDc", expression: "ouvrirExpression", intrus: "ouvrirIntrus", caches: "reprendreGrilleMc", mystere: "ouvrirMystere", regles: "ouvrirReglesJeu" };
+  const TEMOINS = { defi: "ouvrirGroupe", bac: "ouvrirSalon", puissance: "ouvrirDuelP4", echecs: "ouvrirSalonEc", navale: "ouvrirDuelBn", dames: "ouvrirDuelDm", couleur: "ouvrirDuelPc", yams: "ouvrirTableYm", szpaki: "ouvrirTableSz", bataille: "ouvrirTableBt", semblant: "ouvrirSalonFx", crayon: "ouvrirSalonCr", quiz: "ouvrirSalonQz", lieux: "ouvrirSalonLx", poker: "ouvrirTablePk", chevaux: "ouvrirSalonCh", cartes: "ouvrirSalonDc", expression: "ouvrirExpression", intrus: "ouvrirIntrus", caches: "reprendreGrilleMc", mystere: "ouvrirMystere", sudoku: "ouvrirSudoku", regles: "ouvrirReglesJeu" };
   const jeuxPrets = {}, jeuxCharges = new Set(); let demandeJeu = 0, minuterieJeu = null;
   function chargerJeu(jeu) {
     return jeuxPrets[jeu] || (jeuxPrets[jeu] = new Promise((ok, ko) => {
@@ -2665,6 +2702,9 @@
   function reprendreGrilleMc(...a) { return appeler("caches", "reprendreGrilleMc", a); }
   function ouvrirCaches(...a) { return appeler("caches", "ouvrirCaches", a); }
   function rendreCachesQuestion() {} function finCaches() {}
+  function ouvrirSudoku(...a) { return appeler("sudoku", "ouvrirSudoku", a); }
+  function lancerSk(...a) { return appeler("sudoku", "lancerSk", a); }
+  function arreterSk() {}
   function ouvrirMystere(...a) { return appeler("mystere", "ouvrirMystere", a); }
   function lancerMy(...a) { return appeler("mystere", "lancerMy", a); }
   function jouerMystere(...a) { return appeler("mystere", "jouerMystere", a); }
@@ -3010,7 +3050,7 @@
 
   // Catégories de l'accueil (voir « Les jeux ouverts, rangés par catégorie », plus bas) : déclarées ici, avant le premier écran affiché.
   let categorieOuverte = null;
-  const COULEUR_JEU = { defi: "rose", expression: "orange", intrus: "jaune", entr: "bleu", chevaux: "menthe", bac: "corail", puissance: "violet", cartes: "peche", echecs: "ardoise", navale: "lagon", dames: "caramel", couleur: "berlingot", yams: "tilleul", caches: "mauve", szpaki: "framboise", bataille: "azur", semblant: "lilas", crayon: "craie", quiz: "neon", lieux: "sable", poker: "casino", mystere: "amande" };
+  const COULEUR_JEU = { defi: "rose", expression: "orange", intrus: "jaune", entr: "bleu", chevaux: "menthe", bac: "corail", puissance: "violet", cartes: "peche", echecs: "ardoise", navale: "lagon", dames: "caramel", couleur: "berlingot", yams: "tilleul", caches: "mauve", szpaki: "framboise", bataille: "azur", semblant: "lilas", crayon: "craie", quiz: "neon", lieux: "sable", poker: "casino", mystere: "amande", sudoku: "glycine" };
   const CLE_RECENTS = "quotidien_jeux_recents", ECRAN_JEU = { "defi-jeu": "defi", entrainement: "entr" };
 
   // ---------- Commun aux parties entre amis : direct, rythme des mises à jour, score, revanche ----------
@@ -3129,15 +3169,16 @@
     if (nom !== "semblant" && typeof arreterFx === "function") arreterFx();
     if (nom !== "crayon" && typeof arreterCr === "function") arreterCr();
     if (nom !== "quiz" && typeof arreterQz === "function") arreterQz();
+    if (nom !== "sudoku" && typeof arreterSk === "function") arreterSk();
     if (nom !== "lieux" && typeof arreterLx === "function") arreterLx();
     if (nom !== "poker" && typeof arreterPk === "function") arreterPk();
     if (nom !== "conv" && typeof fermerConv === "function" && !(discussionPrete && convOuverte && convOuverte.feuille && convOuverte.ecran === nom)) fermerConv();
-    ["accueil", "categorie", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "caches", "szpaki", "bataille", "semblant", "crayon", "quiz", "lieux", "poker"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
+    ["accueil", "categorie", "jeu", "amis", "conv", "intrus", "expression", "progression", "stats", "entrainement", "defi", "defi-jeu", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "mystere", "sudoku", "caches", "szpaki", "bataille", "semblant", "crayon", "quiz", "lieux", "poker"].forEach(n => $("ecran-" + n).classList.toggle("hidden", n !== nom));
     // Onglet allumé (trois onglets depuis le 22/12/2026 : Accueil, Amis, Progression) : la grille du jour et les jeux en solo
     // (Défi, entraînement, mot intrus, mot mystère, mots cachés, petits chevaux contre des robots…) appartiennent à l'accueil, qui les lance tous ; les
     // jeux à plusieurs (petit bac, groupes du Défi, salons de petits chevaux) à l'onglet « Amis » ; les statistiques à « Progression ».
     const ongletDefi = typeof defiDepuisAmis !== "undefined" && defiDepuisAmis ? "amis" : "accueil";
-    const onglet = { jeu: "accueil", categorie: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: typeof szDepuisAmis !== "undefined" && szDepuisAmis ? "amis" : "accueil", bataille: typeof btDepuisAmis !== "undefined" && btDepuisAmis ? "amis" : "accueil", semblant: typeof fxDepuisAmis !== "undefined" && fxDepuisAmis ? "amis" : "accueil", crayon: typeof crDepuisAmis !== "undefined" && crDepuisAmis ? "amis" : "accueil", quiz: typeof qzDepuisAmis !== "undefined" && qzDepuisAmis ? "amis" : "accueil", lieux: typeof lxDepuisAmis !== "undefined" && lxDepuisAmis ? "amis" : "accueil", poker: typeof pkDepuisAmis !== "undefined" && pkDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
+    const onglet = { jeu: "accueil", categorie: "accueil", defi: ongletDefi, "defi-jeu": ongletDefi, entrainement: "accueil", intrus: "accueil", expression: "accueil", mystere: "accueil", sudoku: "accueil", caches: "accueil", bac: typeof bacDepuisAmis === "undefined" || bacDepuisAmis ? "amis" : "accueil", conv: "amis", chevaux: typeof chevauxDepuisAmis !== "undefined" && chevauxDepuisAmis ? "amis" : "accueil", puissance: typeof p4DepuisAmis !== "undefined" && p4DepuisAmis ? "amis" : "accueil", cartes: typeof cartesDepuisAmis !== "undefined" && cartesDepuisAmis ? "amis" : "accueil", echecs: typeof ecDepuisAmis !== "undefined" && ecDepuisAmis ? "amis" : "accueil", navale: typeof bnDepuisAmis !== "undefined" && bnDepuisAmis ? "amis" : "accueil", dames: typeof dmDepuisAmis !== "undefined" && dmDepuisAmis ? "amis" : "accueil", couleur: typeof pcDepuisAmis !== "undefined" && pcDepuisAmis ? "amis" : "accueil", yams: typeof ymDepuisAmis !== "undefined" && ymDepuisAmis ? "amis" : "accueil", szpaki: typeof szDepuisAmis !== "undefined" && szDepuisAmis ? "amis" : "accueil", bataille: typeof btDepuisAmis !== "undefined" && btDepuisAmis ? "amis" : "accueil", semblant: typeof fxDepuisAmis !== "undefined" && fxDepuisAmis ? "amis" : "accueil", crayon: typeof crDepuisAmis !== "undefined" && crDepuisAmis ? "amis" : "accueil", quiz: typeof qzDepuisAmis !== "undefined" && qzDepuisAmis ? "amis" : "accueil", lieux: typeof lxDepuisAmis !== "undefined" && lxDepuisAmis ? "amis" : "accueil", poker: typeof pkDepuisAmis !== "undefined" && pkDepuisAmis ? "amis" : "accueil", stats: "progression" }[nom] || nom;
     // Sans rien à y mettre (jeux à plusieurs et liste d'amis éteints dans config.js), l'onglet « Amis » disparaît : deux onglets.
     document.querySelector('#nav-bas [data-ecran="amis"]').classList.toggle("hidden", !ongletAmisActif());
     // Volets « Progression / Statistiques » : affichés sur ces deux pages seulement.
@@ -3170,7 +3211,7 @@
   // Un seul bouton pour sortir d'un écran, en haut : « ← » sur tout écran qui n'est pas un onglet (il fait ce que fait le
   // bouton retour du téléphone, voir reculer, et remplace les liens « Retour aux jeux », « Retour à Entre amis » posés au
   // bas de chaque écran) ; pendant une grille, il devient « Quitter », en rouge comme dans tous les jeux. Il s'efface
-  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki, bataille, Faux-semblant, Coup de crayon, Quiz éclair, Où ça ?, poker) : jamais deux boutons
+  // quand l'écran a déjà son « Quitter » rouge (mot intrus, expression, mot mystère, sudoku, mots cachés, petit bac, petits chevaux, puissance 4, Ultimo, bataille navale, dames, Passe-couleur, yams, Szpaki, bataille, Faux-semblant, Coup de crayon, Quiz éclair, Où ça ?, poker) : jamais deux boutons
   // pour la même chose. Un visiteur (sans barre d'onglets) garde les liens de son jeu.
   function majRetour() {
     const nom = ecranCourant, b = $("btn-quitter"); if (!nom) return;
@@ -3199,7 +3240,7 @@
   function verifierJour() {
     if (DEMO || visiteurDefi || !participant || !jourCharge || jourParis() === jourCharge) return false;
     const partieJourEnCours = ecranCourant === "jeu" && mode === "jour" && etat && !etat.fin && etat.debut;
-    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "bataille", "semblant", "crayon", "quiz", "lieux", "poker", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
+    const jeuAnnexeEnCours = ["defi-jeu", "intrus", "expression", "mystere", "sudoku", "caches", "bac", "chevaux", "puissance", "cartes", "echecs", "navale", "dames", "couleur", "yams", "szpaki", "bataille", "semblant", "crayon", "quiz", "lieux", "poker", "conv"].includes(ecranCourant) || (ecranCourant === "jeu" && mode === "entr");
     if (partieJourEnCours || jeuAnnexeEnCours) return false;
     jourCharge = null; location.replace(lienPersonnel()); return true;
   }
@@ -3320,6 +3361,8 @@
     if (ecranCourant === "intrus" && partieIntrus && !partieIntrus.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "expression" && partieExpr && !partieExpr.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "caches" && ((partieCaches && !partieCaches.fini) || (grilleMc && !grilleMc.fini))) return { texte: GARDEE_24H, quitter: sortirDuJeu };
+    if (ecranCourant === "sudoku" && partieSk && !partieSk.fini)
+      return { texte: !partieSk.maj ? "Tu n'as encore rien écrit : rien n'est perdu." : partieSk.type === "jour" ? "Ta grille est gardée, le chrono s'arrête : tu peux la reprendre jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "mystere" && partieMy && !partieMy.fini)
       return { texte: !partieMy.essais.length ? "Tu n'as encore rien proposé : rien n'est perdu." : partieMy.type === "jour" ? "Tes essais sont gardés : tu peux reprendre le mot du jour jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "bac" && soloBac && !soloBac.final) return { texte: "Cet entraînement de 60 secondes sera abandonné.", quitter: () => visiteurDefi ? ouvrirBac() : sortirDuJeu() };
@@ -3478,6 +3521,8 @@
     if (ym) l.push({ id: "yams", ico: ICO_YAMS, nom: "Yams", detail: `robot, niveau ${nomNiveauYm(ym.niveau).toLowerCase()}`, reprendre: () => avecJeu("yams", () => { ouvrirYams(false); lancerSoloYm(null); }), supprimer: () => YMX.garderSolo(profilDefi(), null) });
     const my = mystereActif() ? MY.libreEnCours(profilDefi()) : null; // le mot du jour en cours, lui, se lit sur sa tuile : il ne se supprime pas
     if (my && my.essais.length) l.push({ id: "mystere", ico: ICO_MYSTERE, nom: "Le mot mystère", detail: `mot libre · essai ${my.essais.length + 1}/${MY.ESSAIS}`, reprendre: () => avecJeu("mystere", () => { ouvrirMystere(); lancerMy("libre"); }), supprimer: () => MY.oublierLibre(profilDefi()) });
+    const sk = sudokuActif() ? SKX.libreEnCours(profilDefi()) : null; // celui du jour en cours se lit sur sa tuile
+    if (sk) l.push({ id: "sudoku", ico: ICO_SUDOKU, nom: "Sudoku", detail: `${SKX.niveau(sk.niveau).nom.toLowerCase()} · ${pluriel(SKX.vides(sk), "case")} à remplir`, reprendre: () => avecJeu("sudoku", () => { ouvrirSudoku(); lancerSk("reprendre"); }), supprimer: () => SKX.oublierLibre(profilDefi()) });
     const sz = szpakiActif() ? SZX.memoire(profilDefi()).solo : null;
     if (sz) l.push({ id: "szpaki", ico: ICO_SZPAKI, nom: "Szpaki", detail: `contre ${pluriel(sz.E.nb - 1, "robot")} · manche ${sz.E.manche}`, reprendre: () => avecJeu("szpaki", () => { ouvrirSzpaki(); lancerSoloSz(true); }), supprimer: () => SZX.garderSolo(profilDefi(), null) });
     const bt = batailleActif() ? BTX.memoire(profilDefi()).solo : null;
@@ -3560,7 +3605,7 @@
   // Traces des mini-jeux : type d'événement « minijeu » (champ « jeu » : intrus…), jamais compté dans les indicateurs du test.
   function journalMini(jeu, action, donnees) { if (DEMO || !participant) return; envoyer("minijeu", null, Object.assign({ jeu, action }, donnees || {})); }
 
-  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus, mot mystère, mots cachés), du plus récent au plus ancien.
+  // Derniers résultats réellement enregistrés sur cet appareil (grilles, Défi, mot intrus, mot mystère, mots cachés, sudoku), du plus récent au plus ancien.
   function derniersResultats() {
     const r = [];
     PROG.lireJournal(profil()).forEach(e => { if (!e.t || /^expression/.test(e.mode || "")) return;
@@ -3573,6 +3618,7 @@
     if (exprActif()) EX.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: "💬", titre: "Expression mystère", detail: ` · ${d.score}/${d.total}` }));
     if (mystereActif()) MY.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_MYSTERE, titre: d.type === "jour" ? "Mot mystère du jour" : "Mot mystère libre", detail: d.gagne ? ` · trouvé en ${pluriel(d.essais, "essai")}` : " · raté" }));
     if (cachesActif()) MC.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_CACHES, titre: "Mots cachés", detail: d.grille ? ` · grille finie en ${MC.duree(d.duree_s)}` : ` · ${d.score}/${d.total}` }));
+    if (sudokuActif()) SKX.lire(profilDefi()).dernieres.forEach(d => r.push({ t: Date.parse(d.date), ico: ICO_SUDOKU, titre: d.type === "jour" ? "Sudoku du jour" : "Sudoku", detail: ` · ${SKX.niveau(d.niveau) ? SKX.niveau(d.niveau).nom.toLowerCase() : ""} en ${SKX.duree(d.duree_s)}` }));
     return r.filter(x => x.t).sort((a, b) => b.t - a.t);
   }
   function quand(t) {
@@ -5030,6 +5076,10 @@
       l.push({ id: "poker", couleur: "casino", ico: ICO_POKER, nom: "Poker", neuf: !b.parties && !e.solo && !e.salons.length,
         accroche: "Texas Hold'em en jetons fictifs, à une vraie table de casino : contre 1 à 5 robots, ou avec tes amis, chacun sur son téléphone.",
         court: e.solo ? "Partie en cours" : b.parties ? `${pluriel(b.victoires, "victoire")} sur ${b.parties}` : "1 à 6 joueurs", bouton: e.solo ? "Reprendre ma partie" : "Prendre place", action: () => ouvrirPoker(false) }); }
+    if (sudokuActif()) { const e = SKX.lire(profilDefi()), pj = SKX.partieDuJour(profilDefi(), jourParis()), fait = !!(pj && pj.fini);
+      l.push({ id: "sudoku", couleur: "glycine", ico: ICO_SUDOKU, nom: "Sudoku", neuf: !e.jours && !e.dernieres.length && !pj,
+        accroche: fait ? "Le sudoku du jour est fait : des grilles libres t'attendent, en facile, moyen ou difficile." : "Le sudoku du jour, le même pour tout le monde, et des grilles libres en trois niveaux.",
+        court: resumeSk(), bouton: fait ? "Jouer une grille libre" : "Jouer au sudoku", action: ouvrirSudoku }); }
     if (sauf) l = l.filter(o => !sauf.includes(o.id));
     // En avant, dans l'ordre : la grille du jour si elle reste à jouer, la grille bonus du jour, le mot mystère du jour s'il
     // reste à trouver, l'entraînement s'il reste une grille, sinon un jeu jamais essayé, sinon l'ordre ci-dessus.
@@ -5260,6 +5310,20 @@
   const ICO_MYSTERE = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><rect x="1.2" y="7.5" width="13" height="15" rx="3.4" fill="#6fd96b" stroke="#22184f" stroke-width="2"/>
     <circle cx="22" cy="15" r="7.4" fill="#fff8ea" stroke="#ff8a1f" stroke-width="2.6"/><rect x="29.8" y="7.5" width="13" height="15" rx="3.4" fill="#fff8ea" stroke="#22184f" stroke-width="2"/>
     <g font-family="Fredoka, Arial Rounded MT Bold, Trebuchet MS, sans-serif" font-weight="700" font-size="10.5" text-anchor="middle" fill="#22184f"><text x="7.7" y="18.8">M</text><text x="22" y="18.8">O</text><text x="36.3" y="18.8">?</text></g></svg>`;
+  // ---------- Sudoku (28/12/2026) ----------
+  // Une grille du jour, la même pour tout le monde (moyen, difficile le dimanche), et des grilles libres en trois niveaux.
+  // Moteur : sudoku.js, qui fabrique chaque grille sur le téléphone à partir d'une graine. Tout reste sur l'appareil : aucune
+  // XP, aucun événement du test, seulement des traces « minijeu » (jeu = sudoku) pour les participants.
+  const SKX = window.QuotidienSudoku;
+  const sudokuActif = () => !!SKX && !visiteurDefi && interrupteur(CFG.sudoku);
+  let partieSk = null, skOuvertTrace = false;
+  const ICO_SUDOKU = `<svg class="ico-jeu" viewBox="0 0 44 30" aria-hidden="true"><rect x="8" y="1.2" width="27.6" height="27.6" rx="4" fill="#fff8ea" stroke="#22184f" stroke-width="2.2"/><rect x="17.4" y="10.6" width="8.8" height="8.8" fill="#ffd23f"/>
+    <path d="M17.2 2v26M26.4 2v26M9 10.4h26M9 19.6h26" stroke="#22184f" stroke-width="1.5"/><g font-family="Fredoka, Arial Rounded MT Bold, Trebuchet MS, sans-serif" font-weight="700" font-size="8.4" text-anchor="middle" fill="#22184f"><text x="12.9" y="8.9">7</text><text x="21.8" y="18">5</text><text x="31" y="27">3</text></g></svg>`;
+  // Ce que disent la tuile et « Continue à jouer » : seulement du vrai.
+  function resumeSk() {
+    const prof = profilDefi(), iso = jourParis(), pj = SKX.partieDuJour(prof, iso);
+    return pj && pj.fini ? `Fait en ${SKX.duree(pj.duree_s)}` : pj || SKX.libreEnCours(prof) ? "Partie en cours" : "Une grille par jour";
+  }
   const LIB_MARQUE_MY = { b: "bien placée", m: "dans le mot, mais ailleurs", a: "absente du mot" };
   // La carte de l'accueil. À jouer : les cases du mot (vides, ou le dernier essai avec ses marques) et un bouton qui lance
   // la partie ; le reste de la carte ouvre l'écran du jeu (règles, statistiques).
@@ -5489,7 +5553,7 @@
     { id: "mots", nom: "Jeux de mots", jeux: ["bac", "defi", "expression", "caches", "intrus", "semblant", "entr"] },
     { id: "plateau", nom: "Jeux de plateau", jeux: ["puissance", "chevaux", "echecs", "navale", "dames"] },
     { id: "cartes", nom: "Jeux de cartes", jeux: ["poker", "szpaki", "cartes", "bataille"] },
-    { id: "autres", nom: "Autres jeux", jeux: ["quiz", "lieux", "yams", "couleur", "crayon"] },
+    { id: "autres", nom: "Autres jeux", jeux: ["quiz", "lieux", "sudoku", "yams", "couleur", "crayon"] },
   ];
   // Une ligne par jeu ouvert : { id, ico, nom, chiffre, action }. La deuxième ligne d'une tuile ne dit que du vrai :
   // record, avancement, partie en cours, sinon à combien le jeu se joue.
@@ -5522,6 +5586,7 @@
       + tuile("crayon", "✏️", "Coup de crayon", "2 à 8 joueurs", () => ouvrirCrayon(false), crayonActif())
       + tuile("quiz", "🧠", "Quiz éclair", eQzA ? (eQzA.solo ? "Partie en cours" : Object.keys(eQzA.records).length ? `Record : ${pluriel(Math.max(...Object.values(eQzA.records)), "point")}` : "Seul ou jusqu'à 12") : "", () => ouvrirQuiz(false), !!eQzA)
       + tuile("lieux", "📍", "Où ça ?", eLxA ? (eLxA.solo ? "Partie en cours" : LXX.meilleur(eLxA) ? `Record : ${LXX.nombre(LXX.meilleur(eLxA).points, 0)}/${LXX.meilleur(eLxA).sur}` : "Seul ou jusqu'à 12") : "", () => ouvrirLieux(false), !!eLxA)
+      + tuile("sudoku", ICO_SUDOKU, "Sudoku", sudokuActif() ? resumeSk() : "", ouvrirSudoku, sudokuActif())
       + tuile("poker", ICO_POKER, "Poker", "1 à 6 joueurs", () => ouvrirPoker(false), pokerActif());
     return liste;
   }
@@ -5906,7 +5971,7 @@
   function rendreStats() {
     const p = progression(), s = p.stats;
     const el = $("ecran-stats");
-    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties) && !(mystereActif() && (MY.lire(profilDefi()).joues || MY.lire(profilDefi()).libresJoues)) && !(cachesActif() && (MC.lire(profilDefi()).series || MC.lire(profilDefi()).grilles))) {
+    if (!s.terminees && !(defiActif() && DF.lire(profilDefi()).parties) && !(intrusActif() && IN.lire(profilDefi()).series) && !(exprActif() && EX.lire(profilDefi()).parties) && !(mystereActif() && (MY.lire(profilDefi()).joues || MY.lire(profilDefi()).libresJoues)) && !(cachesActif() && (MC.lire(profilDefi()).series || MC.lire(profilDefi()).grilles)) && !(sudokuActif() && SKX.lire(profilDefi()).dernieres.length)) {
       el.innerHTML = `<h2 class="titre-ecran">Mes statistiques</h2><div class="vide"><div class="ico">📊</div>Tes statistiques apparaîtront après ta première partie.</div>${DEMO ? boutonReinit() : ""}`;
       brancherReinit(); return;
     }
@@ -5957,6 +6022,11 @@
         <div class="stat-c"><div class="v">${ek.repondues ? Math.round(100 * ek.bonnes / ek.repondues) + " %" : "–"}</div><div class="l">Mots trouvés</div><div class="note">${pluriel(ek.series, "série")} · ${ek.bonnes}/${ek.repondues} mots · ${pluriel(ek.indices, "indice")}</div></div>
         <div class="stat-c"><div class="v">${ek.grilles}</div><div class="l">Grilles finies</div><div class="note">${ek.meilleurTemps ? "record : " + MC.duree(ek.meilleurTemps) : "aucune grille finie"}</div></div>
       </div>` : `<div class="vide" style="padding:14px"><div class="ico" style="font-size:26px">${ICO_CACHES}</div>Joue ta première partie de Mots cachés pour voir tes statistiques ici.</div>`}`; })() : ""}
+      ${sudokuActif() ? (() => { const es = SKX.lire(profilDefi()); return `<h3 class="titre-stats"><span class="mode-badge sudoku">Sudoku</span></h3>
+      ${es.dernieres.length ? `<div class="stats-grille">
+        <div class="stat-c"><div class="v">${es.jours}</div><div class="l">Sudokus du jour</div><div class="note">série : ${es.serie && SKX.serieActuelle(es, jourParis())} · record : ${es.record}</div></div>
+        ${SKX.NIVEAUX.map(n => { const x = es.niveaux[n.id]; return `<div class="stat-c"><div class="v">${x.finies}</div><div class="l">En ${n.nom.toLowerCase()}</div><div class="note">${x.record ? "record : " + SKX.duree(x.record) : x.finies ? "pas de record sans aide" : "aucune grille finie"}</div></div>`; }).join("")}
+      </div>` : `<div class="vide" style="padding:14px"><div class="ico" style="font-size:26px">${ICO_SUDOKU}</div>Finis ton premier sudoku pour voir tes statistiques ici.</div>`}`; })() : ""}
       <h3 class="titre-stats"><span class="mode-badge" style="background:var(--c3);box-shadow:0 2px 0 var(--c3e)">Progression</span></h3>
       <div class="stats-grille">
         <div class="stat-c"><div class="v">${p.xp}</div><div class="l">XP</div><div class="note">Niveau ${p.niveau.n} — ${p.niveau.nom}</div></div>
@@ -5983,6 +6053,7 @@
     if (nom === "intrus") { ouvrirIntrus(); return; }
     if (nom === "expression") { ouvrirExpression(); return; }
     if (nom === "mystere") { ouvrirMystere(); return; }
+    if (nom === "sudoku") { ouvrirSudoku(); return; }
     if (nom === "caches") { ouvrirCaches(); return; }
     if (nom === "bac") { ouvrirBac(); return; }
     if (nom === "chevaux") { ouvrirChevaux(); return; }

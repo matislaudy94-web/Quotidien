@@ -23,7 +23,8 @@ ok(combinaisons > 100000, `personnages possibles dès le niveau 1 : ${combinaiso
 console.log("2. Objets de niveau");
 const niveaux = P.NIVEAUX.map(n => n.n);
 ok(A.objetsDuNiveau(1).length === 0, "aucun objet réservé au niveau 1");
-ok(niveaux.filter(n => n > 1).every(n => A.objetsDuNiveau(n).length === 1), "un objet à gagner à chaque niveau de 2 à " + Math.max(...niveaux));
+// Depuis le 28/12/2026, 20 niveaux : les objets des niveaux 6 à 20 restent à dessiner (choix du fondateur).
+ok([2, 3, 4, 5].every(n => A.objetsDuNiveau(n).length === 1), "un objet à gagner à chaque niveau de 2 à 5");
 ok(A.PARTIES.every(p => A.CATALOGUE[p].options.every(o => !o.niveau || niveaux.includes(o.niveau))), "aucun objet n'exige un niveau qui n'existe pas dans progression.js");
 ok(A.prochainObjet(1).niveau === 2 && A.prochainObjet(3).niveau === 4 && A.prochainObjet(5) === null, "prochain objet : niveau 2 au départ, niveau 4 au niveau 3, plus rien au niveau 5");
 const couronne = A.option("chapeau", "couronne");

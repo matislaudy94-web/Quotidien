@@ -189,8 +189,16 @@ async function jouer(page, groupesAJouer, faux = 0) {
       if (await pb.locator("#jeu:not(.hidden)").count()) await pb.getByRole("button", { name: "Désélectionner" }).click();
     }
     await pb.waitForSelector("#fin:not(.hidden)");
-    ok(await pb.locator("#resume h2").innerText() === "Partie terminée", "défaite après 4 erreurs");
-    ok((await pb.locator("#resume").innerText()).includes("1 groupe trouvé sur 4") && /La solution est juste en dessous/.test(await pb.locator("#resume").innerText()), "résumé : 1 groupe sur 4, la solution est annoncée");
+    // Depuis le 28/12/2026 : la grille perdue est annoncée en grand, par-dessus l'écran.
+    const perdu = pb.locator("#dlg-perdu"); await perdu.waitFor();
+    ok(/Perdu !/.test(await perdu.innerText()) && /4 erreurs : la grille est terminée/.test(await perdu.innerText()) && /1 groupe sur 4/.test(await perdu.innerText()) && /\+15 XP/.test(await perdu.innerText()), "grille perdue : annoncée en grand, avec la raison, les groupes trouvés et l'XP");
+    ok(await pb.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#perdu-titre")).fontSize) >= 40 && document.documentElement.scrollWidth <= innerWidth), "« Perdu ! » est écrit en gros, rien ne déborde");
+    if (process.env.CAPTURES) { await pb.waitForTimeout(900); await pb.screenshot({ path: path.join(process.env.CAPTURES, "perdu_1.png") }); }
+    await pb.click("#perdu-voir"); await pb.waitForTimeout(400);
+    ok(!(await perdu.isVisible()) && await pb.evaluate(() => { const r = document.querySelector("#solution").getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }), "« Voir la solution » ferme l'annonce et amène à la solution");
+    if (process.env.CAPTURES) { await pb.screenshot({ path: path.join(process.env.CAPTURES, "perdu_2.png") }); await pb.evaluate(() => scrollTo(0, 0)); await pb.waitForTimeout(300); await pb.screenshot({ path: path.join(process.env.CAPTURES, "perdu_3.png") }); }
+    ok(await pb.locator("#resume h2").innerText() === "Perdu !", "défaite après 4 erreurs");
+    ok((await pb.locator("#resume").innerText()).includes("1 groupe trouvé sur 4") && /La solution est plus bas/.test(await pb.locator("#resume").innerText()), "résumé : 1 groupe sur 4, la solution est annoncée");
     // Depuis le 20/12/2026 : la grille du jour ne se rejoue pas, sa solution s'affiche donc aussi après un échec.
     ok(await pb.locator("#solution .group").count() === 4 && /^La solution/.test(await pb.locator("#solution h2").innerText()) && !/restent secrets/.test(await pb.locator("#solution").innerText()), "défaite : la solution complète (4 groupes) est affichée");
     ok(await pb.locator("#solution .expl").count() === 4 && await pb.locator("#solution .expl").first().isHidden() && await pb.locator("#btn-expl").isVisible(), "défaite : explications des 4 groupes repliées derrière « Voir les explications »");

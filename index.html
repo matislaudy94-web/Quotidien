@@ -691,6 +691,13 @@
   .bac-vote li.accorde-moi .etat.conseil { color: #14602f; }
   /* Entre deux manches : la suivante part toute seule. */
   /* Podium de fin de partie (petit bac) : 2e à gauche, 1er au centre, 3e à droite ; les suivants en liste dessous. */
+  /* Grille du jour perdue : dit en grand, par-dessus l'écran, avant de montrer le résultat. */
+  .perdu-dlg { text-align: center; padding: 28px 20px 22px; }
+  .perdu-dlg h2 { font-size: 46px; line-height: 1.05; margin: 10px 0 8px; }
+  .perdu-dlg p { margin: 0 0 6px; font-size: 16px; } .perdu-dlg .gain-heros { font-size: 15px; }
+  .perdu-dlg .actions { margin-top: 18px; flex-direction: column; } .perdu-dlg .actions .btn { width: 100%; }
+  .perdu-coeurs { display: flex; justify-content: center; gap: 8px; } .perdu-coeurs .coeur { width: 38px; height: 38px; }
+  .perdu-coeurs .coeur.used path { fill: #d9d0ee; } .perdu-coeurs .coeur.perdu { animation-delay: .25s; }
   .podium-dlg h2 { text-align: center; margin-bottom: 4px; }
   .podium-phrase { text-align: center; margin: 0; font-weight: 800; }
   .podium { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; align-items: end; }
@@ -2387,6 +2394,7 @@
 <dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
   <div class="actions"><button type="button" class="btn btn-rouge" id="quitter-oui">Oui</button><button type="button" class="btn" id="quitter-non" data-close autofocus>Non</button></div>
   <p class="quitter-plus hidden" id="quitter-plus"><button type="button" class="lien-discret" id="quitter-abandon">Abandonner la partie</button></p></div></dialog>
+<dialog id="dlg-perdu" aria-labelledby="perdu-titre" aria-describedby="perdu-texte"><div class="dlg perdu-dlg" id="perdu-corps"></div></dialog>
 <dialog id="dlg-podium" aria-labelledby="podium-titre"><div class="dlg podium-dlg" id="podium-corps"></div></dialog>
 <dialog id="dlg-joueur" aria-labelledby="joueur-titre"><div class="dlg" id="joueur-corps"></div></dialog>
 <dialog id="dlg-discussion" aria-label="Discussion pendant la partie"><div id="feuille-conv"></div></dialog>
@@ -5847,7 +5855,7 @@
   }
   // Les jeux ouverts d'une durée, pour le barème. Un jeu fermé ou en essai pour les autres n'est pas nommé.
   const NOMS_XP = { puissance: ["Puissance 4", () => puissanceActif()], couleur: ["Passe-couleur", () => couleurActif()], intrus: ["Mot intrus", () => intrusActif()], caches: ["Mots cachés", () => cachesActif()], defi: ["Défi express", () => defiActif()], "mystere-libre": ["mots mystère libres", () => mystereActif()],
-    mystere: ["Mot mystère du jour", () => mystereActif()], quiz: ["Quiz éclair", () => quizActif()], lieux: ["Où ça ?", () => lieuxActif()], dames: ["Dames", () => damesActif()], echecs: ["Échecs", () => echecsActif()], navale: ["Bataille navale", () => navaleActif()], yams: ["Yams", () => yamsActif()], sudoku: ["Sudoku", () => sudokuActif()],
+    mystere: ["Mot mystère du jour", () => mystereActif()], quiz: ["Quiz éclair", () => quizActif()], lieux: ["Où ça\u00a0?", () => lieuxActif()], dames: ["Dames", () => damesActif()], echecs: ["Échecs", () => echecsActif()], navale: ["Bataille navale", () => navaleActif()], yams: ["Yams", () => yamsActif()], sudoku: ["Sudoku", () => sudokuActif()],
     crayon: ["Coup de crayon", () => crayonActif()], cartes: ["Ultimo", () => cartesActif()], poker: ["Poker", () => pokerActif()], bac: ["Petit bac", () => bacActif()], chevaux: ["Petits chevaux", () => chevauxActif()], szpaki: ["Szpaki", () => szpakiActif()], bataille: ["Bataille", () => batailleActif()], semblant: ["Faux-semblant", () => semblantActif()] };
   const jeuxParDuree = (d) => Object.keys(NOMS_XP).filter(k => PROG.DUREES[k] === d && NOMS_XP[k][1]()).map(k => NOMS_XP[k][0]).join(", ");
   function rendreProgression(cible) {
@@ -6259,7 +6267,7 @@
   function htmlGainJeu(r) {
     const g = r.gains, ligne = (t) => `<p class="gain-ligne">${t}</p>`;
     return `<div class="gain-jeu" role="status">${g.xpPartie ? `<p class="gain-heros">+${g.xpPartie} XP</p>` : ""}${r.limite ? ligne(`Pas d'XP : déjà ${PROG.BAREME.parJour} parties de ce jeu comptées aujourd'hui.`) : ""}`
-      + g.objectifs.map(x => ligne(`🎯 Objectif réalisé : <b>${x.titre}</b>, +${x.xp} XP`)).join("") + g.badges.map(x => ligne(`${x.icone} Badge : <b>${x.nom}</b>, +${PROG.BAREME.badge} XP`)).join("")
+      + g.objectifs.map(x => ligne(`🎯 Objectif réalisé : <b>${x.titre}</b>, +${x.xp}\u00a0XP`)).join("") + g.badges.map(x => ligne(`${x.icone} Badge : <b>${x.nom}</b>, +${PROG.BAREME.badge} XP`)).join("")
       + (g.montee ? ligne(`⭐ Niveau ${g.niveauApres.n} : <b>${g.niveauApres.nom}</b> !`) : "") + objetsGagnes(g).map(x => ligne(`🎁 Pour ton personnage : <b>${x.nom}</b>`)).join("") + `</div>`;
   }
 
@@ -6417,10 +6425,9 @@
     tuilesFausses.forEach(m => { const b = tuiles.get(m); if (!b) return; b.classList.remove("faux"); void b.offsetWidth; b.classList.add("faux");
       b.addEventListener("animationend", () => b.classList.remove("faux"), { once: true }); });
     tuilesFausses = [];
-    const coeur = (u, perdu) => `<svg class="coeur ${u ? "used" : ""} ${perdu ? "perdu" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.7-9.3C.8 8.4 2.6 4.5 6.4 4.1c2.1-.2 3.9.9 5.6 3 1.7-2.1 3.5-3.2 5.6-3 3.8.4 5.6 4.3 4.1 7.6C19.5 16.4 12 21 12 21z"/></svg>`;
     const restantes = MAX_ERREURS - etat.erreurs;
     $("points").setAttribute("aria-label", restantes + " erreurs restantes sur " + MAX_ERREURS);
-    $("points").innerHTML = Array.from({ length: MAX_ERREURS }, (_, i) => coeur(i >= restantes, i === restantes && coeurPerdu)).join("")
+    $("points").innerHTML = Array.from({ length: MAX_ERREURS }, (_, i) => svgCoeur(i >= restantes, i === restantes && coeurPerdu)).join("")
       + `<span class="nb" style="margin-left:3px">${restantes}</span>`;
     coeurPerdu = false;
     const trouvesTries = etat.trouves.map(couleurDe).sort();
@@ -6709,9 +6716,27 @@
     journal("fin", { gagne, erreurs: etat.erreurs, groupes_trouves: trouvesParJoueur.map(i => grille.groupes[i].categorie),
       nb_groupes_trouves: trouvesParJoueur.length, duree_s: dureeActiveS(), duree_brute_s: Math.round((etat.fin - etat.debut) / 1000), nb_essais: etat.essais.length, indices: (etat.indices || []).length });
     crediter();
+    const gain = dernierGain;   // afficherFin l'efface une fois montré
     afficherFin();
     afficherEcran("jeu");
-    if (gagne) confettis();
+    if (gagne) confettis(); else if (mode !== "entr") annoncerPerdu(gain);
+  }
+
+  // Grille du jour perdue (28/12/2026, retour du fondateur) : le plateau disparaissait d'un coup, sans dire en clair que
+  // c'était fini. On l'annonce en grand, avec la raison et ce qu'on peut faire. Une seule fois : pas au rechargement.
+  const svgCoeur = (u, perdu) => `<svg class="coeur ${u ? "used" : ""} ${perdu ? "perdu" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.7-9.3C.8 8.4 2.6 4.5 6.4 4.1c2.1-.2 3.9.9 5.6 3 1.7-2.1 3.5-3.2 5.6-3 3.8.4 5.6 4.3 4.1 7.6C19.5 16.4 12 21 12 21z"/></svg>`;
+  function annoncerPerdu(gain) {
+    const d = $("dlg-perdu"), n = (etat.trouvesParJoueur || etat.trouves).length, voir = solutionVisible();
+    $("perdu-corps").innerHTML = `<div class="perdu-coeurs" aria-hidden="true">${Array.from({ length: MAX_ERREURS }, (_, i) => svgCoeur(true, i === 0)).join("")}</div>
+      <h2 id="perdu-titre">Perdu !</h2>
+      <p id="perdu-texte">${MAX_ERREURS} erreurs : la grille est terminée.<br>Tu as trouvé ${n} groupe${n > 1 ? "s" : ""} sur 4.</p>
+      ${htmlGainHeros(gain)}
+      <div class="actions"><button class="btn primary btn-large" id="perdu-voir" type="button">${voir ? "Voir la solution" : "Voir mon résultat"}</button>
+        ${DEMO ? "" : `<button class="btn" id="perdu-suite" type="button">Continuer à jouer</button>`}</div>`;
+    const aller = (id) => { d.close(); const e = $(id); if (e && !e.classList.contains("hidden")) e.scrollIntoView({ block: "start" }); };
+    $("perdu-voir").addEventListener("click", () => aller(voir ? "solution" : "resume"));
+    if ($("perdu-suite")) $("perdu-suite").addEventListener("click", () => aller("continuer"));
+    if (!d.open) d.showModal();
   }
 
   function confettis() {
@@ -6779,8 +6804,8 @@
     const tempsCourt = dureeTxt ? (duree >= 60 ? Math.floor(duree / 60) + ":" + String(duree % 60).padStart(2, "0") : duree + " s") : "–";
     $("resume").innerHTML = `
       <div class="heros">
-        <h2 class="titre-victoire ${etat.gagne ? "gagne" : ""}">${etat.gagne ? "Bravo !" : "Partie terminée"}</h2>
-        <p>${etat.gagne ? `Grille résolue${etat.erreurs ? ` avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}` : " sans aucune erreur"} !` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. ${solutionVisible() ? "La solution est juste en dessous." : DEMO ? "La solution reste cachée : elle ne s'affiche que sur une grille réussie." : "La solution n'a pas pu être chargée : rouvre la page pour la voir."}`}</p>
+        <h2 class="titre-victoire ${etat.gagne ? "gagne" : ""}">${etat.gagne ? "Bravo !" : "Perdu !"}</h2>
+        <p>${etat.gagne ? `Grille résolue${etat.erreurs ? ` avec ${etat.erreurs} erreur${etat.erreurs > 1 ? "s" : ""}` : " sans aucune erreur"} !` : `${tp.length} groupe${tp.length > 1 ? "s" : ""} trouvé${tp.length > 1 ? "s" : ""} sur 4. ${solutionVisible() ? "La solution est plus bas." : DEMO ? "La solution reste cachée : elle ne s'affiche que sur une grille réussie." : "La solution n'a pas pu être chargée : rouvre la page pour la voir."}`}</p>
       </div>
       <div class="stats">
         <div class="stat"><div class="v">${tp.length}/4</div><div class="l">Groupes</div></div>

@@ -109,7 +109,7 @@ ok(JSON.stringify({ jours: an }).length < 200000, "un an à 24 parties par jour 
     ok(liste.length === 20 && /^2 Curieux ton niveau 120 XP$/.test(liste[1]) && /^20 Immortel 28 500 XP$/.test(liste[19]), "dépliée : les 20 niveaux, le mien marqué", [liste[1], liste[19]]);
     await p.locator("#tous-niveaux").scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(CAPT, "xp_2_niveaux.png") });
     await p.click("#prog-xp > summary"); const bareme = (await p.locator("#prog-xp").innerText()).replace(/\s+/g, " ");
-    ok(/Courts/.test(bareme) && /5 XP \+5/.test(bareme) && /10 XP \+10/.test(bareme) && /20 XP \+10/.test(bareme) && /Avec un ami : \+5 XP/.test(bareme) && /Faux-semblant/.test(bareme) === await p.evaluate(() => semblantActif()), "le barème est écrit, avec les seuls jeux ouverts à ce joueur", bareme.slice(0, 900));
+    ok(/Courts/.test(bareme) && /5 XP \+5/.test(bareme) && /10 XP \+10/.test(bareme) && /20 XP \+10/.test(bareme) && /Avec un ami : \+5 XP/.test(bareme) && /Faux-semblant/.test(bareme), "le barème est écrit, avec tous les jeux ouverts", bareme.slice(0, 900));
     await p.setViewportSize({ width: 320, height: 568 }); await p.waitForTimeout(200);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "à 320 px, rien ne déborde");
 
@@ -123,6 +123,9 @@ ok(JSON.stringify({ jours: an }).length < 200000, "un an à 24 parties par jour 
     const monte = await gain(h, "#ecran-dames"); ok(/^\+20 XP ⭐ Niveau 11 : Prodige !$/.test(monte), "le passage de niveau est annoncé : " + monte); await h.locator("#ecran-dames .gain-jeu").scrollIntoViewIfNeeded(); await h.waitForTimeout(2600); await h.screenshot({ path: path.join(CAPT, "xp_3_niveau.png") });
     await h.evaluate(() => { const c = "quotidien_xpjeux_" + profil(), o = JSON.parse(localStorage.getItem(c)); for (let i = 0; i < 500; i++) (o.jours["2020-" + i] = {}).bataille = ["a:b", "b:b", "c:b"].map(x => i + x); localStorage.setItem(c, JSON.stringify(o)); naviguer("progression"); });
     await h.waitForSelector("#prog-niveaux"); ok(/Niveau 20/i.test(await h.locator("#prog-personnage").innerText()) && await h.locator("#ecran-progression .etape").count() === 5, "au dernier niveau, l'onglet s'affiche sans erreur : " + (await h.locator("#prog-personnage .sous").first().innerText()));
+    await fetch(BASE + "/__test/interrupteurs?semblant=essai&poker=aucun"); const q = await ouvrir(`/?p=${A}`); await q.evaluate(() => naviguer("progression")); await q.waitForSelector("#prog-xp", { state: "attached" });
+    const ferme = await q.locator("#prog-xp").evaluate(e => e.textContent); await fetch(BASE + "/__test/interrupteurs");
+    ok(!/Faux-semblant|Poker/.test(ferme) && /Szpaki/.test(ferme), "un jeu fermé, ou encore à l'essai, n'est pas nommé dans le barème");
     const v = await ouvrir("/?p2=1&defi=ABC234"); // un lien d'invitation, sans participant
     ok(await v.evaluate(() => participant ? null : [xpSeul("dames", {}, true), Object.keys(localStorage).filter(k => /xpjeux/.test(k)).length].join("|")) === "|0", "un visiteur venu par un lien : rien n'est compté ni affiché");
     ok(!erreurs.length, "aucune erreur de page", erreurs);

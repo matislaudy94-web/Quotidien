@@ -9,12 +9,12 @@
   function rendreIntrusAccueil() {
     const ei = IN.lire(profilDefi());
     $("ecran-intrus").innerHTML = `<span class="mode-badge intrus">Le mot intrus</span><h2 class="titre-ecran" style="margin-top:4px">Trouve le mot qui ne va pas</h2>${boutonRegles("intrus")}
-      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+      <div class="panel" style="margin-top:8px"><div class="actions-fin">${miniEnCours("intrus") ? `<button class="btn primary btn-large" id="intrus-reprendre">Reprendre ma série</button><button class="btn btn-large" id="intrus-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="intrus-go">Commencer la série</button>`}</div>
+        <details class="regles-bref"${ei.series || miniEnCours("intrus") ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
         <li>Chaque question montre <strong>4 mots</strong> : trois partagent un point commun, le quatrième est l'<strong>intrus</strong>.</li>
         <li>Touche l'intrus. Tu vois tout de suite si c'est juste, avec l'explication.</li>
         <li>Une série = <strong>${IN.TAILLE_SERIE} questions</strong>, de plus en plus difficiles. Pas de chrono.</li>
-        <li>Pas d'XP : un score sur ${IN.TAILLE_SERIE}, ton record et des trophées.</li></ul>
-        <div class="actions-fin">${miniEnCours("intrus") ? `<button class="btn primary btn-large" id="intrus-reprendre">Reprendre ma série</button><button class="btn btn-large" id="intrus-go">Nouvelle série</button>` : `<button class="btn primary btn-large" id="intrus-go">Commencer la série</button>`}</div></div>
+        <li>Pas d'XP : un score sur ${IN.TAILLE_SERIE}, ton record et des trophées.</li></ul></details></div>
       <div class="carte-xp"><div class="ligne"><div class="niv">${ei.meilleur != null ? `${ei.meilleur}<small>/${IN.TAILLE_SERIE}</small>` : "– <small>pas encore de score</small>"}</div><div class="xp-txt">Meilleur score</div></div>
         <div class="sous">${ei.series} série${ei.series > 1 ? "s" : ""} jouée${ei.series > 1 ? "s" : ""}${ei.repondues ? ` · ${Math.round(100 * ei.bonnes / ei.repondues)} % de bonnes réponses` : ""} · ${IN.BANQUE.questions.length} questions dans la banque</div></div>`;
     $("intrus-go").addEventListener("click", lancerIntrus); if ($("intrus-reprendre")) $("intrus-reprendre").addEventListener("click", () => reprendreMini("intrus"));

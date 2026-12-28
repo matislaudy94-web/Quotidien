@@ -154,7 +154,7 @@
       <p class="sous-ecran">Code <strong id="p4-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelP4.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
         <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>
-        <details ${duelP4.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+        <details ${duelP4.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelP4(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="p4-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="p4-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !duelP4.conv ? `<div class="panel" id="p4-amis" data-jeu="puissance" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

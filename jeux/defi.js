@@ -14,15 +14,15 @@
     const ed = DF.lire(profilDefi()), el = $("ecran-defi");
     el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
       <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>${boutonRegles("defi")}
-      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+      <div class="panel" style="margin-top:8px"><div class="actions-fin"><button class="btn primary btn-large" id="defi-solo">Jouer en solo</button>
+        <div class="rang"><button class="btn" id="defi-creer">Créer un groupe</button><button class="btn" id="defi-rejoindre">J'ai un code</button></div></div>
+        <p class="small" style="margin:8px 0 0">En groupe (2 à 6), comme au petit bac : l'hôte lance la manche, tout le monde joue en même temps le même tirage, et chaque manche rapporte des points.</p>
+        <details class="regles-bref"${ed.parties || ed.salons.length ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
         <li>Tu démarres avec <strong>30 secondes pour toute la partie</strong>.</li>
         <li>Chaque groupe trouvé <strong>rajoute 2 secondes</strong>, chaque erreur <strong>en retire 2</strong>. La partie s'arrête quand le chrono tombe à zéro.</li>
         <li>Regroupe les mots par catégorie : touche les mots d'un même groupe, la vérification est automatique.</li>
         <li>Les paliers grandissent : de 2 groupes de 2 mots jusqu'à 4 groupes de 3 (30 paliers).</li>
-        <li>Les mots sont tirés au hasard à chaque partie. Le chrono ne s'arrête pas si tu quittes l'écran.</li></ul>
-        <div class="actions-fin"><button class="btn primary btn-large" id="defi-solo">Jouer en solo</button>
-        <div class="rang"><button class="btn" id="defi-creer">Créer un groupe</button><button class="btn" id="defi-rejoindre">Rejoindre un groupe</button></div></div>
-        <p class="small" style="margin:8px 0 0">En groupe (2 à 6), comme au petit bac : l'hôte lance la manche, tout le monde joue en même temps le même tirage, et chaque manche rapporte des points.</p></div>
+        <li>Les mots sont tirés au hasard à chaque partie. Le chrono ne s'arrête pas si tu quittes l'écran.</li></ul></details></div>
       <div class="carte-xp"><div class="ligne"><div class="niv">${ed.record ? `${ed.record.paliers} <small>palier${ed.record.paliers > 1 ? "s" : ""}</small>` : "– <small>pas encore de record</small>"}</div><div class="xp-txt">Record</div></div>
         <div class="sous">${ed.record ? `atteint en ${fmtDuree(ed.record.temps_ms)} · ` : ""}${ed.parties} partie${ed.parties > 1 ? "s" : ""} jouée${ed.parties > 1 ? "s" : ""}${!ed.record && ed.ancienRecord ? ` · ancien record (anciennes règles, 30 s par palier) : ${ed.ancienRecord.paliers} palier${ed.ancienRecord.paliers > 1 ? "s" : ""}` : ""}</div></div>
       <div id="defi-form"></div>

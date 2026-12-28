@@ -25,14 +25,14 @@
     barreBac(false);
     el.innerHTML = `${mentionVisiteurBac()}
       <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>${boutonRegles("bac")}
-      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+      <div class="panel" style="margin-top:8px"><div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
+        <div class="rang"><button class="btn" id="bac-rejoindre">J'ai un code</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
+        <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p>
+        <details class="regles-bref"${eb.salons.length || eb.solo.parties ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
         <li>Vous choisissez ensemble vos <strong>colonnes</strong> (${BAC.colonnes([]).map(c => esc(c.nom)).join(", ")}… ou ce que vous voulez) et le <strong>nombre de manches</strong>. La partie démarre quand <strong>tout le monde est prêt</strong>.</li>
         <li>À chaque manche, une <strong>lettre</strong> est tirée au sort : trouve pour chaque colonne un mot qui commence par cette lettre (une lettre seule ne compte pas). Le premier qui a tout rempli peut dire <strong>STOP</strong> : il reste alors 3 secondes à tout le monde.</li>
         <li>Les points se comptent tout seuls : <strong>2 points</strong> si tu es le seul à avoir ce mot, <strong>1 point</strong> si un autre a le même, 0 sinon. Puis la manche suivante part toute seule.</li>
-        <li>Une réponse fausse ? Aux résultats, <strong>touchez-la</strong> : elle est annulée si la majorité des autres joueurs la touchent aussi.</li></ul>
-        <div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
-        <div class="rang"><button class="btn" id="bac-rejoindre">Rejoindre un salon</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
-        <p class="small" style="margin:8px 0 0">De 2 à 6 joueurs, chacun sur son téléphone, dans la même pièce ou à distance.</p></div>
+        <li>Une réponse fausse ? Aux résultats, <strong>touchez-la</strong> : elle est annulée si la majorité des autres joueurs la touchent aussi.</li></ul></details></div>
       <div id="bac-form"></div>
       ${eb.salons.length ? `<div class="panel"><h2>Mes salons</h2>${eb.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
       <h2 class="titre-ecran">${B.categories.length} colonnes possibles, ${B.themes.length} thèmes</h2>

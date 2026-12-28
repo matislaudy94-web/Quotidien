@@ -75,7 +75,7 @@ const auMilieuDuTapis = (page) => page.evaluate(() => { const z = document.getEl
     ok(await onglet(pa) === "accueil" && await pa.locator("#btn-quitter").isVisible() && !/Retour aux jeux|Retour à « Entre amis »/.test(acc), "ouvert par sa tuile, le jeu reste dans l'onglet Accueil ; un seul retour, la flèche du haut");
     ok(/1 à 5 robots/.test(acc) && /jusqu'à 6 joueurs/.test(acc), "la page du jeu présente la partie rapide et la table entre amis");
     ok(/même famille/.test(acc) && /Soleil, Vague, Trèfle, Lune/.test(acc) && /Pioche/.test(acc) && /« Ultimo ! »/.test(acc) && /« Contre ! »/.test(acc) && /piocher 2 cartes/.test(acc) && /Le premier à 3 manches gagne la partie/.test(acc), "règles principales affichées");
-    await pa.click("#ecran-cartes details summary");
+    await pa.click("#dc-speciales summary");
     acc = await texte(pa);
     ok(/Blocage : le joueur suivant passe son tour/.test(acc) && /Demi-tour : le sens du jeu change/.test(acc) && /\+2 : le joueur suivant pioche 2 cartes/.test(acc) && /Joker \+4 : tu choisis la famille, et le suivant pioche 4 cartes/.test(acc) && (await pa.locator(".dc-legende .dc-carte svg").count()) === 5, "cartes spéciales expliquées, chacune avec son dessin");
     await pa.click("#dc-reglages summary");

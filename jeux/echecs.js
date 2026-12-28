@@ -196,7 +196,7 @@
       if (b && b.isConnected) b.disabled = false; return r;
     } catch (e) { toastNav("Connexion impossible."); if (b && b.isConnected) b.disabled = false; return null; }
   }
-  const htmlInviterEc = (g, ouvert) => `<details ${ouvert ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+  const htmlInviterEc = (g, ouvert) => `<details ${ouvert ? "open" : ""} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
     <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalonEc(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
     <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ec-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="ec-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>`;
   const resultatEc = (x) => x.gagnant === null ? (x.ouverte ? "en cours" : "à venir") : x.gagnant === 3 ? "annulée" : x.gagnant === 2 ? "½ – ½" : x.gagnant === 0 ? "1 – 0" : "0 – 1";
@@ -244,7 +244,7 @@
         return `<div class="amis-ligne"><div class="qui"><strong>Contre ${esc(adv)}</strong><span class="small">avec les ${blanc ? "blancs" : "noirs"} · ${etat}</span></div>${x.gagnant !== null ? `<button class="btn" data-voir="${x.id}">Revoir</button>` : x.ouverte ? `<button class="btn${x.a_moi ? " primary" : ""}" data-voir="${x.id}">${x.a_moi ? "Jouer" : "Ouvrir"}</button>` : ""}</div>`; };
       const table = `<table class="ec-classement"><thead><tr><th class="rang">#</th><th class="nom">Joueur</th><th>Pts</th><th title="Parties jouées">J</th><th title="Départage">Dép.</th></tr></thead><tbody>${T.classement.map(c =>
         `<tr class="${c.moi ? "moi" : ""}"><td class="rang">${c.rang}</td><td class="nom">${esc(c.pseudo)}${c.moi ? " (toi)" : ""}${c.forfait ? ` <small>forfait</small>` : ""}</td><td><b>${ptsEc(c.points)}</b></td><td>${c.joues}</td><td>${ptsEc(c.depart)}</td></tr>`).join("")}</tbody></table>`;
-      const rondes = [...new Set(T.parties.map(x => x.ronde))], toutes = `<details class="ec-toutes"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Toutes les parties (${faites}/${T.parties.length})</summary>${rondes.map(r =>
+      const rondes = [...new Set(T.parties.map(x => x.ronde))], toutes = `<details class="ec-toutes"><summary class="small pli">Toutes les parties (${faites}/${T.parties.length})</summary>${rondes.map(r =>
         `<p class="small ec-ronde">Ronde ${r}</p>${T.parties.filter(x => x.ronde === r).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.blanc)} – ${esc(x.noir)}</strong><span class="small">${resultatEc(x)}${x.gagnant === null && x.ouverte ? ` · ${pluriel(x.n, "coup")}` : ""}</span></div>${x.ouverte ? `<button class="btn" data-voir="${x.id}">${x.gagnant === null ? "Regarder" : "Revoir"}</button>` : ""}</div>`).join("")}`).join("")}</details>`;
       if (T.fini) {
         const pod = T.classement.filter(c => c.rang <= 3).slice(0, 3), ordre = pod.length === 3 ? [pod[1], pod[0], pod[2]] : pod;

@@ -112,22 +112,22 @@
     el.innerHTML = `${mentionVisiteurDc()}
       <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>${boutonRegles("cartes")}
       <div class="dc-apercu" aria-hidden="true">${[[7, -2], [45, -1], [104, 0], [71, 1], [84, 2]].map(([c, i]) => `<span class="dc-carte" style="--i:${i}">${svgCarteDc(c)}</span>`).join("")}</div>
-      <div class="panel"><ul class="regles-defi">
+      <div class="panel"><div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="dc-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="dc-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="dc-solo">Partie rapide</button>`}
+        <div class="rang"><button class="btn" id="dc-creer">Créer une table</button><button class="btn" id="dc-rejoindre">J'ai un code</button></div></div>
+        <details id="dc-reglages" ${ouvert ? "open" : ""} style="margin-top:10px"><summary class="small pli">Partie rapide : ${pluriel(ec.adversaires, "adversaire")}, ${r.but === 1 ? "1 manche" : r.but + " manches"} à gagner · choisir les règles</summary>
+          <p class="bac-famille">Adversaires (des robots 🤖)</p>${choixDc("adversaires", [1, 2, 3, 4, 5], ec.adversaires, v => v)}${htmlReglesDc(r)}</details>
+        <p class="small" style="margin:8px 0 0">Partie rapide : toi contre 1 à 5 robots, tout de suite. Table entre amis : jusqu'à 6 joueurs chacun sur son téléphone, des robots complètent la table.</p>
+        <details class="regles-bref"${ec.solo || ec.parties || ec.salons.length ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
         <li>À ton tour, pose une carte de la <strong>même famille</strong> (Soleil, Vague, Trèfle, Lune) ou de la <strong>même valeur</strong> que celle du dessus. Un joker se pose toujours.</li>
         <li>Rien à poser ? <strong>Pioche</strong> une carte : si elle se pose, tu peux la jouer tout de suite.</li>
         <li>Dès que tu as posé ton avant-dernière carte, dis vite <strong>« Ultimo ! »</strong> : tant que tu ne l'as pas dit et que personne n'a rejoué, n'importe qui peut dire <strong>« Contre ! »</strong> et te faire piocher 2 cartes.</li>
-        <li>Le premier qui n'a <strong>plus de carte</strong> gagne la manche. Le premier à <strong>${r.but === 1 ? "1 manche" : r.but + " manches"}</strong> gagne la partie.</li></ul>
-        <details><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les cartes spéciales</summary>
+        <li>Le premier qui n'a <strong>plus de carte</strong> gagne la manche. Le premier à <strong>${r.but === 1 ? "1 manche" : r.but + " manches"}</strong> gagne la partie.</li></ul></details>
+        <details id="dc-speciales"><summary class="pli">Les cartes spéciales</summary>
           <div class="dc-legende"><span class="paire">${htmlCarteDc(19)}</span><p><strong>Blocage</strong> : le joueur suivant passe son tour.</p>
             <span class="paire">${htmlCarteDc(46)}</span><p><strong>Demi-tour</strong> : le sens du jeu change. À deux, tu rejoues.</p>
             <span class="paire">${htmlCarteDc(73)}</span><p><strong>+2</strong> : le joueur suivant pioche 2 cartes et passe son tour.</p>
             <span class="paire">${htmlCarteDc(100)}</span><p><strong>Joker</strong> : tu choisis la famille demandée.</p>
-            <span class="paire">${htmlCarteDc(104)}</span><p><strong>Joker +4</strong> : tu choisis la famille, et le suivant pioche 4 cartes et passe son tour.</p></div></details>
-        <div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="dc-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="dc-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="dc-solo">Partie rapide</button>`}
-        <div class="rang"><button class="btn" id="dc-creer">Créer une table</button><button class="btn" id="dc-rejoindre">Rejoindre une table</button></div></div>
-        <details id="dc-reglages" ${ouvert ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Partie rapide : ${pluriel(ec.adversaires, "adversaire")}, ${r.but === 1 ? "1 manche" : r.but + " manches"} à gagner · choisir les règles</summary>
-          <p class="bac-famille">Adversaires (des robots 🤖)</p>${choixDc("adversaires", [1, 2, 3, 4, 5], ec.adversaires, v => v)}${htmlReglesDc(r)}</details>
-        <p class="small" style="margin:8px 0 0">Partie rapide : toi contre 1 à 5 robots, tout de suite. Table entre amis : jusqu'à 6 joueurs chacun sur son téléphone, des robots complètent la table.</p></div>
+            <span class="paire">${htmlCarteDc(104)}</span><p><strong>Joker +4</strong> : tu choisis la famille, et le suivant pioche 4 cartes et passe son tour.</p></div></details></div>
       <div id="dc-form"></div>
       ${amisActif() ? `<div class="panel" id="dc-amis" data-jeu="cartes" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
       ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon-dc="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
@@ -321,7 +321,7 @@
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "à la table" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
           ${x.bloque ? `<span class="tag">Bloqué</span>` : x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
             : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}${x.moi ? "" : btnOptions({ salon: g.code, pseudo: x.pseudo, jeu: "cartes", bloque: !!x.bloque }, x.pseudo)}</li>`).join("")}</ul>
-        ${g.membres.length < g.max_membres ? `<details ${salonDc.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
+        ${g.membres.length < g.max_membres ? `<details ${salonDc.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small pli">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalonDc(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="dc-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="dc-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>

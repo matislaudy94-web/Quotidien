@@ -28,7 +28,7 @@
     el.innerHTML = `${mentionVisiteurPc()}
       <span class="mode-badge couleur">Passe-couleur</span><h2 class="titre-ecran" style="margin-top:4px">Monte, mais seulement par ta couleur</h2>
       <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>${boutonRegles("couleur")}
-      <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
+      <div class="panel"><details><summary class="pli">Les règles en bref</summary>
         <ul class="bn-regles"><li>Chaque toucher fait <strong>bondir</strong> la bille ; sinon, elle retombe. À toi de doser.</li><li>Les obstacles tournent ou défilent. La bille ne passe que par la partie de <strong>sa couleur</strong> (et de son signe : ●, ▬, ○ ou ••).</li>
           <li>Une <strong>pastille</strong> lui donne une autre couleur.</li><li>Tu touches une autre couleur ? Retour au dernier <strong>palier</strong> franchi.</li></ul></details></div>
       <div class="panel"><h2>Niveaux <small class="pc-total">${nbEt} ★ sur ${PCX.NIVEAUX.length * 3}</small></h2>
@@ -161,7 +161,7 @@
         <p class="sous-ecran">Code <strong id="pc-code">${esc(g.code)}</strong> · ${libFormatPc(g.format)}</p>
         ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelPc.conv ? "La course est dans la conversation : le premier qui la rejoint court contre toi." : "Dès qu'un ami rejoint, vous vous dites prêts et la course part."}</p>
           <p class="small" style="margin:6px 0 0">La course se joue à deux en même temps : reste dans les parages.</p>
-          <details ${duelPc.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+          <details ${duelPc.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
             <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelPc(g.code)}" aria-label="Lien de la course"><button class="btn" data-copie>Copier</button></div>
             <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="pc-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="pc-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
         ${amisActif() && !duelPc.conv ? `<div class="panel" id="pc-amis" data-jeu="couleur" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

@@ -88,7 +88,7 @@ function premierChoc(P) { const E = PC.nouvelEtat(P); for (let i = 0; i < 3000; 
 
     console.log("2. Les défis express");
     await pa.click("#btn-couleur"); await pa.click('[data-defi="express30"]'); await pa.waitForSelector("#pc-toile");
-    ok(await texte(pa, "#pc-chrono") === "0:30" && /Express 30 s/i.test(await texte(pa, ".mode-badge.couleur")) && /Le plus haut possible en 30 secondes/.test(await texte(pa, "#pc-sous")), "« 30 secondes » : un chrono de 30 s, monter le plus haut possible");
+    ok(await attendre(async () => await texte(pa, "#pc-chrono") === "0:30", 900) && /Express 30 s/i.test(await texte(pa, ".mode-badge.couleur")) && /Le plus haut possible en 30 secondes/.test(await texte(pa, "#pc-sous")), "« 30 secondes » : un chrono de 30 s, monter le plus haut possible");
     await piloter(pa, "robot", 4); await pa.locator("#pc-piste").click();
     ok(await attendre(async () => /⚡ \d+ m/.test(await fin(pa)), 20000) && /Nouveau record/.test(await texte(pa, "#pc-fin")), "au bout des 30 secondes : ma hauteur, « Nouveau record ! »", await texte(pa, "#pc-fin").catch(() => ""));
     const record = parseInt((await fin(pa)).replace(/\D+/, ""), 10); await pa.waitForTimeout(700); await photo(pa, "pc_5_express", { fullPage: true });

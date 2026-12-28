@@ -42,7 +42,7 @@
       <div id="cr-form"></div>
       ${amisActif() ? `<div class="panel" id="cr-amis" data-jeu="crayon" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
       ${salons.length ? `<div class="panel" id="cr-salons"><h2>Mes salons</h2>${salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-salon="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
-      <div class="panel"><details id="cr-regles"${salons.length ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary><ul class="bn-regles">
+      <div class="panel"><details id="cr-regles"${salons.length ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="bn-regles">
         <li>Chacun dessine à son tour : il choisit <strong>un mot parmi trois</strong> et a <strong>80 secondes</strong>.</li>
         <li>Les autres <strong>tapent leurs réponses</strong>, autant qu'ils veulent. Le nombre de lettres est affiché ; une ou deux lettres apparaissent vers la fin.</li>
         <li>Trouver rapporte de <strong>50 à 100 points</strong> : plus c'est rapide, plus ça rapporte.</li>
@@ -209,7 +209,7 @@
       const signaler = nb > 1 ? `<div class="actions" style="margin-top:6px"><button type="button" class="lien-discret" id="cr-signaler">Signaler ou bloquer un joueur</button></div>` : "";
       const cases = String(g.code).split("").map(c => `<span class="${/[0-9]/.test(c) ? "chiffre" : ""}">${esc(c)}</span>`).join(""), place = g.ouvert && nb < g.max_membres;
       const codeSalon = `<div class="bac-codebox${phase === "attente" && place ? "" : " petit"}" id="cr-codebox"><p class="etiq">Code${phase === "attente" && place ? " du salon" : ""}</p><p class="bac-code" id="cr-code" aria-label="Code du salon : ${esc(String(g.code).split("").join(" "))}">${cases}</p>${phase === "attente" && place ? `<p class="aide">Donne ce code à tes amis : ils le tapent dans l'onglet Amis, « Rejoindre une partie ».${/[0-9]/.test(g.code) ? " Cases bleues : des chiffres." : ""}</p><button class="btn" id="cr-copier-code">Copier le code</button>` : ""}</div>`;
-      const invite = place ? `<details ${phase === "attente" && nb < CRX.MIN && !D.conv ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter des amis (encore ${pluriel(g.max_membres - nb, "place")})</summary>
+      const invite = place ? `<details ${phase === "attente" && nb < CRX.MIN && !D.conv ? "open" : ""} style="margin-top:10px"><summary class="small pli">Inviter des amis (encore ${pluriel(g.max_membres - nb, "place")})</summary>
           <div class="linkbox" style="margin-top:4px"><input readonly value="${lienCr(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="cr-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="cr-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : "";
       const joueurs = `<div class="panel"><h2>Joueurs <span id="cr-compteur">(${nb}/${g.max_membres})</span></h2>${htmlJoueurs(g.membres, phase === "attente")}${invite}</div>`;

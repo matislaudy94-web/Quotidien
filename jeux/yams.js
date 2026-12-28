@@ -25,12 +25,6 @@
     el.innerHTML = `${mentionVisiteurYm()}
       <span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">Cinq dés, treize cases à remplir</h2>
       <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>${boutonRegles("yams")}
-      <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
-        <ul class="bn-regles"><li>À ton tour, lance les cinq dés. Tu peux <strong>relancer deux fois</strong> ceux que tu veux : touche un dé pour le garder.</li>
-          <li>Note ensuite tes dés dans <strong>une case vide</strong> de ta grille. S'ils n'y correspondent pas, la case vaut 0 : elle est barrée.</li>
-          <li><strong>As à Six</strong> : la somme des dés de cette valeur. Avec 63 points ou plus sur ces six cases, bonus de 35.</li>
-          <li><strong>Brelan</strong> (3 dés identiques) et <strong>Carré</strong> (4) : le total des cinq dés. <strong>Full</strong> (3 identiques + 2 identiques) : 25. <strong>Petite suite</strong> (4 dés qui se suivent) : 30. <strong>Grande suite</strong> (5) : 40. <strong>Yams</strong> (5 identiques) : 50. <strong>Chance</strong> : le total des dés.</li>
-          <li>Après treize tours, le plus grand total gagne.</li></ul></details></div>
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="ym-reprendre">Reprendre ma partie · ${nomNiveauYm(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${YMX.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanYm(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -39,7 +33,13 @@
         <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="ym-creer">Créer une table</button><button class="btn" id="ym-rejoindre">J'ai un code</button></div></div></div>
       <div id="ym-form"></div>
       ${amisActif() ? `<div class="panel" id="ym-amis" data-jeu="yams" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
-      ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}`;
+      ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <div class="panel"><details><summary class="pli">Les règles en bref</summary>
+        <ul class="bn-regles"><li>À ton tour, lance les cinq dés. Tu peux <strong>relancer deux fois</strong> ceux que tu veux : touche un dé pour le garder.</li>
+          <li>Note ensuite tes dés dans <strong>une case vide</strong> de ta grille. S'ils n'y correspondent pas, la case vaut 0 : elle est barrée.</li>
+          <li><strong>As à Six</strong> : la somme des dés de cette valeur. Avec 63 points ou plus sur ces six cases, bonus de 35.</li>
+          <li><strong>Brelan</strong> (3 dés identiques) et <strong>Carré</strong> (4) : le total des cinq dés. <strong>Full</strong> (3 identiques + 2 identiques) : 25. <strong>Petite suite</strong> (4 dés qui se suivent) : 30. <strong>Grande suite</strong> (5) : 40. <strong>Yams</strong> (5 identiques) : 50. <strong>Chance</strong> : le total des dés.</li>
+          <li>Après treize tours, le plus grand total gagne.</li></ul></details></div>`;
     const rep = $("ym-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloYm(null));
     el.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloYm(b.dataset.niveau)));
     $("ym-creer").addEventListener("click", () => amis.profil ? choisirTableYm(o => defierAmis([], "yams", null, o)) : formulaireYm("creer"));
@@ -180,7 +180,7 @@
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="ym-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableYm.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
         <p class="small" style="margin:6px 0 0">${g.delai > 3600 ? "Tu peux quitter cet écran : la table t'attend." : "Reste sur cet écran : en direct, la partie démarre dès que la table est pleine."}</p>
-        <details ${tableYm.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+        <details ${tableYm.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableYm(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ym-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="ym-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableYm.conv ? `<div class="panel" id="ym-amis" data-jeu="yams" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

@@ -68,8 +68,8 @@
       <div id="sz-form"></div>
       ${amisActif() ? `<div class="panel" id="sz-amis" data-jeu="szpaki" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
       ${ec.salons.length ? `<div class="panel"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
-      <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesSz()}</details></div>
-      ${ec.historique.length ? `<div class="panel"><details id="sz-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
+      <div class="panel"><details id="sz-regles"${total || ec.solo ? "" : " open"}><summary class="pli">Les règles en bref</summary>${htmlReglesSz()}</details></div>
+      ${ec.historique.length ? `<div class="panel"><details id="sz-historique"><summary class="pli">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${SZX.NIVEAUX.map(n => `${n.nom} : ${bilanSz(ec.bilans[n.id])}`).join(" · ")}</p>
         ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${nomNiveauSz(h.niveau).toLowerCase()} · ${pluriel(h.manches, "manche")} · en ${SZX.cibleDe(h)} points<br><span class="small">${h.noms.map((n, j) => `${j ? esc(n) : "Toi"} ${ptSz(h.scores[j])}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
     const rep = $("sz-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloSz(true));
@@ -246,7 +246,7 @@
         <p class="sous-ecran">Une partie de Szpaki (le jeu du 11) à ${g.max_membres}, en ${g.cible} points · ${libRythmeYm(g.delai)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_SZ[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="sz-form-rejoindre">${champPseudoSz()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="sz-err" role="alert" style="color:#c0392b"></p></form></div>
-          <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesSz()}</details></div>`}${retour}`;
+          <div class="panel"><details><summary class="pli">Les règles en bref</summary>${htmlReglesSz()}</details></div>`}${retour}`;
       const f = $("sz-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {
         ev.preventDefault(); const pseudo = pseudoPropre($("sz-champ-pseudo").value); if (!pseudo) return; store.set("quotidien_pseudo", pseudo); const bt = f.querySelector("button"); bt.disabled = true;
         try { const r = await API.rpc("sz_rejoindre", { p_code: g.code, p_joueur: joueurDefi(), p_pseudo: pseudo }); if (!r || !r.ok) { $("sz-err").textContent = RAISONS_SZ[r && r.raison] || "Impossible de rejoindre."; bt.disabled = false; return; }
@@ -260,7 +260,7 @@
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="sz-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableSz.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
         <p class="small" style="margin:6px 0 0">${g.delai > 3600 ? "Tu peux quitter cet écran : la table t'attend." : "Reste sur cet écran : en direct, la partie démarre dès que la table est pleine."}</p>
-        <details ${tableSz.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+        <details ${tableSz.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableSz(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="sz-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="sz-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableSz.conv ? `<div class="panel" id="sz-amis" data-jeu="szpaki" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

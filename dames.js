@@ -178,7 +178,7 @@
 
   // Les trois niveaux. facile : joue au hasard un coup sur trois, sinon ne voit pas plus loin que la réponse.
   // intermediaire : voit quelques coups devant, parfois moins. expert : cherche aussi loin que son temps le permet.
-  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Intermédiaire" }, { id: "expert", nom: "Expert" }];
+  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Moyen" }, { id: "expert", nom: "Difficile" }];
   function choisir(coups, niveau, o) {
     const e = lire(coups); if (!e || e.gagnant !== null) return null;
     const rnd = (o && o.rnd) || Math.random, un = (l) => l[Math.floor(rnd() * l.length)], t = Int8Array.from(e.cases);

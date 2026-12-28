@@ -74,7 +74,7 @@
       blocs: [
         ["Avant de jouer", [
           "Le petit bac se joue <b>à plusieurs, de 2 à 6</b>, chacun sur son téléphone, dans la même pièce ou à distance.",
-          "« Créer un salon » donne un <b>code</b> : envoie-le à tes amis, ils le tapent dans « Rejoindre un salon ».",
+          "« Créer un salon » donne un <b>code</b> : envoie-le à tes amis, ils le tapent dans « J'ai un code ».",
           "Vous choisissez ensemble les <b>colonnes</b> (Prénom, Animal, Métier, Pays, Ville… de 3 à 8). L'hôte choisit le nombre de manches et leur durée.",
           "La partie démarre quand <b>tout le monde est prêt</b>."], true],
         ["Une manche", [
@@ -132,7 +132,7 @@
           "Avec <b>4 jetons de ta couleur alignés</b>, sans trou entre eux : à l'horizontale, à la verticale ou en diagonale.",
           "Si le plateau est plein sans alignement, c'est un match nul."]],
         ["Avec qui", [
-          "Contre le <b>robot</b>, à trois niveaux : facile, intermédiaire, expert. Vous commencez chacun une partie sur deux.",
+          "Contre le <b>robot</b>, à trois niveaux : facile, moyen, difficile. Vous commencez chacun une partie sur deux.",
           "Contre un <b>ami</b>, chacun sur son téléphone : sans chrono (vous jouez quand vous voulez), ou avec 1 à 10 minutes par joueur. Au chrono, celui qui n'a plus de temps a perdu."]],
         ["Astuces pour débuter", [
           "Joue plutôt <b>au centre</b> : les colonnes du milieu permettent plus d'alignements.",

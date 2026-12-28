@@ -47,7 +47,10 @@ const tient = (page) => page.evaluate(() => { const c = document.querySelector("
   // La roulette du lieu « m » est passée (les tests n'attendent pas ses 3 secondes à chaque fois).
   const lieu = async (c, m, l) => { let S = await phase(c, "question", m); if (S.phase_le > Date.now()) await temps(c, S.phase_le - Date.now() + 30); await ici(l); for (const p of l) await p.waitForFunction(() => document.querySelector("#lx-roulette.hidden") && carteLx && mancheLx().phase === "question", null, { timeout: 8000 }); return lire(c); };
   // Poser son point à « d » degrés au sud du vrai lieu, d'un vrai toucher sur la carte.
-  const poser = async (p, c, d = 0, dx = 0) => { const v = (await lire(c)).vrai, [x, y] = await p.evaluate((l) => carteLx.versEcran(l), { lon: v.lon + dx, lat: v.lat - d }), b = await p.locator("#lx-fond canvas").boundingBox(); await p.touchscreen.tap(b.x + x, b.y + y); await p.waitForFunction(() => carteLx.point()); };
+  const poser = async (p, c, d = 0, dx = 0) => { const v = (await lire(c)).vrai;
+    // Toucher une carte qui bouge encore l'arrête sans rien poser (voulu) : on attend qu'elle soit immobile.
+    await p.evaluate((l) => new Promise(fin => { let avant = "", n = 0; const voir = () => { const ici = carteLx.versEcran(l).map(Math.round).join(); n = ici === avant ? n + 1 : 0; avant = ici; n > 8 ? fin() : requestAnimationFrame(voir); }; voir(); }), { lon: v.lon, lat: v.lat });
+    const [x, y] = await p.evaluate((l) => carteLx.versEcran(l), { lon: v.lon + dx, lat: v.lat - d }), b = await p.locator("#lx-fond canvas").boundingBox(); await p.touchscreen.tap(b.x + x, b.y + y); await p.waitForFunction(() => carteLx.point()); };
   const valider = (p) => p.click("#lx-valider"), suite = async (l) => { for (const p of l) await p.click("#lx-suite"); };
   const verifier = async (l, quoi, jeu) => { for (const [p, n] of l) { ok(!(await sansDebord(p)), `${quoi} : rien ne déborde à ${n} px`, await sansDebord(p)); ok(!(await petits(p)).length, `${quoi} : zones de toucher de 44 px à ${n} px`, await petits(p)); if (jeu) ok(!(await tient(p)), `${quoi} : tout tient sans défiler à ${n} px`, await tient(p)); } };
   // Rien de secret avant les résultats : ni position du lieu, ni forme du pays, ni point ou distance des autres.

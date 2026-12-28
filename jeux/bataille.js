@@ -72,8 +72,8 @@
       <div id="bt-form"></div>
       ${amisActif() ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
       ${ec.salons.length ? `<div class="panel" id="bt-tables"><h2>Mes tables</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-table="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
-      <div class="panel"><details id="bt-regles"${total || ec.solo ? "" : " open"}><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>${htmlReglesBt()}</details></div>
-      ${ec.historique.length ? `<div class="panel"><details id="bt-historique"><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Historique · ${pluriel(total, "partie")}</summary>
+      <div class="panel"><details id="bt-regles"${total || ec.solo ? "" : " open"}><summary class="pli">Les règles en bref</summary>${htmlReglesBt()}</details></div>
+      ${ec.historique.length ? `<div class="panel"><details id="bt-historique"><summary class="pli">Historique · ${pluriel(total, "partie")}</summary>
         <p class="small" style="margin:0 0 6px">${BTX.JEUX.map(x => `${x.nom} : ${bilanBt(ec.bilans[x.id])}`).join(" · ")}</p>
         ${records.length ? `<p class="small" id="bt-records" style="margin:0 0 6px">Records : ${records.join(" · ")}.</p>` : ""}
         ${ec.historique.map(h => `<div class="sz-histo"><span class="quand">${jour(h.t)}</span><span class="quoi"><strong>${h.abandon ? "Abandon" : h.nul ? "Partie nulle" : h.gagnant === 0 ? "Victoire" : "Défaite"}</strong> · ${h.jeu} cartes · ${pluriel(h.tours, "retournement")} · ${pluriel(h.batailles, "bataille")}<br><span class="small">${h.rangs.map((j, i) => `${i + 1}. ${j ? esc(h.noms[j]) : "Toi"}`).join(" · ")}</span></span></div>`).join("")}</details></div>` : ""}`;
@@ -441,7 +441,7 @@
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="bt-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableBt.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
         <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que la table est pleine, et chacun a 10 secondes pour retourner sa carte.</p>
-        <details ${tableBt.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+        <details ${tableBt.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableBt(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bt-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="bt-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableBt.conv ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

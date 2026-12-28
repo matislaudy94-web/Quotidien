@@ -22,19 +22,19 @@
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     el.innerHTML = `${mentionVisiteurCh()}
       <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>${boutonRegles("chevaux")}
-      <div class="panel" style="margin-top:8px"><ul class="regles-defi">
+      <div class="panel" style="margin-top:8px"><div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="ch-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="ch-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="ch-solo">Partie rapide</button>`}
+        <div class="rang"><button class="btn" id="ch-creer">Créer un salon</button><button class="btn" id="ch-rejoindre">J'ai un code</button></div></div>
+        <details style="margin-top:10px"><summary class="small pli">Partie rapide : ${pluriel(ec.adversaires, "adversaire")}, ${ec.nb} chevaux chacun</summary>
+          <p class="bac-famille">Adversaires (des robots 🤖)</p>${choix("adversaires", [1, 2, 3], ec.adversaires, v => v)}
+          <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], ec.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}</details>
+        <p class="small" style="margin:8px 0 0">Partie rapide : toi contre des robots, tout de suite. Salon : jusqu'à 4 joueurs chacun sur son téléphone, des robots complètent la table.</p>
+        <details class="regles-bref"${ec.solo || ec.parties || ec.salons.length ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
         <li>Il faut un <strong>1</strong> ou un <strong>6</strong> pour sortir un cheval de l'écurie. Seul le 6 fait <strong>rejouer</strong> (trois 6 de suite : le tour passe).</li>
         <li>Tu <strong>touches le cheval</strong> que tu veux avancer. S'il n'y en a qu'un qui peut bouger, il avance tout seul.</li>
         <li>Arriver sur un cheval adverse le <strong>renvoie à son écurie</strong> : il lui faudra de nouveau un 1 ou un 6. Et tu rejoues.</li>
         <li>Les cases de départ et les cases <strong>étoilées</strong> protègent : pas de prise dessus.</li>
         <li>Après un tour de plateau, le cheval monte son couloir et entre à la maison avec le <strong>nombre exact</strong>.</li>
-        <li>Le premier qui rentre <strong>tous ses chevaux</strong> gagne.</li></ul>
-        <div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="ch-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="ch-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="ch-solo">Partie rapide</button>`}
-        <div class="rang"><button class="btn" id="ch-creer">Créer un salon</button><button class="btn" id="ch-rejoindre">Rejoindre un salon</button></div></div>
-        <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Partie rapide : ${pluriel(ec.adversaires, "adversaire")}, ${ec.nb} chevaux chacun</summary>
-          <p class="bac-famille">Adversaires (des robots 🤖)</p>${choix("adversaires", [1, 2, 3], ec.adversaires, v => v)}
-          <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], ec.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}</details>
-        <p class="small" style="margin:8px 0 0">Partie rapide : toi contre des robots, tout de suite. Salon : jusqu'à 4 joueurs chacun sur son téléphone, des robots complètent la table.</p></div>
+        <li>Le premier qui rentre <strong>tous ses chevaux</strong> gagne.</li></ul></details></div>
       <div id="ch-form"></div>
       ${amisActif() ? `<div class="panel" id="ch-amis" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
       ${ec.salons.length ? `<div class="panel"><h2>Mes salons</h2>${ec.salons.slice(0, 6).map(x => `<div class="actions" style="justify-content:space-between;align-items:center;margin:6px 0;flex-wrap:nowrap"><span><strong>${esc(x.titre || x.code)}</strong> <span class="small">· ${esc(x.code)}</span></span><button class="btn" data-salon-ch="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
@@ -223,7 +223,7 @@
           <span class="nom"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b><small>${x.hote ? "hôte · " : ""}${x.en_ligne ? "dans le salon" : "absent"}${x.parties ? ` · ${pluriel(x.victoires, "victoire")}` : ""}</small></span>
           ${x.bloque ? `<span class="tag">Bloqué</span>` : x.moi || !amisActif() ? "" : x.lien === "ami" ? `<span class="tag">Ami ✓</span>` : x.lien === "envoyee" ? `<span class="tag">Demande envoyée</span>`
             : `<button class="btn" data-ami="${esc(x.pseudo)}">${x.lien === "recue" ? "Accepter en ami" : "+ Ami"}</button>`}${x.moi ? "" : btnOptions({ salon: g.code, pseudo: x.pseudo, bloque: !!x.bloque }, x.pseudo)}</li>`).join("")}</ul>
-        ${g.membres.length < g.max_membres ? `<details ${salonCh.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
+        ${g.membres.length < g.max_membres ? `<details ${salonCh.vientDeCreer || g.membres.length < 2 ? "open" : ""} style="margin-top:10px"><summary class="small pli">Inviter par un lien (encore ${pluriel(g.max_membres - g.membres.length, "place")})</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienSalonCh(g.code)}" aria-label="Lien du salon"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ch-partager">Partager l'invitation</button></div>
           <p class="small lien-partage hidden" id="ch-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details>` : ""}</div>

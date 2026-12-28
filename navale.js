@@ -109,7 +109,7 @@
   // facile : tire au hasard, et une fois sur deux oublie de poursuivre un navire touché. intermediaire : cherche au
   // hasard, achève toujours ce qu'il touche, ne tire jamais autour d'un navire coulé. expert : compte, pour chaque case,
   // de combien de façons un navire encore à flot peut s'y trouver, et vise la plus probable.
-  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Intermédiaire" }, { id: "expert", nom: "Expert" }];
+  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Moyen" }, { id: "expert", nom: "Difficile" }];
   // Où poursuivre un navire touché : dans l'alignement de deux touches voisines, sinon autour d'une touche seule.
   function suites(e, libre) {
     const vus = new Set();

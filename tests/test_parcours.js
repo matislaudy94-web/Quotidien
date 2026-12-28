@@ -331,7 +331,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     const avant = (await db()).evenements.length;
     const { page: pd } = await nouveau();
     await aller(pd, `${BASE}/?demo=1&g=g2`, false); await pd.waitForSelector("#carte-jour");
-    ok(/Intermédiaire/.test(await pd.locator("#carte-jour").innerText()) === false && /Grille 1/.test(await pd.locator("#carte-jour").innerText()), "démo : la grille 2 est verrouillée tant que la 1 n'est pas résolue → la grille 1 est proposée");
+    ok(/Moyen/.test(await pd.locator("#carte-jour").innerText()) === false && /Grille 1/.test(await pd.locator("#carte-jour").innerText()), "démo : la grille 2 est verrouillée tant que la 1 n'est pas résolue → la grille 1 est proposée");
     ok(await pd.locator('#carte-grilles [data-grille="g2"][disabled]').count() === 1 && await pd.locator('#carte-grilles [data-grille="g1"]:not([disabled])').count() === 1, "démo : grille 2 verrouillée sur la carte des grilles, grille 1 ouverte");
     ok(/Facile/.test(await pd.locator("#carte-jour").innerText()), "démo : la difficulté reste visible");
     await pd.click('#nav-bas [data-ecran="progression"]'); await pd.click('#volets-profil [data-ecran="stats"]'); await pd.waitForTimeout(200);
@@ -352,7 +352,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/Niveau 1/i.test(txtXp) && /100 XP/.test(txtXp), "accueil de A : niveau 1, 100 XP → " + txtXp.replace(/\n/g, " | "));
     ok(/100 \/ 120 XP vers le niveau 2/.test(txtXp.replace(/\s+/g, " ")), "barre : 100 / 120 XP vers le niveau 2");
     const cj = (await pa.locator("#carte-jour").innerText()).replace(/\s+/g, " ");
-    ok(/À jouer/.test(cj) && /XP à gagner/.test(cj) && !/Intermédiaire|Facile|Difficile|Jusqu'à/.test(cj), "jour 2 : carte du jour à jouer, SANS difficulté ni maximum d'XP (participant) → " + cj);
+    ok(/À jouer/.test(cj) && /XP à gagner/.test(cj) && !/Moyen|Facile|Difficile|Jusqu'à/.test(cj), "jour 2 : carte du jour à jouer, SANS difficulté ni maximum d'XP (participant) → " + cj);
     await aller(pa, `${BASE}/?p=${A}`, true); await pa.waitForSelector(".tile");
     await aller(pa, `${BASE}/?p=${A}`, false); await pa.waitForSelector("#carte-jour");
     const objs = await pa.locator("#accueil-objectifs .objectif").count();

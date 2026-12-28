@@ -1,7 +1,7 @@
 // Expression mystère : ce que le joueur voit et touche. Chargé à la demande par index.html (« Jeux chargés à la demande »), dont il partage les noms.
 "use strict";
 
-  const LIB_NIV_EXPR = { facile: "Facile", intermediaire: "Intermédiaire", difficile: "Difficile" };
+  const LIB_NIV_EXPR = { facile: "Facile", intermediaire: "Moyen", difficile: "Difficile" };
   const TAG_NIV_EXPR = { facile: "facile", intermediaire: "intermediaire", difficile: "difficile" };
   function ouvrirExpression() {
     quitterJeuPrincipal(); revenirJour();
@@ -14,12 +14,12 @@
     el.innerHTML = `<span class="mode-badge expr">Expression mystère</span><h2 class="titre-ecran" style="margin-top:4px">Retrouve le mot qui manque</h2>${boutonRegles("expression")}
       <div class="panel" style="margin-top:8px">
         <p class="expr-demo">« Avoir la tête dans les <span class="trou">______</span> »</p>
-        <ul class="regles-defi">
+        <div class="actions-fin">${miniEnCours("expression") ? `<button class="btn primary btn-large" id="expr-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="expr-go">Nouvelle partie</button>` : `<button class="btn primary btn-large" id="expr-go">Jouer</button>`}</div>
+        <details class="regles-bref"${ex.parties || miniEnCours("expression") ? "" : " open"}><summary class="pli">Les règles en bref</summary><ul class="regles-defi">
           <li>Une expression française, un mot manquant, un <strong>indice</strong> sur son sens et <strong>4 propositions</strong>.</li>
           <li>Touche une proposition (tu peux changer d'avis), puis <strong>Valider</strong>. Tu découvres le sens et un exemple.</li>
           <li><strong>${EX.TAILLE} expressions</strong> par partie, de plus en plus difficiles · environ 2 à 4 minutes.</li>
-          <li><strong>+${PROG.BAREME.expression} XP</strong> pour chaque expression trouvée pour la première fois.</li></ul>
-        <div class="actions-fin">${miniEnCours("expression") ? `<button class="btn primary btn-large" id="expr-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="expr-go">Nouvelle partie</button>` : `<button class="btn primary btn-large" id="expr-go">Jouer</button>`}</div></div>
+          <li><strong>+${PROG.BAREME.expression} XP</strong> pour chaque expression trouvée pour la première fois.</li></ul></details></div>
       ${ex.parties ? `<div class="carte-xp"><div class="ligne"><div class="niv">${ex.meilleur}<small>/${EX.TAILLE}</small></div><div class="xp-txt">Meilleur score</div></div>
         <div class="sous">${ex.parties} partie${ex.parties > 1 ? "s" : ""} · ${Math.round(100 * ex.bonnes / Math.max(1, ex.repondues))} % de bonnes réponses · ${ex.trouvees.length}/${EX.BANQUE.expressions.length} expressions trouvées</div></div>` : ""}`;
     $("expr-go").addEventListener("click", lancerExpression); if ($("expr-reprendre")) $("expr-reprendre").addEventListener("click", () => reprendreMini("expression"));

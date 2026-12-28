@@ -59,7 +59,7 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
 
     console.log("1. Placer sa flotte");
     await pa.click('#nav-bas [data-ecran="accueil"]'); await pa.click("#btn-navale"); await pa.waitForSelector(".p4-niveaux"); await pa.waitForTimeout(300); await photo(pa, "bn_1_accueil", { fullPage: true });
-    ok(await pa.locator("[data-niveau]").count() === 3 && /Facile[\s\S]*Intermédiaire[\s\S]*Expert/.test(await pa.locator(".p4-niveaux").innerText()) && await sansDebord(pa), "de l'accueil, un geste : les trois niveaux");
+    ok(await pa.locator("[data-niveau]").count() === 3 && /Facile[\s\S]*Moyen[\s\S]*Difficile/.test(await pa.locator(".p4-niveaux").innerText()) && await sansDebord(pa), "de l'accueil, un geste : les trois niveaux");
     const regles = await pa.locator("#bn-regles").innerText();
     ok(/un porte-avions \(5 cases\), un croiseur \(4 cases\), deux contre-torpilleurs \(3 cases\), un torpilleur \(2 cases\)/.test(regles) && /ne se touchent jamais/.test(regles) && /touché-coulé/.test(regles) && await pa.locator(".bn-parade svg").count() === 5, "les règles classiques sont écrites, avec les cinq navires dessinés", regles);
     await pa.click('[data-niveau="facile"]'); await pa.waitForSelector("#bn-pose"); await pa.waitForTimeout(250); await photo(pa, "bn_2_placement", { fullPage: true });
@@ -129,8 +129,8 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     ok(/Tu gagnes/.test(await fin(pa)) && /Flotte adverse coulée en 17 tirs/.test(texteFin) && /1 victoire sur 1/.test(texteFin) && await pa.locator("#bn-cible-navires .epave").count() === 5, "victoire : les cinq navires coulés, bilan du niveau à jour", texteFin);
     // Fin de partie, la même règle dans tous les jeux : rejouer, le niveau au-dessus, le menu du jeu, les autres jeux.
     const choixFin = (page) => page.locator("#bn-fin .actions-fin button").allInnerTexts().then(l => l.map(t => t.trim()).join(" | "));
-    ok(await choixFin(pa) === "Passer au niveau intermédiaire | Rejouer | Niveaux et amis | Autres jeux" && await pa.locator("#bn-fin .btn.primary").innerText() === "Passer au niveau intermédiaire" && await sansDebord(pa), "fin gagnée : le niveau au-dessus en avant, puis rejouer, le menu du jeu et les autres jeux", await choixFin(pa));
-    await pa.getByRole("button", { name: "Passer au niveau intermédiaire" }).click(); await pa.waitForSelector("#bn-pose"); ok(/intermédiaire/i.test(await pa.locator(".ch-entete").innerText()), "« Passer au niveau intermédiaire » enchaîne sur le placement");
+    ok(await choixFin(pa) === "Passer au niveau moyen | Rejouer | Niveaux et amis | Autres jeux" && await pa.locator("#bn-fin .btn.primary").innerText() === "Passer au niveau moyen" && await sansDebord(pa), "fin gagnée : le niveau au-dessus en avant, puis rejouer, le menu du jeu et les autres jeux", await choixFin(pa));
+    await pa.getByRole("button", { name: "Passer au niveau moyen" }).click(); await pa.waitForSelector("#bn-pose"); ok(/moyen/i.test(await pa.locator(".ch-entete").innerText()), "« Passer au niveau moyen » enchaîne sur le placement");
     // La défaite : le robot (expert) n'a plus qu'une case à trouver, au milieu de mon porte-avions.
     const miens = BN.lireFlotte(f).navires, reste = miens[0].cases[2], subis = casesDe(f, true).filter(x => x !== reste), rob = casesDe(R, false);
     await reprendre({ flotte: f, robot: R, niveau: "expert", moi: 1, tirs: code(subis).map((c, k) => c + BN.codeCase(rob[k])).join("") });

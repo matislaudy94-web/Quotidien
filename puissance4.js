@@ -96,7 +96,7 @@
   // Les trois niveaux.
   // facile : gagne quand il peut, pare le plus souvent, avec une étourderie de temps en temps. intermediaire : gagne et pare toujours, voit quelques coups
   // devant, choisit parfois un coup un peu moins bon. expert : cherche aussi loin que son temps de réflexion le permet.
-  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Intermédiaire" }, { id: "expert", nom: "Expert" }];
+  const NIVEAUX = [{ id: "facile", nom: "Facile" }, { id: "intermediaire", nom: "Moyen" }, { id: "expert", nom: "Difficile" }];
   function choisir(coups, niveau, o) {
     const e = lire(coups); if (!e || e.gagnant !== null) return null;
     const rnd = (o && o.rnd) || Math.random, S = chercheur(coups), un = (l) => l[Math.floor(rnd() * l.length)], u = S.utiles();

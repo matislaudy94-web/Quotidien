@@ -22,9 +22,6 @@
     el.innerHTML = `${mentionVisiteurDm()}
       <span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">Prends tous les pions adverses</h2>
       <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>${boutonRegles("dames")}
-      <div class="panel"><details><summary style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Les règles en bref</summary>
-        <ul class="bn-regles"><li>Un pion avance d'une case en diagonale. Les blancs commencent.</li><li><strong>Prendre est obligatoire</strong> : on saute par-dessus la pièce adverse, en avant comme en arrière, et on continue tant qu'on peut prendre. S'il y a le choix, il faut prendre le plus de pièces possible.</li>
-          <li>Un pion qui finit son coup sur la dernière rangée devient <strong>dame</strong> : elle glisse aussi loin qu'elle veut, et prend de loin.</li><li>Tu gagnes quand ton adversaire n'a plus de pièce, ou ne peut plus bouger.</li></ul></details></div>
       <div class="panel"><h2>Seul, contre le robot</h2>
         ${ec.solo ? `<div class="actions-fin" style="margin:6px 0 14px"><button class="btn primary btn-large" id="dm-reprendre">Reprendre ma partie · ${nomNiveauDm(ec.solo.niveau)}</button></div>` : ""}
         <div class="p4-niveaux">${DMX.NIVEAUX.map((n, i) => `<button type="button" data-niveau="${n.id}"><span class="barres" aria-hidden="true">${[0, 1, 2].map(k => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span><span class="txt"><b>${n.nom}</b><small>${desc[n.id]}</small></span><small class="bilan">${bilanDm(ec.bilans[n.id])}</small></button>`).join("")}</div></div>
@@ -33,7 +30,10 @@
         <div class="actions-fin"><div class="rang"><button class="btn btn-jaune" id="dm-creer">Créer un duel</button><button class="btn" id="dm-rejoindre">J'ai un code</button></div></div></div>
       <div id="dm-form"></div>
       ${amisActif() ? `<div class="panel" id="dm-amis" data-jeu="dames" data-salon="">${htmlAmisEnLigne("")}</div>` : ""}
-      ${ec.salons.length ? `<div class="panel"><h2>Mes duels</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-duel="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}`;
+      ${ec.salons.length ? `<div class="panel"><h2>Mes duels</h2>${ec.salons.slice(0, 6).map(x => `<div class="amis-ligne"><div class="qui"><strong>${esc(x.titre)}</strong><span class="small">${esc(x.code)}</span></div><button class="btn" data-duel="${esc(x.code)}">Ouvrir</button></div>`).join("")}</div>` : ""}
+      <div class="panel"><details><summary class="pli">Les règles en bref</summary>
+        <ul class="bn-regles"><li>Un pion avance d'une case en diagonale. Les blancs commencent.</li><li><strong>Prendre est obligatoire</strong> : on saute par-dessus la pièce adverse, en avant comme en arrière, et on continue tant qu'on peut prendre. S'il y a le choix, il faut prendre le plus de pièces possible.</li>
+          <li>Un pion qui finit son coup sur la dernière rangée devient <strong>dame</strong> : elle glisse aussi loin qu'elle veut, et prend de loin.</li><li>Tu gagnes quand ton adversaire n'a plus de pièce, ou ne peut plus bouger.</li></ul></details></div>`;
     const rep = $("dm-reprendre"); if (rep) rep.addEventListener("click", () => lancerSoloDm(null));
     el.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloDm(b.dataset.niveau)));
     $("dm-creer").addEventListener("click", () => amis.profil ? choisirTempsDm(d => defierAmis([], "dames", null, d)) : formulaireDm("creer"));
@@ -159,7 +159,7 @@
       <p class="sous-ecran">Code <strong id="dm-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelDm.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
         <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>
-        <details ${duelDm.conv ? "" : "open"} style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center">Inviter par un lien</summary>
+        <details ${duelDm.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelDm(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="dm-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="dm-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !duelDm.conv ? `<div class="panel" id="dm-amis" data-jeu="dames" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;

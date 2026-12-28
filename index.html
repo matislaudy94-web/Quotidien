@@ -1875,10 +1875,11 @@
   .sk-niveau b { font-family: var(--title); font-size: 18px; } .sk-niveau span { font-size: 14px; font-weight: 700; text-align: right; } .sk-barre { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 5px; border-radius: 3px; background: rgba(34,24,79,.16); overflow: hidden; } .sk-barre u { display: block; height: 100%; background: var(--ink); } .sk-niveau:active { transform: translateY(3px); box-shadow: 0 1px 0 #7c86cf; }
   /* Une partie tient d'un seul tenant : en-tête, grille au milieu de la place libre, puis le message, les quatre outils
      et les neuf chiffres sur une ligne, sous le pouce. La case (--c) suit la largeur et la hauteur du téléphone, de 29 à 62 px. --haut : voir caleSk. */
-  .sk-jeu { --th: clamp(44px, 6.6vh, 58px); --tc: clamp(52px, 8.4vh, 72px); --pb: clamp(8px, calc(2.4vh - 6px), 20px); --haut: 100px; display: flex; flex-direction: column; gap: 6px; min-height: calc(100vh - var(--haut)); min-height: calc(100dvh - var(--haut)); margin: 0 -8px calc(-24px - env(safe-area-inset-bottom)); padding-bottom: calc(var(--pb) + env(safe-area-inset-bottom)); box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .sk-jeu { --th: clamp(44px, 6.6vh, 58px); --tc: clamp(52px, 8.4vh, 72px); --pb: clamp(8px, calc(2.4vh - 6px), 20px); --haut: 100px; --ecran: 100vh; display: flex; flex-direction: column; gap: 6px; min-height: calc(100vh - var(--haut)); min-height: calc(100dvh - var(--haut)); margin: 0 -8px calc(-24px - env(safe-area-inset-bottom)); padding-bottom: calc(var(--pb) + env(safe-area-inset-bottom)); box-sizing: border-box; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  @supports (height: 100dvh) { .sk-jeu { --ecran: 100dvh; } } /* iPhone avant iOS 15.4 : sans dvh, la grille garde sa taille */
   .sk-jeu .ch-entete { margin: 0 8px; } .sk-jeu .btn-rouge { margin-bottom: 0; } .sk-chrono { font-family: var(--title); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; color: #fff; }
   .sk-zone { flex: 1 1 auto; display: grid; place-items: center; }
-  .sk-grille { --c: max(29px, min(62px, calc((min(100vw, var(--col)) - 32px) / 9), calc((100dvh - var(--haut) - 132px - var(--pb) - var(--th) - var(--tc) - env(safe-area-inset-bottom)) / 9)));
+  .sk-grille { --c: max(29px, min(62px, calc((min(100vw, var(--col)) - 32px) / 9), calc((var(--ecran) - var(--haut) - 132px - var(--pb) - var(--th) - var(--tc) - env(safe-area-inset-bottom)) / 9)));
     display: grid; grid-template: repeat(2, var(--c) var(--c) var(--c) 2px) var(--c) var(--c) var(--c) / repeat(2, var(--c) var(--c) var(--c) 2px) var(--c) var(--c) var(--c); gap: 1px; padding: 3px; border-radius: 10px; background: var(--ink); box-shadow: 0 4px 0 var(--plate-edge); }
   .sk-case { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 2px; background: var(--cream); color: #1f4bb8; font-family: var(--title); font-weight: 600; font-size: calc(var(--c) * .62); line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .sk-case.depart { color: var(--ink); font-weight: 700; background: #f0e4ca; }
@@ -2286,8 +2287,9 @@
     <h2>Les erreurs</h2>
     <p class="regle-ligne">Tu as droit à <b>4 erreurs</b>, représentées par des cœurs.</p>
     <div class="exemple" style="text-align:left">
-      <p class="regle-ligne" style="margin:0 0 8px"><span class="bulle presque" style="display:inline-block;font-size:14px;padding:5px 12px">Presque !</span> = 3 mots sur 4 sont bons, un seul est à changer.</p>
-      <p class="regle-ligne" style="margin:0"><span class="bulle faux" style="display:inline-block;font-size:14px;padding:5px 12px">Ce n'est pas un groupe.</span> = au moins 2 mots sont à revoir.</p>
+      <p class="regle-ligne" style="margin:0 0 8px"><span class="bulle presque" style="display:inline-block;font-size:14px;padding:5px 12px">Presque ! 3 mots bons sur 4</span> = trois mots vont ensemble, un seul est à changer.</p>
+      <p class="regle-ligne" style="margin:0 0 8px"><span class="bulle faux" style="display:inline-block;font-size:14px;padding:5px 12px">2 mots bons sur 4</span> = deux mots vont ensemble, deux sont à changer.</p>
+      <p class="regle-ligne" style="margin:0"><span class="bulle faux" style="display:inline-block;font-size:14px;padding:5px 12px">4 mots de 4 groupes différents</span> = aucun ne va avec un autre.</p>
     </div>
     <p class="regle-ligne" style="margin-top:12px">Bloqué ? Le bouton <b>💡 Indice</b> met en évidence deux mots qui vont ensemble (il coûte un peu d'XP). Le chronomètre ⏱ mesure ton temps de réflexion, sans limite : prends ton temps.</p>
     <p class="regle-ligne">Au bout de 4 erreurs, la partie s'arrête. <b id="tuto-solution">La solution s'affiche à la fin, que tu aies réussi ou non</b>, avec les explications. Une nouvelle grille chaque jour.</p>
@@ -3363,7 +3365,7 @@
     if (ecranCourant === "expression" && partieExpr && !partieExpr.fini) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "caches" && ((partieCaches && !partieCaches.fini) || (grilleMc && !grilleMc.fini))) return { texte: GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "sudoku" && partieSk && !partieSk.fini)
-      return { texte: !partieSk.maj ? "Tu n'as encore rien écrit : rien n'est perdu." : partieSk.type === "jour" ? "Ta grille est gardée, le chrono s'arrête : tu peux la reprendre jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
+      return { texte: !partieSk.maj ? "Tu n'as encore rien écrit : rien n'est perdu." : partieSk.type === "jour" ? (partieSk.iso === jourParis() ? "Ta grille est gardée, le chrono s'arrête : tu peux la reprendre jusqu'à minuit." : "Il est passé minuit : cette grille d'hier ne pourra plus être reprise.") : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "mystere" && partieMy && !partieMy.fini)
       return { texte: !partieMy.essais.length ? "Tu n'as encore rien proposé : rien n'est perdu." : partieMy.type === "jour" ? "Tes essais sont gardés : tu peux reprendre le mot du jour jusqu'à minuit." : GARDEE_24H, quitter: sortirDuJeu };
     if (ecranCourant === "bac" && soloBac && !soloBac.final) return { texte: "Cet entraînement de 60 secondes sera abandonné.", quitter: () => visiteurDefi ? ouvrirBac() : sortirDuJeu() };
@@ -3523,7 +3525,7 @@
     const my = mystereActif() ? MY.libreEnCours(profilDefi()) : null; // le mot du jour en cours, lui, se lit sur sa tuile : il ne se supprime pas
     if (my && my.essais.length) l.push({ id: "mystere", ico: ICO_MYSTERE, nom: "Le mot mystère", detail: `mot libre · essai ${my.essais.length + 1}/${MY.ESSAIS}`, reprendre: () => avecJeu("mystere", () => { ouvrirMystere(); lancerMy("libre"); }), supprimer: () => MY.oublierLibre(profilDefi()) });
     // Celui du jour en cours se lit sur l'écran du jeu ; les grilles numérotées, une par niveau au plus.
-    if (sudokuActif()) SKX.enCours(profilDefi()).forEach(p => l.push({ id: "sudoku", ico: ICO_SUDOKU, nom: "Sudoku", detail: `${SKX.niveau(p.niveau).nom.toLowerCase()}, grille ${p.numero} · ${pluriel(SKX.vides(p), "case")} à remplir`, reprendre: () => avecJeu("sudoku", () => { ouvrirSudoku(); lancerSk(p.niveau); }), supprimer: () => SKX.oublier(profilDefi(), p.niveau) }));
+    if (sudokuActif()) SKX.enCours(profilDefi()).forEach(p => l.push({ id: "sudoku", ico: ICO_SUDOKU, nom: `Sudoku ${SKX.niveau(p.niveau).nom.toLowerCase()}`, detail: `grille ${p.numero} · ${pluriel(SKX.vides(p), "case")} à remplir`, reprendre: () => avecJeu("sudoku", () => { ouvrirSudoku(); lancerSk(p.niveau); }), supprimer: () => SKX.oublier(profilDefi(), p.niveau) }));
     const sz = szpakiActif() ? SZX.memoire(profilDefi()).solo : null;
     if (sz) l.push({ id: "szpaki", ico: ICO_SZPAKI, nom: "Szpaki", detail: `contre ${pluriel(sz.E.nb - 1, "robot")} · manche ${sz.E.manche}`, reprendre: () => avecJeu("szpaki", () => { ouvrirSzpaki(); lancerSoloSz(true); }), supprimer: () => SZX.garderSolo(profilDefi(), null) });
     const bt = batailleActif() ? BTX.memoire(profilDefi()).solo : null;
@@ -6318,12 +6320,12 @@
 
   let minuterieToast = null;
   // Message bref sous le plateau : ne masque jamais les cartes et ne bloque aucune interaction.
-  function toast(texte, type) {
+  function toast(texte, type, ms) {
     const zone = $("message");
     zone.innerHTML = ""; const b = document.createElement("span");
     b.className = "bulle " + (type || ""); b.textContent = texte; zone.appendChild(b);
     clearTimeout(minuterieToast);
-    minuterieToast = setTimeout(() => { b.classList.add("sort"); setTimeout(() => { if (b.parentNode) b.remove(); }, 220); }, 1700);
+    minuterieToast = setTimeout(() => { b.classList.add("sort"); setTimeout(() => { if (b.parentNode) b.remove(); }, 220); }, ms || 1700);
   }
   function vibrer(ms) { try { const act = navigator.userActivation; if (act && !act.hasBeenActive) return; /* refusé (et signalé en erreur) avant le premier toucher */ if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
@@ -6390,22 +6392,28 @@
     rendre();
   }
 
+  // Après une erreur : combien de mots vont ensemble, jamais lesquels. « bons » : 3, 2 ou 1 ; absent quand l'essai vient d'une
+  // ancienne sauvegarde ou d'un serveur qui ne le dit pas encore : on ne sait alors que « presque » (3) ou non.
+  const libBons = (bons, presque) => bons === 3 || presque ? "Presque ! 3 mots bons sur 4" : bons === 2 ? "2 mots bons sur 4" : bons === 1 ? "4 mots de 4 groupes différents" : "Ce n'est pas un groupe.";
+  const toastErreur = (bons, presque) => toast(libBons(bons, presque), bons === 3 || presque ? "presque" : "faux", 2800);
+  const toastDeja = (signature) => { const x = etat.essais.find(e => e.signature === signature); toast(x && x.bons > 0 && x.bons < 4 ? "Déjà essayé : " + (x.bons === 1 ? "4 groupes différents" : x.bons + " mots bons sur 4") : "Déjà essayé !", "presque", 2300); };
+
   function valider() {
     if (selection.length !== 4 || etat.fin || fini || essaiEnCours) return;
     const signature = selection.slice().sort().join("|");
-    if (etat.essais.some(e => e.signature === signature)) { toast("Déjà essayé !", "presque"); return; }
+    if (etat.essais.some(e => e.signature === signature)) { toastDeja(signature); return; }
     if (grille.distante) return validerDistant(signature); // grille distante : c'est le serveur qui juge l'essai
     const groupes = selection.map(groupeDe);
     const compte = {}; groupes.forEach(g => compte[g] = (compte[g] || 0) + 1);
     const max = Math.max(...Object.values(compte));
     const correct = max === 4;
     const unDeMoins = max === 3;
-    appliquerEssai(signature, correct, unDeMoins, groupes[0]);
+    appliquerEssai(signature, correct, unDeMoins, groupes[0], max);
   }
   // Effets d'un essai jugé (messages, cœurs, envol, fin de partie, événement « essai ») : identiques que le jugement
   // vienne du calcul local ou du serveur. « gi » : index du groupe trouvé quand l'essai est juste.
-  function appliquerEssai(signature, correct, unDeMoins, gi) {
-    etat.essais.push({ signature, correct });
+  function appliquerEssai(signature, correct, unDeMoins, gi, bons) {
+    etat.essais.push(bons ? { signature, correct, bons } : { signature, correct });
     journal("essai", { mots: selection.slice(), correct, un_de_moins: unDeMoins, numero: etat.essais.length });
     if (correct) {
       etat.trouves.push(gi);
@@ -6420,7 +6428,7 @@
       return;
     } else {
       etat.erreurs++;
-      toast(unDeMoins ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", unDeMoins ? "presque" : "faux"); vibrer([40, 40, 40]); SON.jouer("faux");
+      toastErreur(bons, unDeMoins); vibrer([40, 40, 40]); SON.jouer("faux");
       coeurPerdu = true;
       tuilesFausses = selection.slice();
       if (etat.erreurs >= MAX_ERREURS) { sauver(); return terminer(false); }
@@ -6465,7 +6473,7 @@
     }
     e.trouves = (P.trouves || []).map(x => x.index);
     e.erreurs = P.erreurs | 0;
-    e.essais = essaisServeur.map(x => ({ signature: signatureDe(x.mots), correct: !!x.juste }));
+    e.essais = essaisServeur.map(x => Object.assign({ signature: signatureDe(x.mots), correct: !!x.juste }, x.bons ? { bons: x.bons } : {}));
     e.indices = indicesServeur.map(x => ({ groupe: null, mots: x.mots }));
     // Partie terminée pour le serveur mais pas pour ce navigateur : lancerGrille() la terminera (événement « fin », XP).
     if (!P.terminee) { e.fin = null; e.gagne = null; delete e.trouvesParJoueur; } else if (e.fin) e.gagne = !!P.gagnee;
@@ -6491,7 +6499,7 @@
     if (r.partie.terminee && !etat.fin) { fini = true; terminer(!!r.partie.gagnee); return; }
     rendre();
     const d = nouveaux[nouveaux.length - 1];
-    if (d) toast(d.juste ? "Bien vu !" : d.presque ? "Presque ! Il en manque un." : "Ce n'est pas un groupe.", d.juste ? "bon" : d.presque ? "presque" : "faux");
+    if (d && d.juste) toast("Bien vu !", "bon"); else if (d) toastErreur(d.bons, d.presque);
   }
   // Enveloppe commune : verrouille les boutons pendant l'appel et affiche un message clair si le serveur est injoignable.
   async function avecServeur(action) {
@@ -6522,12 +6530,12 @@
         // Refus (partie terminée, mots d'un groupe déjà trouvé, essai déjà enregistré) ou partie avancée ailleurs :
         // on s'aligne sur le serveur plutôt que de deviner.
         await rattraperServeur();
-        if (!ailleurs() && !etat.fin && r && (r.deja || !r.ok)) toast(r.deja ? "Déjà essayé !" : "Essai refusé : la partie a été mise à jour.", "presque");
+        if (!ailleurs() && !etat.fin && r && (r.deja || !r.ok)) { if (r.deja) toastDeja(signature); else toast("Essai refusé : la partie a été mise à jour.", "presque"); }
         return;
       }
       if (r.juste) connaitreGroupes(grille, [r.groupe]);
       if (r.terminee) { connaitreGroupes(grille, r.solution); if (r.niveau) grille.niveau = r.niveau; }
-      appliquerEssai(signature, !!r.juste, !!r.presque, r.juste ? r.groupe.index : -1);
+      appliquerEssai(signature, !!r.juste, !!r.presque, r.juste ? r.groupe.index : -1, r.bons);
     });
   }
   function indiceDistant() {

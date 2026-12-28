@@ -58,6 +58,10 @@ ok(!S.poser(P, a, mauvais) && !S.poser(P, a, 0) && !S.poser(P, a, bon) && P.case
 ok(!S.noter(P, a, 5) && S.poser(P, v, 0) && P.notes[v] === 0 && !S.poser(P, v, 0), "pas de note sur un chiffre ; effacer retire les notes, puis ne fait plus rien");
 ok(S.enDouble(P, v, bon) && !S.enDouble(P, v, +sol[v]), "un chiffre déjà présent dans la ligne, la colonne ou le carré est reconnu");
 
+{ const Q = S.nouvellePartie("libre", S.libre("facile", 3)), t = S.solution(Q), i = Q.cases.indexOf("0"), d = +t[i] % 9 + 1, n0 = S.vides(Q), r0 = S.reste(Q, d), b0 = S.reste(Q, +t[i]);
+  S.poser(Q, i, d); ok(S.vides(Q) === n0 && S.reste(Q, d) === r0, "un mauvais chiffre ne compte ni comme case remplie, ni comme chiffre placé");
+  S.poser(Q, i, +t[i]); ok(S.vides(Q) === n0 - 1 && S.reste(Q, +t[i]) === b0 - 1, "un bon chiffre compte dans les deux"); }
+
 console.log("4. L'indice");
 P = S.nouvellePartie("libre", { niveau: "difficile", graine: 77, numero: 1 }); sol = S.solution(P);
 const c0 = P.cases.indexOf("0"); ok(S.indice(P, c0) === c0 && P.cases[c0] === sol[c0] && P.indices === 1, "remplit la case choisie avec le bon chiffre");

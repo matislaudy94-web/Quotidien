@@ -146,7 +146,9 @@
   const solutions = {};
   const solution = (P) => solutions[P.grille] || (solutions[P.grille] = resoudre([...P.grille].map(Number), 1).solution.join(""));
   const donnee = (P, i) => P.grille[i] !== "0";
-  const vides = (P) => [...P.cases].filter(c => c === "0").length;
+  // Cases qui restent à trouver : les vides, et celles qui portent un mauvais chiffre. Et, pour un chiffre, combien il en reste à placer.
+  const vides = (P) => { const s = solution(P); return [...P.cases].filter((c, i) => c !== s[i]).length; };
+  const reste = (P, d) => { const s = solution(P); return [...s].filter((c, i) => c === String(d) && P.cases[i] !== c).length; };
   const ecrire = (P, i, d) => { P.cases = P.cases.slice(0, i) + d + P.cases.slice(i + 1); };
   // Un mauvais chiffre se voit tout de suite ; un bon chiffre ne bouge plus (sauf « Annuler ») : on ne le perd pas d'un geste.
   const faux = (P, i) => P.cases[i] !== "0" && P.cases[i] !== solution(P)[i];
@@ -181,7 +183,7 @@
   const texteAide = (P) => `${P.fautes ? pl(P.fautes, "erreur") : "sans erreur"}, ${P.indices ? pl(P.indices, "indice") : "sans indice"}`;
   // « 4 min 05 », « 48 s », « 1 h 02 min » ; et, pour le chrono, « 4:05 », « 1:02:09 ».
   const deux = (n) => String(n).padStart(2, "0");
-  function duree(s) { s = Math.max(0, Math.round(s)); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${deux(s % 60)}` : `${Math.floor(s / 3600)} h ${deux(Math.floor(s % 3600 / 60))} min`; }
+  function duree(s) { s = Math.max(0, Math.round(s) || 0); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${deux(s % 60)}` : `${Math.floor(s / 3600)} h ${deux(Math.floor(s % 3600 / 60))} min`; }
   function chrono(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}:${deux(m)}:${deux(s % 60)}` : `${m}:${deux(s % 60)}`; }
   // Résultat à partager : jamais un chiffre de la grille.
   function textePartage(P) {
@@ -248,6 +250,6 @@
     return { etat: e, deja: false, nouveauRecord, ancien };
   }
 
-  window.QuotidienSudoku = { DEPART, DELAI_LIBRE_MS, NIVEAUX, BANQUE, TOTAL, nbGrilles, libre, eliminer, possibles, nbBits, VOISINES, GROUPES, niveau, aleatoire, resoudre, niveauDe, fabriquer, duJour, nouvellePartie, solution, donnee, vides, faux, juste, enDouble, reussie, poser, noter, indice,
+  window.QuotidienSudoku = { DEPART, DELAI_LIBRE_MS, NIVEAUX, BANQUE, TOTAL, nbGrilles, libre, eliminer, possibles, nbBits, VOISINES, GROUPES, niveau, aleatoire, resoudre, niveauDe, fabriquer, duJour, nouvellePartie, solution, donnee, vides, reste, faux, juste, enDouble, reussie, poser, noter, indice,
     sansAide, texteAide, duree, chrono, textePartage, lire, partieDuJour, enCours, oublier, prochain, garder, choisir, serieActuelle, terminer, veille };
 })();

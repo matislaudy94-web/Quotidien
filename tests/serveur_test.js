@@ -162,11 +162,11 @@ const F = {
     const compte = g.groupes.map((gr, i) => x.trouves.includes(i) ? 0 : gr.mots.filter(m => p_mots.includes(m)).length);
     if (compte.reduce((a, b) => a + b, 0) !== 4) return { ok: false, raison: "mots" }; // un mot appartient à un groupe déjà trouvé
     const max = Math.max(...compte), juste = max === 4, presque = max === 3, gi = compte.indexOf(4);
-    x.essais.push({ mots: tri, juste, presque });
+    x.essais.push({ mots: tri, juste, presque, bons: max });
     if (juste) { x.trouves.push(gi); if (x.trouves.length === 4) { x.terminee = true; x.gagnee = true; } }
     else { x.erreurs++; if (x.erreurs >= 4) x.terminee = true; }
     if (x.terminee) x.fin = maintenant().toISOString();
-    const pub = gsPublics(g.groupes), r = { ok: true, juste, presque, erreurs: x.erreurs, terminee: x.terminee, gagnee: x.gagnee };
+    const pub = gsPublics(g.groupes), r = { ok: true, juste, presque, bons: max, erreurs: x.erreurs, terminee: x.terminee, gagnee: x.gagnee };
     if (juste) r.groupe = pub[gi];
     if (x.terminee) { r.niveau = g.niveau; r.solution = pub; }
     return r; },

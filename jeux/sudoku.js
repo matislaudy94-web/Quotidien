@@ -28,7 +28,7 @@
     const el = $("ecran-sudoku"), prof = profilDefi(), iso = jourParis(), J = SKX.duJour(iso), pj = SKX.partieDuJour(prof, iso), encours = SKX.enCours(prof), e = SKX.lire(prof), serie = SKX.serieActuelle(e, iso), fait = !!(pj && pj.fini);
     arreterSk(); partieSk = null; barreBac(false);
     el.innerHTML = `<span class="mode-badge sudoku">Sudoku</span><h2 class="titre-ecran" style="margin-top:4px">Choisis ta grille</h2>${boutonRegles("sudoku")}
-      <div class="panel" style="margin-top:8px" id="sk-carte-jour"><h2>Le sudoku du jour</h2>
+      <div class="panel" style="margin-top:8px" id="sk-carte-jour" data-iso="${iso}"><h2>Le sudoku du jour</h2>
         ${fait ? `<p style="margin:2px 0 0">Réussi en <strong>${SKX.duree(pj.duree_s)}</strong>, ${SKX.texteAide(pj)}. Le prochain arrive demain, dès minuit.</p>
           <div class="actions-fin"><button class="btn btn-large" id="sk-partager">Partager mon résultat</button></div><p class="small lien-partage hidden" id="sk-partage-ok"></p>`
         : `<p style="margin:2px 0 0">Niveau ${nomNiveauSk(J.niveau)}. ${pj ? `Il te reste ${pluriel(SKX.vides(pj), "case")}.` : "La même grille pour tout le monde."}</p>
@@ -83,7 +83,10 @@
     clearInterval(minuterieSk); minuterieSk = null;
     if (partieSk && !partieSk.fini && partieSk.maj) SKX.garder(profilDefi(), partieSk);
   }
-  document.addEventListener("visibilitychange", () => { topSk = Date.now(); if (document.hidden && minuterieSk && partieSk && !partieSk.fini && partieSk.maj) SKX.garder(profilDefi(), partieSk); });
+  document.addEventListener("visibilitychange", () => { topSk = Date.now(); if (document.hidden && minuterieSk && partieSk && !partieSk.fini && partieSk.maj) SKX.garder(profilDefi(), partieSk); if (!document.hidden) jourSk(); });
+  // L'accueil du jeu resté ouvert après minuit : il montre le nouveau sudoku du jour.
+  function jourSk() { const c = $("sk-carte-jour"); if (c && ecranCourant === "sudoku" && c.dataset.iso !== jourParis()) rendreSkAccueil(); }
+  window.addEventListener("pageshow", (e) => { if (e.persisted) jourSk(); });
 
   function rendreSkPartie() {
     const P = partieSk, el = $("ecran-sudoku"); barreBac(true);
@@ -106,7 +109,8 @@
   // Le message a sa ligne à lui, entre la grille et les outils : il ne cache jamais une case.
   function messageSk(texte, alerte) {
     const m = $("sk-message"), P = partieSk; if (!m || !P) return;
-    m.textContent = texte || (choisieSk < 0 ? "Touche une case, puis un chiffre." : `${pluriel(SKX.vides(P), "case")} à remplir`); m.classList.toggle("alerte", !!alerte);
+    const rouges = !P.fini && !P.cases.includes("0"); // plus une case vide, mais la grille n'est pas juste
+    m.textContent = texte || (rouges ? "Presque fini : corrige les cases rouges." : choisieSk < 0 ? "Touche une case, puis un chiffre." : `${pluriel(SKX.vides(P), "case")} à remplir`); m.classList.toggle("alerte", !!alerte || (!texte && rouges));
   }
   // Remet à jour les 81 cases et le pavé, sans les recréer : le bouton touché garde sa place au clavier.
   function majSk() {
@@ -122,7 +126,7 @@
       b.setAttribute("aria-label", `Ligne ${Math.floor(i / 9) + 1}, colonne ${i % 9 + 1} : ${c !== "0" ? c + (depart ? ", chiffre de départ" : "") : notes.length ? "vide, notes " + notes.join(", ") : "vide"}${faute ? ", erreur" : ""}`);
       if (i === choisieSk) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
-    document.querySelectorAll("#sk-chiffres [data-chiffre]").forEach(b => { const d = b.dataset.chiffre; const reste = 9 - [...P.cases].filter(c => c === d).length, plein = reste <= 0;
+    document.querySelectorAll("#sk-chiffres [data-chiffre]").forEach(b => { const d = b.dataset.chiffre; const reste = SKX.reste(P, d), plein = !reste; // un mauvais chiffre ne compte pas comme placé
       b.classList.toggle("plein", plein); b.querySelector("small").textContent = plein ? "✓" : reste; b.setAttribute("aria-label", `${notesSk ? "Note " : ""}${d}, ${plein ? "tous placés" : `encore ${reste}`}`); });
     $("sk-chiffres").classList.toggle("en-notes", notesSk);
     const bn = $("sk-notes"); bn.setAttribute("aria-pressed", String(notesSk)); bn.querySelector("span").textContent = notesSk ? "Notes : oui" : "Notes";
@@ -152,7 +156,7 @@
     // Une erreur se voit tout de suite, comme dans les applis de sudoku connues ; elle ne fait jamais perdre.
     if (SKX.faux(P, choisieSk)) { vibrer([40, 30, 40]); SON.jouer("faux"); messageSk(SKX.enDouble(P, choisieSk, d) ? `Il y a déjà un ${d} dans la ligne, la colonne ou le carré.` : "Ce n'est pas le bon chiffre. Essaie encore.", true); return; }
     vibrer(6);
-    if (!SKX.vides(P)) messageSk("Presque fini : corrige les cases rouges.", true); else messageSk();
+    messageSk();
   }
   function annulerSk() {
     const P = partieSk, a = passeSk.pop(); if (!P || P.fini || finSk || !a) return;
@@ -192,7 +196,7 @@
       <div class="panel" style="text-align:center" id="sk-fin"><h2 class="titre-victoire gagne" style="margin:4px 0">Grille réussie !</h2>
         <p class="sk-gros">${SKX.duree(P.duree_s)}</p><p style="margin:2px 0">${jour ? `Niveau ${nomNiveauSk(P.niveau)}. ` : ""}${SKX.texteAide(P).replace(/^./, c => c.toUpperCase())}.</p><p id="sk-record" style="margin:2px 0;font-weight:800">${record}</p>
         ${serie > 1 ? `<p class="my-serie">Série : <strong>${serie} jours de suite</strong>${serie === e.record ? " · ton record" : ""}</p>` : ""}
-        ${jour ? `<p class="small" style="margin:10px 0 0">Prochain sudoku du jour : demain, dès minuit.</p>` : ""}
+        ${jour ? `<p class="small" style="margin:10px 0 0">${P.iso === jourParis() ? "Prochain sudoku du jour : demain, dès minuit." : "Il est passé minuit : le nouveau sudoku du jour est arrivé."}</p>` : ""}
         <div class="actions-fin"><button class="btn${grilleAttend ? "" : " primary"} btn-large" data-sk-niveau="${suite}">${jour ? `Jouer la grille ${k2} (${nomNiveauSk(suite)})` : `Grille suivante : ${k2} sur ${total}`}</button>
           ${!jour && dessus ? `<button class="btn btn-large" data-sk-niveau="${dessus.id}">Passer en ${dessus.nom.toLowerCase()}</button>` : ""}${rangFin("sk-partager", "Partager")}</div>
         <p class="small lien-partage hidden" id="sk-partage-ok"></p></div>

@@ -343,6 +343,33 @@
           "Commence par un mot qui contient plusieurs voyelles et des lettres courantes (E, A, I, R, S, T, N).",
           "Ne rejoue pas une lettre marquée absente.",
           "Une lettre « ailleurs » ? Garde-la, mais essaie-la à une autre place."]]] }),
+    sudoku: () => ({ ico: ICO_SUDOKU, nom: "Sudoku",
+      but: "Remplir la grille pour que chaque ligne, chaque colonne et chaque carré contienne tous les chiffres de 1 à 9.",
+      blocs: [
+        ["Comment on joue", [
+          "La grille a 81 cases, rangées en <b>9 carrés</b> de 3 cases sur 3. Quelques chiffres sont déjà là : ils ne bougent pas.",
+          "<b>Touche une case</b> vide : sa ligne, sa colonne et son carré s'éclairent, et les chiffres pareils aussi.",
+          "<b>Touche un chiffre</b> en bas pour l'écrire. Le petit nombre dit combien il en reste à placer.",
+          "La grille est réussie quand les 81 cases sont justes."], true],
+        ["La seule règle", [
+          "Un chiffre ne va qu'<b>une fois</b> dans chaque ligne, une fois dans chaque colonne et une fois dans chaque carré.",
+          `Il n'y a <b>qu'une seule solution</b>, et elle se trouve toujours en réfléchissant, sans deviner. ${rjEx("il manque un seul chiffre dans une ligne, et tu y vois tous les autres sauf le 4 : c'est un 4.")}`]],
+        ["Les erreurs", [
+          "Un mauvais chiffre devient tout de suite <b>rouge, avec une croix</b>. Écris-en un autre par-dessus, ou efface-le.",
+          "On ne perd jamais : tu peux te tromper autant que tu veux. Un bon chiffre, lui, ne bouge plus."]],
+        ["Les quatre boutons", [
+          "<b>Annuler</b> : revient sur ton dernier coup.",
+          "<b>Effacer</b> : vide la case choisie.",
+          "<b>Notes</b> : écris en petit les chiffres possibles. Ils s'effacent tout seuls quand le bon chiffre est placé à côté.",
+          "<b>Indice</b> : remplit la case choisie, ou la plus facile à trouver. La grille compte, mais pas ton <b>record de temps</b>."]],
+        ["Quelle grille choisir", [
+          `<b>${SKX.TOTAL.toLocaleString("fr-FR")} grilles</b>, de la plus facile à la plus dure, en cinq niveaux : débutant, facile, moyen, difficile et expert. Chaque grille finie ouvre la suivante.`,
+          "<b>Le sudoku du jour</b> est le même pour tout le monde, jusqu'à minuit : moyen, et difficile le dimanche. La <b>série</b> compte les jours de suite où tu l'as réussi.",
+          "Tu peux quitter et reprendre : le <b>chrono s'arrête</b> quand tu pars. Une grille est gardée 24 heures."]],
+        ["Astuces pour débuter", [
+          "Commence par la ligne, la colonne ou le carré le plus rempli.",
+          "Prends un chiffre très présent et cherche où il manque : touche-le dans la grille pour voir tous les autres.",
+          "Quand une case n'a que deux chiffres possibles, écris-les en notes."]]] }),
     caches: () => ({ ico: ICO_CACHES, nom: "Mots cachés",
       but: "Débusquer des mots cachés : un mot court dans un mot plus long, ou des mots dans une grille de lettres mélangées.",
       blocs: [

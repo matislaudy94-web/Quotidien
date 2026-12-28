@@ -65,8 +65,8 @@ const pret = async (page) => { await page.waitForSelector("#bn-pose"); await pag
     await pa.click('[data-niveau="facile"]'); await pa.waitForSelector("#bn-pose"); await pa.waitForTimeout(250); await photo(pa, "bn_2_placement", { fullPage: true });
     let f = await flotteAffichee(pa, "bn-pose");
     ok(!!BN.lireFlotte(f) && await pa.locator("#bn-pose .nav").count() === 17 && !await pa.locator("#nav-bas").isVisible() && await sansDebord(pa), "un geste de plus : une flotte valable est déjà posée (5 navires, 17 cases)", f);
-    // Choisir le torpilleur, puis le déplacer : refusé contre un autre navire, accepté ailleurs.
-    const torpilleur = (fl) => BN.casesNavire(fl.substr(12, 3), 2), libre = (fl) => { for (let x = 0; x < 100; x++) { const p = "" + (x % 10) + Math.floor(x / 10) + fl[14], g = fl.slice(0, 12) + p; if (p !== fl.substr(12, 3) && BN.casesNavire(p, 2) && BN.lireFlotte(g)) return { x, g }; } };
+    // Choisir le torpilleur, puis le déplacer : refusé contre un autre navire, accepté ailleurs (toucher une de ses propres cases le tournerait).
+    const torpilleur = (fl) => BN.casesNavire(fl.substr(12, 3), 2), libre = (fl) => { for (let x = 0; x < 100; x++) { const p = "" + (x % 10) + Math.floor(x / 10) + fl[14], g = fl.slice(0, 12) + p; if (!torpilleur(fl).includes(x) && BN.casesNavire(p, 2) && BN.lireFlotte(g)) return { x, g }; } };
     await pa.click(`#bn-pose [data-x="${torpilleur(f)[0]}"]`); await pa.waitForTimeout(200); await photo(pa, "bn_3_choisi");
     ok(/Torpilleur \(2 cases\)/.test(await msg(pa)) && await pa.locator("#bn-pose-navires .choisi").count() === 1 && await pa.locator("#bn-pose .halo").count() > 0 && await pa.locator('#bn-navires [aria-pressed="true"]').innerText() === "Torpilleur · 2", "toucher un navire le choisit ; les cases interdites sont hachurées");
     await pa.locator("#bn-pose .halo").first().click();

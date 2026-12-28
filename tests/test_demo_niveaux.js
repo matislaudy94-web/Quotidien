@@ -25,11 +25,14 @@ const ok = (c, m) => { console.log((c ? "  OK   " : "  ÉCHEC ") + m); if (!c) e
     const clic = (m) => p.getByRole("button", { name: m, exact: true }).click();
     const gagner = async (g) => { for (const gr of g.groupes) { for (const m of gr.mots) await clic(m); await p.getByRole("button", { name: "Valider" }).click(); await p.waitForTimeout(450); } await p.waitForSelector("#fin:not(.hidden)"); };
     const perdre = async (g) => { for (let i = 0; i < 4; i++) { const a = g.groupes[i % 4].mots, c = g.groupes[(i + 1) % 4].mots;
-      for (const m of [a[0], a[1], c[i % 4], c[(i + 1) % 4]]) await clic(m); await p.getByRole("button", { name: "Valider" }).click(); if (i < 3) await p.getByRole("button", { name: "Désélectionner" }).click(); } await p.waitForSelector("#fin:not(.hidden)"); };
+      for (const m of [a[0], a[1], c[i % 4], c[(i + 1) % 4]]) await clic(m); await p.getByRole("button", { name: "Valider" }).click(); if (i < 3) await p.getByRole("button", { name: "Désélectionner" }).click(); } await p.waitForSelector("#fin:not(.hidden)"); await p.click("#perdu-voir"); };
     const perdreApres1 = async (g) => { for (const m of g.groupes[0].mots) await clic(m); await p.getByRole("button", { name: "Valider" }).click(); await p.waitForTimeout(450);
       for (let i = 0; i < 4; i++) { const a = g.groupes[1 + i % 3].mots, c = g.groupes[1 + (i + 1) % 3].mots;
         for (const m of [a[0], a[1], c[i % 4], c[(i + 1) % 4]]) await clic(m); await p.getByRole("button", { name: "Valider" }).click(); if (i < 3) await p.getByRole("button", { name: "Désélectionner" }).click(); }
-      await p.waitForSelector("#fin:not(.hidden)"); };
+      await p.waitForSelector("#fin:not(.hidden)");
+      // Depuis le 28/12/2026, « Perdu ! » est annoncé en grand ; en démo, la solution reste cachée.
+      ok(/Perdu !/.test(await p.locator("#dlg-perdu").innerText()) && await p.locator("#perdu-voir").innerText() === "Voir mon résultat" && await p.locator("#perdu-suite").count() === 0, "démo perdue : annoncée en grand, sans promettre la solution");
+      await p.click("#perdu-voir"); };
     const textesFin = async () => (await p.locator("#fin").innerText()).toUpperCase();
     const plateau = async () => (await p.$$eval("#plateau .tile", t => t.map(x => x.textContent))).sort().join();
     const mots = (g) => g.groupes.flatMap(x => x.mots).sort().join();

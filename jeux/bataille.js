@@ -465,6 +465,7 @@
   const evtTableBt = (P, d) => ({ bataille: d.bataille, joue: d.joue.map(x => ({ j: P.rang(x.j), carte: x.carte, cachee: x.cachee ? -1 : null })).filter(x => x.j >= 0).sort((x, y) => x.j - y.j), forfaits: P.rangs(d.forfaits), fortes: P.rangs(d.fortes),
     egalite: d.egalite, gagnant: d.gagnant == null ? null : P.rang(d.gagnant), butin: { length: d.butin }, reste: d.reste, elimines: P.rangs(d.elimines) });
 
+  const MSG_AUTO_BT = "Le serveur retourne tes cartes à ta place. Touche « Reprendre la main » pour les retourner toi-même.";
   // Une partie arrive à l'écran : la première, la revanche, ou celle qu'on retrouve en rouvrant la table.
   function monterTableBt(g) {
     const p = g.partie, anc = partieBt && partieBt.mode === "table" ? partieBt : null; if (partieBt) clearTimeout(partieBt.minuteur);
@@ -480,6 +481,7 @@
     if (P.fini) { rendreBt(); return montrerFinTableBt(false); }
     const a = P.aff;
     P.msg = a.elimines.includes(0) ? "Tu n'as plus de cartes : tu regardes la fin de la partie."
+      : !P.temoin && P.joueurs[0].auto ? MSG_AUTO_BT
       : !p.coup ? `Les cartes sont distribuées : ${a.tailles[0]} chacun${p.ecart ? `, ${pluriel(p.ecart, "carte")} ${p.ecart > 1 ? "écartées" : "écartée"}` : ""}. Retourne ta première carte !`
       : a.lice ? `Bataille en cours entre ${listeBt(a.lice)} : ${pluriel(a.pot, "carte")} en jeu.${a.lice.includes(0) ? " À toi de retourner." : ""}` : "La partie continue. Retourne ta carte !";
     const veille = setInterval(() => { if (partieBt !== P || P.fini || !tableBt) return clearInterval(veille); veillerLien(tableBt, ecranCourant === "bataille", "bt-msg"); }, 200);
@@ -516,7 +518,7 @@
     if (fin) return montrerFinTableBt(true);
     if (!suivi) P.msg = b.lice ? `Bataille en cours entre ${listeBt(b.lice)} : ${pluriel(b.pot, "carte")} en jeu.` : "La partie continue.";
     if (b.elimines.includes(0)) { if (dedans || !suivi) P.msg = P.joueurs[0].abandon ? "Tu as abandonné : tu peux regarder la fin de la partie." : "Tu n'as plus de cartes : tu regardes la fin de la partie."; }
-    else if (P.joueurs[0].auto && P.rythme === "main") P.msg = "Le serveur retourne tes cartes à ta place. Touche « Reprendre la main » pour les retourner toi-même.";
+    else if (P.joueurs[0].auto && P.rythme === "main") P.msg = MSG_AUTO_BT;
     rendreBt();
     if (P.recu) return suivreTableBt();   // un autre état est arrivé pendant le dessin
     planifierTableBt();

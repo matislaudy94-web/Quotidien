@@ -361,6 +361,8 @@
     }
     rendreBn(); window.scrollTo(0, 0);
   }
+  // [moi, l'autre] : qui a déjà tiré ? Le chrono part quand les deux l'ont fait. « camps » se termine par celui dont c'est le tour.
+  const dejaJoueBn = () => { const P = partieBn, ont = P.camps.slice(0, P.tirs.length / 2); return [P.moi, 1 - P.moi].map(c => ont.includes(String(c))); };
   function horlogesBn() {
     const P = partieBn; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("bn-h" + c); if (!z) return; const r = resteBn(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
@@ -418,10 +420,10 @@
     const vu = !der ? "" : der.camp === P.moi ? `${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : der.r === "t" ? "touché !" : `touché-coulé ! ${libNavireBn(der.navire)}.`} `
       : nTouches && der.r === "e" ? `${nomA} touche ${nTouches > 1 ? `${nTouches} fois` : "une fois"} (${salve.slice(0, nTouches).slice(-4).map(BN.nomCase).join(", ")}), puis tire à l'eau en ${BN.nomCase(der.x)}. `
       : `${nomA} tire en ${BN.nomCase(der.x)} : ${der.r === "e" ? "à l'eau." : `ton ${mien.nom.toLowerCase()} est ${der.r === "t" ? "touché" : "coulé"}.`} `;
-    const depart = P.duree && !P.tourne && !(tireurs.includes("0") && tireurs.includes("1")) ? " Le chrono part après le premier tir de chacun." : "";
+    const depart = P.duree && !P.tourne && (aMoi || a.en_ligne) && !(tireurs.includes("0") && tireurs.includes("1")) ? " Le chrono part après le premier tir de chacun." : "";
     dire(fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : !pret ? `Ta flotte est en place. ${a.pseudo} place encore la sienne…${a.en_ligne ? "" : " Tu peux quitter : la partie t'attend."}`
       : P.envoi ? `Tir en ${BN.nomCase(P.enRoute)}…` : aMoi ? `${vu}${der && der.camp === P.moi ? "Rejoue !" : L.n ? "À toi !" : "Tu commences : touche une case de la grille adverse."}${depart}` : solo ? `${vu}Le robot ${der && der.camp !== P.moi ? "rejoue" : "vise"}…`
-      : `${vu}${a.en_ligne ? (der && der.camp !== P.moi ? `${a.pseudo} rejoue…` : `À ${a.pseudo} de tirer…`) : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
+      : `${vu}${a.en_ligne ? (der && der.camp !== P.moi ? `${a.pseudo} rejoue…` : `À ${a.pseudo} de tirer…`) : P.duree ? P.tourne ? `${a.pseudo} est absent : son chrono tourne.` : texteAbsentDuel(a.pseudo, dejaJoueBn(), "tir") : `À ${a.pseudo} de tirer. Tu peux quitter : la partie t'attend.`}${depart}`);
     if (pret) reglerVueBn(!fini && L.camp !== P.moi, neufs, fini);
     // Un bruit par tir nouveau : plouf à l'eau, choc sur un navire, explosion quand il coule. Les tirs reçus sonnent moins fort.
     if (L.n > P.vu) { P.vu = L.n; if (der && P.direct) effetBn({ e: "eau", t: "touche", c: "coule" }[der.r], der.r === "c" ? [40, 30, 110] : der.r === "t" ? 25 : 0, der.camp === P.moi ? 1 : 0.55); }
@@ -456,13 +458,13 @@
     const P = partieBn; if (!P || !monTourBn()) return; const L = lectureBn(); if (BN.connaissance(L.mes.cases, L.mes.res, L.mes.coules).etats[x] !== 0) return;
     if (P.mode === "solo") return tirSoloBn(x);
     // Mon chrono s'arrête à l'écran ; le serveur donne ensuite le temps exact et le résultat du tir.
-    const n = P.tirs.length / 2; if (P.restes) { P.restes = [0, 1].map(resteBn); P.recu = performance.now(); P.tourne = false; }
+    const n = P.tirs.length / 2, chrono = { restes: P.restes, recu: P.recu, tourne: P.tourne }; if (P.restes) { P.restes = [0, 1].map(resteBn); P.recu = performance.now(); P.tourne = false; }
     P.envoi = true; P.enRoute = x; rendreBn();
     let r = null; for (let essai = 0; essai < 3 && !r && partieBn === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("bn_tirer", { p_code: duelBn.code, p_joueur: joueurDefi(), p_partie: P.numero, p_n: n, p_case: x }); } catch (e) {} }
     if (partieBn !== P) return; P.envoi = false; P.enRoute = null;
     // « retard » après un nouvel essai : le premier envoi était bien arrivé.
     if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Tir refusé."); return recevoirDuelBn(r.salon, true); }
-    rendreBn(); toastNav("Connexion impossible : ton tir n'est pas parti."); rafraichirDuelBn();
+    Object.assign(P, chrono); rendreBn(); toastNav("Connexion impossible : ton tir n'est pas parti."); rafraichirDuelBn();
   }
   async function appelDuelBn(nom, b) {
     const P = partieBn; b.disabled = true;

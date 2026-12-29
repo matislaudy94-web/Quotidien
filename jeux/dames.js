@@ -255,6 +255,8 @@
     };
     pas();
   }
+  // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait.
+  const dejaJoueDm = () => [partieDm.moi, 1 - partieDm.moi].map(c => DMX.lire(partieDm.coups).n > c);
   function horlogesDm() {
     const P = partieDm; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("dm-h" + c); if (!z) return; const r = resteDm(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
@@ -288,7 +290,7 @@
     $("dm-damier").classList.toggle("a-toi", aMoi);
     const n = aMoi && e.coups.length ? e.coups[0].pris.length : 0, vu = e.n && e.camp === P.moi ? `${solo ? "Le robot" : a.pseudo} a joué ${e.liste[e.n - 1]}. ` : "", depart = P.duree && !P.tourne ? " Le chrono part après le premier coup de chacun." : "";
     const msg = fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : aMoi ? (k > 1 ? "Continue ta prise : touche la case suivante." : `${vu}${n ? `Tu dois prendre${n > 1 ? ` ${n} pièces` : ""}.` : e.n ? "À toi !" : "Tu commences : touche un pion, puis sa case d'arrivée."}${depart}`)
-      : P.envoi ? "Coup envoyé…" : solo ? "Le robot réfléchit…" : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
+      : P.envoi ? "Coup envoyé…" : solo ? "Le robot réfléchit…" : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? P.tourne ? `${a.pseudo} est absent : son chrono tourne.` : texteAbsentDuel(a.pseudo, dejaJoueDm()) : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
     const zm = $("dm-msg"); if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg);
     // Proposition de nulle (duel)
     const actif = !solo && enCours && P.ouvert;
@@ -323,13 +325,14 @@
     const P = partieDm; P.choix = [];
     if (P.mode === "solo") return jouerSoloDm(code);
     // La pièce part tout de suite ; mon chrono s'arrête à l'écran, le serveur donne ensuite le temps exact.
-    const n = DMX.lire(P.coups).n, avant = P.coups; if (P.restes) { P.restes = [0, 1].map(resteDm); P.recu = performance.now(); P.tourne = false; }
+    const n = DMX.lire(P.coups).n, avant = P.coups, chrono = { restes: P.restes, recu: P.recu, tourne: P.tourne }; if (P.restes) { P.restes = [0, 1].map(resteDm); P.recu = performance.now(); P.tourne = false; }
     P.envoi = true; P.nulle = null; P.coups = avant + (avant ? " " : "") + code; poserPiecesDm(true); effetCh("jeton"); rendreDm();
     let r = null; for (let essai = 0; essai < 3 && !r && partieDm === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("dm_jouer", { p_code: duelDm.code, p_joueur: joueurDefi(), p_partie: P.numero, p_n: n, p_coup: code }); } catch (e) {} }
     if (partieDm !== P) return; P.envoi = false;
     // « retard » après un nouvel essai : le premier envoi était bien arrivé.
     if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Coup refusé."); return recevoirDuelDm(r.salon, true); }
-    P.coups = avant; P.affiche = null; poserPiecesDm(false); rendreDm(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirDuelDm();
+    // Rien n'est parti : mon temps continue de descendre depuis la dernière réponse du serveur.
+    Object.assign(P, chrono); P.coups = avant; P.affiche = null; poserPiecesDm(false); rendreDm(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirDuelDm();
   }
   async function appelDuelDm(nom, b, plus) {
     const P = partieDm; if (b) b.disabled = true;

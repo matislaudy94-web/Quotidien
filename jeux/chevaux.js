@@ -327,7 +327,7 @@
       <div class="ch-plateau" id="ch-plateau">${svgPlateauCh(P.quarts)}<div id="ch-pions">${P.etat.pions.map((liste, j) => liste.map((_, i) =>
         `<button type="button" class="ch-pion p${P.etat.places[j]}" id="ch-p-${j}-${i}" data-j="${j}" data-i="${i}" disabled aria-label="Cheval ${i + 1} de ${esc(P.sieges[j].pseudo)}"><span aria-hidden="true">♞\uFE0E</span></button>`).join("")).join("")}</div><p class="ch-dit hidden" id="ch-dit"></p></div>
       <div class="ch-zone"><button type="button" class="ch-de" id="ch-de" disabled aria-label="Lancer le dé"></button>
-        <div class="ch-info"><p id="ch-msg" role="status" aria-live="polite"></p><div class="ch-temps hidden" id="ch-temps"><i id="ch-jauge"></i></div></div></div>
+        <div class="ch-info"><p id="ch-msg" role="status" aria-live="polite"></p>${P.mode === "salon" && P.moi == null ? `<p class="small ch-suite" id="ch-suite">Tu joueras la partie suivante.</p>` : ""}<div class="ch-temps hidden" id="ch-temps"><i id="ch-jauge"></i></div></div></div>
       <div class="ch-choix" id="ch-choix"></div>
       ${P.mode === "salon" && P.moi != null ? `<div class="ch-reactions" id="ch-reactions" role="group" aria-label="Envoyer une réaction aux autres joueurs">${REACTIONS_CH.slice(1).map((e, i) => `<button type="button" data-reaction="${i + 1}" aria-label="Réaction ${e}">${e}</button>`).join("")}</div>` : ""}
       <div id="ch-fin"></div>${P.mode === "salon" ? htmlTchatCh(true) + (P.moi != null ? htmlSignalerCh() : "") : ""}`;

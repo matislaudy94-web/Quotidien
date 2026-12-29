@@ -1152,7 +1152,7 @@
   .ch-pion.jouable { z-index: 3; cursor: pointer; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); animation: ch-appel .9s ease-in-out 3; }
   @keyframes ch-appel { 0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); } 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--ink); } }
   .ch-zone { display: flex; align-items: center; gap: 12px; margin-top: 10px; background: var(--plate); border-radius: var(--r-l); padding: 10px 12px; box-shadow: 0 4px 0 var(--plate-edge); }
-  .ch-info { flex: 1; min-width: 0; } #ch-msg { margin: 0; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; min-height: 39px; display: flex; align-items: center; }
+  .ch-info { flex: 1; min-width: 0; } .ch-info .ch-suite { margin: 0; color: #D9D2F5; } .ch-info #ch-msg:has(+ .ch-suite) { min-height: 20px; } #ch-msg { margin: 0; color: #fff; font-weight: 800; font-size: 15px; line-height: 1.3; min-height: 39px; display: flex; align-items: center; }
   .ch-de { flex: none; width: 64px; height: 64px; padding: 12px; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 5px 0 #b4a9df, inset 0 0 0 4px var(--coul, #ddd);
     display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; -webkit-tap-highlight-color: transparent; }
   .ch-de:disabled { opacity: 1; } .ch-de i { border-radius: 50%; } .ch-de i.pt { background: var(--ink); }
@@ -3465,6 +3465,12 @@
   // sont les « Parties en cours » ; l'onglet Amis pour un jeu ouvert de là ; le parcours pour un exercice d'entraînement
   // (la tuile de l'accueil rouvre l'exercice en cours : sans ce retour, le parcours ne serait plus atteignable).
   const sortirDuJeu = (nom) => { nom = typeof nom === "string" ? nom : ecranCourant; quitterJeuPrincipal(); naviguer(parentDe(nom)); };
+  // Duels au chrono : il part quand chacun a joué une fois. joue : [moi, l'autre] ont-ils déjà joué ?
+  const texteQuitterDuel = (chrono, joue, nom) => !chrono ? "La partie t'attend : tu peux la reprendre quand tu veux."
+    : joue[0] && joue[1] ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie."
+    : joue[0] ? `Ton chrono partira quand ${nom} aura joué pour la première fois. Tu peux revenir tant que la partie n'est pas finie.` : "Le chrono n'est pas parti : la partie t'attend, tu peux la reprendre quand tu veux.";
+  // L'autre n'est pas là et le chrono n'est pas parti : je peux m'en aller.
+  const texteAbsentDuel = (nom, joue, mot = "coup") => `${nom} n'est pas là. Tu peux quitter : ${joue[0] ? `ton chrono ne partira qu'après son premier ${mot}.` : "la partie t'attend."}`;
   // La partie en cours à l'écran : { texte, quitter } ; null s'il n'y en a pas (accueil d'un jeu, résultats…).
   function partieAQuitter() {
     if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden"))
@@ -3491,19 +3497,19 @@
     if (ecranCourant === "puissance" && partieP4 && partieP4.mode === "solo" && partieP4.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPuissance() : sortirDuJeu() };
     if (ecranCourant === "puissance" && duelP4EnCours() && partieP4.ouvert)
-      return { texte: partieP4.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelP4, abandon: partieP4.envoi ? null : abandonnerP4 };
+      return { texte: texteQuitterDuel(partieP4.duree, dejaJoueP4(), autreP4().pseudo), quitter: quitterDuelP4, abandon: partieP4.envoi ? null : abandonnerP4 };
     if (ecranCourant === "echecs" && partieEc && partieEc.mode === "solo" && partieEc.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirEchecs() : sortirDuJeu() };
     if (ecranCourant === "echecs" && partieEcEnCours())
-      return { texte: partieEc.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: sortirPartieEc };
+      return { texte: texteQuitterDuel(partieEc.duree, dejaJoueEc(), joueurEc(1 - partieEc.moi).pseudo), quitter: sortirPartieEc };
     if (ecranCourant === "navale" && partieBn && partieBn.mode === "solo" && partieBn.phase === "tirs" && partieBn.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirNavale() : sortirDuJeu() };
     if (ecranCourant === "navale" && duelBnEnCours() && partieBn.ouvert)
-      return { texte: partieBn.duree && partieBn.phase === "tirs" ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelBn, abandon: partieBn.envoi || partieBn.phase !== "tirs" ? null : abandonnerBn };
+      return { texte: texteQuitterDuel(partieBn.duree && partieBn.phase === "tirs", dejaJoueBn(), autreBn().pseudo), quitter: quitterDuelBn, abandon: partieBn.envoi || partieBn.phase !== "tirs" ? null : abandonnerBn };
     if (ecranCourant === "dames" && partieDm && partieDm.mode === "solo" && partieDm.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirDames() : sortirDuJeu() };
     if (ecranCourant === "dames" && duelDmEnCours() && partieDm.ouvert)
-      return { texte: partieDm.duree ? "Ton chrono continue de tourner pendant ton tour. Tu peux revenir tant que la partie n'est pas finie." : "La partie t'attend : tu peux la reprendre quand tu veux.", quitter: quitterDuelDm };
+      return { texte: texteQuitterDuel(partieDm.duree, dejaJoueDm(), autreDm().pseudo), quitter: quitterDuelDm };
     if (ecranCourant === "couleur" && coursePcEnCours())
       return { texte: "Quitter maintenant, c'est abandonner la course : ton adversaire la gagne.", quitter: abandonnerCoursePc };
     if (ecranCourant === "couleur" && jeuPc && jeuPc.mode !== "duel" && jeuPc.phase === "jeu")

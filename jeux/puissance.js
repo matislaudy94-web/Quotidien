@@ -227,6 +227,8 @@
     if (e.derniere != null) z.querySelector(`[data-x="${e.derniere}"]`).classList.add("dernier");
     z.classList.toggle("finie", e.ligne.length > 0); e.ligne.forEach(x => z.querySelector(`[data-x="${x}"]`).classList.add("gagne"));
   }
+  // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait.
+  const dejaJoueP4 = () => [partieP4.moi, 1 - partieP4.moi].map(c => partieP4.coups.length > c);
   function horlogesP4() {
     const P = partieP4; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("p4-h" + c); if (!z) return; const r = resteP4(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });
@@ -243,7 +245,7 @@
     document.querySelectorAll("#p4-plateau [data-col]").forEach((b, c) => { const l = P4.LIGNES - e.hauteurs[c]; b.disabled = !aMoi || !l; b.setAttribute("aria-label", `Colonne ${c + 1}, ${l ? `${l} case${l > 1 ? "s" : ""} libre${l > 1 ? "s" : ""}` : "pleine"}`); });
     const vu = e.n && e.camp === P.moi ? `${solo ? "Le robot" : a.pseudo} a joué en colonne ${Number(P.coups[e.n - 1]) + 1}. ` : "", depart = P.duree && !P.tourne ? " Le chrono part après le premier coup de chacun." : "";
     const msg = fini ? "" : !solo && !P.ouvert ? "Ce duel est fermé." : aMoi ? `${vu}${e.n ? "À toi !" : "Tu commences : touche une colonne."}${depart}` : P.envoi ? "Coup envoyé…" : solo ? "Le robot réfléchit…"
-      : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
+      : a.en_ligne ? `À ${a.pseudo} de jouer…${depart}` : P.duree ? P.tourne ? `${a.pseudo} est absent : son chrono tourne.` : texteAbsentDuel(a.pseudo, dejaJoueP4()) : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
     const zm = $("p4-msg"); if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg);
     if (fini) finP4();
   }
@@ -251,13 +253,14 @@
     const P = partieP4; if (!P || !monTourP4() || !P4.jouable(P.coups, c)) return; debloquerSonCh();
     if (P.mode === "solo") return jouerSoloP4(c);
     // Le jeton tombe tout de suite ; mon chrono s'arrête à l'écran, le serveur donne ensuite le temps exact.
-    const n = P.coups.length, avant = P.coups; if (P.restes) { P.restes = [0, 1].map(resteP4); P.recu = performance.now(); P.tourne = false; }
+    const n = P.coups.length, avant = P.coups, chrono = { restes: P.restes, recu: P.recu, tourne: P.tourne }; if (P.restes) { P.restes = [0, 1].map(resteP4); P.recu = performance.now(); P.tourne = false; }
     P.envoi = true; P.coups += c; poserJetonsP4(true); effetCh("jeton"); rendreP4();
     let r = null; for (let essai = 0; essai < 3 && !r && partieP4 === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("p4_jouer", { p_code: duelP4.code, p_joueur: joueurDefi(), p_partie: P.numero, p_n: n, p_colonne: c }); } catch (e) {} }
     if (partieP4 !== P) return; P.envoi = false;
     // « retard » après un nouvel essai : le premier envoi était bien arrivé.
     if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Coup refusé."); return recevoirDuelP4(r.salon, true); }
-    P.coups = avant; poserJetonsP4(false); rendreP4(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirDuelP4();
+    // Rien n'est parti : mon temps continue de descendre depuis la dernière réponse du serveur.
+    Object.assign(P, chrono); P.coups = avant; poserJetonsP4(false); rendreP4(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirDuelP4();
   }
   async function appelDuelP4(nom, b) {
     const P = partieP4; b.disabled = true;

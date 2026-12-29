@@ -382,6 +382,8 @@
     P.affiche = P.coups;
   }
   const tempsEc = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait (en tournoi, dès le début de la ronde).
+  const dejaJoueEc = () => [partieEc.moi, 1 - partieEc.moi].map(c => !!partieEc.tournoi || nbCoupsEc(partieEc.coups) > c);
   function horlogesEc() {
     const P = partieEc; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("ec-h" + c); if (!z) return; const r = resteEc(c), txt = tempsEc(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000 && P.gagnant == null); });
@@ -423,7 +425,7 @@
       : attente ? `La ronde commence dans ${attente} s. ${aMoi ? "Tu as les blancs : tu peux déjà jouer." : `${a.pseudo} a les blancs.`}`
       : aMoi ? `${e.echec ? "Échec ! " : ""}${e.n ? `${a.pseudo} a joué ${der}. À toi !` : "Tu as les blancs : à toi de commencer."}${departDuel}`
       : P.envoi ? "Coup envoyé…" : solo ? `${e.echec ? "Échec ! " : ""}${a.pseudo} réfléchit…`
-      : a.en_ligne ? `${e.echec ? "Échec ! " : ""}À ${a.pseudo} de jouer…${departDuel}` : P.duree ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
+      : a.en_ligne ? `${e.echec ? "Échec ! " : ""}À ${a.pseudo} de jouer…${departDuel}` : P.duree ? P.tourne || P.tournoi ? `${a.pseudo} est absent${P.tourne ? " : son chrono tourne." : "."}` : texteAbsentDuel(a.pseudo, dejaJoueEc()) : `À ${a.pseudo} de jouer. Tu peux quitter : la partie t'attend.`;
     const zm = $("ec-msg"); if (zm.textContent !== msg) zm.textContent = msg; zm.classList.toggle("hidden", !msg); zm.classList.toggle("echec", enCours && e.echec);
     // Proposition de nulle
     const actif = !solo && joueur && enCours && P.ouvert;
@@ -486,13 +488,14 @@
     const P = partieEc; if (!P || !monTourEc() || !ECX.jouable(P.coups, uci)) return; debloquerSonCh();
     if (P.mode === "solo") return jouerSoloEc(uci);
     // La pièce bouge tout de suite ; mon chrono s'arrête à l'écran, le serveur donne ensuite le temps exact.
-    const n = nbCoupsEc(P.coups), avant = P.coups; if (P.restes) { P.restes = [0, 1].map(resteEc); P.recu = performance.now(); P.tourne = false; }
+    const n = nbCoupsEc(P.coups), avant = P.coups, chrono = { restes: P.restes, recu: P.recu, tourne: P.tourne }; if (P.restes) { P.restes = [0, 1].map(resteEc); P.recu = performance.now(); P.tourne = false; }
     P.envoi = true; P.coups = avant ? avant + " " + uci : uci; P.choisie = -1; P.promo = null; poserPiecesEc(true); sonCoupEc(); rendreEc();
     let r = null; for (let essai = 0; essai < 3 && !r && partieEc === P; essai++) { if (essai) await pauseCh(700 * essai); try { r = await API.rpc("ec_jouer", { p_code: salonEc.code, p_joueur: joueurDefi(), p_partie: P.id, p_n: n, p_coup: uci }); } catch (e) {} }
     if (partieEc !== P) return; P.envoi = false;
     // « retard » après un nouvel essai : le premier envoi était bien arrivé.
     if (r && r.salon) { if (!r.ok && r.raison !== "retard" && r.raison !== "pas_de_partie") toastNav("Coup refusé."); return recevoirSalonEc(r.salon, true); }
-    P.coups = avant; P.affiche = null; poserPiecesEc(false); rendreEc(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirSalonEc();
+    // Rien n'est parti : mon temps continue de descendre depuis la dernière réponse du serveur.
+    Object.assign(P, chrono); P.coups = avant; P.affiche = null; poserPiecesEc(false); rendreEc(); toastNav("Connexion impossible : ton coup n'est pas parti."); rafraichirSalonEc();
   }
 
   // Fin de partie : le plateau reste affiché ; le résultat vient dessous.

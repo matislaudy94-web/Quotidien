@@ -293,7 +293,7 @@ const F = {
   b_pret({ p_code, p_joueur, p_pret }) { const s = bacSalon(p_code), j = String(p_joueur || "").slice(0, 24), mb = s && db.bac_membres.find(x => x.salon === s.code && x.joueur === j);
     if (!mb) return { ok: false, raison: "pas_membre" }; mb.pret = !!p_pret; mb.vu_le = maintenant().toISOString(); return { ok: true, pret: !!p_pret }; },
   b_lancer({ p_code, p_joueur, p_categories, p_lettres, p_duree }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
-    const j = String(p_joueur || "").slice(0, 24); if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" };
+    const j = String(p_joueur || "").slice(0, 24); if (s.hote !== j && bacHote(s) !== j) return { ok: false, raison: "pas_hote" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
     if (db.bac_membres.filter(x => x.salon === s.code).length < 2) return { ok: false, raison: "seul" };
     const m = bacDerniere(s.code); if (m && bacPhase(m) === "a_clore") bacCloturer(m);
@@ -345,8 +345,8 @@ const F = {
       else { const th = propre(p_theme); if (!th) return { ok: false, raison: "theme" };
         themes = themes.filter(x => x !== th);
         if (p_actif == null || p_actif) { if (themes.length >= 8) return { ok: false, raison: "trop_de_themes" }; themes.push(th); } } }
-    if (p_duree != null) { if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![60, 90, 120].includes(p_duree)) return { ok: false, raison: "duree" }; duree = p_duree; }
-    if (p_manches != null) { if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![3, 5, 7, 10].includes(p_manches)) return { ok: false, raison: "manches" }; manches = p_manches; }
+    if (p_duree != null) { if (s.hote !== j && bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![60, 90, 120].includes(p_duree)) return { ok: false, raison: "duree" }; duree = p_duree; }
+    if (p_manches != null) { if (s.hote !== j && bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![3, 5, 7, 10].includes(p_manches)) return { ok: false, raison: "manches" }; manches = p_manches; }
     s.themes = themes; s.duree_s = duree; s.nb_manches = manches; return { ok: true, reglages: { themes: themes.slice(), duree, manches } }; },
   b_etat({ p_code, p_joueur }) { const s = bacSalon(p_code); if (!s) return { existe: false };
     const now = maintenant(), j = String(p_joueur || "").slice(0, 24), ms = db.bac_membres.filter(x => x.salon === s.code).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || a.pseudo.localeCompare(b.pseudo));

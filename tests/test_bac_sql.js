@@ -68,7 +68,7 @@ const BAC = window.QuotidienBac;
   ok(await roles() === "false:Un false:Un" && (await lancerPar(B)).raison === "pas_hote" && (await regler(B)).raison === "pas_hote", "hôte présent : lui seul lance et règle → " + await roles());
   await partir(); ok(await roles() === "true:Deux false:Deux", "hôte parti depuis 13 secondes : le premier arrivé des présents tient son rôle → " + await roles());
   ok((await regler(C)).raison === "pas_hote" && (await regler(B)).ok && (await lancerPar(C)).raison === "pas_hote", "il choisit les manches et la durée ; les autres non");
-  await voir(A); ok(await roles() === "false:Un false:Un" && (await lancerPar(B)).raison === "pas_hote", "l'hôte revient : son rôle aussi → " + await roles());
+  ok((await regler(A)).ok, "l'hôte dont le téléphone vient de se rallumer est accepté aussitôt"); await voir(A); ok(await roles() === "false:Un false:Un" && (await lancerPar(B)).raison === "pas_hote", "l'hôte revient : son rôle aussi → " + await roles());
   await partir(); const sans = await lancerPar(B); ok(sans.ok && (await voir(C)).manche.numero === 1, "sans l'hôte, la partie démarre " + JSON.stringify(sans));
   await db.query("update public.bac_membres set vu_le = now() - interval '1 minute' where salon = $1", [salon]); ok((await val("select public._bac_hote($1) as v", [salon]))[0] === A, "plus personne : le rôle reste à l'hôte");
   console.log(`\nPetit bac (navigateur et base) : ${total} vérifications, ${echecs ? echecs + " ÉCHEC(S)" : "tout passe"}.`); process.exit(echecs ? 1 : 0);

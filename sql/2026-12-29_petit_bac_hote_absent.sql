@@ -1,7 +1,8 @@
 -- PETIT BAC : LA PARTIE NE DÉPEND PLUS D'UNE SEULE PERSONNE (29/12/2026).
 -- Seul le téléphone de l'hôte lance une partie. S'il quittait l'application pour de bon, « Rejouer » attendait sans fin.
 -- Quand l'hôte n'est plus là (pas de nouvelles depuis 12 secondes), le premier arrivé parmi les présents tient son rôle :
--- lancer, choisir le nombre de manches et la durée. Rien n'est écrit : l'hôte retrouve son rôle dès qu'il revient.
+-- lancer, choisir le nombre de manches et la durée. Rien n'est écrit : l'hôte retrouve son rôle dès qu'il revient,
+-- et ses gestes sont acceptés même si son téléphone vient à peine de se rallumer.
 -- À jouer après 2026-12-22_petit_bac_prets.sql. Les fonctions en place sont modifiées par morceaux ; peut être rejoué sans dégât.
 begin;
 create or replace function public._bac_hote(p_code text) returns text
@@ -18,8 +19,8 @@ begin
   foreach v slice 1 in array array[
     ['public.b_etat(text, text)', '''hote'', s.hote = v_j', '''hote'', public._bac_hote(s.code) = v_j', '1'],
     ['public.b_etat(text, text)', '''hote'', joueur = s.hote', '''hote'', joueur = public._bac_hote(s.code)', '1'],
-    ['public.b_lancer(text, text, jsonb, text, integer)', 'if s.hote <> v_j then', 'if public._bac_hote(s.code) <> v_j then', '1'],
-    ['public.b_reglages(text, text, text, boolean, integer, integer)', 'if s.hote <> v_j then', 'if public._bac_hote(s.code) <> v_j then', '2']]
+    ['public.b_lancer(text, text, jsonb, text, integer)', 'if s.hote <> v_j then', 'if s.hote <> v_j and public._bac_hote(s.code) <> v_j then', '1'],
+    ['public.b_reglages(text, text, text, boolean, integer, integer)', 'if s.hote <> v_j then', 'if s.hote <> v_j and public._bac_hote(s.code) <> v_j then', '2']]
   loop
     d := pg_get_functiondef(v[1]::regprocedure);
     if position(v[3] in d) = 0 then

@@ -1,4 +1,4 @@
-// Tests de bout en bout : quitter une partie (« Êtes-vous sûr de quitter ? »), « Parties en cours » (reprendre, supprimer),
+// Tests de bout en bout : quitter une partie (« Tu veux vraiment quitter ? »), « Parties en cours » (reprendre, supprimer),
 // abandon après 24 heures (node tests/test_quitter.js ; Playwright, Chromium en émulation iPhone).
 const { chromium, devices } = require("playwright");
 const { spawn } = require("child_process");
@@ -24,7 +24,7 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     console.log("1. Grille");
     await p.click("#btn-jouer"); if (await p.locator("#dlg-regles[open]").count()) await p.keyboard.press("Escape");
     await p.waitForSelector("#plateau .tile"); await p.click("#btn-quitter");
-    ok((await p.locator("#quitter-titre").innerText()) === "Êtes-vous sûr de quitter ?", "la question est posée");
+    ok((await p.locator("#quitter-titre").innerText()) === "Tu veux vraiment quitter\u00a0?", "la question est posée");
     ok(await p.locator("#btn-quitter").evaluate(b => getComputedStyle(b).backgroundColor) === "rgb(198, 40, 40)", "le bouton « Quitter » est rouge");
     await capt(p, "quitter_1_question.png");
     await p.click("#quitter-non"); ok(await p.locator("#plateau .tile").count() === 16, "« Non » : la partie continue"); await capt(p, "quitter_2_grille.png");

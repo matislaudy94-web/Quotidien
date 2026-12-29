@@ -101,7 +101,7 @@ const JEUX = [
       const jetons = await page.locator("#ecran-puissance .p4-jeton, #ecran-puissance [class*=jeton]").count();
       await page.goBack(); await page.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
       ok(await page.locator("#ecran-puissance:not(.hidden)").count() === 1 && await page.locator("#p4-quitter").count() === 1 && await page.locator("#dlg-quitter[open]").count() === 0 && await page.locator("#ecran-puissance .p4-jeton, #ecran-puissance [class*=jeton]").count() >= jetons,
-        "le bouton retour du téléphone ferme la fenêtre : la partie est toujours là, sans question « Êtes-vous sûr de quitter ? »");
+        "le bouton retour du téléphone ferme la fenêtre : la partie est toujours là, sans question « Tu veux vraiment quitter ? »");
       await page.click("#btn-regles"); await page.waitForSelector("#dlg-regles-jeu[open]"); await page.mouse.click(4, 4); await page.waitForSelector("#dlg-regles-jeu:not([open])", { state: "attached" });
       ok(true, "toucher en dehors de la fenêtre la ferme aussi");
       await page.click("#p4-quitter"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");

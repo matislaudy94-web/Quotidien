@@ -69,8 +69,11 @@ function premierChoc(P) { const E = PC.nouvelEtat(P); for (let i = 0; i < 3000; 
     await piloter(pa, "aucun"); ok(await metres(pa) > h1 && await metres(pa) <= choc.metres + 1, "elle s'est arrêtée au premier obstacle (au plus " + choc.metres + " m)", await metres(pa)); await photo(pa, "pc_3_choc");
     await pa.click("#pc-quitter"); await pa.click("#quitter-oui"); await pa.waitForSelector(".pc-niveaux"); ok(await pa.locator("[data-niveau]:not(:disabled)").count() === 1, "« Quitter », « Oui » : retour aux niveaux, rien n'est gagné");
     // Une vraie partie, jouée par le robot, 4 fois plus vite.
-    await pa.click('[data-niveau="1"]'); await piloter(pa, "robot", 4); await pa.locator("#pc-piste").click();
-    ok(await attendre(async () => /Palier 1/.test(await annonce(pa)), 15000), "un palier franchi s'annonce");
+    // Le palier du niveau 1 est 12 m avant l'arrivée : à cette vitesse, son annonce ne reste que 90 ms. La page note donc chaque
+    // annonce à l'instant où elle s'affiche ; la lire de temps en temps la manquait une fois sur sept environ (29/12/2026).
+    await pa.click('[data-niveau="1"]'); await pa.evaluate(() => { const a = document.getElementById("pc-annonce"); window.__annonces = []; new MutationObserver(() => { if (a.classList.contains("on")) window.__annonces.push(a.textContent); }).observe(a, { childList: true, attributes: true }); });
+    await piloter(pa, "robot", 4); await pa.locator("#pc-piste").click();
+    ok(await attendre(() => pa.evaluate(() => window.__annonces.some(t => /^Palier 1 ✓$/.test(t))), 15000), "un palier franchi s'annonce", await pa.evaluate(() => window.__annonces));
     ok(await attendre(async () => /Niveau 1 réussi/.test(await fin(pa)), 30000), "en haut : « Niveau 1 réussi ! »", await texte(pa, "#pc-fin").catch(() => ""));
     await pa.waitForTimeout(900); await photo(pa, "pc_4_reussi", { fullPage: true });
     ok(await pa.locator("#pc-fin .pc-etoiles i.on").count() === 3 && /aucun choc · record/.test(await texte(pa, "#pc-fin")) && await choixFin(pa) === "Niveau 2 | Rejouer | Niveaux et défis | Autres jeux", "sans choc et sous le temps cible : trois étoiles ; le niveau 2 est proposé en premier", [await texte(pa, "#pc-fin"), await choixFin(pa)]);

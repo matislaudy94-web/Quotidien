@@ -113,7 +113,7 @@
       el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="cr-retour">Retour à Coup de crayon</button></div></div>`;
       $("cr-retour").addEventListener("click", () => ouvrirCrayon()); return;
     }
-    etatSalonCr = g; if (g.membre) { CRX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom }); publierAvatarSiBesoin(g); }
+    etatSalonCr = g; D.nouvelle = performance.now(); D.coupe = false; if (g.membre) { CRX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom }); publierAvatarSiBesoin(g); }
     const m = g.manche, enJeu = mancheCrEnCours();
     D.limite = m && m.reste_ms != null ? performance.now() + m.reste_ms : null; D.duree = m && m.pas !== D.pas && m.reste_ms ? m.reste_ms : D.duree;
     const etape = m ? [g.partie.numero, m.dessin, m.phase, m.pas].join("|") : "", neuf = etape !== D.etape, premier = D.etape === undefined;
@@ -141,8 +141,16 @@
 
   // Le chrono, calé sur le temps restant donné par le serveur. À zéro, on redemande l'état sans attendre : c'est cette
   // demande qui fait avancer la partie.
+  // Plus de nouvelles du serveur depuis 8 secondes, en pleine partie : on le dit, sinon on dessinerait dans le vide sans le
+  // savoir. Au sortir d'une veille, le compte repart : les 8 secondes sont celles d'un écran allumé.
+  function veillerLienCr(D) {
+    const t = performance.now(); if (t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
+    if (D.coupe || !mancheCrEnCours() || t - D.nouvelle < 8000 || !$("cr-info")) return;
+    D.coupe = true; majZoneCr("cr-info", "Connexion perdue : ça reprend dès son retour."); $("cr-info").className = "cr-info chaud";
+  }
   function tictacCr() {
     const D = salonCr; const m = mancheCr(); if (!D || ecranCourant !== "crayon") return;
+    veillerLienCr(D);
     const t = $("cr-reste"); if (D.limite == null || !t) return;
     const ms = Math.max(0, D.limite - performance.now()), s = Math.ceil(ms / 1000);
     if (s !== secCr || t.textContent !== String(s)) { secCr = s; t.textContent = s; }

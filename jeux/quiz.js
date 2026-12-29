@@ -144,7 +144,7 @@
       el.innerHTML = `<div class="panel"><h2>Partie introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="qz-retour">Retour à Quiz éclair</button></div></div>`;
       $("qz-retour").addEventListener("click", () => ouvrirQuiz()); return;
     }
-    etatSalonQz = g; const m = g.manche, enJeu = mancheQzEnCours();
+    etatSalonQz = g; D.nouvelle = performance.now(); D.coupe = false; const m = g.manche, enJeu = mancheQzEnCours();
     if (g.solo) { const cle = m && enJeu ? `${m.genre === "eclair" ? m.titre + " : série" : "Manche"} ${m.manche} sur ${m.nb_manches}` : ""; if (cle !== D.solo) { D.solo = cle; QZX.memoriserSolo(profilDefi(), enJeu ? { code: g.code, titre: cle } : null); } }
     else if (g.membre) { QZX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom }); publierAvatarSiBesoin(g); }
     D.limite = m && m.reste_ms != null ? performance.now() + m.reste_ms : null; D.duree = m && m.pas !== D.pas && m.reste_ms ? m.reste_ms : D.duree;
@@ -173,8 +173,16 @@
 
   // Le chrono, calé sur le temps restant donné par le serveur. À zéro, ce qui est écrit ou choisi part tout seul, puis on
   // redemande l'état : c'est cette demande qui fait avancer la partie.
+  // Plus de nouvelles du serveur depuis 8 secondes, en pleine partie entre amis : on le dit, sinon l'écran paraît figé. Au
+  // sortir d'une veille, le compte repart : les 8 secondes sont celles d'un écran allumé.
+  function veillerLienQz(D) {
+    const t = performance.now(); if (t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
+    if (D.coupe || !mancheQzEnCours() || etatSalonQz.solo || t - D.nouvelle < 8000) return;
+    D.coupe = true; majZoneQz("qz-info", "Connexion perdue : ça reprend dès son retour.");
+  }
   function tictacQz() {
     const D = salonQz, m = mancheQz(); if (!D || ecranCourant !== "quiz") return;
+    veillerLienQz(D);
     const c = $("qz-chrono"); if (!c) return; c.classList.toggle("hidden", D.limite == null); if (D.limite == null) return;
     const t = $("qz-reste"), ms = Math.max(0, D.limite - performance.now()), s = Math.ceil(ms / 1000);
     if (s !== secQz || t.textContent !== String(s)) { secQz = s; t.textContent = s; }

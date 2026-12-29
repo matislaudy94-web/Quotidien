@@ -46,7 +46,7 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     ok(place.l >= 44 && place.h >= 44, "zone tactile du profil : au moins 44 px");
     ok(await page.locator("#btn-profil .av-point").count() === 1 && /nouveau/.test(await page.getAttribute("#btn-profil", "aria-label")), "un point jaune (et le nom du bouton) signale le nouveau personnage");
     const ordre = await page.evaluate(() => [...document.querySelectorAll("#ecran-accueil > *")].filter(e => !e.classList.contains("hidden")).map(e => e.id).slice(0, 2).join());
-    ok(ordre === "carte-xp,carte-jour" && await page.locator("#ecran-accueil .avatar-svg").count() === 0, "l'accueil ne montre pas le personnage : niveau, grille du jour, puis les jeux (" + ordre + ")");
+    ok(ordre === "carte-jour,carte-ami" && await page.locator("#ecran-accueil .avatar-svg").count() === 0, "l'accueil ne montre pas le personnage : grille du jour (la bande du niveau attend les premiers XP), puis les jeux (" + ordre + ")");
     ok(await page.locator("#btn-jouer").isEnabled() && await page.locator("dialog[open]").count() === 0, "rien ne bloque : « Jouer maintenant » est utilisable, aucune fenêtre ouverte");
     ok(await page.evaluate(() => { const r = document.getElementById("btn-jouer").getBoundingClientRect(); return r.bottom <= window.innerHeight; }), "« Jouer maintenant » est visible sans défiler");
     ok(await stocke(page) === null, "rien n'est écrit tant que le joueur ne fait rien");

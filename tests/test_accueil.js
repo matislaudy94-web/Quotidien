@@ -58,12 +58,28 @@ const ORDRE = Object.values(CATEGORIES).flat();
     // les deux rendez-vous du jour tiennent en entier sur le premier écran et les tuiles commencent juste dessous.
     // Depuis le 28/12/2026, « Jouer avec un ami » passe entre les deux (68 px) : dans Safari avec ses barres (664 px), les
     // cartes tiennent toujours et les tuiles commencent sous la barre du bas ; en plein écran (844 px), elles se voient.
-    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#mini-jeux") && await bas(page, "#carte-mystere") <= nav && await haut(page, "#carte-defi") < nav + 60 && await haut(page, "#carte-ami") >= await bas(page, "#carte-jour") && await bas(page, "#carte-ami") <= await haut(page, "#carte-mystere"),
-      "grille du jour, « Jouer avec un ami » puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, "#carte-defi") + " px, barre du bas : " + nav + " px)");
+    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#mini-jeux") && await bas(page, "#carte-mystere") <= nav && await haut(page, '[data-debut="puissance"]') < nav + 60 && await haut(page, "#carte-ami") >= await bas(page, "#carte-jour") && await bas(page, "#carte-ami") <= await haut(page, "#carte-mystere"),
+      "grille du jour, « Jouer avec un ami » puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, '[data-debut="puissance"]') + " px, barre du bas : " + nav + " px)");
     ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "carte du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
-    const tailles = await page.$$eval("#mini-jeux .mini-zone, #carte-xp .xp-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 23 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (tuiles, bande du niveau) : " + tailles.join(", "));
+    const tailles = await page.$$eval("#mini-jeux .mini-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
+    ok(tailles.length === 25 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (22 tuiles, 3 de « Pour commencer ») : " + tailles.join(", "));
+    // 29/12/2026 : pour un nouveau joueur, pas de « Niveau 1, 0 XP » et trois jeux « Pour commencer » avant les catégories.
+    ok(await page.locator("#carte-xp").isHidden() && await page.evaluate(() => [...document.querySelectorAll("#ecran-accueil > *")].find(e => e.offsetHeight).id) === "carte-jour", "0 XP : pas de bande de niveau, la grille du jour est tout en haut");
+    const debut = await page.$$eval("#mini-jeux .rangee:first-child", r => ({ id: r[0].dataset.rangee, titre: r[0].querySelector("h2").innerText, tout: !!r[0].querySelector(".rangee-tout"), jeux: [...r[0].querySelectorAll(".mini-jeu")].map(t => t.dataset.debut + " : " + t.querySelector(".chiffre").innerText), dedans: [...r[0].querySelectorAll(".mini-jeu")].every(t => { const c = t.getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth; }) }));
+    ok(debut.id === "debut" && debut.titre === "Pour commencer" && !debut.tout && debut.dedans && debut.jeux.join(" | ") === "puissance : Seul ou à deux | chevaux : Seul ou entre amis | quiz : Seul ou jusqu'à 12", "« Pour commencer » en première rangée : trois jeux jouables seul, entiers à l'écran → " + debut.jeux.join(" | "));
+    const vue1 = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
+    ok(await bas(page, '[data-rangee="debut"] .rangee-piste .mini-jeu') <= await haut(page, "#nav-bas"), "appli ouverte depuis l'icône (844 px) : les trois jeux se voient en entier sans défiler (bas : " + await bas(page, '[data-rangee="debut"] .rangee-piste .mini-jeu') + " px, barre : " + await haut(page, "#nav-bas") + " px)");
+    await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(200);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('[data-rangee="debut"] .mini-jeu')].every(t => { const c = t.getBoundingClientRect(), n = t.querySelector(".mini-txt"); return c.right <= innerWidth && n.scrollWidth <= n.clientWidth + 1; })), "petit écran (320 px) : les trois jeux tiennent côte à côte, aucun texte coupé");
+    await page.setViewportSize(vue1); await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(CAPT, "accueil_1_nouveau.png"), fullPage: true });
+    const { page: pn } = await nouveau(); await pn.goto(`${BASE}/?p=${C}`); await pn.waitForSelector('[data-rangee="debut"]');
+    for (const [id, ecran] of [["puissance", "puissance"], ["chevaux", "chevaux"], ["quiz", "quiz"]]) {
+      await pn.evaluate(() => localStorage.removeItem("quotidien_jeux_recents")); await pn.reload(); await pn.waitForSelector('[data-rangee="debut"]');
+      await pn.click(`[data-debut="${id}"] button`); await pn.waitForSelector(`#ecran-${ecran}:not(.hidden)`); await pn.click("#btn-quitter"); await pn.waitForSelector("#ecran-accueil:not(.hidden)");
+      ok(await pn.locator('[data-rangee="debut"]').count() === 0 && await pn.locator(`#mini-jeux .rangee:first-child[data-rangee="recents"] [data-recent="${id}"]`).count() === 1, `« Pour commencer » : ${id} s'ouvre ; au retour, « Tes jeux » a pris la place`);
+    }
+    await pn.context().close();
 
     console.log("2. Chaque tuile ouvre son jeu, le bouton « retour » ramène à l'accueil");
     for (const [id, ecran] of [["defi", "defi"], ["expression", "expression"], ["intrus", "intrus"], ["entr", "entrainement"], ["chevaux", "chevaux"], ["bac", "bac"], ["puissance", "puissance"], ["cartes", "cartes"]]) {
@@ -75,10 +91,17 @@ const ORDRE = Object.values(CATEGORIES).flat();
     }
 
     console.log("3. Niveau : la bande ouvre la progression");
-    ok(/Niveau 1/i.test(await page.locator("#carte-xp").innerText()) && /0 \/ 120 XP vers le niveau 2/.test((await page.locator("#carte-xp").innerText()).replace(/\s+/g, " ")), "bande du niveau : niveau, XP et ce qui manque pour le suivant");
-    ok(await page.locator("#carte-xp .pill-niveau").count() === 0 && await bas(page, "#carte-xp") - await haut(page, "#carte-xp") <= 80, "plus de bouton « Ma progression » : la bande fait " + (await bas(page, "#carte-xp") - await haut(page, "#carte-xp")) + " px de haut");
-    await page.click("#carte-xp .xp-zone"); await page.waitForSelector("#ecran-progression:not(.hidden)");
+    // La bande n'apparaît qu'avec des XP : un joueur à part, qui a déjà une partie de Szpaki (A reste à 0 XP).
+    ok(await page.locator("#carte-xp").isHidden(), "des jeux ouverts mais aucun XP gagné : toujours pas de bande");
+    const { page: px } = await nouveau(); await px.goto(`${BASE}/?p=${C}`); await px.waitForSelector("#carte-jour");
+    await px.evaluate((id) => localStorage.setItem("quotidien_xpjeux_" + id, JSON.stringify({ jours: { "2026-12-01": { szpaki: ["a:b"] } }, suivis: [] })), C); await px.reload(); await px.waitForSelector("#carte-xp:not(.hidden)"); await px.waitForTimeout(400);
+    const xpBande = await px.locator("#carte-xp .xp-txt").innerText();
+    ok(/^[1-9]\d* XP$/.test(xpBande) && await px.$eval("#carte-xp .xp-zone", b => b.offsetHeight >= 44), "premiers XP : la bande apparaît (" + xpBande + "), zone tactile de 44 px");
+    ok(/Niveau 1/i.test(await px.locator("#carte-xp").innerText()) && /[1-9]\d* \/ 120 XP vers le niveau 2/.test((await px.locator("#carte-xp").innerText()).replace(/\s+/g, " ")), "bande du niveau : niveau, XP et ce qui manque pour le suivant");
+    ok(await px.locator("#carte-xp .pill-niveau").count() === 0 && await bas(px, "#carte-xp") - await haut(px, "#carte-xp") <= 80, "plus de bouton « Ma progression » : la bande fait " + (await bas(px, "#carte-xp") - await haut(px, "#carte-xp")) + " px de haut");
+    await px.click("#carte-xp .xp-zone"); await px.waitForSelector("#ecran-progression:not(.hidden)");
     ok(true, "un toucher sur la bande ouvre l'onglet Progression");
+    await px.context().close();
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
 
     console.log("4. Trois onglets, rien en double sur l'accueil");
@@ -207,8 +230,9 @@ const ORDRE = Object.values(CATEGORIES).flat();
     const { page: pc } = await nouveau();
     await pc.goto(`${BASE}/?p=${D}`); await pc.waitForSelector("#carte-jour"); await pc.waitForTimeout(500);
     const rangees = await pc.$$eval("#mini-jeux .rangee", r => r.map(x => x.dataset.rangee + ":" + [...x.querySelectorAll(".mini-jeu")].map(t => t.id.replace("carte-", "")).join("+")));
+    ok(rangees.shift() === "debut:++", "nouveau joueur : « Pour commencer » passe avant les catégories");
     ok(rangees.join(" | ") === Object.entries(CATEGORIES).map(([c, l]) => c + ":" + l.join("+")).join(" | "), "nouveau joueur : quatre rangées (mots, plateau, cartes, autres), pas de « Tes jeux » → " + rangees.join(" | "));
-    ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
+    ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Pour commencer,Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Pour commencer, Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
     const coupe = await pc.evaluate(() => { const p = document.querySelector('[data-rangee="mots"] .rangee-piste'), t = p.querySelectorAll(".mini-jeu")[2].getBoundingClientRect(); return { defile: p.scrollWidth > p.clientWidth + 20, gauche: Math.round(t.left), droite: Math.round(t.right), ecran: innerWidth }; });
     ok(coupe.defile && coupe.gauche < coupe.ecran - 40 && coupe.droite > coupe.ecran + 20, `la rangée se fait défiler au doigt et la troisième tuile est coupée au bord (de ${coupe.gauche} à ${coupe.droite} px, écran de ${coupe.ecran} px) : on voit qu'il y a une suite`);
     ok(await pc.locator(".rangee-tout").count() === 4 && await pc.$$eval(".rangee-tout", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (les quatre ont trois jeux ou plus), zone tactile de 44 px");

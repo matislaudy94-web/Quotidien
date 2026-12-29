@@ -553,6 +553,7 @@
   .rangee-tout:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: var(--r-s); }
   .rangee-piste { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: 14px; margin: 0 -14px; padding: 1px 14px 8px; scrollbar-width: none; }
   .rangee-piste::-webkit-scrollbar { display: none; }
+  .rangee[data-rangee="debut"] .rangee-piste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   .rangee-piste .mini-jeu { flex: 0 0 clamp(104px, calc((100% - 16px) / 2.55), 150px); scroll-snap-align: start; }
   .rangee-piste .mini-zone { min-height: 100px; padding: 10px 9px 10px 10px; gap: 6px; justify-content: flex-start; }
   .rangee-piste .mini-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; width: 100%; }
@@ -5867,13 +5868,18 @@
     const l = (store.get(CLE_RECENTS) || []).filter(x => x !== id); l.unshift(id); store.set(CLE_RECENTS, l.slice(0, 8));
   }
   const htmlTuile = (j, attributs) => `<div class="mini-jeu ${COULEUR_JEU[j.id] || "bleu"}" ${attributs.carte} role="listitem"><button class="mini-zone" ${attributs.bouton} aria-label="${j.nom} : ${j.chiffre}"><span class="ico" aria-hidden="true">${j.ico}</span><span class="mini-txt"><h3>${j.nom}</h3><span class="chiffre">${j.chiffre}</span></span></button></div>`;
+  // « Pour commencer » (29/12/2026) : à la place de « Tes jeux » tant qu'aucun jeu n'a été ouvert. Un nouveau joueur ne sait
+  // pas lequel des 22 choisir : trois jeux qui se lancent seul tout de suite, et qui se jouent aussi entre amis.
+  const POUR_COMMENCER = ["puissance", "chevaux", "quiz"];
   function rendreRangees(jeux) {
     const el = $("mini-jeux");
     const recents = (store.get(CLE_RECENTS) || []).map(id => jeux.find(j => j.id === id)).filter(Boolean).slice(0, 4);
+    const debut = POUR_COMMENCER.map(id => jeux.find(j => j.id === id)).filter(Boolean);
     const rangee = (id, nom, l, tuiles, tout) => `<section class="rangee${id === "recents" ? " courte" : ""}" data-rangee="${id}" aria-label="${nom}">
         <div class="rangee-tete"><h2 class="mini-titre">${nom}</h2>${tout ? `<button type="button" class="rangee-tout" data-categorie="${id}" aria-label="Tout voir : ${nom}, ${nbJeux(l.length)}">Tout voir<span aria-hidden="true"> ›</span></button>` : ""}</div>
         <div class="rangee-piste" role="list">${tuiles}</div></section>`;
-    el.innerHTML = (recents.length ? rangee("recents", "Tes jeux", recents, recents.map(j => htmlTuile(j, { carte: `data-recent="${j.id}"`, bouton: `data-lancer="${j.id}"` })).join(""), false) : "")
+    el.innerHTML = (recents.length ? rangee("recents", "Tes jeux", recents, recents.map(j => htmlTuile(j, { carte: `data-recent="${j.id}"`, bouton: `data-lancer="${j.id}"` })).join(""), false)
+        : debut.length ? rangee("debut", "Pour commencer", debut, debut.map(j => htmlTuile(j, { carte: `data-debut="${j.id}"`, bouton: `data-lancer="${j.id}"` })).join(""), false) : "")
       + CATEGORIES.map(c => { const l = jeuxDeCategorie(c, jeux); return l.length ? rangee(c.id, c.nom, l, l.map(j => htmlTuile(j, { carte: `id="carte-${j.id}"`, bouton: `id="btn-${j.id}"` })).join(""), l.length > 2) : ""; }).join("");
     jeux.forEach(j => { const b = $("btn-" + j.id); if (b) b.addEventListener("click", j.action); });
     el.querySelectorAll("[data-lancer]").forEach(b => b.addEventListener("click", jeux.find(j => j.id === b.dataset.lancer).action));
@@ -5903,7 +5909,8 @@
     const b = barreXp(p);
     // Niveau (22/12/2026) : une bande basse, cliquable en entier (elle mène à la progression, comme l'onglet et le
     // personnage en haut à droite). Le bouton « Ma progression » qui s'y trouvait faisait une troisième entrée au même endroit.
-    $("carte-xp").classList.add("fine");
+    // Elle n'apparaît qu'avec les premiers XP (29/12/2026) : « Niveau 1, 0 XP » n'apprend rien à un nouveau joueur.
+    $("carte-xp").classList.add("fine"); $("carte-xp").classList.toggle("hidden", p.xp === 0);
     $("carte-xp").innerHTML = `<button class="xp-zone" type="button" data-ecran="progression" aria-label="Niveau ${p.niveau.n}, ${p.niveau.nom}, ${p.xp} XP. ${b.txt}. Ouvrir ma progression">
       <span class="ligne"><span class="niv">Niveau ${p.niveau.n} <small>— ${p.niveau.nom}</small></span><span><span class="xp-txt">${p.xp} XP</span><span class="xp-fleche" aria-hidden="true">›</span></span></span>
       <span class="ligne bas"><span class="barre"><i style="width:0"></i></span><span class="sous">${b.txt}</span></span></button>`;

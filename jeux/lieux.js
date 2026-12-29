@@ -138,7 +138,7 @@
       el.innerHTML = `<div class="panel"><h2>Partie introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="lx-retour">Retour à Où ça ?</button></div></div>`;
       $("lx-retour").addEventListener("click", () => ouvrirLieux()); return;
     }
-    etatSalonLx = g; fondLx(g.reglages.carte).catch(() => {}); const m = g.manche, enJeu = mancheLxEnCours();
+    etatSalonLx = g; D.nouvelle = performance.now(); D.coupe = false; fondLx(g.reglages.carte).catch(() => {}); const m = g.manche, enJeu = mancheLxEnCours();
     if (g.solo) { const cle = m && enJeu ? `${LXX.carte(m.carte).nom} : lieu ${Math.max(1, m.manche)} sur ${m.nb_lieux}` : ""; if (cle !== D.solo) { D.solo = cle; LXX.memoriserSolo(profilDefi(), enJeu ? { code: g.code, titre: cle } : null); } }
     else if (g.membre) { LXX.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom }); publierAvatarSiBesoin(g); }
     D.limite = m && m.reste_ms != null ? performance.now() + m.reste_ms : null; if (m) D.tirage = m.tirage_ms > 0 ? performance.now() + m.tirage_ms : 0;
@@ -167,8 +167,15 @@
 
   // Le chrono, calé sur le temps restant donné par le serveur. À zéro, le point posé part tout seul, puis on redemande
   // l'état : c'est cette demande qui fait avancer la partie.
+  // Plus de nouvelles du serveur depuis 8 secondes, en pleine partie entre amis : on le dit (voir Quiz éclair).
+  function veillerLienLx(D) {
+    const t = performance.now(); if (t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
+    if (D.coupe || !mancheLxEnCours() || etatSalonLx.solo || t - D.nouvelle < 8000) return;
+    D.coupe = true; majBasLx();
+  }
   function tictacLx() {
     const D = salonLx, m = mancheLx(); if (!D || ecranCourant !== "lieux") return;
+    veillerLienLx(D);
     const c = $("lx-chrono"); if (!c) return; c.classList.toggle("hidden", D.limite == null || m.phase === "resultat"); if (D.limite == null) return;
     const duree = (etatSalonLx.reglages.calme ? 40 : 20) * 1000, ms = Math.max(0, D.limite - performance.now()), s = Math.ceil(Math.min(ms, m.phase === "question" ? duree : ms) / 1000);
     if (s !== secLx || $("lx-reste").textContent !== String(s)) { secLx = s; $("lx-reste").textContent = s; }
@@ -407,6 +414,7 @@
       note = !c ? "" : c.km == null ? "<b>0 point</b>Aucun point posé à temps" : `<b id="lx-gain">${ptsLx(c.gain)}</b>${ecartLx(m, c.km)}${g.solo ? ` · total ${LXX.nombre(c.points, 1)}` : ""}`;
       if (moi) { if (moi.suite) note += `<small role="status">On attend les autres…</small>`; else { bouton = `<button type="button" class="btn primary btn-large" id="lx-suite">${m.manche >= m.nb_lieux ? "Voir le résultat" : "Lieu suivant"}</button>`; action = ["lx-suite", (b) => gesteLx("ou_suite", pasLx(), b).then(refusLx)]; } }
     }
+    if (D.coupe) note = "Connexion perdue : ça reprend dès son retour.";
     if (majZoneLx("lx-bas", `<p class="lx-note" role="status">${note}</p>${bouton}`) && action) $(action[0]).addEventListener("click", () => action[1]($(action[0])));
   }
   // Les autres : une rangée d'avatars pendant le temps ; les points et les distances ensuite.

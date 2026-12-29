@@ -36,11 +36,14 @@ async function testerFonction() {
   if (!stripTypeScriptTypes) return console.log("       fonction d'envoi non rejouée : il faut Node 22.13 ou plus récent");
   const D = path.join(RACINE, "supabase", "functions", "notif-quotidien"), T = fs.mkdtempSync(path.join(os.tmpdir(), "notif-"));
   fs.writeFileSync(path.join(T, "index.mjs"), stripTypeScriptTypes(fs.readFileSync(path.join(D, "index.ts"), "utf8")).replace("./push.js", "./push.mjs")); fs.copyFileSync(path.join(D, "push.js"), path.join(T, "push.mjs"));
-  let repondre = null; const vrai = global.fetch, appels = [], envois = [], P = await import(path.join(T, "push.mjs")), cles = await P.creerCles();
+  let repondre = null, refuseTout = false; const vrai = global.fetch, appels = [], envois = [], P = await import(path.join(T, "push.mjs")), cles = await P.creerCles();
   const ec = crypto.createECDH("prime256v1"); ec.generateKeys(); const u = (x) => Buffer.from(x).toString("base64url"), app = (n) => ({ endpoint: "https://web.push.apple.com/" + n, p256dh: u(ec.getPublicKey()), auth: u(crypto.randomBytes(16)), p: "PB" });
-  const listes = { n_parties: [{ ...app("ok"), titre: "Alice t'invite à jouer", texte: "…", genre: "invitation", jeu: "puissance", code: "K7QX" }, { ...app("mort"), titre: "À toi de jouer", texte: "…", genre: "tour", jeu: null, code: null }], n_a_envoyer: [app("matin")] };
+  const listes = { n_parties: [{ ...app("ok"), titre: "Alice t'invite à jouer", texte: "…", genre: "invitation", jeu: "puissance", code: "49A4E8" }, { ...app("mort"), titre: "À toi de jouer", texte: "…", genre: "tour", jeu: null, code: null }], n_a_envoyer: [app("matin")] };
   global.Deno = { env: { get: () => "http://base" }, serve: (f) => { repondre = f; } };
-  global.fetch = async (url, o) => { const m = /\/rpc\/(\w+)$/.exec(url); if (!m) { envois.push({ url, ...o.headers }); return { status: /mort/.test(url) ? 410 : 201 }; }
+  global.fetch = async (url, o) => { const m = /\/rpc\/(\w+)$/.exec(url); if (!m) { envois.push({ url, ...o.headers });
+      // Comme Apple : un sujet qui n'est pas du base64 complet fait refuser l'envoi (« grille-du-jour », 14 caractères, passe : vu en vrai).
+      const s = o.headers.Topic; if (refuseTout ? s : s && s !== "grille-du-jour" && (s.length % 4 || s.length > 32 || /[^A-Za-z0-9_-]/.test(s))) return { status: 400, text: async () => '{"reason":"BadWebPushTopic"}' };
+      return { status: /mort/.test(url) ? 410 : 201 }; }
     appels.push([m[1], JSON.parse(o.body)]); return { ok: true, json: async () => m[1] === "n_cles" ? { ok: true, ...cles, contact: "https://exemple.fr/" } : { ok: true, appareils: listes[m[1]] || [] } }; };
   const demander = async (corps, secret) => { appels.length = envois.length = 0; const r = await repondre(new Request("http://x/", { method: "POST", headers: { "x-notif-secret": secret }, body: JSON.stringify(corps) })); return { status: r.status, ...(await r.json()) }; };
   try {
@@ -48,8 +51,10 @@ async function testerFonction() {
     ok((await demander({ genre: "parties" }, "court")).status === 401 && !appels.length, "fonction d'envoi : refusée sans le secret");
     let r = await demander({ genre: "parties" }, S); const res = appels.find(a => a[0] === "n_parties_resultat");
     ok(r.envoyees === 1 && r.mortes === 1 && !appels.some(a => a[0] === "n_a_envoyer") && res && res[1].p_envoyees[0].endsWith("/ok") && res[1].p_mortes[0].endsWith("/mort"), "entre amis : la liste des parties est envoyée, le résultat rendu, la grille du jour n'est pas touchée", r);
-    const e = (sujet) => envois.find(x => x.Topic === sujet) || {};   // les envois partent en parallèle : l'ordre ne compte pas
-    ok(e("partie-K7QX").Urgency === "high" && e("partie-K7QX").TTL === "1800" && e("parties").TTL === "43200", "une invitation est urgente et ne vaut qu'une demi-heure ; un tour attend 12 heures", envois.map(x => [x.Topic, x.TTL]));
+    const e = (sujet) => envois.find(x => (x.Topic || "").startsWith(sujet)) || {};   // les envois partent en parallèle : l'ordre ne compte pas
+    ok(envois.length === 2, "le service d'Apple accepte le sujet du premier coup (un code de 6 caractères, comme en vrai)", envois.map(x => x.Topic));
+    ok(e("partie-49A4E8").Urgency === "high" && e("partie-49A4E8").TTL === "1800" && e("parties").TTL === "43200", "une invitation est urgente et ne vaut qu'une demi-heure ; un tour attend 12 heures", envois.map(x => [x.Topic, x.TTL]));
+    refuseTout = true; r = await demander({ genre: "parties" }, S); ok(r.envoyees === 1 && envois.some(x => !x.Topic), "un service qui refuse le sujet : le message part quand même, sans sujet", r); refuseTout = false;
     r = await demander({}, S); ok(r.envoyees === 1 && envois[0].Topic === "grille-du-jour" && envois[0].Urgency === "normal" && envois[0].TTL === "43200" && appels.some(a => a[0] === "n_resultat") && !appels.some(a => /parties/.test(a[0])), "la grille du matin : inchangée");
   } finally { global.fetch = vrai; delete global.Deno; fs.rmSync(T, { recursive: true, force: true }); }
 }

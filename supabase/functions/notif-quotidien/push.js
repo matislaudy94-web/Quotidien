@@ -43,17 +43,26 @@ export async function chiffrer(clair, p256dh, auth) {
   return coller(sel, Uint8Array.of(0, 0, 16, 0), Uint8Array.of(clePublique.length), clePublique, chiffre);
 }
 
+// Le « sujet » (Topic) d'un message : 32 caractères au plus, de l'alphabet base64 des adresses. Apple le lit vraiment comme du
+// base64 et refuse tout l'envoi (400, BadWebPushTopic) si sa longueur ne va pas : « partie- » et un code de 6 caractères en font
+// 13, et aucune invitation n'arrivait sur iPhone (29/12/2026). On complète donc à un multiple de 4.
+export const sujetSur = (t) => { let s = String(t).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32); while (s.length % 4) s += "-"; return s; };
+
 // Réponse : { ok } si le service a accepté, { mort } si l'appareil n'existe plus (abonnement à retirer), sinon { erreur }.
 // reglages : { ttl, urgence, sujet } ; sans eux, ceux de la grille du jour.
 export async function envoyer(appareil, message, cles, contact, requete = fetch, reglages = {}) {
   try {
-    const r = await requete(appareil.endpoint, { method: "POST", headers: {
+    const partir = async (sujet) => requete(appareil.endpoint, { method: "POST", headers: {
       Authorization: await jetonVapid(appareil.endpoint, cles, contact),
       "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
       TTL: String(reglages.ttl || 43200),      // l'appareil éteint a ce temps (12 heures) pour le recevoir ; après, le message est abandonné
-      Urgency: reglages.urgence || "normal", Topic: reglages.sujet || "grille-du-jour", // un message pas encore livré est remplacé par le suivant du même sujet
+      Urgency: reglages.urgence || "normal", ...(sujet ? { Topic: sujet } : {}), // un message pas encore livré est remplacé par le suivant du même sujet
     }, body: await chiffrer(enc.encode(JSON.stringify(message)), appareil.p256dh, appareil.auth) });
+    let r = await partir(reglages.sujet ? sujetSur(reglages.sujet) : "grille-du-jour");
+    if (r.status === 400) r = await partir(null);   // un service qui refuse le sujet : mieux vaut un message sans sujet que pas de message
     if (r.status === 404 || r.status === 410) return { mort: true };
-    return r.status >= 200 && r.status < 300 ? { ok: true } : { erreur: r.status };
+    if (r.status >= 200 && r.status < 300) return { ok: true };
+    let raison = ""; try { raison = String(JSON.parse(await r.text()).reason || "").replace(/[^A-Za-z]/g, "").slice(0, 40); } catch (_) { /* pas de détail */ }
+    return { erreur: raison ? `${r.status} ${raison}` : r.status };
   } catch (e) { return { erreur: String(e && e.message || e).slice(0, 80) }; }
 }

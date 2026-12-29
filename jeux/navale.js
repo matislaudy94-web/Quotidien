@@ -363,6 +363,7 @@
   }
   // [moi, l'autre] : qui a déjà tiré ? Le chrono part quand les deux l'ont fait. « camps » se termine par celui dont c'est le tour.
   const dejaJoueBn = () => { const P = partieBn, ont = P.camps.slice(0, P.tirs.length / 2); return [P.moi, 1 - P.moi].map(c => ont.includes(String(c))); };
+  function texteQuitterBn() { return texteQuitterDuel(partieBn.duree && partieBn.phase === "tirs", dejaJoueBn(), autreBn().pseudo); }
   function horlogesBn() {
     const P = partieBn; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("bn-h" + c); if (!z) return; const r = resteBn(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });

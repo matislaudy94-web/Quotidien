@@ -257,6 +257,7 @@
   }
   // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait.
   const dejaJoueDm = () => [partieDm.moi, 1 - partieDm.moi].map(c => DMX.lire(partieDm.coups).n > c);
+  function texteQuitterDm() { return texteQuitterDuel(partieDm.duree, dejaJoueDm(), autreDm().pseudo); }
   function horlogesDm() {
     const P = partieDm; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("dm-h" + c); if (!z) return; const r = resteDm(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });

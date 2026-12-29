@@ -2703,26 +2703,26 @@
   function lancerSoloP4(...a) { return appeler("puissance", "lancerSoloP4", a); }
   function rejoindreDuelP4(...a) { return appeler("puissance", "rejoindreDuelP4", a); }
   function choisirTempsP4(...a) { return appeler("puissance", "choisirTempsP4", a); }
-  function planifierSondeP4() {} function rafraichirDuelP4() {} function recevoirDuelP4() {} function arreterP4() {} function abandonnerP4() {}
+  function planifierSondeP4() {} function rafraichirDuelP4() {} function texteQuitterP4() { return ""; } function recevoirDuelP4() {} function arreterP4() {} function abandonnerP4() {}
   function ouvrirSalonEc(...a) { return appeler("echecs", "ouvrirSalonEc", a); }
   function ouvrirEchecs(...a) { return appeler("echecs", "ouvrirEchecs", a); }
   function lancerSoloEc(...a) { return appeler("echecs", "lancerSoloEc", a); }
   function rejoindreSalonEc(...a) { return appeler("echecs", "rejoindreSalonEc", a); }
   function choisirPartieEc(...a) { return appeler("echecs", "choisirPartieEc", a); }
   function formulaireEc(...a) { return appeler("echecs", "formulaireEc", a); }
-  function planifierSondeEc() {} function rafraichirSalonEc() {} function recevoirSalonEc() {} function arreterEchecs() {} function retourTournoiEc() {} function rendreTchatEc() {}
+  function planifierSondeEc() {} function rafraichirSalonEc() {} function texteQuitterEc() { return ""; } function recevoirSalonEc() {} function arreterEchecs() {} function retourTournoiEc() {} function rendreTchatEc() {}
   function ouvrirDuelBn(...a) { return appeler("navale", "ouvrirDuelBn", a); }
   function ouvrirNavale(...a) { return appeler("navale", "ouvrirNavale", a); }
   function lancerSoloBn(...a) { return appeler("navale", "lancerSoloBn", a); }
   function rejoindreDuelBn(...a) { return appeler("navale", "rejoindreDuelBn", a); }
   function choisirTempsBn(...a) { return appeler("navale", "choisirTempsBn", a); }
-  function planifierSondeBn() {} function rafraichirDuelBn() {} function recevoirDuelBn() {} function arreterBn() {} function abandonnerBn() {}
+  function planifierSondeBn() {} function rafraichirDuelBn() {} function texteQuitterBn() { return ""; } function recevoirDuelBn() {} function arreterBn() {} function abandonnerBn() {}
   function ouvrirDuelDm(...a) { return appeler("dames", "ouvrirDuelDm", a); }
   function ouvrirDames(...a) { return appeler("dames", "ouvrirDames", a); }
   function lancerSoloDm(...a) { return appeler("dames", "lancerSoloDm", a); }
   function rejoindreDuelDm(...a) { return appeler("dames", "rejoindreDuelDm", a); }
   function choisirTempsDm(...a) { return appeler("dames", "choisirTempsDm", a); }
-  function planifierSondeDm() {} function rafraichirDuelDm() {} function recevoirDuelDm() {} function arreterDm() {}
+  function planifierSondeDm() {} function rafraichirDuelDm() {} function texteQuitterDm() { return ""; } function recevoirDuelDm() {} function arreterDm() {}
   function ouvrirDuelPc(...a) { return appeler("couleur", "ouvrirDuelPc", a); }
   function ouvrirCouleur(...a) { return appeler("couleur", "ouvrirCouleur", a); }
   function rejoindreDuelPc(...a) { return appeler("couleur", "rejoindreDuelPc", a); }
@@ -3497,19 +3497,19 @@
     if (ecranCourant === "puissance" && partieP4 && partieP4.mode === "solo" && partieP4.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirPuissance() : sortirDuJeu() };
     if (ecranCourant === "puissance" && duelP4EnCours() && partieP4.ouvert)
-      return { texte: texteQuitterDuel(partieP4.duree, dejaJoueP4(), autreP4().pseudo), quitter: quitterDuelP4, abandon: partieP4.envoi ? null : abandonnerP4 };
+      return { texte: texteQuitterP4(), quitter: quitterDuelP4, abandon: partieP4.envoi ? null : abandonnerP4 };
     if (ecranCourant === "echecs" && partieEc && partieEc.mode === "solo" && partieEc.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirEchecs() : sortirDuJeu() };
     if (ecranCourant === "echecs" && partieEcEnCours())
-      return { texte: texteQuitterDuel(partieEc.duree, dejaJoueEc(), joueurEc(1 - partieEc.moi).pseudo), quitter: sortirPartieEc };
+      return { texte: texteQuitterEc(), quitter: sortirPartieEc };
     if (ecranCourant === "navale" && partieBn && partieBn.mode === "solo" && partieBn.phase === "tirs" && partieBn.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirNavale() : sortirDuJeu() };
     if (ecranCourant === "navale" && duelBnEnCours() && partieBn.ouvert)
-      return { texte: texteQuitterDuel(partieBn.duree && partieBn.phase === "tirs", dejaJoueBn(), autreBn().pseudo), quitter: quitterDuelBn, abandon: partieBn.envoi || partieBn.phase !== "tirs" ? null : abandonnerBn };
+      return { texte: texteQuitterBn(), quitter: quitterDuelBn, abandon: partieBn.envoi || partieBn.phase !== "tirs" ? null : abandonnerBn };
     if (ecranCourant === "dames" && partieDm && partieDm.mode === "solo" && partieDm.gagnant == null)
       return { texte: visiteurDefi ? "Ta partie est gardée 24 heures. Passé ce délai, elle est abandonnée." : GARDEE_24H, quitter: () => visiteurDefi ? ouvrirDames() : sortirDuJeu() };
     if (ecranCourant === "dames" && duelDmEnCours() && partieDm.ouvert)
-      return { texte: texteQuitterDuel(partieDm.duree, dejaJoueDm(), autreDm().pseudo), quitter: quitterDuelDm };
+      return { texte: texteQuitterDm(), quitter: quitterDuelDm };
     if (ecranCourant === "couleur" && coursePcEnCours())
       return { texte: "Quitter maintenant, c'est abandonner la course : ton adversaire la gagne.", quitter: abandonnerCoursePc };
     if (ecranCourant === "couleur" && jeuPc && jeuPc.mode !== "duel" && jeuPc.phase === "jeu")

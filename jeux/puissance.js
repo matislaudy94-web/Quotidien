@@ -229,6 +229,7 @@
   }
   // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait.
   const dejaJoueP4 = () => [partieP4.moi, 1 - partieP4.moi].map(c => partieP4.coups.length > c);
+  function texteQuitterP4() { return texteQuitterDuel(partieP4.duree, dejaJoueP4(), autreP4().pseudo); }
   function horlogesP4() {
     const P = partieP4; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("p4-h" + c); if (!z) return; const r = resteP4(c), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000); });

@@ -384,6 +384,7 @@
   const tempsEc = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   // [moi, l'autre] : qui a déjà joué ? Le chrono part quand les deux l'ont fait (en tournoi, dès le début de la ronde).
   const dejaJoueEc = () => [partieEc.moi, 1 - partieEc.moi].map(c => !!partieEc.tournoi || nbCoupsEc(partieEc.coups) > c);
+  function texteQuitterEc() { return texteQuitterDuel(partieEc.duree, dejaJoueEc(), joueurEc(1 - partieEc.moi).pseudo); }
   function horlogesEc() {
     const P = partieEc; if (!P || !P.restes) return;
     [0, 1].forEach(c => { const z = $("ec-h" + c); if (!z) return; const r = resteEc(c), txt = tempsEc(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 20000 && P.gagnant == null); });

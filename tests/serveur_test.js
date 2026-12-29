@@ -150,6 +150,12 @@ const F = {
     if (!deja || avant.grille !== grille || avant.parties !== parties) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: deja ? "choix" : "activee", grille, parties }, created_at: maintenant().toISOString() });
     return { ok: true }; },
   am_prevenables({ p_joueur, p_liens }) { const j = amJ(p_joueur); return db.amis_liens.filter(l => (p_liens || []).includes(l.id) && l.etat === "ok" && (l.a === j || l.b === j) && db.notif_abonnements.some(n => n.parties && n.joueur === (l.a === j ? l.b : l.a))).map(l => l.id); },
+  // Essai (reproduit sql/2026-12-29_notification_essai.sql) : l'envoi lui-même est joué par le test, avec /__test/essai?etat=ok.
+  q_notif_essai({ p_id, p_endpoint }) { const a = db.notif_abonnements.find(x => x.endpoint === p_endpoint && x.participant_id === String(p_id).toUpperCase()); if (!a) return { ok: false, raison: "inconnu" };
+    const l = db.notif_essais = db.notif_essais || [], miens = l.filter(e => e.endpoint === p_endpoint), age = (e) => maintenant() - new Date(e.demande_le);
+    if (miens.some(e => age(e) < 15000) || miens.filter(e => age(e) < 86400000).length >= 10) return { ok: false, raison: "trop" };
+    l.push({ id: l.length + 1, participant_id: a.participant_id, endpoint: p_endpoint, demande_le: maintenant().toISOString(), resultat: null }); return { ok: true }; },
+  q_notif_essai_etat({ p_id, p_endpoint }) { const e = (db.notif_essais || []).filter(x => x.endpoint === p_endpoint && x.participant_id === String(p_id).toUpperCase()).pop(); return e ? { ok: true, etat: e.resultat || "attente" } : { ok: false }; },
   q_notif_desabonner({ p_id, p_endpoint }) { const p = db.participants.find(x => x.id === String(p_id).toUpperCase()); if (!p) return { ok: false, raison: "inconnu" };
     const avant = db.notif_abonnements.length; db.notif_abonnements = db.notif_abonnements.filter(x => !(x.endpoint === p_endpoint && x.participant_id === p.id));
     if (db.notif_abonnements.length < avant) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "desactivee" }, created_at: maintenant().toISOString() });
@@ -741,6 +747,7 @@ const serveur = http.createServer((req, res) => {
   if (url.pathname === "/__test/base_sans_discussion") { baseSansDiscussion = url.searchParams.get("oui") === "1"; res.end("ok"); return; }
   if (url.pathname === "/__test/conv_vieillir") { CONV.vieillir(Number(url.searchParams.get("ms") || 0)); res.end("ok"); return; }
   // Notification : simule un envoi du matin à un joueur (événement « envoyee », comme n_resultat).
+  if (url.pathname === "/__test/essai") { const e = (db.notif_essais || []).slice(-1)[0], v = url.searchParams.get("etat"); if (e) { if (v === "effacer") db.notif_essais = []; else e.resultat = v; if (v === "morte") db.notif_abonnements = db.notif_abonnements.filter(a => a.endpoint !== e.endpoint); } res.end("ok"); return; }
   if (url.pathname === "/__test/notif_envoyee") { const p = db.participants.find(x => x.id === url.searchParams.get("id")); if (p) db.evenements.push({ id: db.evenements.length + 1, participant_id: p.id, session_id: p.session_id, visite_id: null, grille: null, type: "notification", donnees: { action: "envoyee" }, created_at: maintenant().toISOString() }); res.end(p ? "ok" : "inconnu"); return; }
   if (url.pathname === "/__test/db") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(db)); return; }
   if (url.pathname.startsWith("/rest/v1/rpc/")) {

@@ -4,6 +4,8 @@
 // base qui prévenir (n_a_envoyer : personne en dehors de l'heure choisie), envoie, puis rend compte (n_resultat).
 // Elle ne garde aucun secret : les clés d'envoi sont dans la base (table privée notif_reglages), créées ici au premier
 // appel. Corps facultatif { "essai": "IDENTIFIANT" } : envoi d'essai aux appareils de ce joueur, sans trace.
+// Depuis le 29/12/2026, { "genre": "essai", "numero", "attente" } : l'essai demandé par un joueur pour son propre appareil
+// (voir sql/2026-12-29_notification_essai.sql) ; l'attente lui laisse le temps de quitter Quotidien.
 // À déployer sans contrôle de jeton (« verify_jwt » désactivé) : c'est le secret qui autorise l'appel.
 import { creerCles, envoyer } from "./push.js";
 
@@ -11,6 +13,8 @@ const BASE = Deno.env.get("SUPABASE_URL") || "https://xxadgyslanxfzzszsbab.supab
 const CLE = "sb_publishable_ANnBVBUMDUfcZrmmfEVtbw_B6Zo-8Jh"; // clé publique, la même que config.js
 // Pas de « Quotidien » dans le titre : le téléphone affiche déjà le nom du jeu à côté (iPhone : « from Quotidien »).
 const MESSAGE = { titre: "La grille du jour t'attend", texte: "4 groupes à trouver. À toi de jouer !" };
+
+const ESSAI = { titre: "Notification d'essai", texte: "Elle s'est affichée en haut de ton écran ? Touche-la pour finir l'essai.", genre: "essai" };
 
 // Une invitation n'a de sens que dans la demi-heure ; « à toi de jouer » peut attendre que le téléphone se rallume.
 const DUREE: Record<string, number> = { invitation: 1800, attend: 1800, tour: 43200, rejouer: 1800 };
@@ -27,7 +31,7 @@ const reponse = (corps: unknown, status = 200) => new Response(JSON.stringify(co
 Deno.serve(async (req: Request) => {
   const secret = req.headers.get("x-notif-secret") || "";
   if (req.method !== "POST" || secret.length < 32) return reponse({ ok: false }, 401);
-  let demande: { essai?: string; genre?: string } = {};
+  let demande: { essai?: string; genre?: string; numero?: number; attente?: number } = {};
   try { demande = await req.json(); } catch (_) { demande = {}; }
   try {
     let cles = await rpc("n_cles", { p_secret: secret });
@@ -35,6 +39,14 @@ Deno.serve(async (req: Request) => {
     if (!cles.publique || !cles.privee) {
       const neuves = await creerCles();
       cles = await rpc("n_cles", { p_secret: secret, p_publique: neuves.publique, p_privee: neuves.privee });
+    }
+    if (demande.genre === "essai") {
+      await new Promise((r) => setTimeout(r, Math.min(20, Math.max(0, Number(demande.attente) || 0)) * 1000));
+      const lui = await rpc("n_essai", { p_secret: secret, p_numero: demande.numero }), a: Appareil | undefined = lui && lui.appareils && lui.appareils[0];
+      if (!a) return reponse({ ok: true, envoyees: 0 });
+      const r = await envoyer(a, { ...ESSAI, p: a.p }, cles, cles.contact, fetch, { ttl: 60, urgence: "high", sujet: "essai" });
+      await rpc("n_essai_resultat", { p_secret: secret, p_numero: demande.numero, p_resultat: r.ok ? "ok" : r.mort ? "morte" : "refus", p_raison: r.erreur ? String(r.erreur) : null });
+      return reponse({ ok: true, envoyees: r.ok ? 1 : 0, mortes: r.mort ? 1 : 0, erreurs: r.erreur ? [r.erreur] : [] });
     }
     const essai = typeof demande.essai === "string" && demande.essai ? demande.essai : null, parties = demande.genre === "parties";
     const liste = parties ? await rpc("n_parties", { p_secret: secret }) : await rpc("n_a_envoyer", { p_secret: secret, p_essai: essai });

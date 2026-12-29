@@ -264,11 +264,7 @@
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableSz(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="sz-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="sz-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableSz.conv ? `<div class="panel" id="sz-amis" data-jeu="szpaki" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
-    const partager = async () => {
-      const texte = `♠️ SZPAKI — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, en ${g.cible} points, ${libRythmeYm(g.delai)}).\nCode : ${g.code}\n${lienTableSz(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("sz-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("szpaki", (g.membres.find(m => m.moi) || hote).pseudo, g.code, lienTableSz(g.code), "sz-copie-ok", g.delai > 3600 ? "Chacun joue à son rythme." : "");
     on("sz-partager", partager); brancherAPrevenir(partager); on("sz-retour", quitterTableSz);
     on("sz-demarrer", () => { debloquerSonCh(); appelTableSz("sz_demarrer", $("sz-demarrer")); });
     const za = $("sz-amis"); if (za) brancherAmisEnLigne(za);

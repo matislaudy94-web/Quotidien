@@ -655,13 +655,7 @@
     brancherCopie(el);
   }
 
-  async function partagerSalon(g) {
-    const pseudo = store.get("quotidien_pseudo") || "Quelqu'un";
-    const texte = `🔤 PETIT BAC — ${pseudo} t'invite dans le salon « ${g.nom} » : une lettre, des colonnes à remplir, chacun sur son téléphone (2 à 6 joueurs).\nCode : ${g.code}\n${lienSalon(g.code)}`;
-    try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
-    catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-    const c = $("bac-copie-ok"); if (c) c.classList.remove("hidden");
-  }
+  const partagerSalon = (g) => inviterParMessage("bac", pseudoInvit(), g.code, lienSalon(g.code), "bac-copie-ok");
 
   // ---------- Entraînement solo : 60 secondes, personne pour valider (seule la lettre est contrôlée) ----------
   function lancerBacSolo() {

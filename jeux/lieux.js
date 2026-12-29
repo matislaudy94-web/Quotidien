@@ -275,11 +275,7 @@
       on("lx-pret", () => gesteLx("ou_pret", { p_pret: true }, $("lx-pret")).then(refusLx)); on("lx-pas-pret", () => gesteLx("ou_pret", { p_pret: false }, $("lx-pas-pret")).then(refusLx));
       el.querySelectorAll("[data-aller]").forEach(b => b.addEventListener("click", () => gesteLx("ou_equipe", { p_equipe: Number(b.dataset.aller) }, b).then(refusLx)));
       on("lx-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
-      const partager = async () => {
-        const texte = `📍 OÙ ÇA ? — ${moi.pseudo || hote.pseudo} t'invite : une ville s'affiche, à toi de la placer sur la carte ! (2 à 12 joueurs, seuls ou en équipes)\nCode : ${g.code}\n${lienLx(g.code)}`;
-        try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-        const c = $("lx-copie-ok"); if (c) c.classList.remove("hidden");
-      };
+      const partager = () => inviterParMessage("lieux", moi.pseudo || hote.pseudo, g.code, lienLx(g.code), "lx-copie-ok");
       on("lx-partager", partager); brancherAPrevenir(partager); if ($("lx-amis")) monterZoneAmis("lx-amis"); brancherCopie(el); brancherNav(el); brancherReglagesLx(el);
     }
     if (phase === "fin") {

@@ -264,11 +264,7 @@
       if (!T.fini) S.suivi = T.numero;
     }
     z.innerHTML = h;
-    const partager = async () => {
-      const texte = `♟️ ÉCHECS — ${(moi || hote).pseudo} ${tournoi ? "t'invite à un mini-tournoi" : "te défie"} (${libTempsEc(g.duree)}).\nCode : ${g.code}\n${lienSalonEc(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("ec-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage(tournoi ? "tournoi" : "echecs", (moi || hote).pseudo, g.code, lienSalonEc(g.code), "ec-copie-ok", rythmeInvit(g.duree));
     on("ec-partager", partager); brancherAPrevenir(partager); brancherCopie(z);
     const za = $("ec-amis"); if (za) brancherAmisEnLigne(za);
     const f = $("ec-form-rejoindre"); if (f) f.addEventListener("submit", async (ev) => {

@@ -235,13 +235,7 @@
     lancerDefi({ graine: r.graine, groupe: { code, numero: r.numero } });
   }
 
-  async function partagerGroupe(g) {
-    const pseudo = store.get("quotidien_pseudo") || "Quelqu'un";
-    const texte = `⚡ DÉFI QUOTIDIEN — ${pseudo} t'invite dans le groupe « ${g.nom} » : 30 secondes au chrono, +2 s par groupe trouvé, −2 s par erreur, tout le monde en même temps, comme au petit bac (2 à 6 joueurs).\nCode : ${g.code}\n${lienGroupe(g.code)}`;
-    try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
-    catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-    const c = $("g-copie"); if (c) c.classList.remove("hidden");
-  }
+  const partagerGroupe = (g) => inviterParMessage("defi", pseudoInvit(), g.code, lienGroupe(g.code), "g-copie");
 
   // ---------- Partie de Défi ----------
   function lancerDefi(opts) {

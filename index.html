@@ -5,7 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Quotidien</title>
-<meta name="description" content="Retrouve les 4 groupes de 4 mots.">
+<meta name="description" content="Des jeux à partager entre amis et une grille de mots chaque jour. Rien à installer.">
+<!-- L'aperçu du lien dans Messages, WhatsApp… (29/12/2026). Une seule carte pour toutes les parties : le site n'a qu'une page.
+     Jamais de « og:url » : certaines messageries ouvriraient cette adresse à la place du lien reçu, et le code de la partie serait perdu. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quotidien">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Viens jouer avec moi sur Quotidien">
+<meta property="og:description" content="Touche pour jouer tout de suite : rien à installer.">
+<meta property="og:image" content="https://matislaudy94-web.github.io/Quotidien/icones/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quotidien : des jeux à partager entre amis">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="polices/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#1b1446">
 <!-- Icône et nom pour l'écran d'accueil du téléphone. Volontairement sans manifeste ni mode « application » :
@@ -3725,6 +3738,44 @@
     try { await API.rpc("g_score", { p_code: e.code, p_joueur: joueurDefi(), p_numero: e.numero, p_paliers: e.paliers | 0, p_temps_ms: Math.max(e.temps_ms | 0, (e.paliers | 0) * 500) }); DF.enregistrerPartie(e.profil || profilDefi(), { paliers: e.paliers | 0, temps_ms: e.temps_ms | 0, salon: e.code }); store.del(CLE_ENCOURS); } catch (x) {}
   }
 
+  // ---------- L'invitation envoyée par message (29/12/2026) ----------
+  // Un seul texte pour tous les jeux : qui invite et à quoi, ce qu'on y fait en une phrase, puis le lien. Le lien reste à la
+  // fin, seul sur sa ligne : c'est là que Messages et WhatsApp affichent son aperçu (l'image est dans l'en-tête de la page).
+  // Le code sert à qui a déjà Quotidien sur son écran d'accueil : un lien touché s'ouvre dans le navigateur, pas dans l'icône.
+  const INVITATIONS = {
+    puissance: ["🔴🟡", "te défie au puissance 4", "Le premier qui aligne 4 jetons gagne."],
+    dames: ["⚪⚫", "te défie aux dames", "Prends tous ses pions avant de perdre les tiens."],
+    echecs: ["♟️", "te défie aux échecs", "Tu te sens d'attaque ?"],
+    tournoi: ["♟️", "t'invite à un mini-tournoi d'échecs", "Chacun affronte tous les autres."],
+    navale: ["🚢", "te défie à la bataille navale", "Place ta flotte, puis coule la sienne."],
+    couleur: ["🔵🟡", "te défie à la course à Passe-couleur", "Fais bondir ta bille et ne traverse que ta couleur."],
+    yams: ["🎲", "t'invite à une partie de yams", "Cinq dés, trois lancers, et un peu de chance."],
+    szpaki: ["♠️", "t'invite à une partie de Szpaki", "Fais 11 avec les cartes du centre pour les ramasser."],
+    bataille: ["🃏", "t'invite à une partie de bataille", "La plus forte carte ramasse tout."],
+    cartes: ["🃏", "t'invite à une partie d'Ultimo", "Pose toutes tes cartes avant les autres."],
+    chevaux: ["🐴", "t'invite aux petits chevaux", "Ramène tes chevaux avant les autres."],
+    poker: ["♠️", "t'invite à sa table de poker", "Jetons fictifs, bluff autorisé."],
+    bac: ["🔤", "t'invite au petit bac", "Une lettre, des colonnes à remplir, et le chrono tourne."],
+    defi: ["⚡", "t'invite au Défi express", "30 secondes pour regrouper les mots, tout le monde en même temps."],
+    semblant: ["🎭", "t'invite à Faux-semblant", "Tout le monde a le même mot, sauf un. Démasque-le !"],
+    crayon: ["✏️", "t'invite à Coup de crayon", "L'un dessine, les autres devinent."],
+    quiz: ["🧠", "t'invite au Quiz éclair", "Un thème, tu te notes de 1 à 10, et la question tombe."],
+    lieux: ["📍", "t'invite à Où ça ?", "Une ville s'affiche : à toi de la placer sur la carte."],
+  };
+  const pseudoInvit = () => (amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "";
+  const rythmeInvit = (duree) => duree ? `${duree / 60} min chacun.` : "Sans chrono, chacun joue à son rythme.";
+  function texteInvitation(jeu, pseudo, code, lien, precision) {
+    const [ico, quoi, phrase] = INVITATIONS[jeu], fin = quoi.endsWith("?") ? "" : " !";
+    return `${ico} ${pseudo || "Un ami"} ${quoi}${fin}\n${phrase}${precision ? " " + precision : ""}\n\nTouche le lien pour jouer, rien à installer (code ${code}) :\n${lien}`;
+  }
+  // Le partage du téléphone, sinon la copie. idOk : la ligne « Invitation copiée » de l'écran du jeu.
+  async function envoyerTexte(texte, idOk) {
+    try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
+    catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) { /* le lien reste affiché à l'écran */ } }
+    const c = $(idOk); if (c) c.classList.remove("hidden");
+  }
+  const inviterParMessage = (jeu, pseudo, code, lien, idOk, precision) => envoyerTexte(texteInvitation(jeu, pseudo, code, lien, precision), idOk);
+
   // ---------- Partage volontaire d'un score de jeu (Défi, mot intrus) ----------
   // Pas de lien d'invitation : un lien vers le site inscrirait un ami au test sans passer par l'invitation mesurée.
   // En démo seulement, le lien de la démo est ajouté (il n'inscrit personne).
@@ -4197,12 +4248,7 @@
     sur("[data-debloquer]", async (b) => { b.disabled = true; try { await API.rpc("am_debloquer", { p_joueur: joueurDefi(), p_id: Number(b.dataset.debloquer) }); toastNav("Joueur débloqué."); } catch (e) { toastNav("Connexion impossible."); } pouls(); });
     brancherOptions(el); brancherListeConv(el);
     const tous = $("amis-tous"); if (tous) tous.addEventListener("click", () => { if (aPlus.length === 1) { tous.disabled = true; return defierAmis(enLigne.map(a => a.lien), aPlus[0].id); } amis.choix = amis.choix === "tous" ? null : "tous"; rendreListeAmis(); });
-    $("amis-partager").addEventListener("click", async () => {
-      const texte = `👋 ${amis.profil.pseudo} t'invite à devenir amis sur Quotidien : on se voit en ligne et on lance une partie en un geste.\n${lienAmi(amis.profil.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
-      catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      $("amis-copie-ok").classList.remove("hidden");
-    });
+    $("amis-partager").addEventListener("click", () => envoyerTexte(`👋 ${amis.profil.pseudo} veut jouer avec toi sur Quotidien !\nPuissance 4, petit bac, échecs, quiz… et ${jeuxAmis().length > 4 ? jeuxAmis().length - 4 : "d'autres"} autres jeux.\n\nTouche le lien pour devenir amis, rien à installer :\n${lienAmi(amis.profil.code)}`, "amis-copie-ok"));
     $("amis-form-code").addEventListener("submit", async (ev) => { ev.preventDefault(); const champ = $("amis-champ-code"), err = await ajouterAmi(champ.value); if (document.activeElement) document.activeElement.blur();
       const z = $("amis-code-err"); if (z) z.textContent = err; if (!err && $("amis-champ-code")) $("amis-champ-code").value = ""; });
     brancherCopie(el); brancherNav(el);

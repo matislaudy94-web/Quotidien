@@ -240,11 +240,7 @@
       on("fx-pret", () => gesteFx("fx_pret", { p_pret: true }, $("fx-pret")).then(refusFx)); on("fx-pas-pret", () => gesteFx("fx_pret", { p_pret: false }, $("fx-pas-pret")).then(refusFx));
       on("fx-suite", () => gesteFx("fx_suite", pasFx(), $("fx-suite")).then(refusFx));
       on("fx-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
-      const partager = async () => {
-        const texte = `🎭 FAUX-SEMBLANT — ${moi.pseudo || hote.pseudo} t'invite : tout le monde a le même mot, sauf un. Démasque-le ! (3 à 10 joueurs)\nCode : ${g.code}\n${lienFx(g.code)}`;
-        try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-        const c = $("fx-copie-ok"); if (c) c.classList.remove("hidden");
-      };
+      const partager = () => inviterParMessage("semblant", moi.pseudo || hote.pseudo, g.code, lienFx(g.code), "fx-copie-ok");
       on("fx-partager", partager); brancherAPrevenir(partager); if ($("fx-amis")) monterZoneAmis("fx-amis"); brancherCopie(el); brancherNav(el); brancherReglagesFx(el);
     }
     if (phase === "fin") {

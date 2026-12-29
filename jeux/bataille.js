@@ -445,11 +445,7 @@
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableBt(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="bt-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="bt-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableBt.conv ? `<div class="panel" id="bt-amis" data-jeu="bataille" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
-    const partager = async () => {
-      const texte = `🃏 BATAILLE — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, ${g.jeu} cartes).\nCode : ${g.code}\n${lienTableBt(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("bt-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("bataille", (g.membres.find(m => m.moi) || hote).pseudo, g.code, lienTableBt(g.code), "bt-copie-ok");
     on("bt-partager", partager); brancherAPrevenir(partager); on("bt-retour", quitterTableBt);
     on("bt-demarrer", () => { debloquerSonCh(); appelTableBt("bt_demarrer", $("bt-demarrer")); });
     const za = $("bt-amis"); if (za) brancherAmisEnLigne(za);

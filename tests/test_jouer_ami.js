@@ -9,6 +9,10 @@ let echecs = 0;
 const ok = (cond, msg, vu) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg + (cond || vu === undefined ? "" : " → " + JSON.stringify(vu))); if (!cond) echecs++; };
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 
+// Trois lignes utiles, le code, puis le lien seul sur la dernière ligne.
+const bonMessage = (t, pseudo) => { const l = t.split("\n"), der = l[l.length - 1], code = (der.match(/^https?:\/\/\S+\?\w+=(\w{6})$/) || [])[1]; return !!code && l.length === 5 && l[0].includes(` ${pseudo} `) && /[!?]$/.test(l[0]) && l[1].length > 10 && l[2] === "" && l[3].includes(`(code ${code})`) && t.length < 330 && !/undefined|null|NaN|\?\s*!/.test(t); };
+const messages = {};
+
 (async () => {
   const srv = spawn("node", [path.join(__dirname, "serveur_test.js")], { env: { ...process.env, PORT: String(PORT) }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 900));
@@ -51,7 +55,7 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     await a.fill("#ami-pseudo", "Nina"); await a.click("#ami-form [type=submit]"); await finirChoix(a); await capture(a, "attente");
     ok(await a.locator("#dlg-joueur[open]").count() === 0 && await a.evaluate(() => { const b = document.querySelector("#a-prevenir-btn").getBoundingClientRect(); return b.bottom <= document.querySelector("#nav-bas").getBoundingClientRect().top; }), "la partie est créée : « Envoyer le lien » se voit sans défiler");
     await a.click("#a-prevenir-btn"); const texte = await a.evaluate(() => window.__partage), lien = (texte.match(/https?:\S+/) || [])[0];
-    ok(/Nina te défie/.test(texte) && /puissance=/.test(lien), "le message partagé contient le lien du duel", texte);
+    ok(/puissance=/.test(lien) && bonMessage(texte, "Nina"), "le message : qui invite et à quoi, une phrase, le code, puis le lien seul à la fin", texte); messages.puissance = texte;
     await a.waitForSelector("#a-prevenir", { state: "detached" }); ok(true, "une fois le lien envoyé, le rappel disparaît");
 
     console.log("3. L'ami ouvre le lien, sans rien d'installé, et la partie démarre");
@@ -60,6 +64,8 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     ok(true, "les deux joueurs sont dans le même duel");
 
     console.log("4. Chaque jeu va jusqu'au lien à envoyer");
+    // Chaque message nomme son jeu et ne montre jamais un trou (« undefined »).
+    const NOMS = { puissance: /puissance 4/, chevaux: /petits chevaux/, bac: /petit bac/, defi: /Défi express/, cartes: /Ultimo/, echecs: /échecs/, navale: /bataille navale/, dames: /dames/, couleur: /Passe-couleur/, yams: /yams/, szpaki: /Szpaki/, bataille: /bataille/, semblant: /Faux-semblant/, crayon: /Coup de crayon/, quiz: /Quiz éclair/, lieux: /Où ça/, poker: /poker/ };
     const file = jeux.filter(j => j !== "puissance"), rates = [];
     await Promise.all([3, 4, 5].map(async k => {
       const p = await nouveau(k === 3 ? 320 : 390); await p.goto(liens[k]); await p.waitForSelector("#btn-ami"); await p.evaluate(() => localStorage.setItem("quotidien_pseudo", JSON.stringify("Lou")));
@@ -69,12 +75,18 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
           await p.goto(liens[k]); await p.click("#btn-ami"); await p.click(`#joueur-corps [data-jeu="${j}"]`); await finirChoix(p);
           const r = await p.evaluate(() => { const x = document.querySelector("#a-prevenir-btn").getBoundingClientRect(); return { vu: x.top >= 0 && x.bottom <= innerHeight, large: document.documentElement.scrollWidth <= innerWidth, ferme: !document.querySelector("#dlg-joueur[open]") }; });
           await p.click("#a-prevenir-btn"); await p.waitForFunction(() => /https?:\/\/\S+\?\w+=\w{6}/.test(window.__partage || ""));
-          if (!r.vu || !r.large || !r.ferme) rates.push([j, r]);
+          messages[j] = await p.evaluate(() => { const t = window.__partage; window.__partage = ""; return t; });
+          if (!r.vu || !r.large || !r.ferme || !bonMessage(messages[j], "Lou") || !NOMS[j].test(messages[j])) rates.push([j, r, messages[j]]);
         } catch (e) { rates.push([j, String(e).slice(0, 160)]); }
       }
       await p.context().close();
     }));
-    ok(!rates.length, "les 16 autres jeux : partie créée, bouton visible sans défiler, lien partagé", rates);
+    ok(!rates.length, "les 16 autres jeux : partie créée, bouton visible sans défiler, message au nom du jeu, lien partagé", rates);
+    if (process.env.CAPTURES) require("fs").writeFileSync(path.join(process.env.CAPTURES, "messages.json"), JSON.stringify(messages, null, 1));
+    const page = await (await fetch(BASE + "/?puissance=ABCDEF")).text(), meta = (n) => (page.match(new RegExp(`<meta (?:property|name)="${n}" content="([^"]*)"`)) || [])[1], im = meta("og:image") || "";
+    const jpg = await fetch(im.replace(/^.*\/Quotidien/, BASE)), octets = Buffer.from(await jpg.arrayBuffer());
+    ok(/Quotidien/.test(meta("og:title")) && /rien à installer/.test(meta("og:description")) && /^https:/.test(im) && jpg.status === 200 && octets[0] === 0xff && octets.length < 300000, "le lien a un aperçu : titre, phrase et image de moins de 300 ko", [meta("og:title"), im, jpg.status, octets.length]);
+    ok(!/<meta[^>]*og:url/.test(page), "pas de « og:url » : l'aperçu garde l'adresse reçue, donc le code de la partie");
 
     console.log("5. Avec des amis");
     const c = await nouveau(), d = await nouveau(), entrer = async (p, l, nom) => { await p.goto(l); await p.waitForSelector("#btn-ami"); await p.evaluate(n => localStorage.setItem("quotidien_pseudo", JSON.stringify(n)), nom); await p.goto(l); await p.click('#nav-bas [data-ecran="amis"]'); await p.click("#amis-form-profil [type=submit]"); await p.waitForSelector("#amis-form-profil", { state: "detached" }); };
@@ -89,6 +101,9 @@ const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { 
     await c.waitForFunction(() => !document.querySelector("#dlg-joueur[open]") && !document.querySelector("#ecran-chevaux").classList.contains("hidden"));
     await d.waitForFunction(() => /Alix/.test(document.body.innerText) && /Petits chevaux/i.test(document.body.innerText) && /Rejoindre|Jouer/.test(document.body.innerText), null, { timeout: 15000 });
     ok(await c.locator("#a-prevenir").count() === 0, "l'ami en ligne est invité, sans lien à envoyer");
+
+    const e = await nouveau(); await entrer(e, liens[2], "Zoé"); await e.locator("#amis-partager").evaluate(b => b.click()); await e.waitForFunction(() => window.__partage); const ta = await e.evaluate(() => window.__partage);
+    ok(/^👋 Zoé veut jouer avec toi sur Quotidien !\n.+ et 13 autres jeux\.\n\nTouche le lien pour devenir amis, rien à installer :\nhttps?:\/\/\S+\?ami=\w+$/.test(ta), "l'invitation à devenir amis, avec son lien à la fin", ta); await e.context().close();
 
     console.log("6. « J'ai un code »");
     await c.goto(liens[6]); await c.click("#btn-ami"); await c.click("#ami-code"); await c.waitForSelector("#rejoindre-code:focus");

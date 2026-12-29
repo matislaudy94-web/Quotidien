@@ -184,11 +184,7 @@
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableYm(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="ym-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="ym-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !tableYm.conv ? `<div class="panel" id="ym-amis" data-jeu="yams" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
-    const partager = async () => {
-      const texte = `🎲 YAMS — ${(g.membres.find(m => m.moi) || hote).pseudo} t'invite à sa table (${g.max_membres} joueurs, ${libRythmeYm(g.delai)}).\nCode : ${g.code}\n${lienTableYm(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("ym-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("yams", (g.membres.find(m => m.moi) || hote).pseudo, g.code, lienTableYm(g.code), "ym-copie-ok", g.delai > 3600 ? "Chacun joue à son rythme." : "");
     on("ym-partager", partager); brancherAPrevenir(partager); on("ym-retour", quitterTableYm);
     on("ym-demarrer", () => { debloquerSonCh(); appelTableYm("ym_demarrer", $("ym-demarrer")); });
     const za = $("ym-amis"); if (za) brancherAmisEnLigne(za);

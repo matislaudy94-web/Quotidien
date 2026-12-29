@@ -162,11 +162,7 @@
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelDm(g.code)}" aria-label="Lien du duel"><button class="btn" data-copie>Copier</button></div>
           <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="dm-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="dm-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
       ${amisActif() && !duelDm.conv ? `<div class="panel" id="dm-amis" data-jeu="dames" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
-    const partager = async () => {
-      const texte = `⚪⚫ DAMES — ${(g.membres.find(m => m.moi) || hote).pseudo} te défie (${libTempsP4(g.duree)}).\nCode : ${g.code}\n${lienDuelDm(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("dm-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("dames", (g.membres.find(m => m.moi) || hote).pseudo, g.code, lienDuelDm(g.code), "dm-copie-ok", rythmeInvit(g.duree));
     on("dm-partager", partager); brancherAPrevenir(partager); on("dm-retour", quitterDuelDm);
     const za = $("dm-amis"); if (za) brancherAmisEnLigne(za);
     brancherCopie(el);

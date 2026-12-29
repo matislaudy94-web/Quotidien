@@ -449,10 +449,7 @@
     }
     el.innerHTML = badge + corps + signaler + retour; on("pk-retour", quitterTablePk); on("pk-signaler", choisirJoueurPk); on("pk-pret", () => envoyerPk("pk_pret", { p_pret: true }, $("pk-pret"))); on("pk-pas-pret", () => envoyerPk("pk_pret", { p_pret: false }, $("pk-pas-pret")));
     on("pk-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
-    const partager = async () => {
-      const texte = `♠️ POKER — ${moi.pseudo || hote.pseudo} t'invite à sa table ! (jetons fictifs, jusqu'à 6 joueurs)\nCode : ${g.code}\n${lienPk(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} } const c = $("pk-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("poker", moi.pseudo || hote.pseudo, g.code, lienPk(g.code), "pk-copie-ok");
     on("pk-partager", partager); brancherAPrevenir(partager); if ($("pk-amis")) monterZoneAmis("pk-amis"); brancherCopie(el); brancherNav(el);
     [["pk-t-robots", "robots", 1], ["pk-t-force", "force", 1], ["pk-t-vitesse", "vitesse", 0]].forEach(([id, cle, nombre]) => el.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", async () => { await envoyerPk("pk_reglages", { p_reglages: { [cle]: nombre ? Number(b.dataset.v) : b.dataset.v } }); const f = el.querySelector(`#${id} [data-v="${b.dataset.v}"]`); if (f) f.focus({ preventScroll: true }); })));
     if (fin) { window.scrollTo(0, 0); majRv("poker"); }

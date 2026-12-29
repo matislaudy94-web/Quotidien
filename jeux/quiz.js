@@ -281,11 +281,7 @@
       on("qz-pret", () => gesteQz("qz_pret", { p_pret: true }, $("qz-pret")).then(refusQz)); on("qz-pas-pret", () => gesteQz("qz_pret", { p_pret: false }, $("qz-pas-pret")).then(refusQz));
       el.querySelectorAll("[data-aller]").forEach(b => b.addEventListener("click", () => gesteQz("qz_equipe", { p_equipe: Number(b.dataset.aller) }, b).then(refusQz)));
       on("qz-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
-      const partager = async () => {
-        const texte = `🧠 QUIZ ÉCLAIR — ${moi.pseudo || hote.pseudo} t'invite : un thème, tu te notes de 1 à 10, et la question tombe ! (2 à 12 joueurs, seuls ou en équipes)\nCode : ${g.code}\n${lienQz(g.code)}`;
-        try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-        const c = $("qz-copie-ok"); if (c) c.classList.remove("hidden");
-      };
+      const partager = () => inviterParMessage("quiz", moi.pseudo || hote.pseudo, g.code, lienQz(g.code), "qz-copie-ok");
       on("qz-partager", partager); brancherAPrevenir(partager); if ($("qz-amis")) monterZoneAmis("qz-amis"); brancherCopie(el); brancherNav(el); brancherReglagesQz(el);
     }
     if (phase === "fin") {

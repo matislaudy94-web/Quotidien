@@ -232,13 +232,7 @@
       toastNav(r && r.ok ? "Partie supprimée." : "Suppression impossible pour le moment."); if (salonCh && salonCh.code === g.code) { vueCh = null; rafraichirSalonCh(); }
     }));
     on("ch-revoir", () => { if (enCours && p.mon_siege != null) API.rpc("c_reprendre", { p_code: g.code, p_joueur: joueurDefi() }).catch(() => {}); salonCh.voirAttente = 0; salonCh.revoir = p.numero; vueCh = null; recevoirSalonCh(etatSalonCh); });
-    const partager = async () => {
-      const pseudo = (amis.profil && amis.profil.pseudo) || store.get("quotidien_pseudo") || "Quelqu'un";
-      const texte = `🐴 PETITS CHEVAUX — ${pseudo} t'invite dans le salon « ${g.nom} » : chacun sur son téléphone, jusqu'à 4 joueurs.\nCode : ${g.code}\n${lienSalonCh(g.code)}`;
-      try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); }
-      catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-      const c = $("ch-copie-ok"); if (c) c.classList.remove("hidden");
-    };
+    const partager = () => inviterParMessage("chevaux", pseudoInvit(), g.code, lienSalonCh(g.code), "ch-copie-ok");
     on("ch-partager", partager); brancherAPrevenir(partager);
     el.querySelectorAll("[data-reglage] button").forEach(b => b.addEventListener("click", () => { salonCh[b.parentNode.dataset.reglage] = Number(b.dataset.v); vueCh = null; recevoirSalonCh(etatSalonCh); }));
     el.querySelectorAll("[data-ami]").forEach(b => b.addEventListener("click", async () => {

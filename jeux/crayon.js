@@ -235,11 +235,7 @@
       on("cr-retour", quitterSalonCr); on("cr-signaler", choisirJoueurCr); on("cr-voir-podium", () => ouvrirPodiumCr(etatSalonCr));
       on("cr-pret", () => gesteCr("cr_pret", { p_pret: true }, $("cr-pret")).then(refusCr)); on("cr-pas-pret", () => gesteCr("cr_pret", { p_pret: false }, $("cr-pas-pret")).then(refusCr));
       on("cr-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });
-      const partager = async () => {
-        const texte = `✏️ COUP DE CRAYON — ${moi.pseudo || hote.pseudo} t'invite : l'un dessine, les autres devinent ! (2 à 8 joueurs)\nCode : ${g.code}\n${lienCr(g.code)}`;
-        try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-        const c = $("cr-copie-ok"); if (c) c.classList.remove("hidden");
-      };
+      const partager = () => inviterParMessage("crayon", moi.pseudo || hote.pseudo, g.code, lienCr(g.code), "cr-copie-ok");
       on("cr-partager", partager); brancherAPrevenir(partager); if ($("cr-amis")) monterZoneAmis("cr-amis"); brancherCopie(el); brancherNav(el); brancherReglagesCr(el);
     }
     if (phase === "fin") {

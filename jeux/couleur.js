@@ -164,11 +164,7 @@
             <div class="linkbox" style="margin-top:8px"><input readonly value="${lienDuelPc(g.code)}" aria-label="Lien de la course"><button class="btn" data-copie>Copier</button></div>
             <div class="actions" style="margin-top:8px"><button class="btn btn-large" id="pc-partager">Partager l'invitation</button></div><p class="small lien-partage hidden" id="pc-copie-ok">Invitation copiée : colle-la dans une conversation.</p></details></div>
         ${amisActif() && !duelPc.conv ? `<div class="panel" id="pc-amis" data-jeu="couleur" data-salon="${esc(g.code)}">${htmlAmisEnLigne(g.code)}</div>` : ""}` : ""}${retour}`;
-      const partager = async () => {
-        const texte = `🔵🟡 PASSE-COULEUR — ${(g.membres.find(x => x.moi) || hote).pseudo} te défie à la course (${PCX.FORMATS[g.format].nom.toLowerCase()}).\nCode : ${g.code}\n${lienDuelPc(g.code)}`;
-        try { if (navigator.share) { await navigator.share({ text: texte }); return; } await navigator.clipboard.writeText(texte); } catch (e) { if (e && e.name === "AbortError") return; try { await navigator.clipboard.writeText(texte); } catch (e2) {} }
-        const c = $("pc-copie-ok"); if (c) c.classList.remove("hidden");
-      };
+      const partager = () => inviterParMessage("couleur", (g.membres.find(m => m.moi) || hote).pseudo, g.code, lienDuelPc(g.code), "pc-copie-ok");
       on("pc-partager", partager); brancherAPrevenir(partager); on("pc-retour", quitterDuelPc);
       const za = $("pc-amis"); if (za) brancherAmisEnLigne(za);
       brancherCopie(el); return;

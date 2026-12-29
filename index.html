@@ -527,9 +527,6 @@
   .notif-ok { text-align: center; font-family: var(--title); font-weight: 700; font-size: 18px; margin: 8px 0 0; }
   .notif-ok small { display: block; font-family: var(--body, inherit); font-weight: 700; letter-spacing: 0; font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
   .notif-note { text-align: center; margin: 8px 0; }
-  #btn-essai-notif { cursor: pointer; text-align: left; } #btn-essai-notif .xp-fleche { font-size: 24px; color: var(--ink-soft); }
-  .essai-compte { width: 72px; height: 72px; margin: 4px auto 14px; border-radius: 50%; background: #ece5ff; display: grid; place-items: center; font-family: var(--title); font-size: 32px; font-variant-numeric: tabular-nums; }
-  .essai-choix { display: grid; gap: 10px; width: 100%; } #dlg-essai h2:focus { outline: none; }
   .etapes-notif { margin: 0 0 12px; padding-left: 22px; } .etapes-notif li { margin: 0 0 8px; }
   .reglage-son:disabled { opacity: .6; }
   .mode-badge.bonus { background: var(--c0); box-shadow: 0 2px 0 var(--c0e); }
@@ -2407,7 +2404,6 @@
   <p class="small" style="margin:12px 0 14px">Pas de son sur iPhone ? Vérifie que le téléphone n'est pas en mode silencieux.</p>
   <button type="button" class="reglage-son hidden" role="switch" aria-checked="false" id="reglage-notif"><span class="ico" aria-hidden="true">📲</span><span class="txt"><b>Notification de la grille du jour</b><small></small></span><span class="bascule" aria-hidden="true"></span></button>
   <button type="button" class="reglage-son hidden" role="switch" aria-checked="false" id="reglage-notif-parties"><span class="ico" aria-hidden="true">👥</span><span class="txt"><b>Invitations et tours de jeu</b><small></small></span><span class="bascule" aria-hidden="true"></span></button>
-  <button type="button" class="reglage-son hidden" id="btn-essai-notif"><span class="ico" aria-hidden="true">🧪</span><span class="txt"><b>Envoyer une notification d'essai</b><small>Pour vérifier qu'elle s'affiche bien en haut de ton écran.</small></span><span class="xp-fleche" aria-hidden="true">›</span></button>
   <p class="small" id="notif-msg" role="status" style="margin:8px 0 14px"></p>
   <div class="actions"><button class="btn primary" data-close>Fermer</button></div>
 </div></dialog>
@@ -2418,12 +2414,6 @@
   <ol class="etapes-notif" id="etapes-notif"></ol>
   <p class="small">Il faut iOS 16.4 ou plus récent.</p>
   <div class="actions" id="notif-actions"></div>
-</div></dialog>
-
-<dialog id="dlg-essai" aria-labelledby="essai-titre"><div class="dlg">
-  <h2 id="essai-titre" tabindex="-1"></h2>
-  <div id="essai-corps" role="status"></div>
-  <div class="actions" id="essai-actions"></div>
 </div></dialog>
 
 <dialog id="dlg-quitter" aria-labelledby="quitter-titre" aria-describedby="quitter-texte"><div class="dlg"><h2 id="quitter-titre"></h2><p id="quitter-texte"></p>
@@ -3052,7 +3042,7 @@
       }
       API.rpc("q_visite", { p_id: pid, p_visite: visiteId, p_entree: entree, p_token: token, p_grille: grille ? grille.id : null, p_appareil: appareilId }).catch(() => {});
       viderFile();
-      if (notifActif()) NOTIF.verifier(pid, joueurDefi()).then(() => { rendreInviteNotif(); reprendreEssai(); });
+      if (notifActif()) NOTIF.verifier(pid, joueurDefi()).then(rendreInviteNotif);
       $("chargement").classList.add("hidden");
       ouvrirAccueil();
       soumettreDefiInterrompu();
@@ -7167,95 +7157,7 @@
       b.querySelector("small").textContent = e === "refusee" ? "Bloquée sur cet appareil : autorise-la dans les réglages du navigateur."
         : e === "iphone" ? "Sur iPhone : ajoute d'abord Quotidien à ton écran d'accueil." : texte;
     });
-    $("btn-essai-notif").classList.toggle("hidden", general !== "active");
   }
-
-  // ---------- Notification d'essai (29/12/2026) ----------
-  // Un téléphone peut recevoir les messages de Quotidien et les ranger sans les montrer (retour du fondateur : une amie devait
-  // les chercher dans le centre de notifications). L'essai se fait dans les vraies conditions : on quitte Quotidien, le message
-  // arrive, et au retour on demande ce qui s'est affiché. Selon la réponse : le réglage à vérifier, avec ses vrais noms.
-  // L'état tient dans quotidien_notif_essai (cet appareil seulement), car toucher la notification recharge la page.
-  const CLE_ESSAI = "quotidien_notif_essai", ESSAI_ARRIVEE = 10, ESSAI_ABANDON = 35;
-  let minuterieEssai = null;
-  const essaiNotif = () => { const e = store.get(CLE_ESSAI); return e && e.t > Date.now() - 600000 ? e : null; };
-  const oublierEssai = () => { clearTimeout(minuterieEssai); minuterieEssai = null; store.del(CLE_ESSAI); };
-  function pageEssai(titre, corps, boutons) {
-    $("essai-titre").textContent = titre; $("essai-corps").innerHTML = corps;
-    $("essai-actions").innerHTML = `<div class="essai-choix">${boutons.map(([id, nom, vert]) => `<button type="button" class="btn ${vert ? "primary" : ""}" data-essai="${id}">${nom}</button>`).join("")}</div>`;
-    if ($("dlg-son").open) $("dlg-son").close();
-    if (!$("dlg-essai").open) $("dlg-essai").showModal();
-    $("essai-titre").focus();
-  }
-  const REFAIRE = ["lancer", "Refaire l'essai", true], FERMER = ["fermer", "Fermer", false];
-  function ouvrirEssai() {
-    oublierEssai();
-    const tel = NOTIF.systeme() !== "ordinateur";
-    pageEssai("Notification d'essai", `<p>On vérifie que les messages de Quotidien s'affichent bien en haut de ton écran.</p><ol class="etapes-notif">
-      <li>Touche <b>« Envoyer l'essai »</b>.</li><li><b>Quitte Quotidien tout de suite</b> : ${tel ? "reviens à l'écran d'accueil de ton téléphone, et garde l'écran allumé" : "passe à une autre fenêtre"}.</li>
-      <li>Regarde le haut de l'écran : le message arrive en une dizaine de secondes.</li></ol>`, [["lancer", "Envoyer l'essai", true], ["fermer", "Plus tard", false]]);
-  }
-  async function lancerEssai() {
-    const t = Date.now(); store.set(CLE_ESSAI, { t, sorti: false });
-    // On ne dit de partir qu'une fois la demande reçue : un iPhone arrête net la page qu'on quitte, demande comprise.
-    pageEssai("Un instant…", "<p>Reste ici, on prépare l'envoi.</p>", [["fermer", "Annuler", false]]);
-    const r = await NOTIF.essayer(participant.id, joueurDefi()), e = essaiNotif(); if (!e || e.t !== t) return;
-    if (r.ok) return attendreEssai();
-    oublierEssai();
-    if (r.raison === "absent") return reactiverEssai();
-    pageEssai("L'essai n'est pas parti", r.raison === "trop" ? "<p>Tu viens d'en faire un. Attends un peu avant de recommencer.</p>" : "<p>Vérifie ta connexion, puis réessaie.</p>", r.raison === "trop" ? [FERMER] : [REFAIRE, FERMER]);
-  }
-  function reactiverEssai() {
-    oublierEssai(); majNotif();
-    pageEssai("À réactiver", "<p>Ce téléphone n'était plus inscrit aux messages de Quotidien. Réactive-les, puis refais l'essai.</p>", [["reactiver", "Activer les notifications", true], FERMER]);
-  }
-  // En attendant le message, puis au retour du joueur. Restée ouverte tout du long, la page ne prouve rien : il faut avoir quitté.
-  async function attendreEssai() {
-    clearTimeout(minuterieEssai); const e = essaiNotif(); if (!e) return;
-    const s = Math.round((Date.now() - e.t) / 1000), reste = Math.max(0, ESSAI_ARRIVEE - s);
-    if (!document.hidden) {
-      const recu = await NOTIF.essaiRecu(e.t), etatE = recu ? "ok" : s >= ESSAI_ARRIVEE - 2 ? await NOTIF.essaiEtat(participant.id) : "attente";
-      const la = essaiNotif(); if (!la || la.t !== e.t) return;   // fermé ou relancé entre-temps
-      if (etatE === "morte") return reactiverEssai();
-      if (recu || (etatE === "ok" && s >= ESSAI_ARRIVEE + 4)) return la.sorti ? demanderEssai() : resterEssai();
-      if (etatE === "refus" || s >= ESSAI_ABANDON) { oublierEssai(); return pageEssai("L'essai n'est pas parti", "<p>Le message n'a pas pu être envoyé. Vérifie ta connexion, puis réessaie dans un instant.</p>", [REFAIRE, FERMER]); }
-      const texte = la.sorti ? "Le message est en route, encore un instant." : "<b>Quitte Quotidien maintenant</b>, et garde l'écran allumé.";
-      if (!$("dlg-essai").open || !$("essai-secondes")) pageEssai("C'est parti !", `<p id="essai-dit">${texte}</p><div class="essai-compte" id="essai-secondes" aria-hidden="true"></div>`, [["fermer", "Annuler", false]]);
-      $("essai-dit").innerHTML = texte; $("essai-secondes").textContent = reste || "…";
-    }
-    minuterieEssai = setTimeout(attendreEssai, 1000);
-  }
-  function resterEssai() {
-    oublierEssai();
-    pageEssai("Le message est arrivé", "<p>Mais Quotidien était encore ouvert : on ne peut pas savoir s'il s'affiche bien quand tu n'y es pas.</p><p>Refais l'essai, et <b>quitte Quotidien juste après</b>.</p>", [REFAIRE, FERMER]);
-  }
-  const demanderEssai = () => pageEssai("Tu l'as vu ?", "<p>Le message d'essai s'est affiché en haut de ton écran ?</p>", [["vu", "Oui, en haut de l'écran", true], ["cherche", "Non, j'ai dû le chercher", false], ["rien", "Je n'ai rien reçu", false]]);
-  const ESSAI_REGLAGES = {
-    iphone: `<li>Ouvre <b>Réglages</b> → <b>Notifications</b> → <b>Quotidien</b>.</li><li>Active <b>« Autoriser les notifications »</b> et, sous « Alertes », coche <b>« Bannières »</b>.</li>
-      <li>Si tu vois « Émission des notifications », choisis <b>« Distribution immédiate »</b>.</li><li>Vérifie qu'aucun <b>mode de concentration</b> n'est allumé (Ne pas déranger, Travail, Sommeil…).</li>`,
-    android: `<li>Ouvre <b>Paramètres</b> → <b>Applications</b>, puis Quotidien ou ton navigateur (Chrome par exemple).</li><li>Dans <b>Notifications</b>, autorise Quotidien et l'affichage à l'écran.</li>
-      <li>Vérifie que « Ne pas déranger » est éteint.</li><li>Les noms changent un peu d'un téléphone à l'autre.</li>`,
-    ordinateur: `<li>Dans les réglages de l'ordinateur, ouvre <b>Notifications</b> et autorise ton navigateur à afficher des bannières.</li><li>Vérifie que « Ne pas déranger » est éteint.</li>`,
-  };
-  async function repondreEssai(quoi) {
-    const e = essaiNotif(), recu = !!e && await NOTIF.essaiRecu(e.t); oublierEssai();
-    if (quoi === "vu") return pageEssai("Tout est bon !", "<p>Les invitations de tes amis s'afficheront de la même façon.</p>", [["fermer", "Super", true]]);
-    const cache = quoi === "cherche" || recu, etapes = `<ol class="etapes-notif">${ESSAI_REGLAGES[NOTIF.systeme()]}</ol>`;
-    if (cache) return pageEssai("Un réglage à changer", `<p>${quoi === "cherche" ? "Le message arrive, mais ton appareil le range sans te le montrer." : "Ton appareil a bien reçu le message, mais il ne te l'a pas montré."}</p>${etapes}`, [REFAIRE, FERMER]);
-    pageEssai("Rien n'est arrivé", `<p>Le message est parti, mais ton appareil ne l'a pas encore reçu. Vérifie ta connexion, puis ces réglages :</p>${etapes}`, [REFAIRE, FERMER]);
-  }
-  // Retour dans Quotidien après l'essai : par la notification (la page se recharge) ou par l'icône.
-  function reprendreEssai() { if (!essaiNotif()) { store.del(CLE_ESSAI); return; } if (notifActif()) attendreEssai(); }
-  const quitterEssai = () => { const e = essaiNotif(); if (e && !e.sorti) { e.sorti = true; store.set(CLE_ESSAI, e); } };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) quitterEssai(); else if (essaiNotif() && participant && !$("essai-actions").querySelector('[data-essai="vu"]')) attendreEssai(); });
-  $("dlg-essai").addEventListener("close", oublierEssai);
-  $("essai-actions").addEventListener("click", async (ev) => {
-    const b = ev.target.closest("[data-essai]"), quoi = b && b.dataset.essai; if (!quoi) return;
-    if (quoi === "fermer") return $("dlg-essai").close();
-    if (quoi === "lancer") return lancerEssai();
-    if (quoi === "reactiver") { b.disabled = true; const r = await NOTIF.activer(participant.id, joueurDefi(), ["grille", "parties"]); majNotif(); return r.ok ? ouvrirEssai() : pageEssai("Pas encore activé", `<p>${NOTIF_ECHEC[r.raison] || "Les notifications sont bloquées : autorise-les dans les réglages de ton appareil."}</p>`, [FERMER]); }
-    repondreEssai(quoi);
-  });
-  $("btn-essai-notif").addEventListener("click", ouvrirEssai);
 
   // Écran de fin de la grille du jour : trois blocs seulement (résultat, rendez-vous de demain, solution). Le détail de
   // l'XP, les essais, l'avis et les explications sont repliés derrière un bouton ; rien n'est supprimé.

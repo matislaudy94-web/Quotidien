@@ -119,29 +119,5 @@
     document.head.appendChild(l);
   }
 
-  // Essai (29/12/2026) : un message pour cet appareil seulement, une dizaine de secondes après la demande.
-  // Réponse : { ok: true } ou { ok: false, raison: "absent" | "trop" | "serveur" }.
-  // Une adresse morte pour le service : le navigateur, lui, la rendrait encore. On la jette, pour que réactiver en donne une neuve.
-  async function jeter(pid) { effacer(pid); try { const ab = await abonnement(false); if (ab) await ab.unsubscribe(); } catch (e) {} }
-  async function essayer(pid, joueur) {
-    await verifier(pid, joueur);                       // un abonnement disparu ou changé d'adresse est remis d'aplomb d'abord
-    const g = lire(pid); if (!g || !g.endpoint) return { ok: false, raison: "absent" };
-    try { const r = await api.rpc("q_notif_essai", { p_id: pid, p_endpoint: g.endpoint });
-      if (r && r.ok) return { ok: true };
-      if (r && r.raison === "inconnu") { await jeter(pid); return { ok: false, raison: "absent" }; }
-      return { ok: false, raison: r && r.raison === "trop" ? "trop" : "serveur" };
-    } catch (e) { return { ok: false, raison: "serveur" }; }
-  }
-  // Où en est-il ? « attente », « ok » (parti), « morte » (appareil plus joignable : à réactiver), « refus », ou null sans réseau.
-  async function essaiEtat(pid) {
-    const g = lire(pid); if (!g) return "morte";
-    try { const r = await api.rpc("q_notif_essai_etat", { p_id: pid, p_endpoint: g.endpoint }), e = r && r.ok ? r.etat : null; if (e === "morte") await jeter(pid); return e; } catch (e) { return null; }
-  }
-  // Vrai si ce téléphone a reçu un essai depuis cette heure, même sans l'avoir montré (noté par sw.js).
-  async function essaiRecu(depuis) {
-    try { const r = await (await caches.open("essai-notif")).match("recu"); return !!r && Number(await r.text()) >= depuis; } catch (e) { return false; }
-  }
-  const systeme = () => iphone() ? "iphone" : /Android/.test(navigator.userAgent) ? "android" : "ordinateur";
-
-  window.QuotidienNotif = { essayer, essaiEtat, essaiRecu, systeme, etat, choix, activer, desactiver, verifier, preparerInstallation, installe };
+  window.QuotidienNotif = { etat, choix, activer, desactiver, verifier, preparerInstallation, installe };
 })();

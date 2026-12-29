@@ -98,23 +98,17 @@ function adresse(p, jeu, code) {
   return self.registration.scope + (id ? "?p=" + id + "&n=1" : "?n=1") + (id && c && /^[a-z]{3,12}$/.test(jeu || "") ? "&" + jeu + "=" + c : "");
 }
 
-// L'essai demandé depuis la fenêtre 🔊 : le téléphone note qu'il l'a reçu. Quotidien sait alors si le message s'est perdu en
-// route ou si le téléphone l'a rangé sans le montrer (voir NOTIF.essaiRecu).
-// Le nom du cache ne commence pas par « quotidien- » : « vider » l'effacerait.
-const noterEssai = async () => (await caches.open("essai-notif")).put("recu", new Response(String(Date.now())));
-
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
-  const parties = d.genre === "parties", essai = d.genre === "essai", code = String(d.code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
-  if (essai) e.waitUntil(noterEssai().catch(() => {}));
+  const parties = d.genre === "parties", code = String(d.code || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 8);
   e.waitUntil(self.registration.showNotification(String(d.titre || "La grille du jour t'attend").slice(0, 60), {
     body: String(d.texte || "4 groupes à trouver. À toi de jouer !").slice(0, 160),
     icon: "icones/icone-192.png", badge: "icones/icone-192.png",
     // Une seule notification par sujet : celle du jour remplace celle de la veille, un nouveau tour remplace le précédent
     // de la même partie (et sonne de nouveau).
-    tag: essai ? "essai" : parties ? "partie-" + code : "grille-du-jour", renotify: parties || essai,
-    data: { url: essai ? adresse(d.p).replace("&n=1", "").replace("?n=1", "") : adresse(d.p, d.jeu, d.code) },   // un essai n'est pas un rappel
+    tag: parties ? "partie-" + code : "grille-du-jour", renotify: parties,
+    data: { url: adresse(d.p, d.jeu, d.code) },
   }));
 });
 

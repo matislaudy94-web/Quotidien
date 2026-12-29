@@ -48,6 +48,8 @@ const bacMeme = (() => { const window = {}; require("vm").runInNewContext(requir
 const bacSalon = (code) => db.bac_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
 // Qui tient le rôle de l'hôte (reproduit sql/2026-12-29_petit_bac_hote_absent.sql) : l'hôte s'il est là, sinon le premier arrivé des présents.
 const bacHote = (s) => { const l = db.bac_membres.filter(x => x.salon === s.code && maintenant().getTime() - t(x.vu_le) < 12000).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le)); return l.length && !l.some(x => x.joueur === s.hote) ? l[0].joueur : s.hote; };
+// Qui peut lancer aux petits chevaux, à la bataille et au tournoi d'échecs (reproduit sql/2026-12-29_lancer_sans_hote.sql).
+const lanceur = (X, s) => { const l = db[X + "_membres"].filter(x => x.salon === s.code && maintenant().getTime() - t(x.vu_le) < 12000).sort((a, b) => X === "bt" ? a.siege - b.siege : t(a.rejoint_le) - t(b.rejoint_le) || (a.pseudo < b.pseudo ? -1 : 1)); return l.length && !l.some(x => x.joueur === s.hote) ? l[0].joueur : s.hote; };
 const bacDerniere = (code) => db.bac_manches.filter(m => m.salon === code).sort((a, b) => b.numero - a.numero)[0];
 function bacPhase(m) { const now = maintenant().getTime();
   if (m.close_le) return "terminee"; if (now < t(m.demarre_le)) return "compte_a_rebours"; if (now < t(m.fin_le)) return "jeu";
@@ -463,7 +465,7 @@ function chVue(s, j) {
   return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now, max_membres: s.max_membres, maintenant: maintenant().toISOString(), membre: !!membre(j), hote: s.hote === j,
     tchat: membre(j) ? db.chevaux_messages.filter(x => x.salon === s.code && !amBloque(j, x.joueur)).reduce((m, x) => Math.max(m, x.id), 0) : 0,
     membres: ms.map(m => { const l = m.joueur !== j ? amLien(j, m.joueur) : null;
-      return avecAvatar({ pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, bloque: amBloque(j, m.joueur), lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }, m); }),
+      return avecAvatar({ pseudo: m.pseudo, hote: m.joueur === s.hote, lance: m.joueur === lanceur("chevaux", s), moi: m.joueur === j, en_ligne: now - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, bloque: amBloque(j, m.joueur), lien: !l ? null : l.etat === "ok" ? "ami" : l.a === j ? "envoyee" : "recue" }, m); }),
     partie };
 }
 Object.assign(F, {
@@ -560,7 +562,7 @@ Object.assign(F, {
     if (ms.some(m => m.pseudo.toLowerCase() === ps.toLowerCase())) return { ok: false, raison: "pseudo_pris" };
     db.chevaux_membres.push({ salon: s.code, joueur: j, pseudo: ps, rejoint_le: now, vu_le: now, parties: 0, victoires: 0, retards: 0, auto: false }); return { ok: true }; },
   c_lancer({ p_code, p_joueur, p_total, p_nb, p_bots }) { const s = chSalon(p_code), j = amJ(p_joueur); if (!s) return { ok: false, raison: "inconnu" };
-    if (s.hote !== j) return { ok: false, raison: "pas_hote" };
+    if (s.hote !== j && ((s.partie | 0) > 0 || lanceur("chevaux", s) !== j)) return { ok: false, raison: "pas_hote" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
     if (chEnCours(s)) return { ok: false, raison: "en_cours" };
     const humains = db.chevaux_membres.filter(m => m.salon === s.code).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || (a.pseudo < b.pseudo ? -1 : 1)).slice(0, 4);
@@ -639,7 +641,7 @@ const YAMS = require("./yams_base.js")({ db, F, t, maintenant, amJ, amLien, amBl
 // ---- Szpaki entre amis (sql/2026-12-23_szpaki.sql) ----
 const SZPAKI = require("./szpaki_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- Bataille entre amis (sql/2026-12-23_bataille.sql) ----
-const BATAILLE = require("./bataille_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
+const BATAILLE = require("./bataille_base.js")({ lanceur, db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk });
 // ---- Faux-semblant entre amis (sql/2026-12-25_faux_semblant.sql) ----
 const SEMBLANT = require("./semblant_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, masquer: TCHAT.masquer });
 // ---- Coup de crayon entre amis (sql/2026-12-26_coup_de_crayon.sql) ----
@@ -655,7 +657,7 @@ const CARTES = require("./cartes_base.js")({ db, F, t, maintenant, amJ, amLien, 
 // ---- Conversations entre amis (sql/2026-12-22_conversations.sql) ----
 let baseSansConversations = false, baseSansDiscussion = false;
 // ---- Échecs entre amis (sql/2026-12-22_echecs.sql) ----
-const ECHECS = require("./echecs_base.js")({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
+const ECHECS = require("./echecs_base.js")({ lanceur, db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT });
 const CONV = require("./conversations_base.js")({ db, F, t, maintenant, amJ, amProfil, amEnLigne, amLien, amBloque, avecAvatar, TCHAT, PUISSANCE, ECHECS, NAVALE, DAMES, COULEUR, YAMS, SZPAKI, BATAILLE, SEMBLANT, CRAYON, QUIZ, LIEUX, POKER });
 // ---- Revanche acceptée (sql/2026-12-24_revanche_acceptee.sql) : par-dessus les neuf jeux ----
 require("./revanches_base.js")({ db, F, t, maintenant, amJ, amLien, SEMBLANT, CRAYON, QUIZ, LIEUX, POKER });

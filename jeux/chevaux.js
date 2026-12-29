@@ -120,7 +120,7 @@
     recevoirSalonCh(g);
   }
   function recevoirSalonCh(g) {
-    const el = $("ecran-chevaux"), code = salonCh.code;
+    const el = $("ecran-chevaux"), code = salonCh.code; lienVivant(salonCh);
     if (!g || !g.existe) {
       arreterChevaux(); CHX.oublierSalon(profilDefi(), code); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-retour">Retour aux petits chevaux</button></div></div>`;
@@ -190,6 +190,8 @@
       return;
     }
     const humains = Math.min(4, g.membres.length), total = Math.max(2, humains, salonCh.total), robots = total - humains, hoteNom = (g.membres.find(x => x.hote) || {}).pseudo || "l'hôte";
+    // Première partie : si l'hôte n'est plus là, le premier arrivé des présents la lance (le serveur le dit : « lance »).
+    const lanceur = p ? null : g.membres.find(x => x.lance), jeLance = g.hote || !!(lanceur && lanceur.moi);
     const enCours = p && !p.finie, medaille = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
     let derniere = "";
     if (p && p.finie) {
@@ -200,12 +202,12 @@
     }
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
     const lancement = enCours ? `<p style="margin:0">Une partie est en cours.</p><div class="actions-fin"><button class="btn primary btn-large" id="ch-revoir">${p.mon_siege != null ? "Reprendre la partie" : "Voir la partie"}</button>${g.hote ? `<button type="button" class="btn-rouge" id="ch-supprimer">Supprimer la partie</button>` : ""}</div>`
-      : g.hote ? `<p class="bac-famille" style="margin-top:0">Joueurs autour du plateau</p>${choix("total", [2, 3, 4].filter(v => v >= Math.max(2, humains)), total, v => v)}
+      : jeLance ? `${g.hote ? "" : `<p style="margin:0 0 10px">${esc(hoteNom)} n'est plus là : tu peux lancer la partie.</p>`}<p class="bac-famille" style="margin-top:0">Joueurs autour du plateau</p>${choix("total", [2, 3, 4].filter(v => v >= Math.max(2, humains)), total, v => v)}
           <p class="small" style="margin:6px 0 0" id="ch-compo">${pluriel(humains, "joueur")}${robots ? ` + ${pluriel(robots, "robot")} 🤖 pour compléter` : ", sans robot"}.</p>
           <p class="bac-famille">Chevaux par joueur</p>${choix("nb", [2, 4], salonCh.nb, v => v === 2 ? "2 · partie courte" : "4 · partie longue")}
           <div class="actions-fin"><button class="btn primary btn-large" id="ch-lancer">${p && g.membres.length > 1 ? "Proposer" : "Lancer"} la partie${p ? ` ${p.numero + 1}` : ""}</button></div>
           <p class="small" style="margin:6px 0 0">Tu peux lancer sans attendre : les robots tiennent les places libres. Un joueur arrivé après le lancement jouera la partie suivante.</p>`
-        : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(hoteNom)}</strong> ${p ? "peut changer les réglages, chacun peut proposer la partie suivante" : "lance la partie"}.</p><p class="small" style="margin:6px 0 0">${p ? "Elle part quand tous les joueurs présents ont accepté." : "Reste sur cet écran : la partie démarrera toute seule."}</p>`;
+        : `<p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> En attente : <strong>${esc(lanceur ? lanceur.pseudo : hoteNom)}</strong> ${p ? "peut changer les réglages, chacun peut proposer la partie suivante" : "lance la partie"}.</p><p class="small" style="margin:6px 0 0">${p ? "Elle part quand tous les joueurs présents ont accepté." : "Reste sur cet écran : la partie démarrera toute seule."}</p>`;
     // La discussion est posée une fois, hors de la zone redessinée : un joueur qui arrive ne ferme pas le clavier de celui qui écrit.
     let zone = $("ch-attente");
     if (!zone) {
@@ -536,6 +538,7 @@
   }
   function majTempsCh() {
     const P = partieCh, z = $("ch-temps"); if (!P || !z || P.mode !== "salon") return;
+    if (salonCh) veillerLien(salonCh, P.cible.gagnant == null && ecranCourant === "chevaux", "ch-msg");
     const aMoi = P.cible.gagnant == null && P.moi === P.cible.tour && !P.anim && !(P.moi != null && P.sieges[P.moi].auto);
     z.classList.toggle("hidden", !aMoi); if (!aMoi) return;
     const reste = Date.parse(P.limite) - (Date.now() + decalageCh);

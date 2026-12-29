@@ -102,7 +102,7 @@
   }
   // sur : réponse à un coup ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirDuelP4(g, sur) {
-    const el = $("ecran-puissance");
+    const el = $("ecran-puissance"); lienVivant(duelP4);
     if (!g || !g.existe) {
       P4.oublierSalon(profilDefi(), duelP4.code); arreterP4(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Duel introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="p4-retour">Retour au puissance 4</button></div></div>`;
@@ -212,7 +212,7 @@
       <p class="p4-msg" id="p4-msg" role="status" aria-live="polite"></p><div id="p4-fin"></div>`;
     $("p4-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieP4.mode === "duel" ? quitterDuelP4 : () => ouvrirPuissance()));
     el.querySelectorAll("[data-col]").forEach(b => b.addEventListener("click", () => toucherColonneP4(Number(b.dataset.col))));
-    clearInterval(ticP4); ticP4 = P.duree ? setInterval(horlogesP4, 200) : null;
+    clearInterval(ticP4); ticP4 = P.duree || P.mode === "duel" ? setInterval(() => { horlogesP4(); if (duelP4 && partieP4) veillerLien(duelP4, partieP4.gagnant == null && ecranCourant === "puissance", "p4-msg"); }, 200) : null;
     poserJetonsP4(false); rendreP4(); window.scrollTo(0, 0);
   }
   // Ajoute les jetons qui manquent à l'écran ; si la partie affichée n'est pas le début de la vraie, on repart de zéro.

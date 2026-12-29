@@ -3,7 +3,7 @@
 // compare chaque retournement du serveur à celui de bataille.js : c'est ce moteur qui tient ici les cartes).
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const BT = (() => { const w = {}; vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "bataille.js"), "utf8"), vm.createContext({ window: w, localStorage: { getItem: () => null, setItem() {} } })); return w.QuotidienBataille; })();
-module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk }) => {
+module.exports = ({ lanceur, db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk }) => {
   db.bt_salons = []; db.bt_membres = [];
   let seq = 0;
   const ici = () => maintenant().getTime(), iso = (ms) => new Date(ms == null ? ici() : ms).toISOString(), non = (raison, plus) => Object.assign({ ok: false, raison }, plus);
@@ -36,7 +36,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
     db.amis_invitations.push({ id: 7e6 + ++seq, de, vers: o.joueur, jeu: "bataille", code: s.code, cree_le: iso(), expire_le: iso(ici() + 600000), etat: "envoyee" }); }); }
   function vue(s, j) { if (!s) return { existe: false }; const moi = membre(s, j), E = s.E;
     return { existe: true, code: s.code, nom: s.nom, ouvert: ouvert(s), max_membres: s.max_membres, membre: !!moi, hote: s.hote === j, jeu: s.jeu, en_cours: enCours(s),
-      membres: membres(s.code).map(m => avecAvatar({ pseudo: m.pseudo, hote: m.siege === 0, moi: m.joueur === j, siege: m.siege, en_ligne: ici() - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, joue: m.joue, abandon: m.abandon, auto: m.auto, pret: m.pret,
+      membres: membres(s.code).map(m => avecAvatar({ pseudo: m.pseudo, hote: m.siege === 0, lance: m.joueur === lanceur("bt", s), moi: m.joueur === j, siege: m.siege, en_ligne: ici() - t(m.vu_le) < 12000, parties: m.parties, victoires: m.victoires, joue: m.joue, abandon: m.abandon, auto: m.auto, pret: m.pret,
         cartes: !moi ? null : E && rang(s, m.siege) >= 0 ? E.tas[rang(s, m.siege)].length : 0 }, db.amis_profils.find(x => x.joueur === m.joueur) || {})),
       partie: !s.partie || !moi ? null : { numero: s.partie, coup: s.coup, tours: E.tours, batailles: E.batailles, mon_siege: moi.siege, pot: E.pot.length, lice: sieges(s, E.lice), sortis: sieges(s, E.elimines), ecart: E.ecart.length,
         gagnant: s.gagnant, fin: s.fin, dernier: s.dernier, reste_ms: s.gagnant === null ? Math.max(0, t(s.tour_fin) - ici()) : null } }; }
@@ -50,7 +50,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
       db.bt_membres.push({ salon: s.code, joueur: j, siege: [0, 1, 2, 3].find(k => !l.some(m => m.siege === k)), pseudo: ps, vu_le: iso(), parties: 0, victoires: 0, joue: false, abandon: false, pret: false, auto: false }); prolonger(s);
       if (!s.partie && membres(s.code).length >= s.max_membres) debut(s); prevenir(s, j); return { ok: true }; },
     bt_demarrer({ p_code, p_joueur, p_partie }) { const s = salon(p_code), j = amJ(p_joueur), m = membre(s, j); if (!m) return non("pas_membre"); if (!ouvert(s)) return non("ferme", { salon: vue(s, j) });
-      if (s.partie === (p_partie || 0) && (!s.partie || s.gagnant !== null)) { if (membres(s.code).length < 2) return non("seul", { salon: vue(s, j) }); if (!s.partie && s.hote !== j) return non("hote", { salon: vue(s, j) });
+      if (s.partie === (p_partie || 0) && (!s.partie || s.gagnant !== null)) { if (membres(s.code).length < 2) return non("seul", { salon: vue(s, j) }); if (!s.partie && s.hote !== j && lanceur("bt", s) !== j) return non("hote", { salon: vue(s, j) });
         debut(s); m.vu_le = iso(); prevenir(s, j); }
       return { ok: true, salon: vue(s, j) }; },
     bt_retourner({ p_code, p_joueur, p_partie, p_coup }) { const s = salon(p_code), j = amJ(p_joueur); if (!s) return non("inconnu"); const m = membre(s, j); if (!m) return non("pas_membre");

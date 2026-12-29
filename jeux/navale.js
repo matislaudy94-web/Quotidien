@@ -113,7 +113,7 @@
   const placementBn = () => BN.lireFlotte(BN.flotteAleatoire()).navires.map(n => n.pos);
   // sur : réponse à un tir, à l'envoi de ma flotte ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirDuelBn(g, sur) {
-    const el = $("ecran-navale");
+    const el = $("ecran-navale"); lienVivant(duelBn);
     if (!g || !g.existe) {
       BN.oublierSalon(profilDefi(), duelBn.code); arreterBn(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Duel introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bn-retour">Retour à la bataille navale</button></div></div>`;
@@ -352,7 +352,7 @@
         <div class="bn-plateau" id="bn-plateau-moi"><div class="bn-titre"><b>Ma flotte</b><span id="bn-compte-moi"></span></div>${grilleBn("bn-moi", false)}</div>
         <div class="bn-liste"><h3>À couler</h3><ul id="bn-adv"></ul></div></div>`;
     $("bn-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : partieBn.mode === "duel" ? quitterDuelBn : () => ouvrirNavale()));
-    clearInterval(ticBn); ticBn = P.duree ? setInterval(horlogesBn, 200) : null;
+    clearInterval(ticBn); ticBn = P.duree || P.mode === "duel" ? setInterval(() => { horlogesBn(); if (duelBn && partieBn) veillerLien(duelBn, partieBn.gagnant == null && ecranCourant === "navale", "bn-msg"); }, 200) : null;
     if (P.phase === "placement") brancherPlacementBn();
     else if (P.phase === "tirs") {
       brancherTirsBn(); P.vu = P.tirs.length / 2;

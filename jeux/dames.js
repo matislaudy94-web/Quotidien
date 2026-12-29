@@ -105,7 +105,7 @@
   }
   // sur : réponse à un coup, à une proposition de nulle ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirDuelDm(g, sur) {
-    const el = $("ecran-dames");
+    const el = $("ecran-dames"); lienVivant(duelDm);
     if (!g || !g.existe) {
       DMX.oublierSalon(profilDefi(), duelDm.code); arreterDm(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Duel introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="dm-retour">Retour aux dames</button></div></div>`;
@@ -234,7 +234,7 @@
     for (let l = 0; l < 10; l++) for (let c = 0; c < 10; c++) { const lg = r ? 9 - l : l, cl = r ? 9 - c : c, x = lg * 5 + (cl >> 1); h += (lg + cl) % 2 ? `<button type="button" data-x="${x}"></button>` : "<i></i>"; }
     $("dm-cases").innerHTML = h;
     $("dm-cases").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-x]"); if (b) toucherCaseDm(Number(b.dataset.x)); });
-    clearInterval(ticDm); ticDm = P.duree ? setInterval(horlogesDm, 200) : null;
+    clearInterval(ticDm); ticDm = P.duree || P.mode === "duel" ? setInterval(() => { horlogesDm(); if (duelDm && partieDm) veillerLien(duelDm, partieDm.gagnant == null && ecranCourant === "dames", "dm-msg"); }, 200) : null;
     poserPiecesDm(false); rendreDm(); window.scrollTo(0, 0);
   }
   // Dessine les pièces. Si la partie vient d'avancer d'un coup, la pièce suit son chemin case après case, et les pièces

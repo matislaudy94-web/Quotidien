@@ -2,7 +2,7 @@
 // Les vraies fonctions SQL sont vérifiées à part, sur un Postgres en mémoire, par tests/test_echecs_sql.js.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const E = (() => { const w = { document: {} }; vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "echecs.js"), "utf8"), vm.createContext({ window: w, localStorage: { getItem: () => null, setItem() {} } })); return w.QuotidienEchecs; })();
-module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT }) => {
+module.exports = ({ lanceur, db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid, pseudoOk, TCHAT }) => {
   db.echecs_salons = []; db.echecs_membres = []; db.echecs_parties = []; db.echecs_messages = [];
   let seq = 0, seqPartie = 0;
   const ici = () => maintenant().getTime(), iso = (ms) => new Date(ms == null ? ici() : ms).toISOString(), non = (raison, plus) => Object.assign({ ok: false, raison }, plus);
@@ -41,7 +41,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
     }
     return { existe: true, code: s.code, nom: s.nom, genre: s.genre, ouvert: ouvert(s), max_membres: s.max_membres, duree: s.duree, membre: estMembre, hote: s.hote === j,
       tchat: estMembre ? Math.max(0, ...db.echecs_messages.filter(x => x.salon === s.code && !amBloque(j, x.joueur)).map(x => x.id)) : 0,
-      membres: membres(s.code).slice().sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || a.ordre - b.ordre).map(m => avecAvatar({ pseudo: m.pseudo, hote: m.joueur === s.hote, moi: m.joueur === j, en_ligne: ici() - t(m.vu_le) < 12000,
+      membres: membres(s.code).slice().sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || a.ordre - b.ordre).map(m => avecAvatar({ pseudo: m.pseudo, hote: m.joueur === s.hote, lance: m.joueur === lanceur("echecs", s), moi: m.joueur === j, en_ligne: ici() - t(m.vu_le) < 12000,
         parties: m.parties, victoires: m.victoires, nulles: m.nulles, titres: m.titres, bloque: amBloque(j, m.joueur) }, db.amis_profils.find(x => x.joueur === m.joueur) || {})),
       tournoi: T, partie: p ? vuePartie(p, j) : null };
   }
@@ -78,7 +78,7 @@ module.exports = ({ db, F, t, maintenant, amJ, amLien, amBloque, avecAvatar, nid
       db.echecs_membres.push({ salon: s.code, joueur: j, pseudo: ps, rejoint_le: iso(), ordre: ++seq, vu_le: iso(), parties: 0, victoires: 0, nulles: 0, titres: 0, tournoi: 0, forfait: false }); s.expire_le = iso(ici() + 30 * 86400000);
       if (s.genre === "duel") { partieDuel(s, s.blancImpose != null ? [s.hote, j][s.blancImpose] : Math.random() < .5 ? s.hote : j); prevenir(s, j, s.hote); }
       return { ok: true, genre: s.genre }; },
-    ec_lancer({ p_code, p_joueur }) { const s = salon(p_code), j = amJ(p_joueur); temps(s); if (!s) return non("inconnu"); if (s.hote !== j) return non("pas_hote"); if (s.genre !== "tournoi") return non("genre"); if (!ouvert(s)) return non("ferme");
+    ec_lancer({ p_code, p_joueur }) { const s = salon(p_code), j = amJ(p_joueur); temps(s); if (!s) return non("inconnu"); if (s.hote !== j && lanceur("echecs", s) !== j) return non("pas_hote"); if (s.genre !== "tournoi") return non("genre"); if (!ouvert(s)) return non("ferme");
       if (s.tournoi > 0 && !s.fini_le) return non("en_cours");
       // Ordre des joueurs : tiré au sort ; un test peut l'imposer (/__test/echecs_ordre), dans l'ordre d'arrivée.
       const l = membres(s.code).slice().sort((a, b) => a.ordre - b.ordre).map(m => m.joueur); if (!s.ordreImpose) l.sort(() => Math.random() - .5);

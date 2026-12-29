@@ -152,7 +152,7 @@
   }
   // sur : réponse à un coup ou à une action ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirSalonEc(g, sur) {
-    const S = salonEc, el = $("ecran-echecs");
+    const S = salonEc, el = $("ecran-echecs"); lienVivant(S);
     if (!g || !g.existe) {
       ECX.oublierSalon(profilDefi(), S.code); arreterEchecs(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun duel ni à aucun tournoi. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="ec-retour">Retour aux échecs</button></div></div>`;
@@ -211,6 +211,8 @@
       el.innerHTML = `${mentionVisiteur()}<div id="ec-zone"></div>${g.membre ? htmlTchatEc(false) + htmlSignalerEc() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ec-retour">${S.conv ? "Retour à la conversation" : "Retour aux échecs"}</button></div>`;
       on("ec-retour", quitterSalonEc); on("ec-signaler", choisirJoueurEc); brancherTchatEc(); window.scrollTo(0, 0);
     }
+    // Qui peut lancer le tournoi : l'hôte ou, s'il n'est plus là, le premier arrivé des présents (le serveur le dit : « lance »).
+    const lanceur = g.membres.find(m => m.lance) || hote, jeLance = g.hote || lanceur.moi, relais = jeLance && !g.hote ? `<p class="small" style="margin:8px 0 0">${esc(hote.pseudo)} n'est plus là : tu peux lancer le tournoi.</p>` : "";
     const z = $("ec-zone"), badge = `<span class="mode-badge echecs">${tournoi ? "Mini-tournoi d'échecs" : "Échecs"}</span>`; let h;
     if (!g.membre) {
       const plein = n >= g.max_membres;
@@ -229,8 +231,8 @@
       h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2><p class="sous-ecran">Code <strong id="ec-code">${esc(g.code)}</strong> · ${libTempsEc(g.duree)} · 3 à 8 joueurs</p>
         ${g.ouvert ? htmlAPrevenir(g.code) : ""}
         <div class="panel"><h2>${pluriel(n, "joueur")}</h2>${htmlJoueurs(g.membres)}
-          ${!g.ouvert ? `<p style="margin:8px 0 0">${RAISONS_EC.ferme}</p>` : g.hote ? (n >= 3 ? `<div class="actions-fin"><button class="btn primary btn-large" id="ec-lancer">Lancer le tournoi à ${n}</button></div>` : `<p class="small" style="margin:8px 0 0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> Il faut au moins 3 joueurs pour lancer le tournoi.</p>`)
-            : `<p class="small" style="margin:8px 0 0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${esc(hote.pseudo)} lance le tournoi quand tout le monde est là.</p>`}
+          ${!g.ouvert ? `<p style="margin:8px 0 0">${RAISONS_EC.ferme}</p>` : jeLance ? (n >= 3 ? `${relais}<div class="actions-fin"><button class="btn primary btn-large" id="ec-lancer">Lancer le tournoi à ${n}</button></div>` : `<p class="small" style="margin:8px 0 0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> Il faut au moins 3 joueurs pour lancer le tournoi.</p>`)
+            : `<p class="small" style="margin:8px 0 0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${esc(lanceur.pseudo)} lance le tournoi quand tout le monde est là.</p>`}
           ${g.ouvert ? htmlInviterEc(g, !S.conv && n < 3) : ""}</div>
         <div class="panel"><h2>Comment ça marche</h2><ul class="ec-regles"><li>Chacun rencontre tous les autres une fois${n >= 3 ? ` : ${n * (n - 1) / 2} parties à ${n}` : ""}.</li><li>Victoire : 1 point. Nulle : ½ point. À égalité, le départage compte les points des adversaires battus.</li>
           <li>${g.duree ? `Au chrono (${libTempsEc(g.duree)}) : les parties d'une ronde se jouent en même temps, et les chronos partent 10 secondes après le début de la ronde. Restez connectés !` : "Sans chrono : toutes les parties sont ouvertes dès le départ, chacun joue quand il veut."}</li></ul></div>
@@ -251,7 +253,7 @@
         h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">Classement général</h2><p class="sous-ecran">${premiers.length === 1 && premiers[0].points > 0 ? `🏆 ${premiers[0].moi ? "Tu remportes" : esc(premiers[0].pseudo) + " remporte"} le tournoi n° ${T.numero} !` : `Tournoi n° ${T.numero} terminé`}${inscrit && !(premiers.length === 1 && inscrit.rang === 1) ? ` Tu finis ${rangEc(inscrit.rang)} sur ${T.classement.length}.` : ""}</p>
           <div class="ec-podium" aria-hidden="true">${ordre.map(c => `<div class="r${c.rang}"><span class="ec-podium-av">${htmlAvatarJoueur(g.membres.find(m => m.pseudo === c.pseudo) || c, 44, c.rang)}</span><b>${esc(c.pseudo)}</b><small>${ptsEc(c.points)} pt${c.points > 1 ? "s" : ""}</small><i>${c.rang}</i></div>`).join("")}</div>
           <div class="panel">${table}<p class="small" style="margin:8px 0 0">Pts : victoire 1, nulle ½. Dép. : départage (points des adversaires battus, la moitié pour une nulle).</p>${toutes}</div>
-          <div class="actions-fin">${g.hote && g.ouvert ? (n >= 3 ? `<button class="btn primary btn-large" id="ec-lancer">Nouveau tournoi à ${n}</button>` : `<p class="small" style="margin:0">Il faut au moins 3 joueurs pour relancer un tournoi.</p>`) : g.ouvert ? `<p class="small" style="margin:0">${esc(hote.pseudo)} peut lancer un nouveau tournoi.</p>` : ""}${boutonDecouvrir()}</div>
+          <div class="actions-fin">${jeLance && g.ouvert ? (n >= 3 ? `${relais}<button class="btn primary btn-large" id="ec-lancer">Nouveau tournoi à ${n}</button>` : `<p class="small" style="margin:0">Il faut au moins 3 joueurs pour relancer un tournoi.</p>`) : g.ouvert ? `<p class="small" style="margin:0">${esc(lanceur.pseudo)} peut lancer un nouveau tournoi.</p>` : ""}${boutonDecouvrir()}</div>
           ${g.ouvert ? `<div class="panel">${htmlInviterEc(g, false)}</div>` : ""}${!g.hote ? `<div class="actions" style="margin-top:10px"><button class="lien-discret" id="ec-partir">Quitter ce salon</button></div>` : ""}`;
       } else {
         h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2><p class="sous-ecran">${g.duree ? `Ronde ${T.ronde} sur ${T.rondes} · ${libTempsEc(g.duree)}` : `${faites} partie${faites > 1 ? "s" : ""} finie${faites > 1 ? "s" : ""} sur ${T.parties.length} · sans chrono`}</p>
@@ -351,7 +353,7 @@
       <div id="ec-fin"></div>${solo ? "" : htmlTchatEc(true) + (P.moi != null ? htmlSignalerEc() : "")}`;
     $("ec-quitter").addEventListener("click", () => demanderQuitter(partieAQuitter() ? null : sortirPartieEc));
     if (!solo) { brancherTchatEc(); const s = $("ec-signaler"); if (s) s.addEventListener("click", choisirJoueurEc); }
-    clearInterval(ticEc); ticEc = P.duree ? setInterval(() => { const d = !!(partieEc && partieEc.depart); horlogesEc(); if (d) rendreEc(); }, 200) : null;
+    clearInterval(ticEc); ticEc = P.duree || !solo ? setInterval(() => { const d = !!(partieEc && partieEc.depart); horlogesEc(); if (d) rendreEc(); if (salonEc && partieEc) veillerLien(salonEc, partieEc.gagnant == null && ecranCourant === "echecs", "ec-msg"); }, 200) : null;
     dessinerCasesEc(); poserPiecesEc(false); rendreEc(); window.scrollTo(0, 0);
   }
   // Les 64 cases, dans l'ordre où on les voit : les blancs en bas, ou les noirs si le plateau est retourné.

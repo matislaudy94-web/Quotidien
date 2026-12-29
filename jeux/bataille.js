@@ -397,7 +397,7 @@
   }
   // sur : réponse à un retournement, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirTableBt(g, sur) {
-    const el = $("ecran-bataille");
+    const el = $("ecran-bataille"); lienVivant(tableBt);
     if (!g || !g.existe) {
       BTX.oublierSalon(profilDefi(), tableBt.code); arreterBt(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bt-retour">Retour à la bataille</button></div></div>`;
@@ -406,7 +406,7 @@
     const p = g.partie;
     if (!p) {   // salle d'attente, ou table dont on n'est pas joueur
       etatTableBt = g; if (g.membre) { BTX.memoriserSalon(profilDefi(), { code: g.code, titre: "Table en attente" }); publierAvatarSiBesoin(g); }
-      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres.map(m => [m.pseudo, m.en_ligne]), g.membre, g.ouvert, g.en_cours]);
+      const a = document.activeElement, saisie = a && a.tagName === "INPUT" && el.contains(a), sig = JSON.stringify([g.membres.map(m => [m.pseudo, m.en_ligne, m.lance]), g.membre, g.ouvert, g.en_cours]);
       if (sig !== vueBt && !saisie) { vueBt = sig; if (partieBt) clearTimeout(partieBt.minuteur); partieBt = null; rendreAttenteBt(g); }
       return;
     }
@@ -419,7 +419,7 @@
   }
 
   function rendreAttenteBt(g) {
-    const el = $("ecran-bataille"), hote = g.membres.find(m => m.hote) || g.membres[0], nb = g.membres.length, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
+    const el = $("ecran-bataille"), hote = g.membres.find(m => m.hote) || g.membres[0], nb = g.membres.length, lanceur = g.membres.find(m => m.lance) || hote, jeLance = g.hote || lanceur.moi, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="bt-retour">${tableBt.conv ? "Retour à la conversation" : "Retour à la bataille"}</button></div>`;
     barreBac(false);
     if (!g.membre) {
@@ -438,8 +438,8 @@
     }
     el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
       <p class="sous-ecran">Code <strong id="bt-code">${esc(g.code)}</strong> · ${g.jeu} cartes</p>
-      <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="bt-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
-      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableBt.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
+      <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && jeLance && nb >= 2 ? `${g.hote ? "" : `<p class="small" style="margin:8px 0 0">${esc(hote.pseudo)} n'est plus là : tu peux lancer la partie.</p>`}<div class="actions-fin"><button class="btn primary btn-large" id="bt-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
+      ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !jeLance ? `La partie commence quand la table est pleine, ou quand ${esc(lanceur.pseudo)} la lance.` : tableBt.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
         <p class="small" style="margin:6px 0 0">Reste sur cet écran : la partie démarre dès que la table est pleine, et chacun a 10 secondes pour retourner sa carte.</p>
         <details ${tableBt.conv ? "" : "open"} style="margin-top:10px"><summary class="small pli">Inviter par un lien</summary>
           <div class="linkbox" style="margin-top:8px"><input readonly value="${lienTableBt(g.code)}" aria-label="Lien de la table"><button class="btn" data-copie>Copier</button></div>
@@ -482,6 +482,7 @@
     P.msg = a.elimines.includes(0) ? "Tu n'as plus de cartes : tu regardes la fin de la partie."
       : !p.coup ? `Les cartes sont distribuées : ${a.tailles[0]} chacun${p.ecart ? `, ${pluriel(p.ecart, "carte")} ${p.ecart > 1 ? "écartées" : "écartée"}` : ""}. Retourne ta première carte !`
       : a.lice ? `Bataille en cours entre ${listeBt(a.lice)} : ${pluriel(a.pot, "carte")} en jeu.${a.lice.includes(0) ? " À toi de retourner." : ""}` : "La partie continue. Retourne ta carte !";
+    const veille = setInterval(() => { if (partieBt !== P || P.fini || !tableBt) return clearInterval(veille); veillerLien(tableBt, ecranCourant === "bataille", "bt-msg"); }, 200);
     rendreBt(); if (anc || !p.coup) effetCh("pioche"); planifierTableBt();
   }
   // Le dernier état reçu du serveur passe à l'écran. Un seul retournement d'écart : on le montre carte par carte.

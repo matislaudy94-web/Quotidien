@@ -3187,7 +3187,7 @@
   // 8 secondes sont celles d'un écran allumé. (Quiz éclair, Coup de crayon et Où ça ? ont la leur, écrite avant.)
   const LIEN_PERDU = "Connexion perdue : ça reprend dès son retour.";
   function veillerLien(D, enJeu, id) {
-    const t = performance.now(); if (!enJeu || !D.nouvelle || t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
+    const t = performance.now(); if (!enJeu || document.hidden || !D.nouvelle || t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
     const el = $(id); if (!el || t - D.nouvelle < 8000 || el.textContent === LIEN_PERDU) return;
     D.coupe = { el, avant: el.innerHTML, cache: el.classList.contains("hidden") }; el.textContent = LIEN_PERDU; el.classList.remove("hidden"); el.classList.add("lien-perdu");
   }

@@ -3,7 +3,6 @@
 // (sql/2026-12-27_quiz_eclair.sql). Ce téléphone reçoit la question de son niveau, et la bonne réponse après la manche.
   let ticQz = null, vueQz = null, secQz = 0, forceQz = 0, podiumQz = null;
   const lienQz = (code) => location.origin + location.pathname + "?quiz=" + code;
-  const mentionVisiteurQz = () => visiteurQuiz ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Quiz éclair.</p>` : "";
   const ptsQz = (n) => pluriel(n | 0, "point");
   const listeQz = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || "";
   // Le point d'interrogation ne passe jamais seul à la ligne.
@@ -51,7 +50,7 @@
   function rendreQzAccueil() {
     const el = $("ecran-quiz"), e = QZX.memoire(profilDefi()), salons = e.salons, rec = e.records[QZX.cleRecord(e.seul.manches, e.seul.jeu)];
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurQz()}<span class="mode-badge quiz">Quiz éclair</span><h2 class="titre-ecran" style="margin-top:4px">Ose ta note, puis assume</h2>
+    el.innerHTML = `${mentionVisiteur(true)}<span class="mode-badge quiz">Quiz éclair</span><h2 class="titre-ecran" style="margin-top:4px">Ose ta note, puis assume</h2>
       <div class="qz-echelle" aria-hidden="true">${[2, 4, 6, 8, 10].map(n => `<i class="n${n}">${n}</i>`).join("")}</div>
       <p class="sous-ecran">Un thème s'affiche. Tu te notes de 1 à 10 avant de voir la question : plus tu vises haut, plus elle est dure, et plus elle rapporte. De 1 à 5, quatre réponses au choix ; à partir de 6, tu l'écris. Et de temps en temps, une manche éclair : cinq drapeaux ou cinq capitales, le plus vite possible.</p>${boutonRegles("quiz")}
       ${visiteurQuiz ? "" : `<div class="panel" id="qz-seul"><h2>Jouer seul</h2>
@@ -249,7 +248,7 @@
     const sig = JSON.stringify([phase, D.etape, g.membres.map(x => [x.pseudo, x.en_ligne, x.pret, x.points, x.hote, x.avatar, x.equipe]), g.reglages, g.ouvert, g.hote]);
     if (sig !== vueQz) {
       vueQz = sig; barreBac(false);
-      const badge = `${mentionVisiteurQz()}<span class="mode-badge quiz">Quiz éclair${g.hote && !g.solo ? " · tu es l'hôte" : ""}</span>`;
+      const badge = `${mentionVisiteur()}<span class="mode-badge quiz">Quiz éclair${g.hote && !g.solo ? " · tu es l'hôte" : ""}</span>`;
       const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="qz-retour">${D.conv ? "Retour à la conversation" : "Retour à Quiz éclair"}</button></div>`;
       if (!g.membre) return rendreInviteQz(g, hote, badge, retour);
       if (g.solo) { rendreFinSoloQz(g, badge, retour); on("qz-retour", quitterSalonQz); brancherNav(el); majRv("quiz"); return; }

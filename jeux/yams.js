@@ -2,7 +2,6 @@
 "use strict";
 
   const lienTableYm = (code) => location.origin + location.pathname + "?yams=" + code;
-  const mentionVisiteurYm = () => visiteurYams ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au yams.</p>` : "";
   // Les tests posent window.QuotidienYamsAlea pour choisir les dés des parties contre le robot (et les jouer sans pauses).
   const aleaYm = () => (window.QuotidienYamsAlea || Math.random)();
   const pauseYm = (ms) => pauseCh(window.QuotidienYamsAlea && window.QuotidienYamsAlea.vite ? 15 : ms);
@@ -22,7 +21,7 @@
   function rendreYmAccueil() {
     const ec = YMX.memoire(profilDefi()), el = $("ecran-yams"), desc = { facile: "Il relance peu et note au plus simple.", moyen: "Il vise les belles combinaisons, sans voir loin.", difficile: "Il calcule ses chances à chaque lancer. Bon courage." };
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurYm()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">Cinq dés, treize cases à remplir</h2>
       <p class="sous-ecran">Trois lancers par tour : garde les dés que tu veux, puis note ton résultat dans une case.${ec.record ? ` Ton record : <strong id="ym-record">${ec.record}</strong> points.` : ""}</p>${boutonRegles("yams")}
       <div class="panel"><h2>Seul, contre le robot</h2>
@@ -164,7 +163,7 @@
     barreBac(false);
     if (!g.membre) {
       const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
-      el.innerHTML = `${mentionVisiteurYm()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
         <p class="sous-ecran">Une partie de yams à ${g.max_membres} · ${libRythmeYm(g.delai)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_YM[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="ym-form-rejoindre">${champPseudoYm()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="ym-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
@@ -176,7 +175,7 @@
       });
       on("ym-retour", quitterTableYm); return;
     }
-    el.innerHTML = `${mentionVisiteurYm()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge yams">Yams</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
       <p class="sous-ecran">Code <strong id="ym-code">${esc(g.code)}</strong> · ${libRythmeYm(g.delai)}</p>
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="ym-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableYm.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
@@ -368,7 +367,7 @@
     const xp = solo ? xpSeul("yams", P, gagne || P.recordBattu, P.fin === "abandon" && !gagne) : P.moi >= 0 ? xpAmi("yams", etatTableYm.code + "-" + P.numero, gagne, J[P.moi].abandon) : "";
     const html = `<div class="panel p4-resultat"><h2 id="ym-titre-fin" tabindex="-1">${titre}</h2>${scoreFinal(J.map((x, k) => ({ nom: x.moi ? "Toi" : x.robot ? "Robot" : x.pseudo, v: YMX.total(x.grille), gagne: k === P.gagnant })).sort((a, b) => b.v - a.v))}<p><span class="cache-txt">${scores}</span>${sous}</p>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("ym-accueil", visiteurDefi ? "Changer de niveau ou inviter des amis" : "Niveaux et amis")}`
-        : `${P.ouvert ? zoneRv("yams", P.moi >= 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="ym-accueil">${tableYm.conv ? "Retour à la conversation" : "Retour au yams"}</button>${boutonAutresJeux()}`}</div></div>`;
+        : `${P.ouvert ? zoneRv("yams", P.moi >= 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="ym-accueil">${tableYm.conv ? "Retour à la conversation" : "Retour au yams"}</button>${boutonAutresJeux()}`}</div>${boutonPlateau("Voir la feuille de score")}</div>`;
     if (z.dataset.sig === html) return majRv("yams"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloYm(b.dataset.niveau)));
     majRv("yams"); $("ym-accueil").addEventListener("click", () => solo ? ouvrirYams() : quitterTableYm());
@@ -376,5 +375,5 @@
     if (!P.direct) return;   // table rouverte après la fin : ni bruit ni trace
     if (!solo && P.moi >= 0) journalYm("partie_finie", { gagne, nul, joueurs: J.length, rythme: P.delai, fin: P.fin || "grille" });
     effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
-    setTimeout(() => { if (partieYm !== P) return; const t = $("ym-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); } }, 700);
+    setTimeout(() => { if (partieYm !== P) return; const t = $("ym-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo(0, 0); mettreEnAvant(z); } }, 900);
   }

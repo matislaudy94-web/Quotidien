@@ -2,7 +2,6 @@
 "use strict";
 
   const lienDuelP4 = (code) => location.origin + location.pathname + "?puissance=" + code;
-  const mentionVisiteurP4 = () => visiteurP4 ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au puissance 4.</p>` : "";
   const TEMPS_P4 = [[0, "Sans chrono"], [60, "1 min"], [180, "3 min"], [300, "5 min"], [600, "10 min"]];
   function arreterP4() { clearTimeout(sondeP4); sondeP4 = null; clearInterval(ticP4); ticP4 = null; duelP4 = null; etatDuelP4 = null; vueP4 = null; partieP4 = null; }
 
@@ -19,7 +18,7 @@
   function rendreP4Accueil() {
     const ec = P4.memoire(profilDefi()), el = $("ecran-puissance"), desc = { facile: "Il se défend, mais fait des étourderies.", intermediaire: "Il pare tes menaces, et attaque.", expert: "Il calcule loin. Bon courage." };
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurP4()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">Aligne quatre jetons</h2>
       <p class="sous-ecran">En ligne, en colonne ou en diagonale. Touche une colonne : ton jeton tombe tout en bas.</p>${boutonRegles("puissance")}
       <div class="panel"><h2>Seul, contre le robot</h2>
@@ -138,7 +137,7 @@
     const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="p4-retour">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button></div>`;
     if (!g.membre) {
       const plein = g.membres.length >= 2;
-      el.innerHTML = `${mentionVisiteurP4()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
         <p class="sous-ecran">Le premier qui aligne quatre jetons gagne · ${libTempsP4(g.duree)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert || plein ? `<div class="panel"><p style="margin:0">${RAISONS_P4[g.ouvert ? "complet" : "ferme"]}</p></div>` : `<div class="panel"><h2>Relever le défi</h2><form id="p4-form-rejoindre">${champPseudoP4()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="p4-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
@@ -150,7 +149,7 @@
       });
       on("p4-retour", quitterDuelP4); return;
     }
-    el.innerHTML = `${mentionVisiteurP4()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge puissance">Puissance 4</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
       <p class="sous-ecran">Code <strong id="p4-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelP4.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
         <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>${g.duree ? "" : htmlNotifAttente()}
@@ -283,7 +282,7 @@
     const quitte = P.fin === "abandon" && !gagne, xp = solo ? xpSeul("puissance", P, gagne, quitte) : xpAmi("puissance", etatDuelP4.code + "-" + P.numero, gagne, quitte);
     const html = `<div class="panel p4-resultat"><h2 id="p4-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${sous}</div>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("p4-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
-        : `${P.ouvert ? zoneRv("puissance") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="p4-accueil">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button>${boutonAutresJeux()}`}</div></div>`;
+        : `${P.ouvert ? zoneRv("puissance") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="p4-accueil">${duelP4.conv ? "Retour à la conversation" : "Retour au puissance 4"}</button>${boutonAutresJeux()}`}</div>${boutonPlateau()}</div>`;
     if (z.dataset.sig === html) return majRv("puissance"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloP4(b.dataset.niveau)));
     majRv("puissance"); $("p4-accueil").addEventListener("click", () => solo ? ouvrirPuissance() : quitterDuelP4());
@@ -291,5 +290,5 @@
     if (!P.direct) return;   // duel rouvert après la fin : ni bruit ni trace
     if (!solo) journalP4("partie_finie", { gagne, nul, temps: P.duree, fin: P.fin || "plateau" });
     effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
-    setTimeout(() => { if (partieP4 !== P) return; const t = $("p4-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 700);
+    setTimeout(() => { if (partieP4 !== P) return; const t = $("p4-titre-fin"); if (t) { t.focus({ preventScroll: true }); mettreEnAvant(z); } }, 900);
   }

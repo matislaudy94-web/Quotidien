@@ -4,7 +4,6 @@
 // « trait ») et par une copie sur le serveur : voir crayon.js.
   let ticCr = null, vueCr = null, secCr = 0, forceCr = 0, podiumCr = null;
   const lienCr = (code) => location.origin + location.pathname + "?crayon=" + code;
-  const mentionVisiteurCr = () => visiteurCrayon ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Coup de crayon.</p>` : "";
   const ptsCr = (n) => pluriel(n | 0, "point");
   const listeCr = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || "";
   const medailleCr = (i) => ["🥇", "🥈", "🥉"][i] || i + 1;
@@ -33,7 +32,7 @@
   function rendreCrAccueil() {
     const el = $("ecran-crayon"), salons = CRX.memoire(profilDefi()).salons;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurCr()}<span class="mode-badge crayon">Coup de crayon</span><h2 class="titre-ecran" style="margin-top:4px">Dessine, les autres devinent</h2>
+    el.innerHTML = `${mentionVisiteur(true)}<span class="mode-badge crayon">Coup de crayon</span><h2 class="titre-ecran" style="margin-top:4px">Dessine, les autres devinent</h2>
       <svg class="cr-croquis" viewBox="0 0 220 84" aria-hidden="true"><path d="M20 66V38l26-20 26 20v28zM38 66V48h14v18"/><path class="b" d="M112 60c-16 0-16-22 0-21 2-15 26-15 28 0 17-2 17 21 0 21z"/><path class="c" d="M176 62l4-16 22-22 11 11-22 22zM180 46l11 11"/></svg>
       <p class="sous-ecran">L'un dessine un mot au doigt, les autres le devinent en direct. Plus tu trouves vite, plus tu marques.</p>${boutonRegles("crayon")}
       <div class="panel"><h2>Jouer entre amis</h2>
@@ -205,7 +204,7 @@
     const sig = JSON.stringify([phase, D.etape, g.membres.map(x => [x.pseudo, x.en_ligne, x.pret, x.points, x.hote, x.avatar]), g.reglages, g.ouvert, g.hote]);
     if (sig !== vueCr) {
       vueCr = sig; barreBac(false); poserMainCr(D, null);
-      const badge = `${mentionVisiteurCr()}<span class="mode-badge crayon">Coup de crayon${g.hote ? " · tu es l'hôte" : ""}</span>`;
+      const badge = `${mentionVisiteur()}<span class="mode-badge crayon">Coup de crayon${g.hote ? " · tu es l'hôte" : ""}</span>`;
       const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="cr-retour">${D.conv ? "Retour à la conversation" : "Retour à Coup de crayon"}</button></div>`;
       if (!g.membre) return rendreInviteCr(g, hote, badge, retour);
       const signaler = nb > 1 ? `<div class="actions" style="margin-top:6px"><button type="button" class="lien-discret" id="cr-signaler">Signaler ou bloquer un joueur</button></div>` : "";

@@ -2,7 +2,6 @@
 "use strict";
 
   const lienSalonDc = (code) => location.origin + location.pathname + "?cartes=" + code;
-  const mentionVisiteurDc = () => visiteurCartes ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Ultimo.</p>` : "";
   const RYTHME_DC = DCX ? DCX.RYTHME : {};   // vitesse de la partie : tout se règle dans cartes.js (et _dc_duree côté serveur)
   const COUL_SIEGE_DC = [["#ff8585", "#c94a4a"], ["#6fd96b", "#2f9a35"], ["#ffd23f", "#c99a00"], ["#5cb6f7", "#2273b8"], ["#d08af5", "#8d45b8"], ["#ffab5c", "#d27321"]];
   function arreterCartes() { clearTimeout(sondeDc); sondeDc = null; clearInterval(ticDc); ticDc = null; if (partieDc) clearTimeout(partieDc.minuterie); partieDc = null; salonDc = null; etatSalonDc = null; vueDc = null; if (tchatDc) clearTimeout(tchatDc.minuterie); tchatDc = null; }
@@ -109,7 +108,7 @@
   function rendreCartesAccueil(ouvert) {
     const ec = DCX.lire(profilDefi()), el = $("ecran-cartes"), r = ec.regles;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurDc()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge cartes">Ultimo</span><h2 class="titre-ecran" style="margin-top:4px">Pose tout, et crie « Ultimo ! »</h2>${boutonRegles("cartes")}
       <div class="dc-apercu" aria-hidden="true">${[[7, -2], [45, -1], [104, 0], [71, 1], [84, 2]].map(([c, i]) => `<span class="dc-carte" style="--i:${i}">${svgCarteDc(c)}</span>`).join("")}</div>
       <div class="panel"><div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="dc-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="dc-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="dc-solo">Partie rapide</button>`}
@@ -269,7 +268,7 @@
     const retour = () => ouvrirCartes();
     barreBac(false);
     if (!g.membre) {
-      el.innerHTML = `${mentionVisiteurDc()}<span class="mode-badge cartes">Table</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge cartes">Table</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
         <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue à Ultimo, chacun sur son téléphone.</p>
         <div class="panel"><h2>${g.membres.length > 1 ? "Joueurs" : "Joueur"}</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Cette table est fermée.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Cette table est complète (${g.max_membres} joueurs).</p></div>`
@@ -311,7 +310,7 @@
       el.innerHTML = `<div id="dc-attente"></div>${htmlTchatDc(false)}${htmlSignalerDc()}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="dc-retour">Retour à Ultimo</button></div>`;
       zone = $("dc-attente"); on("dc-retour", retour); on("dc-signaler", choisirJoueurDc); brancherTchatDc();
     }
-    zone.innerHTML = `${mentionVisiteurDc()}<span class="mode-badge cartes">Table${g.hote ? " · tu es l'hôte" : ""}</span>
+    zone.innerHTML = `${mentionVisiteur()}<span class="mode-badge cartes">Table${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="dc-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs</p>
       ${htmlAPrevenir(g.code)}${derniere}

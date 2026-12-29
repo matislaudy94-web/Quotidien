@@ -2,7 +2,6 @@
 "use strict";
 
   const lienDuelDm = (code) => location.origin + location.pathname + "?dames=" + code;
-  const mentionVisiteurDm = () => visiteurDames ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux dames.</p>` : "";
   const TEMPS_DM = [[0, "Sans chrono"], [180, "3 min"], [300, "5 min"], [600, "10 min"], [900, "15 min"]];
   function arreterDm() { clearTimeout(sondeDm); sondeDm = null; clearInterval(ticDm); ticDm = null; duelDm = null; etatDuelDm = null; vueDm = null; partieDm = null; }
 
@@ -19,7 +18,7 @@
   function rendreDmAccueil() {
     const ec = DMX.memoire(profilDefi()), el = $("ecran-dames"), desc = { facile: "Il joue vite et laisse des pions en prise.", intermediaire: "Il voit les échanges et les rafles simples.", expert: "Il calcule plusieurs coups d'avance. Bon courage." };
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurDm()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">Prends tous les pions adverses</h2>
       <p class="sous-ecran">Le jeu de dames sur 100 cases. Touche un pion, puis la case où il va.</p>${boutonRegles("dames")}
       <div class="panel"><h2>Seul, contre le robot</h2>
@@ -143,7 +142,7 @@
     const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="dm-retour">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button></div>`;
     if (!g.membre) {
       const plein = g.membres.length >= 2;
-      el.innerHTML = `${mentionVisiteurDm()}<span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
         <p class="sous-ecran">Une partie de dames sur 100 cases · ${libTempsP4(g.duree)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert || plein ? `<div class="panel"><p style="margin:0">${RAISONS_DM[g.ouvert ? "complet" : "ferme"]}</p></div>` : `<div class="panel"><h2>Relever le défi</h2><form id="dm-form-rejoindre">${champPseudoDm()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="dm-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
@@ -155,7 +154,7 @@
       });
       on("dm-retour", quitterDuelDm); return;
     }
-    el.innerHTML = `${mentionVisiteurDm()}<span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge dames">Dames</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
       <p class="sous-ecran">Code <strong id="dm-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelDm.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "La partie commence dès qu'un ami rejoint."}</p>
         <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier coup de chacun." : "la partie t'attend."}</p>${g.duree ? "" : htmlNotifAttente()}
@@ -356,7 +355,7 @@
     const quitte = P.fin === "abandon" && !gagne, xp = solo ? xpSeul("dames", P, gagne, quitte) : xpAmi("dames", etatDuelDm.code + "-" + P.numero, gagne, quitte);
     const html = `<div class="panel p4-resultat"><h2 id="dm-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${raison ? raison + "<br>" : ""}${sous}</div>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("dm-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
-        : `${P.ouvert ? zoneRv("dames") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="dm-accueil">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button>${boutonAutresJeux()}`}</div></div>`;
+        : `${P.ouvert ? zoneRv("dames") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="dm-accueil">${duelDm.conv ? "Retour à la conversation" : "Retour aux dames"}</button>${boutonAutresJeux()}`}</div>${boutonPlateau()}</div>`;
     if (z.dataset.sig === html) return majRv("dames"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloDm(b.dataset.niveau)));
     majRv("dames"); $("dm-accueil").addEventListener("click", () => solo ? ouvrirDames() : quitterDuelDm());
@@ -364,5 +363,5 @@
     if (!P.direct) return;   // duel rouvert après la fin : ni bruit ni trace
     if (!solo) journalDm("partie_finie", { gagne, nul, temps: P.duree, fin: P.fin || "plateau" });
     effetCh(gagne ? "victoire" : nul ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
-    setTimeout(() => { if (partieDm !== P) return; const t = $("dm-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 700);
+    setTimeout(() => { if (partieDm !== P) return; const t = $("dm-titre-fin"); if (t) { t.focus({ preventScroll: true }); mettreEnAvant(z); } }, 900);
   }

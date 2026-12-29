@@ -236,7 +236,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     ok(/Alice/.test(await texte(pb)) && await pb.locator("#invitation").isHidden(), "Bob rejoint le salon sans formulaire (pseudo de son profil)");
     await pc.waitForSelector("#invitation:not(.hidden)", { timeout: 14000 });
     await pc.click("#inv-oui"); await attendre(pc, /lance la partie/);
-    ok(/tu joues seulement aux petits chevaux/.test(await texte(pc)), "le visiteur rejoint aussi, avec sa mention dédiée");
+    ok(/tu joues sans t'inscrire/.test(await texte(pc)), "le visiteur rejoint aussi, avec sa mention dédiée");
     await attendre(pa, /3\/4 joueurs/);
     ok((await pa.locator("#ecran-chevaux .amis-liste .tag").count()) >= 2 && /Ami ✓/.test(await texte(pa)), "salle d'attente : les joueurs, leur présence, « Ami ✓ »");
     // Bob et Chloé ne sont pas amis : demande depuis le salon, acceptée depuis le salon.
@@ -373,7 +373,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     console.log("7. Visiteur par le lien du salon, liens inconnus, démo, mesures du test");
     const { page: pd } = await nouveau();
     await pd.goto(`${BASE}/?chevaux=${CODE}`); await pd.waitForSelector("#ch-form-rejoindre");
-    ok(/tu joues seulement aux petits chevaux/.test(await texte(pd)) && await pd.locator("#nav-bas").isHidden() && /Salon de Alice/.test(await texte(pd)), "visiteur arrivé par le lien du salon : nom du salon, mention dédiée, pas de barre");
+    ok(/tu joues sans t'inscrire/.test(await texte(pd)) && await pd.locator("#nav-bas").isHidden() && /Salon de Alice/.test(await texte(pd)), "visiteur arrivé par le lien du salon : nom du salon, mention dédiée, pas de barre");
     await pd.fill("#ch-champ-pseudo", "Alice"); await pd.click("#ch-form-rejoindre button[type=submit]");
     await attendre(pd, /déjà pris/);
     await pd.fill("#ch-champ-pseudo", "Dédé"); await pd.click("#ch-form-rejoindre button[type=submit]");

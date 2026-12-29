@@ -8,7 +8,6 @@
     salonOuvert.quittee = reperePartieBac(etatSalon); vueSalon = signatureSalon(etatSalon); rendreSalon(etatSalon); window.scrollTo(0, 0);
   }
   const lienSalon = (code) => location.origin + location.pathname + "?bac=" + code;
-  const mentionVisiteurBac = () => visiteurBac ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au petit bac.</p>` : "";
   // Les thèmes rangés par famille (« Écrans », « À table »…), pour ne pas afficher 40 pastilles en vrac.
   const famillesBac = () => (BAC.BANQUE.familles || []).map(f => ({ nom: f.nom, themes: BAC.BANQUE.themes.filter(t => t.famille === f.id) })).filter(f => f.themes.length);
   function arreterBac() { if (obsBac) { obsBac.disconnect(); obsBac = null; } clearTimeout(sondeBac); sondeBac = null; clearInterval(ticBac); ticBac = null; clearInterval(ticSuiteBac); ticSuiteBac = null; arreterRouletteBac(); if (soloBac && soloBac.depart) { clearTimeout(soloBac.depart); soloBac.depart = null; } }
@@ -23,7 +22,7 @@
   function rendreBacAccueil() {
     const eb = BAC.lire(profilDefi()), el = $("ecran-bac"), B = BAC.BANQUE;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurBac()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge bac">Petit bac</span><h2 class="titre-ecran" style="margin-top:4px">Une lettre, vos colonnes, à vos téléphones</h2>${boutonRegles("bac")}
       <div class="panel" style="margin-top:8px"><div class="actions-fin"><button class="btn primary btn-large" id="bac-creer">Créer un salon</button>
         <div class="rang"><button class="btn" id="bac-rejoindre">J'ai un code</button><button class="btn" id="bac-solo">S'entraîner seul</button></div></div>
@@ -67,7 +66,7 @@
         if (type === "creer") {
           const r = await API.rpc("b_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_nom: ($("bac-champ-nom").value || "").trim() });
           if (!r || !r.ok) throw new Error(RAISONS_B[r && r.raison] || "Création impossible.");
-          journalBac("salon_cree", {});
+          journalBac("salon_cree", {}); assurerProfilAmis(pseudo);   // pour devenir amis avec qui découvre Quotidien par ce salon
           return ouvrirSalon(r.code, true);
         }
         const code = ($("bac-champ-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -308,7 +307,7 @@
     if ($("dlg-podium").open && !(g.membre && g.partie && g.partie.finie)) $("dlg-podium").close();   // une nouvelle partie a commencé : le podium s'efface
     if (!g.membre) {
       barreBac(false);
-      el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
         <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue au petit bac : une lettre, des colonnes à remplir, chacun sur son téléphone.</p>
         <div class="panel" style="margin-top:8px"><h2>Déjà dans le salon</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
@@ -333,7 +332,7 @@
     if ($("dlg-quitter").open && !partieAQuitter()) fermerConfirmation();   // la manche s'est finie pendant la question
     if (m && m.je_participe && phase !== "terminee" && partieBacQuittee(g)) {
       barreBac(false);
-      el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bac">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
         <div class="panel" style="margin-top:8px"><h2>Tu as quitté la partie</h2><p>Les autres continuent. Les résultats s'afficheront ici à la fin de la manche.</p>
           <div class="actions-fin"><button class="btn primary btn-large" id="bac-reprendre">Reprendre la partie</button></div></div>
         <div class="panel"><h2>Joueurs</h2>${htmlJoueurs(g.membres)}</div>
@@ -490,7 +489,7 @@
       const ma = joues.find(x => x.moi);
       if (ma && saisieBac && saisieBac.code === g.code && saisieBac.numero === m.numero) garderXp(salonOuvert, m.numero, xpDirect("bac", g.code + "-" + m.numero, ma.points > 0 && rangBac(joues, ma) === 0, true));
       fin = `<div class="panel" id="bac-fin"><h2>Partie terminée</h2><p style="margin:0;font-weight:800">🏆 ${phrase}</p>${xpGardee(salonOuvert, m && m.numero)}
-        ${joues.length ? `<div class="actions" style="margin-top:10px"><button class="btn" id="bac-voir-podium">Voir le podium</button></div>` : ""}</div>`;
+        ${joues.length ? `<div class="actions" style="margin-top:10px"><button class="btn" id="bac-voir-podium">Voir le podium</button></div>` : ""}${boutonDecouvrir()}</div>`;
     }
     const classement = g.general.some(x => x.manches) ? `<div class="panel" id="bac-classement"><h2>${partie ? "Classement de la partie" : "Classement"}</h2><table class="classement">${g.general.map(x => { const i = rangBac(g.general, x); return `<tr class="${x.moi ? "moi" : ""}"><td class="rang">${medaille(i)}</td><td>${htmlNomJoueur(g, x)}</td><td class="num">${ptsBac(x.points)}</td><td class="num small">${pluriel(x.victoires, "manche")} gagnée${x.victoires > 1 ? "s" : ""}</td></tr>`; }).join("")}</table></div>` : "";
 
@@ -553,7 +552,7 @@
         <p class="aide">Donne ce code à tes amis : ils le tapent dans l'onglet Amis, « Rejoindre une partie ».${aDesChiffres ? " Cases bleues : des chiffres." : ""}</p>
         <button class="btn" id="bac-copier-code">Copier le code</button></div>`
       : `<div class="bac-codebox petit" id="bac-codebox"><p class="etiq">Code</p><p class="bac-code" id="bac-code" aria-label="Code du salon : ${esc(String(g.code).split("").join(" "))}">${cases}</p></div>`;
-    el.innerHTML = `${mentionVisiteurBac()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bac">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       ${codeSalon}
       <p class="sous-ecran" id="bac-compteur" style="margin-top:8px">${g.membres.length}/${g.max_membres} joueurs${partie ? ` · ${pluriel(g.manches_jouees, "manche")} jouée${g.manches_jouees > 1 ? "s" : ""} sur ${partie.nb}` : ""}</p>

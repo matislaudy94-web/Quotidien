@@ -2,7 +2,6 @@
 "use strict";
 
   const lienSalonCh = (code) => location.origin + location.pathname + "?chevaux=" + code;
-  const mentionVisiteurCh = () => visiteurChevaux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux petits chevaux.</p>` : "";
   const RYTHME_CH = CHX ? CHX.RYTHME : {};   // vitesse de la partie : tout se règle dans chevaux.js (et _ch_duree côté serveur)
   const partieSalonEnCours = () => !!(partieCh && partieCh.mode === "salon" && partieCh.cible.gagnant == null && partieCh.moi != null);
   function arreterChevaux() { clearTimeout(sondeCh); sondeCh = null; clearInterval(ticCh); ticCh = null; if (partieCh) clearTimeout(partieCh.minuterie); partieCh = null; salonCh = null; etatSalonCh = null; vueCh = null; if (tchatCh) clearTimeout(tchatCh.minuterie); tchatCh = null; }
@@ -20,7 +19,7 @@
     const ec = CHX.lire(profilDefi()), el = $("ecran-chevaux");
     barreBac(false);
     const choix = (nom, valeurs, courant, lib) => `<div class="bac-themes" data-reglage="${nom}">${valeurs.map(v => `<button type="button" data-v="${v}" class="${v === courant ? "on" : ""}" aria-pressed="${v === courant ? "true" : "false"}">${lib(v)}</button>`).join("")}</div>`;
-    el.innerHTML = `${mentionVisiteurCh()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge chevaux">Petits chevaux</span><h2 class="titre-ecran" style="margin-top:4px">Sors de l'écurie, rentre à la maison</h2>${boutonRegles("chevaux")}
       <div class="panel" style="margin-top:8px"><div class="actions-fin">${ec.solo ? `<button class="btn primary btn-large" id="ch-reprendre">Reprendre ma partie</button><button class="btn btn-large" id="ch-solo">Nouvelle partie rapide</button>` : `<button class="btn primary btn-large" id="ch-solo">Partie rapide</button>`}
         <div class="rang"><button class="btn" id="ch-creer">Créer un salon</button><button class="btn" id="ch-rejoindre">J'ai un code</button></div></div>
@@ -170,7 +169,7 @@
     const retour = () => ouvrirChevaux();
     barreBac(false);
     if (!g.membre) {
-      el.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge chevaux">Salon</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
         <p class="sous-ecran">${g.membres.length}/${g.max_membres} joueurs. On joue aux petits chevaux, chacun sur son téléphone.</p>
         <div class="panel"><h2>${g.membres.length > 1 ? "Joueurs" : "Joueur"}</h2>${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert ? `<div class="panel"><p>Ce salon est fermé.</p></div>` : g.membres.length >= g.max_membres ? `<div class="panel"><p>Ce salon est complet (${g.max_membres} joueurs).</p></div>`
@@ -213,7 +212,7 @@
       el.innerHTML = `<div id="ch-attente"></div>${htmlTchatCh(false)}${htmlSignalerCh()}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ch-retour">Retour aux petits chevaux</button></div>`;
       zone = $("ch-attente"); on("ch-retour", retour); on("ch-signaler", choisirJoueurCh); brancherTchatCh();
     }
-    zone.innerHTML = `${mentionVisiteurCh()}<span class="mode-badge chevaux">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
+    zone.innerHTML = `${mentionVisiteur()}<span class="mode-badge chevaux">Salon${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="ch-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} joueurs</p>
       ${htmlAPrevenir(g.code)}${derniere}

@@ -2,7 +2,6 @@
 "use strict";
 
   const lienSalonEc = (code) => location.origin + location.pathname + "?echecs=" + code;
-  const mentionVisiteurEc = () => visiteurEc ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement aux échecs.</p>` : "";
   const TEMPS_EC = [[0, "Sans chrono"], [60, "1 min"], [180, "3 min"], [300, "5 min"], [600, "10 min"], [900, "15 min"], [1200, "20 min"]];
   const libTempsEc = (d) => d ? `${d / 60} min par joueur` : "sans chrono";
   const nbCoupsEc = (c) => c ? c.split(" ").length : 0;
@@ -39,7 +38,7 @@
     const m = ECX.memoire(profilDefi()), el = $("ecran-echecs"), pro = ECX.prochain(m), rp = ECX.robot(pro), rs = m.solo ? ECX.robot(m.solo.niveau) : null;
     if (ligueEc === null) ligueEc = rp.ligue;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurEc()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge echecs">Échecs</span><h2 class="titre-ecran" style="margin-top:4px">Échec et mat !</h2>
       <p class="sous-ecran">250 robots à battre, du débutant à la légende. Ou tes amis, en duel ou en mini-tournoi.</p>${boutonRegles("echecs")}
       <div class="panel"><h2>Seul, contre les robots</h2>
@@ -209,7 +208,7 @@
     const hote = g.membres.find(m => m.hote) || g.membres[0], moi = g.membres.find(m => m.moi), T = g.tournoi, tournoi = g.genre === "tournoi", n = g.membres.length;
     if (!$("ec-zone") || S.coque !== g.membre) {
       S.coque = g.membre; barreBac(false);
-      el.innerHTML = `${mentionVisiteurEc()}<div id="ec-zone"></div>${g.membre ? htmlTchatEc(false) + htmlSignalerEc() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ec-retour">${S.conv ? "Retour à la conversation" : "Retour aux échecs"}</button></div>`;
+      el.innerHTML = `${mentionVisiteur()}<div id="ec-zone"></div>${g.membre ? htmlTchatEc(false) + htmlSignalerEc() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" id="ec-retour">${S.conv ? "Retour à la conversation" : "Retour aux échecs"}</button></div>`;
       on("ec-retour", quitterSalonEc); on("ec-signaler", choisirJoueurEc); brancherTchatEc(); window.scrollTo(0, 0);
     }
     const z = $("ec-zone"), badge = `<span class="mode-badge echecs">${tournoi ? "Mini-tournoi d'échecs" : "Échecs"}</span>`; let h;
@@ -252,7 +251,7 @@
         h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">Classement général</h2><p class="sous-ecran">${premiers.length === 1 && premiers[0].points > 0 ? `🏆 ${premiers[0].moi ? "Tu remportes" : esc(premiers[0].pseudo) + " remporte"} le tournoi n° ${T.numero} !` : `Tournoi n° ${T.numero} terminé`}${inscrit && !(premiers.length === 1 && inscrit.rang === 1) ? ` Tu finis ${rangEc(inscrit.rang)} sur ${T.classement.length}.` : ""}</p>
           <div class="ec-podium" aria-hidden="true">${ordre.map(c => `<div class="r${c.rang}"><span class="ec-podium-av">${htmlAvatarJoueur(g.membres.find(m => m.pseudo === c.pseudo) || c, 44, c.rang)}</span><b>${esc(c.pseudo)}</b><small>${ptsEc(c.points)} pt${c.points > 1 ? "s" : ""}</small><i>${c.rang}</i></div>`).join("")}</div>
           <div class="panel">${table}<p class="small" style="margin:8px 0 0">Pts : victoire 1, nulle ½. Dép. : départage (points des adversaires battus, la moitié pour une nulle).</p>${toutes}</div>
-          <div class="actions-fin">${g.hote && g.ouvert ? (n >= 3 ? `<button class="btn primary btn-large" id="ec-lancer">Nouveau tournoi à ${n}</button>` : `<p class="small" style="margin:0">Il faut au moins 3 joueurs pour relancer un tournoi.</p>`) : g.ouvert ? `<p class="small" style="margin:0">${esc(hote.pseudo)} peut lancer un nouveau tournoi.</p>` : ""}</div>
+          <div class="actions-fin">${g.hote && g.ouvert ? (n >= 3 ? `<button class="btn primary btn-large" id="ec-lancer">Nouveau tournoi à ${n}</button>` : `<p class="small" style="margin:0">Il faut au moins 3 joueurs pour relancer un tournoi.</p>`) : g.ouvert ? `<p class="small" style="margin:0">${esc(hote.pseudo)} peut lancer un nouveau tournoi.</p>` : ""}${boutonDecouvrir()}</div>
           ${g.ouvert ? `<div class="panel">${htmlInviterEc(g, false)}</div>` : ""}${!g.hote ? `<div class="actions" style="margin-top:10px"><button class="lien-discret" id="ec-partir">Quitter ce salon</button></div>` : ""}`;
       } else {
         h = `${badge}<h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2><p class="sous-ecran">${g.duree ? `Ronde ${T.ronde} sur ${T.rondes} · ${libTempsEc(g.duree)}` : `${faites} partie${faites > 1 ? "s" : ""} finie${faites > 1 ? "s" : ""} sur ${T.parties.length} · sans chrono`}</p>
@@ -516,7 +515,7 @@
     }
     const quitte = ["abandon", "forfait"].includes(P.fin) && !gagne && !nul;
     const xp = solo ? xpSeul("echecs", P, gagne, quitte) : joueur && !annulee ? xpAmi("echecs", etatSalonEc.code + "-" + P.id, gagne, quitte) : "";
-    const html = `<div class="panel p4-resultat"><h2 id="ec-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${sous}</div>${xp}<div class="actions-fin">${boutons}</div></div>`;
+    const html = `<div class="panel p4-resultat"><h2 id="ec-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${sous}</div>${xp}<div class="actions-fin">${boutons}</div>${boutonPlateau()}</div>`;
     if (z.dataset.sig !== html) { z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
       z.querySelectorAll("[data-robot]").forEach(b => b.addEventListener("click", () => { const n = Number(b.dataset.robot); lancerSoloEc(n, n === P.niveau ? 1 - P.moi : P.moi); }));
       $("ec-accueil").addEventListener("click", () => solo ? ouvrirEchecs() : sortirPartieEc());
@@ -526,7 +525,7 @@
     if (!P.direct) return;   // partie rouverte après la fin : ni bruit ni trace
     if (!solo && joueur) journalEc("partie_finie", { gagne, nul, temps: P.duree, fin: P.fin, tournoi: P.tournoi, coups: nbCoupsEc(P.coups) });
     if (joueur) { effetCh(gagne ? "victoire" : nul || annulee ? "tour" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis(); }
-    setTimeout(() => { if (partieEc !== P) return; const t = $("ec-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 700);
+    setTimeout(() => { if (partieEc !== P) return; const t = $("ec-titre-fin"); if (t) { t.focus({ preventScroll: true }); mettreEnAvant(z); } }, 900);
   }
 
   // ---------- Discussion du salon ----------

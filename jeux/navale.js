@@ -2,7 +2,6 @@
 "use strict";
 
   const lienDuelBn = (code) => location.origin + location.pathname + "?navale=" + code;
-  const mentionVisiteurBn = () => visiteurNavale ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à la bataille navale.</p>` : "";
   const TEMPS_BN = [[0, "Sans chrono"], [180, "3 min"], [300, "5 min"], [600, "10 min"]];
   const libNavireBn = (i) => `${BN.NAVIRES[i].nom} (${BN.NAVIRES[i].t} cases)`;
   function arreterBn() { clearTimeout(sondeBn); sondeBn = null; clearInterval(ticBn); ticBn = null; duelBn = null; etatDuelBn = null; vueBn = null; partieBn = null; }
@@ -20,7 +19,7 @@
   function rendreBnAccueil() {
     const ec = BN.memoire(profilDefi()), el = $("ecran-navale"), desc = { facile: "Il tire au hasard, et oublie parfois d'achever un navire.", intermediaire: "Il achève tout ce qu'il touche.", expert: "Il calcule où se cachent tes navires." };
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurBn()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">Coule la flotte adverse</h2>
       <p class="sous-ecran">Place tes cinq navires, puis tirez chacun votre tour. Celui qui touche un navire tire encore. Le premier qui coule toute la flotte d'en face gagne.</p>${boutonRegles("navale")}
       <div class="panel"><h2>Seul, contre le robot</h2>
@@ -150,7 +149,7 @@
     const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="bn-retour">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button></div>`;
     if (!g.membre) {
       const plein = g.membres.length >= 2;
-      el.innerHTML = `${mentionVisiteurBn()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} te défie</h2>
         <p class="sous-ecran">Le premier qui coule toute la flotte adverse gagne · ${libTempsP4(g.duree)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${!g.ouvert || plein ? `<div class="panel"><p style="margin:0">${RAISONS_BN[g.ouvert ? "complet" : "ferme"]}</p></div>` : `<div class="panel"><h2>Relever le défi</h2><form id="bn-form-rejoindre">${champPseudoBn()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="bn-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
@@ -162,7 +161,7 @@
       });
       on("bn-retour", quitterDuelBn); return;
     }
-    el.innerHTML = `${mentionVisiteurBn()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge navale">Bataille navale</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? "En attente de ton adversaire" : "Ce duel est fermé"}</h2>
       <p class="sous-ecran">Code <strong id="bn-code">${esc(g.code)}</strong> · ${libTempsP4(g.duree)}</p>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${duelBn.conv ? "Le duel est dans la conversation : le premier qui le rejoint joue contre toi." : "Dès qu'un ami rejoint, chacun place sa flotte."}</p>
         <p class="small" style="margin:6px 0 0">Tu peux quitter cet écran : ${g.duree ? "le chrono ne démarre qu'après le premier tir de chacun." : "la partie t'attend."}</p>${g.duree ? "" : htmlNotifAttente()}
@@ -489,7 +488,7 @@
     const quitte = P.fin === "abandon" && !gagne, xp = solo ? xpSeul("navale", P, gagne, quitte) : xpAmi("navale", etatDuelBn.code + "-" + P.numero, gagne, quitte);
     const html = `<div class="panel p4-resultat bn-resultat"><h2 id="bn-titre-fin" tabindex="-1">${titre}</h2><div class="sous-fin">${detail}${sous}</div>${xp}
       <div class="actions-fin">${solo ? `${boutonsNiveauFin(gagne, `<button class="btn btn-large" data-niveau="${P.niveau}">Rejouer</button>`, suivant ? `<button class="btn btn-large" data-niveau="${suivant.id}">${gagne ? "Passer au" : "Essayer le"} niveau ${suivant.nom.toLowerCase()}</button>` : "")}${rangFin("bn-accueil", visiteurDefi ? "Changer de niveau ou défier un ami" : "Niveaux et amis")}`
-        : `${P.ouvert ? zoneRv("navale") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>${boutonAutresJeux()}`}</div></div>`;
+        : `${P.ouvert ? zoneRv("navale") : `<p class="small" style="margin:0">Ce duel est fermé.</p>`}<button class="btn btn-large" id="bn-accueil">${duelBn.conv ? "Retour à la conversation" : "Retour à la bataille navale"}</button>${boutonAutresJeux()}`}</div>${boutonPlateau("Voir les grilles")}</div>`;
     if (z.dataset.sig === html) return majRv("navale"); z.dataset.sig = html; z.innerHTML = html; brancherNav(z);
     z.querySelectorAll("[data-niveau]").forEach(b => b.addEventListener("click", () => lancerSoloBn(b.dataset.niveau)));
     majRv("navale"); $("bn-accueil").addEventListener("click", () => solo ? ouvrirNavale() : quitterDuelBn());
@@ -497,5 +496,5 @@
     if (!P.direct) return;   // duel rouvert après la fin : ni bruit ni trace
     if (!solo) journalBn("partie_finie", { gagne, temps: P.duree, fin: P.fin || "flotte" });
     effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
-    setTimeout(() => { if (partieBn !== P) return; const t = $("bn-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); } }, 700);
+    setTimeout(() => { if (partieBn !== P) return; const t = $("bn-titre-fin"); if (t) { t.focus({ preventScroll: true }); window.scrollTo(0, 0); mettreEnAvant(z); } }, 900);
   }

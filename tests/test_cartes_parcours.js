@@ -370,7 +370,7 @@ const auMilieuDuTapis = (page) => page.evaluate(() => { const z = document.getEl
     const { page: pv } = await nouveau();
     await pv.goto(`${BASE}/?cartes=${code}`); await pv.waitForSelector("#dc-form-rejoindre");
     const vis = await pv.locator("body").innerText();
-    ok(/Les cousins/.test(vis) && /Ici, tu joues seulement à Ultimo/.test(vis) && await pv.locator("#nav-bas").isHidden() && /Ultimo et amis/.test(await pv.locator("footer").innerText()), "visiteur venu par un lien, sans participer au test : il ne voit que ce jeu");
+    ok(/Les cousins/.test(vis) && /tu joues sans t'inscrire/.test(vis) && await pv.locator("#nav-bas").isHidden() && /Ultimo et amis/.test(await pv.locator("footer").innerText()), "visiteur venu par un lien, sans participer au test : il ne voit que ce jeu");
     await pv.fill("#dc-champ-pseudo", "Dana"); await pv.click("#dc-form-rejoindre button[type=submit]"); await attendre(pv, /Alice peut changer les règles/);
     ok((await db()).cartes_membres.some(m => m.salon === code && m.pseudo === "Dana"), "il rejoint la table avec un pseudo");
     const ev = (await db()).evenements, mini = ev.filter(e => e.type === "minijeu" && (e.donnees || {}).jeu === "cartes"), actions = new Set(mini.map(e => e.donnees.action));

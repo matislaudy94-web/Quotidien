@@ -50,6 +50,10 @@ const ORDRE = Object.values(CATEGORIES).flat();
     ok(/Défi express 30 s au chrono/.test(await txt("defi")) && /Petits chevaux Seul ou entre amis/.test(await txt("chevaux")) && /Petit bac 2 à 6 joueurs/.test(await txt("bac")) && /Entraînement 0\/20 réussis/.test(await txt("entr")),
       "chaque tuile dit ce qu'est le jeu, sans faux score (dont les petits chevaux et le petit bac, absents de l'accueil avant)");
     const nav = await haut(page, "#nav-bas");
+    // 29/12/2026 : un mot de 7 lettres faisait passer « Deviner » à la ligne (les cases vides prenaient la marge de « .vide »).
+    const cases = await page.evaluate(() => [5, 6, 7].map(n => { const z = document.querySelector("#carte-mystere .cm-cases"), avant = [z.innerHTML, z.style.cssText]; z.style.setProperty("--n", n); z.innerHTML = '<span class="my-case vide">?</span>'.repeat(n);
+      const c = z.firstChild, b = document.querySelector("#btn-mystere").getBoundingClientRect(), g = document.querySelector("#btn-mystere-fiche").getBoundingClientRect(), r = [n, c.offsetWidth, c.offsetHeight, b.left >= g.right && b.top < g.bottom]; [z.innerHTML, z.style.cssText] = avant; return r; }));
+    ok(cases.every(([, l, h, cote]) => l === h && l >= 22 && cote), "mot mystère de 5, 6 ou 7 lettres : cases carrées, « Deviner » reste à côté", cases);
     // Depuis le 23/12/2026, le mot mystère du jour a sa carte entre la grille du jour et les tuiles : à la première visite,
     // les deux rendez-vous du jour tiennent en entier sur le premier écran et les tuiles commencent juste dessous.
     // Depuis le 28/12/2026, « Jouer avec un ami » passe entre les deux (68 px) : dans Safari avec ses barres (664 px), les

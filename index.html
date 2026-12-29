@@ -810,6 +810,8 @@
   .champ { width: 100%; font: inherit; font-weight: 800; font-size: 16px; padding: 12px; border-radius: var(--r-s); border: 2px solid #d6cdf5; background: #fff; color: var(--ink); min-height: 48px; }
   .regles-defi { margin: 6px 0 10px; padding-left: 18px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
   .regles-defi li { margin: 3px 0; }
+  .decouvrir { margin-top: 14px; } .actions-fin > .decouvrir, .panel > .decouvrir:first-child { margin-top: 0; } .panel:has(> .decouvrir:first-child) { margin-bottom: 14px; }
+  .decouvrir .btn { width: 100%; } .decouvrir p { margin: 8px 0 0; text-align: center; } .ch-page-fin .decouvrir p { color: #fff; }
   .visiteur-defi { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; margin: 0 0 8px; }
   .panel .lien-discret, dialog .lien-discret { color: var(--ink-soft); }
   /* « Quitter » (et « Supprimer » une partie en cours) : toujours en rouge, dans tous les jeux. */
@@ -916,7 +918,7 @@
   .montee b { color: var(--c0); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; font-size: 24px; }
   footer { margin-top: 26px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; font-weight: 600; }
   footer button { background: none; border: 0; color: inherit; text-decoration: underline; font-size: 12px; cursor: pointer; padding: 14px 8px; margin: -8px 0; min-height: 44px; font-family: inherit; font-weight: 800; }
-  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 11; }
   .confetti i { position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 3px; animation: tombe 1.6s ease-in forwards; }
   @keyframes tombe { to { transform: translateY(105vh) rotate(540deg); } }
   /* ---------- Personnage (avatar) ---------- */
@@ -1575,7 +1577,7 @@
   .carte-mot .cm-cases .my-case { --c: max(22px, min(30px, calc((min(100vw, var(--col)) - 162px) / var(--n) - 5px))); border-radius: 8px; font-size: calc(var(--c) * .53); }
   .carte-mot .cm-cases .my-case.my-m { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sel), 0 2px 0 var(--sel-edge); }
   .carte-mot .cm-cases .my-case.my-b { box-shadow: 0 2px 0 var(--c1e); }
-  .carte-mot .cm-cases .my-case.vide { background: #f1e7d0; box-shadow: inset 0 0 0 2px var(--cream-edge); color: #b9a98a; }
+  .carte-mot .cm-cases .my-case.vide { padding: 0; margin: 0; background: #f1e7d0; box-shadow: inset 0 0 0 2px var(--cream-edge); color: #b9a98a; }
   .carte-mot .cm-rang .btn { box-sizing: border-box; flex: 1 1 92px; width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 0 8px; font-size: 15.5px; }
   .carte-mot.compacte { padding: 12px 12px 12px 14px; overflow: clip; }
   .carte-mot.compacte::before { width: 90px; height: 90px; top: -45px; right: -45px; }
@@ -2034,6 +2036,13 @@
   .pc-niveaux button:disabled { background: #efeaf9; box-shadow: inset 0 0 0 2px #e2dbf5; color: var(--ink-soft); cursor: default; }
   .pc-niveaux button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #d6cdf5, inset 0 0 0 2px #d6cdf5; }
   .pc-etoiles { display: inline-flex; gap: 1px; font-size: 13px; line-height: 1; } .pc-etoiles i { font-style: normal; color: #d9d2ee; } .pc-etoiles i.on { color: #e9a800; }
+  /* Fin d'une partie jouée sur un plateau : le résultat et « Rejouer » passent en gros plan (mettreEnAvant), au-dessus du plateau. */
+  .en-avant { position: fixed; inset: 0; z-index: 10; display: flex; padding: calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; background: rgba(10,6,35,.72); animation: fondu .2s ease-out; }
+  .en-avant > .p4-resultat { box-sizing: border-box; width: 100%; max-width: 440px; margin: auto; padding: 24px 18px 14px; animation: en-avant .28s cubic-bezier(.2,1.3,.4,1); } @keyframes en-avant { from { opacity: 0; transform: translateY(26px) scale(.94); } }
+  .en-avant > .p4-resultat h2 { font-size: 28px; line-height: 1.15; margin-bottom: 8px; }
+  html:has(.en-avant) { overflow: hidden; }
+  .voir-plateau { display: none; } .en-avant .voir-plateau { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; }
+  @media (prefers-reduced-motion: reduce) { .en-avant, .en-avant > .p4-resultat { animation: none; } }
   .p4-resultat .pc-etoiles { font-size: 30px; gap: 4px; }
   .pc-defis .pc-ico { flex: none; width: 30px; text-align: center; font-size: 22px; }
   .pc-score { margin: 10px 0 0; text-align: center; font-weight: 800; }
@@ -2413,7 +2422,7 @@
   <p><strong>Compte (facultatif) :</strong> si tu en crées un, nous gardons ton nom d'utilisateur, une empreinte de ton mot de passe et de ton code de secours (jamais le mot de passe ni le code eux-mêmes) et une copie de ta progression, de tes records et de tes réglages de jeu, jusqu'à ce que tu supprimes le compte dans l'onglet Progression. Aucune adresse e-mail n'est demandée.</p>
   <p><strong>Groupes du Défi :</strong> le pseudo que tu choisis (16 caractères au plus), ta présence sur l'écran du groupe et tes scores sont visibles par les membres du groupe, pendant 30 jours. Choisis un surnom plutôt que ton nom complet.</p>
   <p><strong>Salons du petit bac :</strong> ton pseudo, ta présence, les réponses que tu écris et tes points sont visibles par les joueurs du salon, pendant 30 jours. Ton pseudo apparaît à côté de tes réponses aux résultats. Quand tu contestes ou accordes une réponse, les autres joueurs voient seulement combien de joueurs l'ont fait, pas qui. N'écris rien de personnel dans tes réponses.</p>
-  <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
+  <p><strong>Amis :</strong> si tu actives ta liste d'amis, ton pseudo, le fait que tu sois en ligne ou non, le jeu ouvert et l'heure de ta dernière visite sont visibles par tes amis, et par eux seuls. On ne devient amis qu'après une demande acceptée : ouvrir ton lien ne suffit pas. Une seule exception : quelqu'un qui joue une première fois avec toi par le lien d'une partie que tu as créée, puis touche « Découvrir les autres jeux », devient ton ami. Pour cela, Quotidien envoie un signe de vie toutes les 10 secondes tant que la page est ouverte. Tu peux retirer un ami à tout moment.</p>
   <p><strong>Conversations :</strong> tes messages, tes invitations à jouer et les résultats de ces parties sont visibles par les joueurs de la conversation et gardés sans limite de durée (les 2 000 derniers messages de chaque conversation). Dans un groupe, des joueurs qui ne sont pas tes amis voient ton pseudo et ton personnage, mais pas si tu es en ligne. Les insultes sont remplacées par des étoiles. Les messages ne sont pas chiffrés de bout en bout : le responsable du jeu peut techniquement y accéder. N'écris rien de personnel. « Effacer la conversation » la vide chez toi seulement ; quitter un groupe n'efface pas ce que tu y as écrit.</p>
   <p><strong>Salons de petits chevaux :</strong> ton pseudo, ta présence, le déroulement des parties et les messages que tu écris dans la discussion sont visibles par les joueurs du salon, pendant 30 jours (seuls les 60 derniers messages d'un salon sont gardés). Les insultes y sont remplacées par des étoiles. N'écris rien de personnel. Les adversaires marqués 🤖 sont des robots, pas des personnes.</p>
   <p><strong>Tables d'Ultimo :</strong> ton pseudo, ton personnage, ta présence, le déroulement des parties (jamais les cartes que tu as en main) et les messages que tu écris dans la discussion sont visibles par les joueurs de la table, pendant 30 jours (seuls les 60 derniers messages d'une table sont gardés). Les insultes y sont remplacées par des étoiles. Les adversaires marqués 🤖 sont des robots. Contre les robots en partie rapide, tout reste dans ton navigateur.</p>
@@ -2973,6 +2982,9 @@
     // La partie qu'annonçait la notification (invitation ou tour de jeu) est dans l'adresse, comme dans un lien de salon.
     const parNotif = params.get("n") != null && !!pParam, partieNotif = parNotif ? Object.keys(LIB_JEU_AMIS).map(j => ({ jeu: j, code: propreCode(params.get(j)) })).find(x => x.code) : null;
     let entree = token ? "rappel" : parNotif ? "notification" : defiParam || bacParam || chevauxParam || puissanceParam || cartesParam || echecsParam || navaleParam || damesParam || couleurParam || yamsParam || szpakiParam || batailleParam || semblantParam || crayonParam || quizParam || lieuxParam || pokerParam || amiParam ? "defi" : pParam ? "lien_personnel" : invParam ? "invitation" : "sans_lien";
+    // « decouverte » : un visiteur vient de toucher « Découvrir les autres jeux » (sa toute première visite).
+    const decouverte = store.get("quotidien_decouverte"); store.del("quotidien_decouverte");
+    if (decouverte && decouverte.pid === pParam) entree = "decouverte";
     let pid = CPT.pid() || pParam || store.get("quotidien_pid"); // un compte connecté l'emporte sur un ancien lien personnel
     // Appels déjà lancés à l'ouverture par demarrage.js (pendant le téléchargement des fichiers). Repris une seule fois :
     // après une panne, « Réessayer » refait de vrais appels.
@@ -3020,6 +3032,7 @@
       ouvrirAccueil();
       soumettreDefiInterrompu();
       demarrerAmis();
+      if (entree === "decouverte") toastNav(decouverte.ami ? `Bienvenue dans Quotidien ! ${decouverte.ami} et toi êtes maintenant amis.` : "Bienvenue dans Quotidien !", 4000);
       if (partieNotif && jeuxAmis().some(x => x.id === partieNotif.jeu)) ouvrirPartieNotif(partieNotif);
       else if (defiParam) ouvrirGroupe(defiParam); else if (bacParam && bacActif()) ouvrirSalon(bacParam);
       else if (chevauxParam && chevauxActif()) ouvrirSalonCh(chevauxParam); else if (puissanceParam && puissanceActif()) ouvrirDuelP4(puissanceParam); else if (cartesParam && cartesActif()) ouvrirSalonDc(cartesParam); else if (echecsParam && echecsActif()) ouvrirSalonEc(echecsParam); else if (navaleParam && navaleActif()) ouvrirDuelBn(navaleParam); else if (damesParam && damesActif()) ouvrirDuelDm(damesParam); else if (couleurParam && couleurActif()) ouvrirDuelPc(couleurParam); else if (yamsParam && yamsActif()) ouvrirTableYm(yamsParam); else if (szpakiParam && szpakiActif()) ouvrirTableSz(szpakiParam); else if (batailleParam && batailleActif()) ouvrirTableBt(batailleParam); else if (semblantParam && semblantActif()) ouvrirSalonFx(semblantParam); else if (crayonParam && crayonActif()) ouvrirSalonCr(crayonParam); else if (quizParam && quizActif()) ouvrirSalonQz(quizParam); else if (lieuxParam && lieuxActif()) ouvrirSalonLx(lieuxParam); else if (pokerParam && pokerActif()) ouvrirTablePk(pokerParam); else if (amiParam && amisActif()) ouvrirAmis(amiParam);
@@ -3490,13 +3503,77 @@
 
   // ---------- Fin d'une partie : les mêmes choix dans tous les jeux ----------
   // D'abord rejouer ; contre un robot qui a des niveaux, le niveau au-dessus (mis en avant après une victoire, proposé
-  // aussi après une défaite) ; en dernier, « Autres jeux » (en jaune orangé, classe « autres »), qui ramène à l'accueil pour jouer à autre chose. Un visiteur
-  // venu par un lien n'a que son jeu : pas de bouton « Autres jeux » pour lui. Ces boutons portent « data-ecran » :
-  // l'écran qui les pose appelle brancherNav.
-  const boutonAutresJeux = () => visiteurDefi ? "" : `<button class="btn autres btn-large" data-ecran="accueil">Autres jeux</button>`;
+  // aussi après une défaite) ; en dernier, « Autres jeux » (en jaune orangé, classe « autres »), qui ramène à l'accueil (ou à la conversation, entre amis). Un visiteur
+  // venu par un lien n'a que son jeu : à la place, « Découvrir les autres jeux » le fait entrer dans Quotidien (decouvrirQuotidien).
+  // Ces boutons portent « data-ecran » : l'écran qui les pose appelle brancherNav.
+  const boutonAutresJeux = () => visiteurDefi ? boutonDecouvrir() : `<button class="btn autres btn-large" data-ecran="accueil" data-entre-amis>Autres jeux</button>`;
+  // « Autres jeux » après une partie entre amis (29/12/2026) : on reste avec son ami. Le bouton ouvre leur conversation, avec
+  // la liste des jeux à lui proposer. La conversation est celle de la partie ; sinon, à deux, celle qu'on a avec cet ami. Contre
+  // quelqu'un qui n'est pas un ami, dans un salon sans conversation, ou sans réseau : l'accueil et ses jeux, comme en solo.
+  async function convDesJoueurs() {
+    const S = salonAffiche(), o = S && S.o(); if (!o || !convActif()) return 0;
+    const cle = ecranCourant + ":" + String(o.code).toUpperCase(), g = S.g ? S.g() : etatDuelPc;
+    if (o.conv || convDeJeu[cle]) return o.conv || convDeJeu[cle];
+    try {
+      if (convDeJeu[cle] === undefined) { const r = await API.rpc("m_de_partie", { p_joueur: joueurDefi(), p_jeu: ecranCourant, p_code: String(o.code).toUpperCase() }); if (r && r.ok && r.id) return r.id; }
+      const autres = ((g && g.membres) || []).filter(m => !m.moi), a = autres.length === 1 ? amisOk().filter(x => x.pseudo === autres[0].pseudo) : [];
+      if (a.length === 1) { const r = await API.rpc("m_ouvrir", { p_joueur: joueurDefi(), p_liens: [a[0].lien], p_nom: "" }); if (r && r.ok) return r.id; }
+    } catch (e) {}
+    return 0;
+  }
+  async function autresJeuxAmis(b) {
+    if (b.disabled) return; b.disabled = true;
+    const ecran = ecranCourant, conv = await Promise.race([convDesJoueurs(), new Promise(f => setTimeout(() => f(0), 4000))]); b.disabled = false;
+    if (ecranCourant !== ecran || !b.isConnected) return;   // entre-temps, la partie est repartie ou l'écran a changé
+    if (!conv) return naviguer("accueil");
+    await ouvrirConv(conv); if (convOuverte && convOuverte.id === conv && convOuverte.info && convOuverte.info.ouverte) choisirJeuConv();
+  }
+  // Le résultat d'une partie jouée sur un plateau, en gros plan : sans ça, « Rejouer » arrive sous le plateau, hors de l'écran.
+  // z : la zone du résultat, qui reste à sa place dans la page. « Voir le plateau », un toucher à côté ou « Échap » la reposent.
+  const boutonPlateau = (texte) => `<button type="button" class="lien-discret voir-plateau" data-voir-plateau>${texte || "Voir le plateau"}</button>`;
+  function mettreEnAvant(z) { if (!z || !z.isConnected || !z.querySelector(".p4-resultat")) return; z.classList.add("en-avant"); z.setAttribute("role", "dialog"); z.setAttribute("aria-label", "Partie terminée"); z.scrollTop = 0; }
+  function reposerFin() { const z = document.querySelector(".en-avant"); if (!z) return false; z.classList.remove("en-avant"); z.removeAttribute("role"); z.removeAttribute("aria-label"); window.scrollTo(0, 0); demanderCale(); return true; }
+  document.addEventListener("click", (ev) => { if (ev.target.closest("[data-voir-plateau]") || ev.target.classList.contains("en-avant")) reposerFin(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !document.querySelector("dialog[open]")) reposerFin(); });
   // La dernière ligne d'une fin de partie en solo : le menu du jeu (id, texte) à côté de « Autres jeux ».
-  const rangFin = (id, texte) => visiteurDefi ? `<button class="btn btn-large" id="${id}">${texte}</button>`
+  const rangFin = (id, texte) => visiteurDefi ? `<button class="btn btn-large" id="${id}">${texte}</button>${boutonDecouvrir()}`
     : `<div class="rang"><button class="btn" id="${id}">${texte}</button><button class="btn autres" data-ecran="accueil">Autres jeux</button></div>`;
+  // ---------- Découvrir les autres jeux (29/12/2026) ----------
+  // Pour un visiteur seulement : il a joué par le lien d'un ami, sans être inscrit. Ce bouton, à la fin d'une partie et sur
+  // l'accueil de son jeu, l'inscrit (il n'est compté qu'à ce moment-là), le rend ami avec la personne qui a créé la partie
+  // (sql/2026-12-29_decouvrir.sql), puis ouvre Quotidien en entier. Son pseudo, ses parties et ses records le suivent.
+  const boutonDecouvrir = () => visiteurDefi ? `<div class="decouvrir"><button type="button" class="btn autres btn-large" data-decouvrir>Découvrir les autres jeux</button><p class="small">Gratuit, sans compte à créer.${visiteurDansLaPartie() ? " Tu gardes ton pseudo, et la personne qui t'a envoyé le lien rejoint ta liste d'amis." : ""}</p></div>` : "";
+  // En haut des écrans d'un visiteur. accueilJeu : l'accueil de son jeu, où il arrive en quittant sa partie.
+  const mentionVisiteur = (accueilJeu) => !visiteurDefi ? "" : accueilJeu ? `<div class="panel">${boutonDecouvrir()}</div>`
+    : `<p class="visiteur-defi">Ici, tu joues sans t'inscrire. Les autres jeux de Quotidien t'attendent à la fin.</p>`;
+  // Le lien par lequel le visiteur est arrivé : le jeu et le code de la partie.
+  function lienVisiteur() {
+    if (defiParam) return { jeu: "defi", code: defiParam };
+    return Object.keys(LIB_JEU_AMIS).concat("ami").map(j => ({ jeu: j, code: propreCode(params.get(j)) })).find(x => x.code) || { jeu: null, code: null };
+  }
+  // A-t-il rejoint la partie du lien ? Chaque jeu note les siennes dans sa mémoire du navigateur, rangée sous « invite ».
+  function visiteurDansLaPartie() {
+    const l = lienVisiteur(); if (!l.code || l.jeu === "ami") return false;
+    try { return Object.keys(localStorage).some(k => /^quotidien_.+_invite$/.test(k) && localStorage.getItem(k).includes(`"${l.code}"`)); } catch (e) { return false; }
+  }
+  // Ses parties et ses records sont rangés sous « invite » (profilDefi) : ils passent sous son nouvel identifiant.
+  function rattacherVisiteur(pid) {
+    try { Object.keys(localStorage).filter(k => /^quotidien_.+_invite$/.test(k)).forEach(k => { localStorage.setItem(k.slice(0, -6) + pid, localStorage.getItem(k)); localStorage.removeItem(k); }); } catch (e) { /* stockage indisponible : rien à rattacher */ }
+  }
+  let decouverteEnCours = false;
+  async function decouvrirQuotidien() {
+    if (decouverteEnCours || !visiteurDefi) return;
+    const bs = () => document.querySelectorAll("[data-decouvrir]"), fin = (t) => { decouverteEnCours = false; bs().forEach(b => { b.disabled = false; }); toastNav(t); };
+    decouverteEnCours = true; bs().forEach(b => { b.disabled = true; });
+    try {
+      await assurerProfilAmis(); // petit bac et Défi : le visiteur n'a pas encore de liste d'amis
+      const l = lienVisiteur(), r = await API.rpc("q_decouvrir", { p_joueur: joueurDefi(), p_jeu: l.jeu, p_code: l.code });
+      if (!r || !r.ok) return fin(r && r.raison === "limite atteinte" ? "Quotidien est complet pour le moment. Réessaie plus tard." : "Quotidien n'accueille pas de nouveaux joueurs en ce moment.");
+      rattacherVisiteur(r.id); store.set("quotidien_pid", r.id); store.set("quotidien_decouverte", { pid: r.id, ami: r.ami || null });
+      location.replace(location.pathname + "?p=" + r.id + (amis.ajoutEnAttente ? "&ami=" + amis.ajoutEnAttente : "")); // lien d'ami, pseudo pas encore choisi : la demande partira ensuite
+    } catch (e) { fin("Connexion impossible. Vérifie ta connexion puis réessaie."); }
+  }
+  document.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest("[data-decouvrir]")) decouvrirQuotidien(); });
   // Contre un robot : « Rejouer » et le niveau au-dessus (suivant : le bouton du niveau au-dessus, ou "" au plus haut niveau).
   const boutonsNiveauFin = (gagne, rejouer, suivant) => gagne && suivant ? suivant.replace('class="btn ', 'class="btn primary ') + rejouer : rejouer.replace('class="btn ', 'class="btn primary ') + suivant;
 
@@ -3714,7 +3791,7 @@
   const amisActif = () => !!appareilId && interrupteur(CFG.amis);
   // choix : ami (numéro de lien) ou "tous" pour qui le choix du jeu est ouvert ; aPrevenir : amis hors ligne invités
   // dans le salon qu'on vient de créer (la salle d'attente propose de leur envoyer le lien par message).
-  const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0,
+  const amis = { profil: null, liste: null, demandes: [], bloques: [], invitations: [], enLigne: 0, ignorees: new Set(), demIgnorees: new Set(), demVues: new Set(), invites: new Set(), ajoutEnAttente: null, ajoutOuvert: null, choix: null, aPrevenir: null, dernierComplet: 0,
     nonLus: null, conversations: null };   // conversations : null tant que la base ne les connaît pas
   let sondeAmis = null, poulsEnCours = false, poulsEncore = false;
   { const p = store.get(CLE_AMIS); if (p && typeof p === "object" && typeof p.code === "string" && typeof p.pseudo === "string") amis.profil = { code: p.code, pseudo: p.pseudo }; }
@@ -3762,10 +3839,12 @@
       if (r && r.ok) {
         amis.profil = { code: r.code, pseudo: r.pseudo };
         if ("avatar" in r) publierAvatarSiBesoin({ code: "amis", membre: true, membres: [{ moi: true, avatar: r.avatar }] });
-        amis.invitations = r.invitations || []; accepterArrivee(); amis.demandes = r.demandes || []; amis.enLigne = r.en_ligne | 0;
+        amis.invitations = r.invitations || []; accepterArrivee(); amis.demandes = r.demandes || []; amis.demandes.forEach(d => amis.demVues.add(d.lien)); amis.enLigne = r.en_ligne | 0;
         if (r.amis) {
           // Une demande que j'avais envoyée vient d'être acceptée : je l'apprends ici.
-          if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); }); }
+          if (amis.liste) { const avant = new Set(amis.liste.filter(a => a.attente).map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && avant.has(a.lien)) toastNav(`${a.pseudo} a accepté : vous êtes amis.`); });
+            // Quelqu'un que j'avais invité à jouer vient d'entrer dans Quotidien (« Découvrir les autres jeux ») : nous voilà amis, sans demande.
+            const connus = new Set(amis.liste.map(a => a.lien)); r.amis.forEach(a => { if (!a.attente && !connus.has(a.lien) && !amis.demVues.has(a.lien)) toastNav(`${a.pseudo} et toi êtes maintenant amis.`, 4000); }); }
           amis.bloques = r.bloques || []; amis.liste = r.amis; amis.dernierComplet = Date.now();
         }
         if ("non_lus" in r) recevoirNonLus(r.non_lus | 0, r.conversations);
@@ -4920,7 +4999,7 @@
     b.style.visibility = "";
     if (bulleEnHaut) { if (rangerBulleEnHaut()) return; bulleEnBas(); }   // l'écran s'est redessiné : on l'y remet ; plus de ligne du haut : elle redescend
     m.classList.add("avec-bulle");
-    if (bulleJeu.sansHaut || document.querySelector("dialog[open]")) return;   // une fenêtre est ouverte par-dessus : on verra à sa fermeture
+    if (bulleJeu.sansHaut || document.querySelector("dialog[open], .en-avant")) return;   // une fenêtre est ouverte par-dessus : on verra à sa fermeture
     // Le coin du bas, tel qu'il est quand la page est tout en haut : est-il libre ?
     const fr = f.getBoundingClientRect(), h = b.offsetHeight || 54, d = fr.right - parseFloat(getComputedStyle(f).paddingRight), g = d - h, y0 = fr.bottom - h, sy = scrollY, zones = ZONES_JEU[bulleJeu.jeu];
     let pris = false; document.querySelectorAll(SOUS_BULLE + (zones ? ", " + zones : "")).forEach(e => { if (pris || !e.offsetWidth || !e.offsetHeight || e === b) return; const r = e.getBoundingClientRect(); if (r.right > g - 4 && r.left < d + 4 && r.bottom + sy > y0 - 6 && r.top + sy < y0 + h + 6) pris = true; });
@@ -5251,7 +5330,7 @@
   function rendreAmis() {
     const el = $("ecran-amis");
     if (visiteurDefi) { // venu par un lien de petits chevaux ou d'ami : ses amis, rien d'autre
-      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div>${comptesActif() ? htmlCompte() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurBataille ? "bataille" : visiteurSemblant ? "semblant" : visiteurCrayon ? "crayon" : visiteurQuiz ? "quiz" : visiteurLieux ? "lieux" : visiteurPoker ? "poker" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurBataille ? "Retour à la bataille" : visiteurSemblant ? "Retour à Faux-semblant" : visiteurCrayon ? "Retour à Coup de crayon" : visiteurQuiz ? "Retour à Quiz éclair" : visiteurLieux ? "Retour à Où ça ?" : visiteurPoker ? "Retour au poker" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
+      el.innerHTML = `<h2 class="titre-ecran">Mes amis</h2><div id="amis-zone"></div>${mentionVisiteur(true)}${comptesActif() ? htmlCompte() : ""}<div class="actions" style="margin-top:16px"><button class="lien-discret" data-ecran="${visiteurP4 ? "puissance" : visiteurNavale ? "navale" : visiteurDames ? "dames" : visiteurCouleur ? "couleur" : visiteurYams ? "yams" : visiteurSzpaki ? "szpaki" : visiteurBataille ? "bataille" : visiteurSemblant ? "semblant" : visiteurCrayon ? "crayon" : visiteurQuiz ? "quiz" : visiteurLieux ? "lieux" : visiteurPoker ? "poker" : visiteurCartes ? "cartes" : visiteurEc ? "echecs" : "chevaux"}">${visiteurP4 ? "Retour au puissance 4" : visiteurNavale ? "Retour à la bataille navale" : visiteurDames ? "Retour aux dames" : visiteurCouleur ? "Retour à Passe-couleur" : visiteurYams ? "Retour au yams" : visiteurSzpaki ? "Retour à Szpaki" : visiteurBataille ? "Retour à la bataille" : visiteurSemblant ? "Retour à Faux-semblant" : visiteurCrayon ? "Retour à Coup de crayon" : visiteurQuiz ? "Retour à Quiz éclair" : visiteurLieux ? "Retour à Où ça ?" : visiteurPoker ? "Retour au poker" : visiteurCartes ? "Retour à Ultimo" : visiteurEc ? "Retour aux échecs" : "Retour aux petits chevaux"}</button></div>`;
       brancherNav(el); rendreListeAmis(); return;
     }
     const eb = bacActif() ? BAC.lire(profilDefi()) : null, ed = defiActif() ? DF.lire(profilDefi()) : null, ec = chevauxActif() ? CHX.lire(profilDefi()) : null, e4 = puissanceActif() ? P4.memoire(profilDefi()) : null, e5 = cartesActif() ? DCX.lire(profilDefi()) : null, e6 = echecsActif() ? ECX.memoire(profilDefi()) : null, e7 = navaleActif() ? BN.memoire(profilDefi()) : null, e8 = damesActif() ? DMX.memoire(profilDefi()) : null, e9 = couleurActif() ? PCX.memoire(profilDefi()) : null, e10 = yamsActif() ? YMX.memoire(profilDefi()) : null, e11 = szpakiActif() ? SZX.memoire(profilDefi()) : null, eBt = batailleActif() ? BTX.memoire(profilDefi()) : null, eFx = semblantActif() ? FXX.memoire(profilDefi()) : null, eCr = crayonActif() ? CRX.memoire(profilDefi()) : null, eQz = quizActif() ? QZX.memoire(profilDefi()) : null, eLx = lieuxActif() ? LXX.memoire(profilDefi()) : null, ePk = pokerActif() ? PKX.memoire(profilDefi()) : null;
@@ -6191,11 +6270,11 @@
   }
   function boutonReinit() { return `<div class="actions" style="margin-top:14px"><button class="btn" id="btn-reinit">Réinitialiser la progression (démo)</button></div>`; }
   function brancherReinit() { const b = $("btn-reinit"); if (b) b.addEventListener("click", () => { PROG.reinitialiser("demo"); etat = null; store.del("quotidien_regles_vues_demo"); rendreEntete(); rendreStats(); toastNav("Progression de démo remise à zéro."); }); }
-  function toastNav(texte) { const m = $("message"); m.innerHTML = ""; const b = document.createElement("span"); b.className = "bulle bon"; b.textContent = texte; b.style.position = "fixed"; b.style.left = "50%"; b.style.top = "70px"; b.style.transform = "translateX(-50%)"; b.style.zIndex = "9"; b.style.maxWidth = "calc(100vw - 32px)"; b.style.whiteSpace = "normal"; b.style.textAlign = "center"; document.body.appendChild(b); setTimeout(() => b.remove(), 1800); }
+  function toastNav(texte, duree) { const m = $("message"); m.innerHTML = ""; const b = document.createElement("span"); b.className = "bulle bon"; b.textContent = texte; b.style.position = "fixed"; b.style.left = b.style.right = "16px"; b.style.margin = "0 auto"; b.style.width = "fit-content"; b.style.top = "70px"; b.style.zIndex = "13"; b.style.whiteSpace = "normal"; b.style.textAlign = "center"; document.body.appendChild(b); setTimeout(() => b.remove(), duree || 1800); }
 
   function brancherNav(racine) {
     racine.querySelectorAll("[data-ecran]").forEach(b => { if (b.dataset.branche) return; b.dataset.branche = "1";
-      b.addEventListener("click", () => demanderQuitter(b.classList.contains("btn-rouge") ? null : () => naviguer(b.dataset.ecran, b.dataset.cible))); });
+      b.addEventListener("click", () => demanderQuitter(b.classList.contains("btn-rouge") ? null : () => b.hasAttribute("data-entre-amis") ? autresJeuxAmis(b) : naviguer(b.dataset.ecran, b.dataset.cible))); });
   }
   function naviguer(nom, cible) {
     if (nom === "jeu") { if (verifierJour()) return; allerJouer(); return; }

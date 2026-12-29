@@ -8,7 +8,6 @@
 // chacun), gagnants, relance (montant choisi, null : volet fermé), limite (fin de mon temps), numero ; solo : E, force }.
   let ticPk = null, vuePk = null, podiumPk = null, forcePk = 0;
   const lienPk = (code) => location.origin + location.pathname + "?poker=" + code;
-  const mentionVisiteurPk = () => visiteurPoker ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au poker.</p>` : "";
   const jtPk = (n) => String(n | 0).replace(/\B(?=(\d{3})+$)/g, " "), rangPk = (i) => i === 1 ? "1er" : i + "e";
   const listePk = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || "";
   const reduitPk = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,7 +63,7 @@
   const htmlMainsPk = () => `<ol class="pk-mains" id="pk-mains">${EXEMPLES_PK.map(([n, t, l, k]) => `<li><span class="ex" aria-hidden="true">${l.map((c, i) => htmlCartePk(c, i < k ? "" : "eteinte")).join("")}</span><span class="txt"><b>${n}</b>${t}</span></li>`).join("")}</ol>`;
   function rendrePkAccueil() {
     const el = $("ecran-poker"), m = PKX.memoire(profilDefi()), r = m.reglages, b = m.bilan, s = m.solo; barreBac(false); vuePk = null;
-    el.innerHTML = `${mentionVisiteurPk()}<span class="mode-badge poker">Poker</span><h2 class="titre-ecran" style="margin-top:4px">Prends place à la table</h2>${htmlVitrinePk()}
+    el.innerHTML = `${mentionVisiteur(true)}<span class="mode-badge poker">Poker</span><h2 class="titre-ecran" style="margin-top:4px">Prends place à la table</h2>${htmlVitrinePk()}
       ${boutonRegles("poker")}
       ${s ? `<div class="panel" id="pk-reprise"><h2>Partie en cours</h2><p style="margin:0">Main ${s.E.main} · tu as <strong>${jtPk(s.E.jetons[0])} jetons</strong>.</p><div class="actions-fin"><button class="btn primary btn-large" id="pk-reprendre">Reprendre ma place</button></div></div>` : ""}
       <div class="panel" id="pk-solo"><h2>Jouer seul</h2>
@@ -348,8 +347,8 @@
   function montrerFinPk() {
     const P = partiePk; if (!P || P.fini) return; P.fini = true; veillerPk(false); clearInterval(ticPk); const A = P.A, place = A.places[0], gagne = place === 1, b = PKX.memoire(profilDefi()).bilan, el = $("ecran-poker");
     document.body.classList.remove("casino"); el.classList.remove("pk-jeu"); barreBac(false); fermerConfirmation();
-    el.innerHTML = `${mentionVisiteurPk()}<span class="mode-badge poker">Poker</span>${htmlVitrinePk()}<div class="panel" id="pk-fin"><h2 id="pk-titre-fin" tabindex="-1" style="outline:none">${gagne ? "🏆 Tu rafles tous les jetons !" : `Tu finis ${rangPk(place)} sur ${A.nb}`}</h2><p style="margin:0">${gagne ? `La table est à toi après ${pluriel(A.main, "main")}.` : `Tu as tenu ${pluriel(A.main, "main")}.`}</p>${htmlPlacesPk(P)}
-      <p class="small" style="margin:10px 0 0">${pluriel(b.victoires, "victoire")} sur ${pluriel(b.parties, "partie")}${b.pot ? ` · plus gros pot : ${jtPk(b.pot)}` : ""}</p>${P.xp || ""}<div class="actions-fin"><button class="btn primary btn-large" id="pk-rejouer">Rejouer</button>${rangFin("pk-reglages-solo", "Réglages")}</div></div>`;
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge poker">Poker</span>${htmlVitrinePk()}<div class="panel" id="pk-fin"><h2 id="pk-titre-fin" tabindex="-1" style="outline:none">${gagne ? "🏆 Tu rafles tous les jetons !" : `Tu finis ${rangPk(place)} sur ${A.nb}`}</h2><p style="margin:0">${gagne ? `La table est à toi après ${pluriel(A.main, "main")}.` : `Tu as tenu ${pluriel(A.main, "main")}.`}</p>${P.xp || ""}<div class="actions-fin"><button class="btn primary btn-large" id="pk-rejouer">Rejouer</button>${rangFin("pk-reglages-solo", "Réglages")}</div>${htmlPlacesPk(P)}
+      <p class="small" style="margin:10px 0 0">${pluriel(b.victoires, "victoire")} sur ${pluriel(b.parties, "partie")}${b.pot ? ` · plus gros pot : ${jtPk(b.pot)}` : ""}</p></div>`;
     $("pk-rejouer").addEventListener("click", () => lancerSoloPk(false)); $("pk-reglages-solo").addEventListener("click", () => ouvrirPoker()); brancherNav(el); window.scrollTo(0, 0); effetCh(gagne ? "victoire" : "defaite", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis(); $("pk-titre-fin").focus({ preventScroll: true });
     if (typeof majRetour === "function") majRetour();
   }
@@ -430,7 +429,7 @@
     if (sig === vuePk) { if (fin) majRv("poker"); return; }
     const a = document.activeElement; if (!g.membre && a && a.tagName === "INPUT" && el.contains(a)) return;
     if (partiePk) { clearTimeout(partiePk.minuteur); if (!partiePk.fini) partiePk = null; } veillerPk(false); clearInterval(ticPk); document.body.classList.remove("casino"); el.classList.remove("pk-jeu"); vuePk = sig; barreBac(false); D.vue = true; fermerConfirmation();
-    const badge = `${mentionVisiteurPk()}<span class="mode-badge poker">Poker${g.hote ? " · tu es l'hôte" : ""}</span>`, retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="pk-retour">${D.conv ? "Retour à la conversation" : "Retour au poker"}</button></div>`;
+    const badge = `${mentionVisiteur()}<span class="mode-badge poker">Poker${g.hote ? " · tu es l'hôte" : ""}</span>`, retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="pk-retour">${D.conv ? "Retour à la conversation" : "Retour au poker"}</button></div>`;
     if (!g.membre) return rendreInvitePk(g, hote, badge, retour);
     const place = g.ouvert && nb < g.max_membres, enLigne = g.membres.filter(x => x.en_ligne || x.moi).length, assez = enLigne + g.reglages.robots >= 2, attendus = g.membres.filter(x => !x.moi && x.en_ligne && !x.pret).map(x => `<strong>${esc(x.pseudo)}</strong>`);
     const cases = String(g.code).split("").map(c => `<span class="${/[0-9]/.test(c) ? "chiffre" : ""}">${esc(c)}</span>`).join(""), signaler = nb > 1 ? `<div class="actions" style="margin-top:6px"><button type="button" class="lien-discret" id="pk-signaler">Signaler ou bloquer un joueur</button></div>` : "", ferme = g.ouvert ? "" : `<div class="panel"><p style="margin:0">Cette table est fermée.</p></div>`;
@@ -445,8 +444,8 @@
       corps = `<h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>${codebox}${htmlAPrevenir(g.code)}${ferme}${joueurs}${nb < 2 ? zone : ""}${lancer}${htmlReglagesPk(g)}${nb < 2 ? "" : zone}<div style="margin-top:16px">${boutonRegles("poker")}</div>`;
     } else {
       const e = p.etat, F = { A: e, noms: p.sieges.map(x => x.pseudo), joueurs: p.sieges }, c = e.champion;
-      corps = `${htmlVitrinePk()}<div class="panel" id="pk-fin"><h2 id="pk-titre-fin">🏆 ${c === e.moi ? "Tu rafles tous les jetons !" : `${esc(F.noms[c])} gagne la partie`}</h2>${htmlPlacesPk(F)}<p class="small" style="margin:8px 0 0">Victoires à cette table : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p>${xpGardee(D, p.numero)}
-        <div class="actions-fin">${g.ouvert ? zoneRv("poker", e.moi >= 0 ? "Rejouer" : "Nouvelle partie") : ""}${boutonAutresJeux()}</div></div>${ferme}${joueurs}${g.ouvert ? htmlReglagesPk(g) : ""}`;
+      corps = `${htmlVitrinePk()}<div class="panel" id="pk-fin"><h2 id="pk-titre-fin">🏆 ${c === e.moi ? "Tu rafles tous les jetons !" : `${esc(F.noms[c])} gagne la partie`}</h2>${xpGardee(D, p.numero)}
+        <div class="actions-fin">${g.ouvert ? zoneRv("poker", e.moi >= 0 ? "Rejouer" : "Nouvelle partie") : ""}${boutonAutresJeux()}</div>${htmlPlacesPk(F)}<p class="small" style="margin:8px 0 0">Victoires à cette table : ${g.membres.map(x => `${x.moi ? "toi" : esc(x.pseudo)} ${x.victoires | 0}`).join(" · ")}</p></div>${ferme}${joueurs}${g.ouvert ? htmlReglagesPk(g) : ""}`;
     }
     el.innerHTML = badge + corps + signaler + retour; on("pk-retour", quitterTablePk); on("pk-signaler", choisirJoueurPk); on("pk-pret", () => envoyerPk("pk_pret", { p_pret: true }, $("pk-pret"))); on("pk-pas-pret", () => envoyerPk("pk_pret", { p_pret: false }, $("pk-pas-pret")));
     on("pk-copier-code", async () => { let ok = false; try { await navigator.clipboard.writeText(g.code); ok = true; } catch (e) {} toastNav(ok ? `Code ${g.code} copié.` : `Le code est ${g.code}.`); });

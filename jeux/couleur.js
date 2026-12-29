@@ -2,7 +2,6 @@
 "use strict";
 
   const lienDuelPc = (code) => location.origin + location.pathname + "?couleur=" + code;
-  const mentionVisiteurPc = () => visiteurCouleur ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Passe-couleur.</p>` : "";
   const FORMATS_DUEL_PC = ["facile", "moyen", "difficile", "express30", "express60"];
   const libFormatPc = (id) => { const f = PCX.FORMATS[id]; return !f ? "" : f.express ? `défi express, le plus haut en ${f.temps} secondes` : `${f.nom.toLowerCase()}, premier arrivé (${f.temps / 60 === Math.floor(f.temps / 60) ? f.temps / 60 + " min" : Math.floor(f.temps / 60) + " min 30"} au plus)`; };
   const chronoPc = (s) => { const t = Math.max(0, Math.ceil(s)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
@@ -25,7 +24,7 @@
     const defi = (id, ico, nom, texte) => { const d = ec.defis[id], auj = d.jour === jour ? d.duJour : 0;
       return `<button type="button" data-defi="${id}"><span class="pc-ico" aria-hidden="true">${ico}</span><span class="txt"><b>${nom}</b><small>${texte}</small></span><small class="bilan">${d.record ? `record ${d.record} m${id !== "survie" && auj ? ` · aujourd'hui ${auj} m` : ""}` : "pas encore joué"}</small></button>`; };
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurPc()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge couleur">Passe-couleur</span><h2 class="titre-ecran" style="margin-top:4px">Monte, mais seulement par ta couleur</h2>
       <p class="sous-ecran">Touche l'écran : la bille bondit. Elle ne traverse que sa couleur.</p>${boutonRegles("couleur")}
       <div class="panel"><details><summary class="pli">Les règles en bref</summary>
@@ -140,7 +139,7 @@
   function rendreSallePc(g) {
     const el = $("ecran-couleur"), hote = g.membres.find(x => x.hote) || g.membres[0], m = g.manche, on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };
     const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="pc-retour">${duelPc.conv ? "Retour à la conversation" : "Retour à Passe-couleur"}</button></div>`;
-    const tete = `${mentionVisiteurPc()}<span class="mode-badge couleur">Passe-couleur</span>`;
+    const tete = `${mentionVisiteur()}<span class="mode-badge couleur">Passe-couleur</span>`;
     barreBac(false);
     if (!g.membre) {
       const plein = g.membres.length >= 2;
@@ -441,11 +440,11 @@
     }
     if (J.mode !== "duel") xp = xpSeul("couleur", J, gagne);
     annoncePc(J, "");
-    z.innerHTML = `<div class="panel p4-resultat"><h2 id="pc-titre-fin" tabindex="-1">${titre}</h2><p>${corps}</p>${xp}<div class="actions-fin">${boutons}</div></div>`; brancherNav(z);
+    z.innerHTML = `<div class="panel p4-resultat"><h2 id="pc-titre-fin" tabindex="-1">${titre}</h2><p>${corps}</p>${xp}<div class="actions-fin">${boutons}</div>${boutonPlateau("Voir le parcours")}</div>`; brancherNav(z);
     const rj = z.querySelector("[data-rejouer]"); if (rj) rj.addEventListener("click", () => lancerSoloPc(J.mode, J.id));
     const sv = z.querySelector("[data-suivant]"); if (sv) sv.addEventListener("click", () => lancerSoloPc("niveau", Number(sv.dataset.suivant)));
     $("pc-accueil").addEventListener("click", () => J.mode === "duel" ? quitterDuelPc() : ouvrirCouleur());
     const rv = $("pc-revanche"); if (rv) rv.addEventListener("click", () => { debloquerSonCh(); appelDuelPc("pc_rejouer", rv); });
     effetCh(gagne ? "victoire" : J.mode === "duel" && etatDuelPc.manche.gagnant !== 2 ? "defaite" : "tour", gagne ? [60, 40, 60, 40, 160] : 0); if (gagne) confettis();
-    setTimeout(() => { if (jeuPc !== J) return; const t = $("pc-titre-fin"); if (t) { t.focus({ preventScroll: true }); z.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, 600);
+    setTimeout(() => { if (jeuPc !== J) return; const t = $("pc-titre-fin"); if (t) { t.focus({ preventScroll: true }); mettreEnAvant(z); } }, 700);
   }

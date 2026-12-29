@@ -2,7 +2,6 @@
 "use strict";
 
   const lienTableSz = (code) => location.origin + location.pathname + "?szpaki=" + code;
-  const mentionVisiteurSz = () => visiteurSzpaki ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Szpaki.</p>` : "";
   const nomNiveauSz = (id) => (SZX.NIVEAUX.find(x => x.id === id) || {}).nom || "";
   // Les tests posent window.QuotidienSzpakiAlea (tirages choisis, partie jouée sans pauses) et window.QuotidienSzpakiPaquet
   // (une fonction qui rend le paquet de la prochaine manche, déjà rangé).
@@ -50,7 +49,7 @@
     // Une manche donne 5 points en tout : le nombre de manches dépend surtout du nombre de joueurs.
     const descCible = (c) => c === SZX.CIBLE ? "21 points : le jeu de base." : c < SZX.CIBLE ? `${c} points : une partie courte.` : `${c} points : une partie longue.`;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurSz()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">Fais 11, ramasse les cartes</h2>
       <div class="sz-apercu" aria-hidden="true">${[[18, -2], [4, -1], [10, 0], [1, 1], [35, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteSz(c)}</span>`).join("")}</div>
       <p class="sous-ecran">Joue une carte qui fait 11 avec celles du centre pour les ramasser. Les figures ont leurs règles. Le premier à <span id="sz-but">${r.cible}</span> points gagne.</p>${boutonRegles("szpaki")}
@@ -243,7 +242,7 @@
     barreBac(false);
     if (!g.membre) {
       const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
-      el.innerHTML = `${mentionVisiteurSz()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
         <p class="sous-ecran">Une partie de Szpaki (le jeu du 11) à ${g.max_membres}, en ${g.cible} points · ${libRythmeYm(g.delai)}.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_SZ[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="sz-form-rejoindre">${champPseudoSz()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="sz-err" role="alert" style="color:#c0392b"></p></form></div>
@@ -256,7 +255,7 @@
       });
       on("sz-retour", quitterTableSz); return;
     }
-    el.innerHTML = `${mentionVisiteurSz()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge szpaki">Szpaki</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
       <p class="sous-ecran">Code <strong id="sz-code">${esc(g.code)}</strong> · en ${g.cible} points · ${libRythmeYm(g.delai)}</p>
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="sz-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableSz.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>
@@ -541,7 +540,7 @@
     $("sz-table").classList.add("hidden"); $("sz-titre").textContent = fin || P.abandon ? "Partie terminée" : `Manche ${E.manche} · décompte`;
     const nom = (j) => j === P.moi ? "Toi" : esc(P.noms[j]);
     const classement = J.slice().sort((x, y) => E.scores[y] - E.scores[x]), rangs = classement.map((j, i) => `${i + 1}. ${nom(j)} ${ptSz(E.scores[j])}${parti(j) ? " (abandon)" : ""}`).join(" · ");
-    let html;
+    let html, detail = "";   // partie finie : la feuille de décompte passe sous les boutons, « Rejouer » se voit tout de suite
     if (P.abandon) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">Partie abandonnée</h2><p>${J.map(j => `${nom(j)} ${ptSz(E.scores[j])}`).join(" · ")}<br>Niveau ${nomNiveauSz(P.niveau).toLowerCase()} : ${bilanSz(SZX.memoire(profilDefi()).bilans[P.niveau])}</p>`;
     else if (parAbandon || !D) html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${gagne ? "🏆 Tu gagnes par abandon !" : `${nom(g)} gagne par abandon`}</h2><p>${rangs}</p>`;
     else {
@@ -553,15 +552,15 @@
       const partage = [nC > 1 ? `Égalité aux cartes : les 2 points sont partagés à ${mots[nC]}.` : "", nT > 1 ? `Égalité aux trèfles : le point est partagé à ${mots[nT]}.` : ""].filter(Boolean).join(" ");
       html = `<div class="panel p4-resultat"><h2 id="sz-titre-fin" tabindex="-1">${titre}</h2>
         ${fin ? scoreFinal(classement.map(j => ({ nom: j === P.moi ? "Toi" : P.noms[j], v: E.scores[j], gagne: j === g }))) : ""}<p>${fin ? `<span class="cache-txt">${rangs}</span>` : ""}${r ? (r.j == null ? "Personne n'a fait de prise : les cartes du centre ne vont à personne." : `${r.j === P.moi ? "Tu as" : nom(r.j) + " a"} fait la dernière prise et ramassé le reste du centre (${pluriel(r.cartes.length, "carte")}).`) : "Le centre était vide à la fin de la manche."}${partage ? `<br>${partage}` : ""}${egalite ? `<br>Égalité à ${SZX.cibleDe(E)} ou plus : on joue une manche de plus.` : ""}</p>
-        ${htmlFeuilleSz(P, D, fin)}`;
+        ${fin ? "" : htmlFeuilleSz(P, D, fin)}`; if (fin) detail = htmlFeuilleSz(P, D, fin);
     }
     const i = SZX.NIVEAUX.findIndex(n => n.id === P.niveau), plusFort = SZX.NIVEAUX[i + 1], suivant = (SZX.premierDe(E) + 1) % E.nb, commencera = `<p class="small" style="margin:0;text-align:center">${suivant === P.moi ? "Tu commenceras." : `${nom(suivant)} commencera.`}`;
     const xp = P.abandon || !fin ? "" : !T ? xpSeul("szpaki", P, gagne) : P.moi === 0 ? xpAmi("szpaki", etatTableSz.code + "-" + P.numero, gagne, parti(0)) : "";
     if (T) html += fin ? `<p class="small" id="sz-victoires" style="text-align:center">Victoires : ${etatTableSz.membres.map(m => `${m.moi ? "toi" : esc(m.pseudo)} ${m.victoires}`).join(" · ")}${P.attente.length ? `<br>${P.attente.map(esc).join(", ")} ${P.attente.length > 1 ? "attendent" : "attend"} la prochaine partie.` : ""}</p>${xp}
-        <div class="actions-fin">${P.ouvert ? zoneRv("szpaki", P.moi === 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="sz-accueil">${tableSz.conv ? "Retour à la conversation" : "Retour à Szpaki"}</button>${boutonAutresJeux()}</div></div>`
+        <div class="actions-fin">${P.ouvert ? zoneRv("szpaki", P.moi === 0 ? "" : "Nouvelle partie") : `<p class="small" style="margin:0">Cette table est fermée.</p>`}<button class="btn btn-large" id="sz-accueil">${tableSz.conv ? "Retour à la conversation" : "Retour à Szpaki"}</button>${boutonAutresJeux()}</div>${detail}</div>`
       : `<div class="actions-fin">${!P.ouvert ? `<p class="small" style="margin:0">Cette table est fermée.</p>` : P.moi === 0 && !parti(0) ? `<button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera} ${P.delai > 3600 ? "Sans réponse, la manche part toute seule au bout de 3 jours." : "Sans réponse, la manche part toute seule à la fin du compte à rebours."}</p>`
         : `${commencera} Tu as abandonné : les autres joueurs lancent la manche suivante.</p>`}</div></div>`;
-    else html += fin || P.abandon ? `${xp}<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div></div>`
+    else html += fin || P.abandon ? `${xp}<div class="actions-fin">${boutonsNiveauFin(gagne, `<button class="btn btn-large" id="sz-rejouer">Rejouer</button>`, plusFort ? `<button class="btn btn-large" id="sz-plus-fort">${gagne ? "Passer au" : "Essayer le"} niveau ${plusFort.nom.toLowerCase()}</button>` : "")}${rangFin("sz-accueil", "Réglages et historique")}</div>${detail}</div>`
       : `<div class="actions-fin"><button class="btn primary btn-large" id="sz-suivante">Manche suivante</button>${commencera}</p></div></div>`;
     z.innerHTML = html; brancherNav(z);
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", f); };

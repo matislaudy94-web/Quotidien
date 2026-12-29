@@ -116,6 +116,18 @@ const F = {
     const sid = inv ? inv.session_id : (db.sessions.filter(s => s.active).slice(-1)[0] || {}).id; if (!sid) return { ok: false };
     const p = { id: nid(), session_id: sid, groupe: inv ? "invite" : "organique", invite_par: inv ? inv.id : null, grille_forcee: null, lien_envoye_le: null, created_at: maintenant().toISOString() };
     db.participants.push(p); return { ok: true, id: p.id }; },
+  // Un visiteur découvre les autres jeux (reproduit sql/2026-12-29_decouvrir.sql) : inscrit, puis ami avec qui a créé la partie.
+  q_decouvrir({ p_joueur, p_jeu, p_code }) { const j = amJ(p_joueur), code = String(p_code || "").toUpperCase().trim(); if (j.length < 6) return { ok: false, raison: "joueur" };
+    const T = { puissance: "p4", navale: "bn", dames: "dm", couleur: "pc", yams: "ym", szpaki: "sz", bataille: "bt", semblant: "fx", crayon: "cr", quiz: "qz", lieux: "ou", poker: "pk", echecs: "echecs", chevaux: "chevaux", cartes: "cartes", bac: "bac" }[p_jeu];
+    const s = T ? db[T + "_salons"].find(x => x.code === code) : p_jeu === "defi" ? db.groupes.find(x => x.code === code) : null;
+    const membre = s && (T ? db[T + "_membres"].some(m => m.salon === code && m.joueur === j) : db.membres.some(m => m.groupe === code && m.joueur === j));
+    let hote = membre ? s.hote : p_jeu === "ami" ? (db.amis_profils.find(x => x.code === code) || {}).joueur : null; if (hote === j) hote = null;
+    const visites = (x) => db.evenements.filter(e => e.type === "visite" && e.donnees.appareil === x), connu = visites(j).length > 0, inv = hote && visites(hote).slice(-1)[0];
+    const r = F.q_rejoindre({ p_invite_par: inv ? inv.participant_id : null }); if (!r.ok) return r;
+    db.participants.find(x => x.id === r.id).groupe = "invite";
+    const o = hote && p_jeu !== "ami" && !connu && amProfil(j) && !amBloque(j, hote) && !amBloque(hote, j) && amProfil(hote);
+    if (o) { const l = amLien(j, hote); if (l) l.etat = "ok"; else db.amis_liens.push({ id: ++amisSeq, a: hote, b: j, etat: "ok", cree_le: maintenant().toISOString() }); }
+    return { ok: true, id: r.id, ami: o ? o.pseudo : null }; },
   q_visite({ p_id, p_visite, p_entree, p_token, p_grille, p_appareil }) { const p = db.participants.find(x => x.id === p_id); if (!p) return { ok: false };
     const now = maintenant(); const vis = db.evenements.filter(e => e.participant_id === p.id && e.type === "visite");
     const recent = (r) => now - new Date(r.created_at) < 86400000;

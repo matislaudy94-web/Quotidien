@@ -4,7 +4,6 @@
 // de la partie (un geste arrivé trop tard est refusé, jamais appliqué à l'étape suivante).
   let ticFx = null, vueFx = null, vuFx = null, minuterieMotFx = null, secFx = 0, forceFx = 0, podiumFx = null;
   const lienFx = (code) => location.origin + location.pathname + "?semblant=" + code;
-  const mentionVisiteurFx = () => visiteurSemblant ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à Faux-semblant.</p>` : "";
   const ptsFx = (n) => pluriel(n | 0, "point");
   const htmlRoleFx = (r) => `<span class="fx-role r${r}">${FXX.ROLES[r].nom}</span>`;
   const listeFx = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || "";
@@ -26,7 +25,7 @@
   function rendreFxAccueil() {
     const el = $("ecran-semblant"), salons = FXX.memoire(profilDefi()).salons;
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurFx()}<span class="mode-badge semblant">Faux-semblant</span><h2 class="titre-ecran" style="margin-top:4px">Un mot pour tous… ou presque</h2>
+    el.innerHTML = `${mentionVisiteur(true)}<span class="mode-badge semblant">Faux-semblant</span><h2 class="titre-ecran" style="margin-top:4px">Un mot pour tous… ou presque</h2>
       <div class="fx-bulles" aria-hidden="true"><span>Sable</span><span>Vagues</span><span class="faux">Chlore ?</span></div>
       <p class="sous-ecran">Donne un indice sur ton mot sans en dire trop, écoute les autres, puis vote contre celui qui fait semblant.</p>${boutonRegles("semblant")}
       <div class="panel"><h2>Jouer entre amis</h2>
@@ -205,7 +204,7 @@
     const sig = JSON.stringify([phase, D.etape, g.membres.map(x => [x.pseudo, x.en_ligne, x.pret, x.points, x.meneur, x.hote, x.avatar]), g.reglages, g.ouvert, g.hote]);
     if (sig !== vueFx) {
       vueFx = sig; barreBac(false);
-      const badge = `${mentionVisiteurFx()}<span class="mode-badge semblant">Faux-semblant${g.hote ? " · tu es l'hôte" : ""}</span>`;
+      const badge = `${mentionVisiteur()}<span class="mode-badge semblant">Faux-semblant${g.hote ? " · tu es l'hôte" : ""}</span>`;
       const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="fx-retour">${D.conv ? "Retour à la conversation" : "Retour à Faux-semblant"}</button></div>`;
       if (!g.membre) return rendreInviteFx(g, hote, badge, retour);
       const signaler = nb > 1 ? `<div class="actions" style="margin-top:6px"><button type="button" class="lien-discret" id="fx-signaler">Signaler ou bloquer un joueur</button></div>` : "";

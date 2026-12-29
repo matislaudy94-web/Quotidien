@@ -12,7 +12,7 @@
 
   function rendreDefiAccueil() {
     const ed = DF.lire(profilDefi()), el = $("ecran-defi");
-    el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge defi">Défi express</span><h2 class="titre-ecran" style="margin-top:4px">30 secondes pour aller le plus loin</h2>${boutonRegles("defi")}
       <div class="panel" style="margin-top:8px"><div class="actions-fin"><button class="btn primary btn-large" id="defi-solo">Jouer en solo</button>
         <div class="rang"><button class="btn" id="defi-creer">Créer un groupe</button><button class="btn" id="defi-rejoindre">J'ai un code</button></div></div>
@@ -75,7 +75,7 @@
         if (type === "creer") {
           const r = await API.rpc("g_creer", { p_joueur: joueurDefi(), p_pseudo: pseudo, p_nom: ($("champ-nom").value || "").trim() });
           if (!r || !r.ok) throw new Error(RAISONS_G[r && r.raison] || "Création impossible.");
-          journalDefi("groupe_cree", {});
+          journalDefi("groupe_cree", {}); assurerProfilAmis(pseudo);   // pour devenir amis avec qui découvre Quotidien par ce groupe
           return ouvrirGroupe(r.code, true);
         }
         const code = ($("champ-code").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -144,13 +144,13 @@
       else haut = `<p><strong>Ton score : ${r.paliers} palier${r.paliers > 1 ? "s" : ""}</strong> en ${fmtDuree(r.temps_ms)}. En attente des autres joueurs…</p>`;
       return `<h2>Manche ${m.numero} en cours</h2>${haut}${tableau}${g.hote && m.cloturable ? `<div class="actions-fin"><button class="btn btn-large" id="g-clore">Clore la manche</button><p class="small" style="margin:0">Les membres qui n'ont pas joué ne marquent pas de point.</p></div>` : ""}`;
     }
-    return `<h2>Résultats de la manche ${m.numero}</h2>${tableau || `<p class="small">Personne n'a joué cette manche.</p>`}<div class="actions-fin">${boutonLancer(prochain)}</div>`;
+    return `<h2>Résultats de la manche ${m.numero}</h2>${tableau || `<p class="small">Personne n'a joué cette manche.</p>`}<div class="actions-fin">${boutonLancer(prochain)}</div>${boutonDecouvrir()}`;
   }
 
   function rendreGroupe(g) {
     const el = $("ecran-defi");
     if (!g.membre) {
-      el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
+      el.innerHTML = `${mentionVisiteur()}
         <span class="mode-badge defi">Groupe</span><h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
         <p class="sous-ecran">${g.membres.length}/${g.max_membres} membres. On joue des manches de Défi express ensemble, comme au petit bac.</p>
         <div class="panel" style="margin-top:8px"><h2>Déjà dans le groupe</h2>${htmlJoueurs(g.membres)}</div>
@@ -171,7 +171,7 @@
       if ($("g-retour")) $("g-retour").addEventListener("click", () => { arreterSondeGroupe(); groupeOuvert = null; ouvrirDefi(true); });
       return;
     }
-    el.innerHTML = `${visiteurDefi ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement au Défi.</p>` : ""}
+    el.innerHTML = `${mentionVisiteur()}
       <span class="mode-badge defi">Groupe${g.hote ? " · tu es l'hôte" : ""}</span>
       <h2 class="titre-ecran" style="margin-top:4px">${esc(g.nom)}</h2>
       <p class="sous-ecran">Code <strong id="g-code">${esc(g.code)}</strong> · ${g.membres.length}/${g.max_membres} membres · ${g.manches_jouees} manche${g.manches_jouees > 1 ? "s" : ""} jouée${g.manches_jouees > 1 ? "s" : ""}</p>
@@ -394,7 +394,7 @@
         ${res.badges.length ? `<div class="recompenses" style="margin-top:10px"><ul>${res.badges.map(b => `<li><span class="ico">${b.icone}</span>Badge : ${b.nom}</li>`).join("")}</ul></div>` : ""}
         ${P.xp || ""}<div class="actions-fin">${P.groupe ? `<button class="btn primary btn-large" id="fin-classement">Voir les résultats du groupe</button>`
           : `<button class="btn primary btn-large" id="fin-rejouer">Rejouer (nouveau tirage)</button><button class="btn btn-large" id="fin-defier">Jouer avec des amis (créer un groupe)</button>`}
-          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn autres" data-ecran="accueil">Autres jeux</button>`}</div>
+          <div class="rang"><button class="btn" id="fin-partager">Partager mon score</button>${visiteurDefi ? `<button class="btn" id="fin-solo">Jouer en solo</button>` : `<button class="btn autres" data-ecran="accueil">Autres jeux</button>`}</div>${boutonDecouvrir()}
           <button class="lien-discret" id="fin-defi">Retour au Défi</button></div>
         <p class="small lien-partage hidden" id="defi-copie">Lien copié : colle-le dans une conversation.</p></div>
       <div id="defi-form"></div>`;

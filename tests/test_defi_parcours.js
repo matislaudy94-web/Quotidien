@@ -138,7 +138,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     const { page: pc } = await nouveau(devices["iPhone SE"]);
     await pc.goto(lien); await pc.waitForSelector("#form-rejoindre");
     ok(/Les cousins/i.test(await pc.locator("#ecran-defi").innerText()) && /Matis/i.test(await pc.locator("#ecran-defi").innerText()), "l'ami voit le groupe « Les cousins » et ses membres");
-    ok(await pc.locator("#nav-bas").isHidden() && /seulement au Défi/.test(await pc.locator("#ecran-defi").innerText()), "visiteur : pas de navigation du test, message clair");
+    ok(await pc.locator("#nav-bas").isHidden() && /tu joues sans t'inscrire/.test(await pc.locator("#ecran-defi").innerText()), "visiteur : pas de navigation du test, message clair");
     await pc.fill("#champ-pseudo", "matis"); await pc.click("#form-rejoindre button"); await pc.waitForTimeout(600);
     ok(/déjà pris/.test(await pc.locator("#groupe-err").innerText()), "pseudo déjà pris dans le groupe : refusé");
     await pc.fill("#champ-pseudo", "Léa <b>"); await pc.click("#form-rejoindre button"); await pc.waitForSelector("#g-manche");
@@ -169,6 +169,7 @@ async function jouerPaliers(page, n) { const vus = []; for (let i = 0; i < n; i+
     ok(lignesAv.length >= 4 && lignesAv.every(l => l.dessin + l.initiale === 1) && lignesAv.some(l => l.dessin === 1), "classements de la manche et général : un personnage (ou une initiale) devant chaque pseudo, " + lignesAv.length + " lignes");
     ok(await pa.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && await pa.locator("#ecran-defi .joueurs .joueur").count() >= 2, "liste des membres avec personnages, classements sans débordement");
     await pc.waitForFunction(() => /Classement général/.test(document.getElementById("ecran-defi").innerText), null, { timeout: 8000 });
+    ok(await pc.locator("#g-manche [data-decouvrir]").isVisible() && await pa.locator("[data-decouvrir]").count() === 0, "résultats de la manche : le visiteur, et lui seul, peut « Découvrir les autres jeux »"); await pc.screenshot({ path: path.join(CAPT, "defi_visiteur_fin.png"), fullPage: true });
     const etatC = await pc.evaluate(() => JSON.parse(localStorage.getItem("quotidien_defi_invite")));
     ok(etatC.badges.duelliste && etatC.badges.champion, "badges de l'ami : Joueur d'équipe et Champion de manche");
     await pc.screenshot({ path: path.join(CAPT, "defi_7_resultats_manche.png"), fullPage: true });

@@ -4,7 +4,6 @@
 // planisphere.js ; ses fonds, dans planispheres/, sont téléchargés dès le salon.
   let ticLx = null, vueLx = null, secLx = 0, forceLx = 0, podiumLx = null, carteLx = null;
   const lienLx = (code) => location.origin + location.pathname + "?lieux=" + code;
-  const mentionVisiteurLx = () => visiteurLieux ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à « Où ça ? »</p>` : "";
   const ptsLx = (n) => LXX.points(n);
   const listeLx = (l) => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0] || "";
   const dessinLx = (g, m, taille) => htmlAvatarJoueur(m, taille, Math.max(0, g.membres.indexOf(m)));
@@ -46,7 +45,7 @@
   function rendreLxAccueil() {
     const el = $("ecran-lieux"), e = LXX.memoire(profilDefi()), salons = e.salons, rec = e.records[LXX.cleRecord(e.seul)];
     barreBac(false); fondLx(e.seul.carte).catch(() => {});
-    el.innerHTML = `${mentionVisiteurLx()}<span class="mode-badge lieux">Où ça ?</span><h2 class="titre-ecran" style="margin-top:4px">Pose le doigt au bon endroit</h2>
+    el.innerHTML = `${mentionVisiteur(true)}<span class="mode-badge lieux">Où ça ?</span><h2 class="titre-ecran" style="margin-top:4px">Pose le doigt au bon endroit</h2>
       <p class="sous-ecran">La roulette s'arrête sur une ville, un monument ou un pays. Tu le places sur une carte sans noms, en 20 secondes. Plus tu es près, plus tu marques : 100 points pile dessus.</p>${boutonRegles("lieux")}
       ${visiteurLieux ? "" : `<div class="panel" id="lx-seul"><h2>Jouer seul</h2>
         ${e.solo ? `<button class="btn btn-jaune btn-large" id="lx-reprendre">Reprendre ma partie</button><p class="small" style="margin:6px 0 10px">${esc(e.solo.titre || "")}</p>` : ""}
@@ -243,7 +242,7 @@
     const sig = JSON.stringify([phase, D.etape, g.membres.map(x => [x.pseudo, x.en_ligne, x.pret, x.points, x.hote, x.avatar, x.equipe]), g.reglages, g.ouvert, g.hote]);
     if (sig !== vueLx) {
       vueLx = sig; barreBac(false); retirerCarteLx();   // l'écran redevient une page qui défile
-      const badge = `${mentionVisiteurLx()}<span class="mode-badge lieux">Où ça ?${g.hote && !g.solo ? " · tu es l'hôte" : ""}</span>`;
+      const badge = `${mentionVisiteur()}<span class="mode-badge lieux">Où ça ?${g.hote && !g.solo ? " · tu es l'hôte" : ""}</span>`;
       const retour = `<div class="actions" style="margin-top:16px"><button class="lien-discret" id="lx-retour">${D.conv ? "Retour à la conversation" : "Retour à Où ça ?"}</button></div>`;
       if (!g.membre) return rendreInviteLx(g, hote, badge, retour);
       if (g.solo) { rendreFinSoloLx(g, badge, retour); on("lx-retour", quitterSalonLx); brancherNav(el); majRv("lieux"); return; }

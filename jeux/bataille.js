@@ -56,7 +56,7 @@
     const jour = (t) => { try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
     const records = [rec.serie > 1 ? `${rec.serie} batailles d'affilée` : "", rec.courte ? `victoire la plus rapide : ${pluriel(rec.courte, "retournement")}` : "", rec.longue ? `partie la plus longue : ${pluriel(rec.longue, "retournement")}` : ""].filter(Boolean);
     barreBac(false);
-    el.innerHTML = `${mentionVisiteurBt()}
+    el.innerHTML = `${mentionVisiteur(true)}
       <span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">La plus forte carte ramasse tout</h2>
       <div class="sz-apercu" aria-hidden="true">${[[6, -2], [23, -1], [37, 0], [51, 1], [0, 2]].map(([c, i]) => `<span class="sz-carte" style="--i:${i}">${svgCarteBt(c)}</span>`).join("")}</div>
       <p class="sous-ecran">Chacun retourne une carte : la plus forte ramasse. Deux cartes égales ? Bataille ! Le dernier à avoir des cartes gagne.</p>${boutonRegles("bataille")}
@@ -328,7 +328,6 @@
   // (« auto »), jusqu'à ce qu'ils retouchent le bouton. On rejoue dès que tout le monde a touché « Rejouer » : la table compte les victoires de chacun.
   // À l'écran, les joueurs sont rangés à partir de moi (rang 0), dans l'ordre des sièges : le tapis sert aux deux modes.
   const lienTableBt = (code) => location.origin + location.pathname + "?bataille=" + code;
-  const mentionVisiteurBt = () => visiteurBataille ? `<p class="visiteur-defi">Quotidien est un jeu de mots en cours de test. Ici, tu joues seulement à la bataille.</p>` : "";
   const tableBtEnCours = () => !!(partieBt && partieBt.mode === "table" && !partieBt.fini);
 
   // Le nombre de joueurs et le jeu de cartes d'une table, choisis en deux gestes avant de la créer. « suite » reçoit
@@ -425,7 +424,7 @@
     barreBac(false);
     if (!g.membre) {
       const raison = !g.ouvert ? "ferme" : nb >= g.max_membres ? "complet" : g.en_cours ? "en_cours" : null;
-      el.innerHTML = `${mentionVisiteurBt()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
+      el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${esc(hote.pseudo)} t'invite à sa table</h2>
         <p class="sous-ecran">Une bataille à ${g.max_membres} · ${g.jeu} cartes.</p><div class="panel">${htmlJoueurs(g.membres)}</div>
         ${raison ? `<div class="panel"><p style="margin:0">${RAISONS_BT[raison]}</p></div>` : `<div class="panel"><h2>S'asseoir à la table</h2><form id="bt-form-rejoindre">${champPseudoBt()}
           <div class="actions" style="margin-top:10px"><button class="btn primary btn-large" type="submit">Jouer</button></div><p class="small" id="bt-err" role="alert" style="color:#c0392b"></p></form></div>`}${retour}`;
@@ -437,7 +436,7 @@
       });
       on("bt-retour", quitterTableBt); return;
     }
-    el.innerHTML = `${mentionVisiteurBt()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
+    el.innerHTML = `${mentionVisiteur()}<span class="mode-badge bataille">Bataille</span><h2 class="titre-ecran" style="margin-top:4px">${g.ouvert ? `En attente des joueurs (${nb}/${g.max_membres})` : "Cette table est fermée"}</h2>
       <p class="sous-ecran">Code <strong id="bt-code">${esc(g.code)}</strong> · ${g.jeu} cartes</p>
       <div class="panel">${htmlJoueurs(g.membres)}${g.ouvert && g.hote && nb >= 2 ? `<div class="actions-fin"><button class="btn primary btn-large" id="bt-demarrer">Commencer à ${nb}</button></div>` : ""}</div>
       ${g.ouvert ? `${htmlAPrevenir(g.code)}<div class="panel"><p style="margin:0"><span class="spin" aria-hidden="true" style="border-top-color:var(--c1e)"></span> ${nb >= 2 && !g.hote ? `La partie commence quand la table est pleine, ou quand ${esc(hote.pseudo)} la lance.` : tableBt.conv ? "La table est dans la conversation : la partie commence dès qu'elle est pleine." : "La partie commence dès que la table est pleine."}</p>

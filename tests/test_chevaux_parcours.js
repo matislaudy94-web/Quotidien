@@ -389,7 +389,7 @@ const quitterCh = async (p) => { await p.click("#ch-quitter"); await p.click("#q
     await pa.click("#ch-lancer"); for (const p of [pb, pc, pd]) await p.locator("#ch-revanche", { hasText: /\d\/\d/ }).click(); await attendre(pb, /partie 2/i); await pa.waitForSelector("#ch-plateau");
     ok((await pb.locator(".ch-joueur").count()) === 4 && !/🤖/.test(await pb.locator(".ch-joueurs").innerText()), "partie 2 : 4 joueurs, plus de robot (Dédé a pris la place)");
     await pb.goBack(); await pb.waitForSelector("#dlg-quitter[open]");
-    ok(/Êtes-vous sûr de quitter/.test(await pb.locator("#dlg-quitter").innerText()), "geste « retour » pendant une partie de salon : la question est posée");
+    ok(/Tu veux vraiment quitter/.test(await pb.locator("#dlg-quitter").innerText()), "geste « retour » pendant une partie de salon : la question est posée");
     await pb.click("#quitter-non"); ok((await pb.locator("#ch-plateau").count()) === 1, "« Non » : la partie reste à l'écran");
     const ev = (await db()).evenements;
     const mini = ev.filter(e => e.type === "minijeu" && ["chevaux", "amis"].includes((e.donnees || {}).jeu));

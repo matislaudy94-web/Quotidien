@@ -62,7 +62,7 @@ function premierChoc(P) { const E = PC.nouvelEtat(P); for (let i = 0; i < 3000; 
     await pa.waitForTimeout(700); ok(await texte(pa, "#pc-chrono") === "0:55" && await metres(pa) <= 2, "tant que je ne touche pas, rien ne bouge"); await photo(pa, "pc_2_depart");
     await pa.locator("#pc-piste").click(); await pa.waitForTimeout(1300); const h1 = await metres(pa); ok(!(await annonce(pa)) && h1 >= 2 && h1 < 12, "je touche : la bille bondit (quelques mètres)", h1);
     ok(await attendre(async () => await texte(pa, "#pc-chrono") !== "0:55", 4000) && await metres(pa) === h1, "sans toucher, elle retombe : la hauteur atteinte ne bouge plus ; le chrono tourne", [h1, await metres(pa)]);
-    await pa.goBack(); ok(/Êtes-vous sûr de quitter/.test(await pa.locator("#quitter-titre").innerText()) && /ne se garde pas/.test(await pa.locator("#quitter-texte").innerText()), "retour du téléphone : la même question que dans les autres jeux, qui prévient que la partie sera perdue"); await pa.click("#quitter-non");
+    await pa.goBack(); ok(/Tu veux vraiment quitter/.test(await pa.locator("#quitter-titre").innerText()) && /ne se garde pas/.test(await pa.locator("#quitter-texte").innerText()), "retour du téléphone : la même question que dans les autres jeux, qui prévient que la partie sera perdue"); await pa.click("#quitter-non");
     // Le fonceur touche à chaque image : il heurte une autre couleur, et repart du sol.
     const N1 = PC.parcours(PC.NIVEAUX[0].graine, PC.NIVEAUX[0]), choc = premierChoc(N1);
     await piloter(pa, "fonceur"); ok(await attendre(async () => /Retour au départ/.test(await annonce(pa)), 8000), "toucher une autre couleur : la bille éclate, « Retour au départ »", await annonce(pa).catch(() => ""));

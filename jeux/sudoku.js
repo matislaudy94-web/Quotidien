@@ -69,7 +69,7 @@
     clearInterval(minuterieSk); minuterieSk = setInterval(battreSk, 500);
   }
   // Le chrono n'avance que lorsque la grille est à l'écran : page cachée, téléphone en veille ou fenêtre ouverte (règles,
-  // « Êtes-vous sûr de quitter ? ») ne comptent pas.
+  // « Tu veux vraiment quitter ? ») ne comptent pas.
   function battreSk() {
     const P = partieSk, t = Date.now(), ecart = t - topSk; topSk = t;
     if (!P || P.fini || ecranCourant !== "sudoku" || !$("sk-jeu")) { clearInterval(minuterieSk); minuterieSk = null; return; }

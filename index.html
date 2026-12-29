@@ -3454,7 +3454,7 @@
   }
 
   // ---------- Quitter une partie en cours ----------
-  // Une seule règle pour tous les jeux : « Êtes-vous sûr de quitter ? ». Oui : retour à l'accueil (à l'onglet Amis pour
+  // Une seule règle pour tous les jeux : « Tu veux vraiment quitter ? ». Oui : retour à l'accueil (à l'onglet Amis pour
   // un jeu ouvert de là, au parcours pour un exercice d'entraînement) ou, si on jouait avec des amis, à la page du groupe ou du salon. Une partie
   // qui peut se reprendre reste gardée 24 heures sur l'appareil (« Parties en cours » de l'accueil, où elle peut aussi
   // être supprimée), puis elle est abandonnée.
@@ -3544,7 +3544,7 @@
   function demanderQuitter(vers) {
     const P = partieAQuitter(); if (!P) { if (vers) vers(); return; }
     if (ecranCourant === "jeu" && essaiEnCours) return;
-    confirmerDlg("Êtes-vous sûr de quitter ?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); }, vers ? null : P.abandon);
+    confirmerDlg("Tu veux vraiment quitter\u00a0?", P.texte, () => { const Q = partieAQuitter(); if (vers) vers(); else if (Q) Q.quitter(); }, vers ? null : P.abandon);
   }
 
   // ---------- Fin d'une partie : les mêmes choix dans tous les jeux ----------

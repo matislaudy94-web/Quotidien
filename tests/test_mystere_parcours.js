@@ -141,7 +141,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
 
     console.log("6. Quitter et reprendre");
     await page.click("#ecran-mystere .btn-rouge"); await page.waitForSelector("#dlg-quitter[open]");
-    ok(/Êtes-vous sûr de quitter/.test(await texte(page, "#dlg-quitter")) && /reprendre le mot du jour jusqu'à minuit/.test(await texte(page, "#dlg-quitter")), "« Êtes-vous sûr de quitter ? » : les essais sont gardés jusqu'à minuit");
+    ok(/Tu veux vraiment quitter/.test(await texte(page, "#dlg-quitter")) && /reprendre le mot du jour jusqu'à minuit/.test(await texte(page, "#dlg-quitter")), "« Tu veux vraiment quitter ? » : les essais sont gardés jusqu'à minuit");
     await page.click("#quitter-non"); ok(await page.locator("#my-clavier").isVisible(), "« Non » : la partie continue");
     await page.click("#ecran-mystere .btn-rouge"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     ok((await page.$$eval("#carte-mystere .cm-cases .my-case", c => c.map(x => x.textContent).join(""))) === e2 && (await texte(page, "#btn-mystere")) === "Reprendre" && await page.locator("#btn-mystere").getAttribute("aria-label") === "Reprendre le mot mystère du jour, essai 3 sur 6" && await page.locator("#nav-bas:not(.hidden)").count() === 1,

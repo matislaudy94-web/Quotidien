@@ -1427,7 +1427,7 @@ Après 8 s sans réponse : message + bouton « Réessayer » (qui attend la requ
 16. Coup de crayon, de 1 à 10 manches : `sql/2026-12-28_crayon_manches.sql`, à jouer **avant** de publier le site (sinon, choisir plus de 2 manches est refusé). **Appliqué le 28/12/2026** (migration `crayon_manches_1_a_10`).
 17. Grille : le nombre de mots bons après une erreur a besoin de `sql/2026-12-28_mots_bons.sql` pour la grille du jour (il complète `q_essai` en place et s'arrête sans rien changer s'il ne la reconnaît pas). L'ordre avec le site est indifférent : sans lui, la grille du jour garde « Ce n'est pas un groupe ». **Appliqué le 28/12/2026** (migration `grille_mots_bons`). Test : `node tests/test_mots_bons_sql.js`.
 18. Où ça ? : `sql/2026-12-28_crimee.sql`, après le chargement des lieux, met la Crimée dans le contour de l'Ukraine, comme sur la carte. **Appliqué le 28/12/2026** (migration `ou_ca_crimee`). Test : `node tests/test_crimee_sql.js`.
-19. Quiz éclair, Coup de crayon et Où ça ?, revenir dans une partie commencée sans soi : `sql/2026-12-29_retour_en_partie.sql`. L'ordre avec le site est indifférent : sans lui, un joueur absent au lancement reste écarté de la partie. **Pas encore appliqué.** Test : `node tests/test_retour_partie_sql.js`.
+19. Quiz éclair, Coup de crayon et Où ça ?, revenir dans une partie commencée sans soi : `sql/2026-12-29_retour_en_partie.sql`. L'ordre avec le site est indifférent : sans lui, un joueur absent au lancement reste écarté de la partie. **Appliqué le 29/12/2026** (migration `retour_en_partie`). Test : `node tests/test_retour_partie_sql.js`.
 
 ## Journal des changements de la logique de collecte
 

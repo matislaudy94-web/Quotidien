@@ -12,7 +12,7 @@ console.log("1. Catalogue");
 ok(A.PARTIES.join() === "espece,tuile,coiffure,cheveux,yeux,bouche,lunettes,chapeau,costume,tenue,fond", "11 parties : " + A.PARTIES.join(", "));
 ok(A.CATALOGUE.espece.options.length === 14 && A.CATALOGUE.espece.options[0].id === "humain", "14 espèces, « humain » par défaut : " + A.CATALOGUE.espece.options.map(o => o.nom).join(", "));
 ok(["clair", "beige", "dore", "caramel", "brun", "ebene"].every(id => A.option("tuile", id)) && A.CATALOGUE.tuile.options.length === 14, "peau : 6 teintes naturelles du clair à l'ébène, et les couleurs des tuiles du jeu (14 en tout)");
-ok(A.CATALOGUE.costume.options.length === 9 && A.CATALOGUE.costume.options[0].id === "tshirt", "9 tenues, t-shirt par défaut : " + A.CATALOGUE.costume.options.map(o => o.nom).join(", "));
+ok(A.CATALOGUE.costume.options.filter(o => !o.niveau).length === 9 && A.CATALOGUE.costume.options[0].id === "tshirt", "9 tenues libres, t-shirt par défaut : " + A.CATALOGUE.costume.options.map(o => o.nom).join(", "));
 ok(A.DEGUISEMENTS.length === 6 && A.DEGUISEMENTS.every(d => d.nom && Object.keys(d.parties).every(p => { const o = A.option(p, d.parties[p]); return o && !o.niveau; })), "6 déguisements complets, faits seulement de pièces libres dès le niveau 1 : " + A.DEGUISEMENTS.map(d => d.nom).join(", "));
 ok(A.PARTIES.every(p => { const ids = A.CATALOGUE[p].options.map(o => o.id); return ids.length >= 5 && new Set(ids).size === ids.length; }), "au moins 5 options par partie, identifiants uniques");
 ok(A.PARTIES.every(p => A.CATALOGUE[p].options.every(o => o.nom && /^[a-z_]+$/.test(o.id))), "chaque option a un nom affichable et un identifiant simple");
@@ -23,10 +23,11 @@ ok(combinaisons > 100000, `personnages possibles dès le niveau 1 : ${combinaiso
 console.log("2. Objets de niveau");
 const niveaux = P.NIVEAUX.map(n => n.n);
 ok(A.objetsDuNiveau(1).length === 0, "aucun objet réservé au niveau 1");
-// Depuis le 28/12/2026, 20 niveaux : les objets des niveaux 6 à 20 restent à dessiner (choix du fondateur).
-ok([2, 3, 4, 5].every(n => A.objetsDuNiveau(n).length === 1), "un objet à gagner à chaque niveau de 2 à 5");
+// Objets des niveaux 6 à 20 ajoutés le 29/12/2026, dessins validés par le fondateur.
+ok(niveaux.length === 20 && niveaux.slice(1).every(n => A.objetsDuNiveau(n).length === 1), "un objet à gagner à chaque niveau de 2 à 20", niveaux.map(n => A.objetsDuNiveau(n).length));
+ok(A.PARTIES.every(p => A.CATALOGUE[p].options.every(o => /^[a-z0-9_-]{1,24}$/.test(o.id))), "chaque identifiant est accepté par le serveur (perso_avatar)");
 ok(A.PARTIES.every(p => A.CATALOGUE[p].options.every(o => !o.niveau || niveaux.includes(o.niveau))), "aucun objet n'exige un niveau qui n'existe pas dans progression.js");
-ok(A.prochainObjet(1).niveau === 2 && A.prochainObjet(3).niveau === 4 && A.prochainObjet(5) === null, "prochain objet : niveau 2 au départ, niveau 4 au niveau 3, plus rien au niveau 5");
+ok(A.prochainObjet(1).niveau === 2 && A.prochainObjet(3).niveau === 4 && A.prochainObjet(5).niveau === 6 && A.prochainObjet(19).niveau === 20 && A.prochainObjet(20) === null, "prochain objet : niveau 2 au départ, niveau 4 au niveau 3, niveau 6 au niveau 5, plus rien au niveau 20");
 const couronne = A.option("chapeau", "couronne");
 ok(!A.debloquee(couronne, 4) && A.debloquee(couronne, 5), "la couronne est verrouillée jusqu'au niveau 5");
 

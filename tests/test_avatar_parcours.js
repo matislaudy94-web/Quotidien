@@ -97,7 +97,7 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     await page.click('.av-opt[data-partie="espece"][data-id="chat"]');
     ok((await page.locator("#av-apercu svg").innerHTML()).includes("M31 36L33 7L56 27Z") && await page.locator("#av-info").innerText() === "Chat", "choisir « Chat » : les oreilles apparaissent sur l'aperçu, le nom du choix est annoncé");
     await page.click('[data-onglet="tenue"]');
-    ok(await page.locator(".av-opt[data-deguisement]").count() === 6 && await page.locator('.av-opt[data-partie="costume"]').count() === 9, "onglet Tenue : 6 déguisements complets et 9 tenues");
+    ok(await page.locator(".av-opt[data-deguisement]").count() === 6 && await page.locator('.av-opt[data-partie="costume"]').count() === 14 && await page.locator('.av-opt.verrou[data-partie="costume"]').count() === 5, "onglet Tenue : 6 déguisements complets, 9 tenues libres et 5 à gagner");
     await page.click('.av-opt[data-deguisement="pirate"]');
     ok(await page.locator('.av-opt[data-deguisement="pirate"][aria-pressed=true]').count() === 1 && await page.locator('.av-opt[data-partie="costume"][data-id="pirate"][aria-pressed=true]').count() === 1, "déguisement « Pirate » : marqué choisi, la tenue de pirate aussi");
     await page.click('[data-onglet="objets"]');
@@ -105,8 +105,9 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     await page.click('[data-onglet="cheveux"]'); await page.click('.av-opt[data-partie="coiffure"][data-id="boucles"]'); await page.click('.av-opt[data-partie="cheveux"][data-id="roux"]');
     await page.click('[data-onglet="visage"]'); await page.click('.av-opt[data-partie="yeux"][data-id="rieurs"]'); await page.click('.av-opt[data-partie="bouche"][data-id="rire"]');
     await page.click('[data-onglet="objets"]');
+    ok(await page.locator('.av-opt.verrou[data-partie="chapeau"], .av-opt.verrou[data-partie="lunettes"]').count() === await page.locator(".av-opt.verrou").count() && await page.locator(".av-opt.verrou").count() === 13, "onglet Objets : 13 objets à gagner");
     const verrous = await page.$$eval(".av-opt.verrou", t => t.map(b => b.dataset.id + ":" + b.querySelector(".av-cadenas").textContent.trim()).sort().join());
-    ok(verrous === "casquette:🔒 Niv. 2,couronne:🔒 Niv. 5,explorateur:🔒 Niv. 3,monocle:🔒 Niv. 4", "au niveau 1, quatre objets verrouillés avec leur niveau (" + verrous + ")");
+    ok(verrous === "ampoule:🔒 Niv. 15,casque_aile:🔒 Niv. 18,casque_audio:🔒 Niv. 7,casquette:🔒 Niv. 2,couronne:🔒 Niv. 5,etoiles:🔒 Niv. 11,explorateur:🔒 Niv. 3,flammes:🔒 Niv. 20,haut_de_forme:🔒 Niv. 10,inventeur:🔒 Niv. 14,laurier:🔒 Niv. 9,monocle:🔒 Niv. 4,tour:🔒 Niv. 13", "au niveau 1, chaque objet verrouillé montre son niveau (" + verrous + ")");
     await page.click('.av-opt[data-id="rondes"]'); await page.click('.av-opt[data-id="noeud"]');
     const avantVerrou = await dessin(page, "#av-apercu");
     await page.locator('.av-opt[data-id="couronne"]').dispatchEvent("click"); // bouton marqué indisponible : Playwright refuse de le cliquer
@@ -134,7 +135,10 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     const tete = await page.locator("#prog-personnage").innerText();
     ok(/Matb/.test(tete) && /NIVEAU 1/i.test(tete) && /Prochain objet : Casquette du curieux, au niveau 2/.test(tete), "pseudo, niveau et prochain objet affichés");
     const objets = await page.$$eval(".parcours .av-objet", t => t.map(e => e.innerText.replace(/\s+/g, " ").trim()));
-    ok(objets.length === 4 && objets.every(t => /Objet à gagner/.test(t)) && /Casquette du curieux/.test(objets[0]) && /Couronne du maître des mots/.test(objets[3]), "liste des niveaux : un objet à gagner aux niveaux 2, 3, 4 et 5");
+    ok(objets.length === 4 && objets.every(t => /Objet à gagner/.test(t)) && /Casquette du curieux/.test(objets[0]) && /Couronne du maître des mots/.test(objets[3]), "les prochains niveaux : un objet à gagner aux niveaux 2, 3, 4 et 5");
+    await page.click("#tous-niveaux summary"); const tous = await page.$$eval("#tous-niveaux li", t => t.map(e => (e.querySelector("em") || {}).textContent + "|" + e.querySelectorAll("svg").length + "|" + (e.scrollWidth <= e.clientWidth + 1)));
+    ok(tous.length === 20 && tous[0] === "undefined|0|true" && tous.slice(1).every(t => /^[^|]{5,}\|1\|true$/.test(t) && !/undefined/.test(t)) && /Couronne de flammes/.test(tous[19]), "« Voir les 20 niveaux » : l'objet de chaque niveau, avec son dessin (" + tous.join(", ") + ")");
+    await page.locator("#tous-niveaux").screenshot({ path: path.join(CAPT, "avatar_8_niveaux.png") }); await page.click("#tous-niveaux summary");
     await page.screenshot({ path: path.join(CAPT, "avatar_4_progression.png") });
     await page.click("#btn-avatar-prog"); await page.waitForSelector("#dlg-avatar[open]");
     ok(await page.inputValue("#av-pseudo") === "Matb", "« Modifier mon personnage » rouvre l'éditeur avec le pseudo");
@@ -175,7 +179,7 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     ok(/Objet gagné : Casquette du curieux/.test(objets2[0]) && /Objet à gagner/.test(objets2[1]) && /Prochain objet : Chapeau d'explorateur, au niveau 3/.test(await p.locator("#prog-personnage").innerText()), "progression : casquette gagnée, chapeau d'explorateur annoncé pour le niveau 3");
     await p.click("#btn-avatar-prog"); await p.waitForSelector("#dlg-avatar[open]");
     await p.click('[data-onglet="objets"]');
-    ok(await p.locator('.av-opt[data-id="casquette"]:not(.verrou)').count() === 1 && await p.locator(".av-opt.verrou").count() === 3, "éditeur : la casquette est débloquée, trois objets restent verrouillés");
+    ok(await p.locator('.av-opt[data-id="casquette"]:not(.verrou)').count() === 1 && await p.locator(".av-opt.verrou").count() === 12, "éditeur : la casquette est débloquée, les douze autres objets restent verrouillés");
     await p.click('.av-opt[data-partie="chapeau"][data-id="aucun"]'); // un personnage tiré au hasard peut déjà porter un chapeau
     await p.click('.av-opt[data-id="casquette"]'); await p.click("#av-enregistrer");
     ok((await p.locator("#prog-personnage svg").innerHTML()).includes("M58 29H98") && (await p.locator("#btn-profil .avatar-svg").innerHTML()).includes("M58 29H98") && (await stocke(p)).v.chapeau === "casquette", "la casquette est portée dans la progression et sur le profil");
@@ -184,6 +188,21 @@ const stocke = (page) => page.evaluate(() => { const k = Object.keys(localStorag
     await p.click('#nav-bas [data-ecran="progression"]'); await p.click('#volets-profil [data-ecran="stats"]'); await p.click("#btn-reinit");
     await p.click('#nav-bas [data-ecran="accueil"]'); await p.waitForSelector("#ecran-accueil:not(.hidden)");
     ok(!(await p.locator("#btn-profil .avatar-svg").innerHTML()).includes("M58 29H98") && (await stocke(p)).v.chapeau === "casquette" && await p.locator("#btn-profil .av-point").count() === 0, "démo remise à zéro : personnage gardé, casquette retirée tant que le niveau 2 n'est pas regagné");
+
+    console.log("6 bis. Niveau 20 : tout est gagné et se porte");
+    const max = await nouveau(), pm = max.page;
+    await pm.goto(BASE + "/?demo=1"); await pm.waitForSelector("#btn-profil:not(.hidden)");
+    await pm.evaluate(() => { const jours = {}; for (let i = 0; i < 300; i++) jours[new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)] = { szpaki: ["a" + i + ":ba", "b" + i + ":ba", "c" + i + ":ba"] }; localStorage.setItem("quotidien_xpjeux_demo", JSON.stringify({ jours, suivis: [] })); });
+    await pm.reload(); await pm.waitForSelector("#btn-profil:not(.hidden)"); await pm.click("#btn-profil"); await pm.waitForSelector("#prog-personnage");
+    const gagnes = await pm.$$eval(".parcours .av-objet", t => t.map(e => e.textContent));
+    ok(gagnes.length >= 1 && gagnes.every(t => /Objet gagné/.test(t)) && !/Prochain objet/.test(await pm.locator("#prog-personnage").innerText()), "niveau 20 : objets gagnés, plus de « prochain objet »", gagnes.length);
+    if (await pm.locator("#av-nouveau").count()) await pm.locator("#av-nouveau button", { hasText: /Changer|Modifier/ }).first().click(); else await pm.click("#btn-avatar-prog");
+    await pm.waitForSelector("#dlg-avatar[open]");
+    const mettre = async (onglet, partie, ids) => { await pm.click(`[data-onglet="${onglet}"]`); for (const id of ids) { const av = await dessin(pm, "#av-apercu"); await pm.click(`.av-opt[data-partie="${partie}"][data-id="${id}"]`); if (await pm.locator(".av-opt.verrou").count() || await dessin(pm, "#av-apercu") === av) return id; } await pm.screenshot({ path: path.join(CAPT, `avatar_9_${partie}.png`) }); return ""; };
+    const refus = [await mettre("tenue", "costume", ["officier", "kimono", "quatre_as", "titan", "cape_royale"]), await mettre("objets", "chapeau", ["casque_audio", "laurier", "haut_de_forme", "tour", "ampoule", "casque_aile", "flammes"]), await mettre("objets", "lunettes", ["inventeur", "etoiles"]), await mettre("corps", "fond", ["galaxie"])];
+    ok(refus.join("") === "", "les quinze objets des niveaux 6 à 20 se portent, sans cadenas", refus);
+    await pm.click("#av-enregistrer"); const sm = (await stocke(pm)).v;
+    ok(sm.costume === "cape_royale" && sm.chapeau === "flammes" && sm.lunettes === "etoiles" && sm.fond === "galaxie" && (await pm.locator("#btn-profil .avatar-svg").innerHTML()).includes("#fff3a8"), "enregistrés, et portés sur le profil", sm);
 
     console.log("7. iPhone SE : pas de débordement, l'éditeur tient dans l'écran");
     const se = await nouveau(devices["iPhone SE"]); const ps = se.page;

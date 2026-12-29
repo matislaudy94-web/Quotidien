@@ -117,6 +117,7 @@
       return;
     }
     if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
+    lienVivant(salonOuvert);
     if (!g || !g.existe) {
       arreterBac(); salonOuvert = null; BAC.oublierSalon(profilDefi(), code); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="bac-retour">Retour au petit bac</button></div></div>`;
@@ -126,7 +127,8 @@
     if (g.membre) BAC.memoriserSalon(profilDefi(), { code: g.code, titre: g.nom });
     publierAvatarSiBesoin(g);
     etatSalon = g;
-    // Tout le monde est prêt : c'est le téléphone de l'hôte qui lance la partie (lui seul connaît le nom des colonnes à envoyer).
+    // Tout le monde est prêt : c'est le téléphone de l'hôte qui lance la partie (les autres attendent). Si l'hôte n'est plus là,
+    // le serveur donne son rôle au premier arrivé parmi les présents (g.hote), et le lui rend à son retour.
     if (tousPretsBac(g) && !lancementBac) {
       const r = await lancerBac(g);
       if (!salonOuvert || salonOuvert.code !== code || ecranCourant !== "bac") return;
@@ -259,7 +261,7 @@
       if (saisieBac && !saisieBac.final) { saisieBac.final = true; verrouillerCopieBac(); envoyerCopieBac(false); }
       if (reste < -3000) forcer(); // la collecte dure 3 s côté serveur : ensuite, les résultats
     };
-    tic(); ticBac = setInterval(tic, 200);
+    tic(); ticBac = setInterval(() => { tic(); if (salonOuvert && !soloBac && ecranCourant === "bac") veillerLien(salonOuvert, actif(), $("bac-stop-msg") ? "bac-stop-msg" : "bac-roulette-msg"); }, 200);
   }
 
   // Formulaire de saisie, commun au salon et au solo. « cible » = objet qui garde les réponses ({ reponses, final }).
@@ -342,6 +344,8 @@
       return;
     }
     barreBac(["compte_a_rebours", "jeu", "collecte"].includes(phase)); clearInterval(ticSuiteBac); ticSuiteBac = null;
+    // Une manche commence, ou ses résultats arrivent : la page remonte, sinon la lettre et le chrono restent cachés sur un petit écran.
+    const etape = m ? m.numero + (phase === "collecte" ? "jeu" : phase) : ""; if (salonOuvert.etape !== undefined && salonOuvert.etape !== etape) window.scrollTo(0, 0); salonOuvert.etape = etape;
     const libManche = m ? `manche ${g.partie ? `${g.partie.manche} sur ${g.partie.nb}` : m.numero}` : "";
     if (phase === "compte_a_rebours" || ((phase === "jeu" || phase === "collecte") && !m.je_participe)) {
       el.innerHTML = `<span class="mode-badge bac">${esc(g.nom)}</span><div class="panel"><h2 id="bac-titre-manche">${libManche.replace(/^m/, "M")}</h2>
@@ -590,7 +594,8 @@
         if (!c || !em || !em.suite_le || ecranCourant !== "bac") { clearInterval(ticSuiteBac); ticSuiteBac = null; return; }
         const reste = Date.parse(em.suite_le) - (Date.now() + decalageBac);
         c.textContent = Math.max(0, Math.ceil(reste / 1000));
-        if (reste < -2500) $("bac-suite-aide").textContent = "Il faut 2 joueurs en ligne : elle partira dès qu'un autre joueur revient.";
+        veillerLien(salonOuvert, true, "bac-suite-aide");
+        if (reste < -2500 && !salonOuvert.coupe) $("bac-suite-aide").textContent = "Il faut 2 joueurs en ligne : elle partira dès qu'un autre joueur revient.";
         if (reste <= 0 && Date.now() - dernierForcageBac > 900) { dernierForcageBac = Date.now(); rafraichirSalon(); }
       };
       maj(); ticSuiteBac = setInterval(maj, 250);

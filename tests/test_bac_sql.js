@@ -51,5 +51,25 @@ const BAC = window.QuotidienBac;
   ok(etat.general.map(x => Number(x.points)).join(",") === "5,5,4", "le classement suit → " + etat.general.map(x => x.pseudo + " " + x.points).join(", "));
   const droits = await val("select has_function_privilege(r, f, 'execute') as v from unnest(array['anon','authenticated']) r, unnest(array['public._bac_forme(text,boolean)','public._bac_faute(text,text)','public._bac_meme(text,text,text)','public._bac_copies(bigint)']) f");
   ok(droits.every(v => v === false), "les fonctions internes ne sont pas appelables avec la clé publique");
+  // L'hôte s'en va (sql/2026-12-29_petit_bac_hote_absent.sql) : son rôle passe au premier arrivé des présents, puis lui revient.
+  const H = "2026-12-29_petit_bac_hote_absent.sql", FN = ["b_etat", "b_lancer", "b_reglages", "b_pret"], lire = (f) => fs.readFileSync(path.join(RACINE, "sql", f), "utf8");
+  // b_etat telle qu'elle est en ligne : celle des personnages, puis « pret ».
+  await db.exec("alter table public.bac_membres add column if not exists avatar jsonb;"); await db.exec(lire("2026-12-21_personnage_joueurs.sql").match(/create or replace function public\.b_etat[\s\S]*?\nend \$\$;/)[0]); await db.exec(lire("2026-12-22_petit_bac_prets.sql").match(/do \$patch\$[\s\S]*?end \$patch\$;/)[0]);
+  const droitsBac = async () => JSON.stringify(await val("select proname || prosecdef || has_function_privilege('anon', oid, 'execute') as v from pg_proc where pronamespace = 'public'::regnamespace and proname = any($1) order by proname", [FN])), avantDroits = await droitsBac();
+  await db.exec(lire(H)); await db.exec(lire(H));
+  ok(await droitsBac() === avantDroits && (await val("select has_function_privilege('anon', 'public._bac_hote(text)', 'execute') as v"))[0] === false, "hôte absent : le fichier s'installe, se rejoue, et ne change aucun droit");
+  const A = "joueur-un-0001", B = "joueur-deux-001", C = "joueur-trois-01", colonnes = JSON.stringify([{ id: "groupe", nom: "Groupe" }, { id: "prenom", nom: "Prénom" }, { id: "ville", nom: "Ville" }]);
+  const salon = (await val("select public.b_creer($1, 'Un', 'Essai') ->> 'code' as v", [A]))[0]; for (const [j, p, s] of [[B, "Deux", 20], [C, "Trois", 10]]) { await db.query("select public.b_rejoindre($1, $2, $3)", [salon, j, p]); await db.query("update public.bac_membres set rejoint_le = now() - make_interval(secs => $3) where salon = $1 and joueur = $2", [salon, j, s]); }
+  await db.query("update public.bac_membres set rejoint_le = now() - interval '5 seconds' where salon = $1 and joueur = $2", [salon, A]);   // l'hôte n'est pas forcément le plus ancien
+  const voir = async (j) => (await val("select public.b_etat($1, $2) as v", [salon, j]))[0], roles = async () => { const r = []; for (const j of [B, C]) { const e2 = await voir(j); r.push([e2.hote, e2.membres.filter(m => m.hote).map(m => m.pseudo).join()].join(":")); } return r.join(" "); };
+  const partir = () => db.query("update public.bac_membres set vu_le = now() - interval '13 seconds' where salon = $1 and joueur = $2", [salon, A]);
+  const lancerPar = async (j) => (await val("select public.b_lancer($1, $2, $3::jsonb, 'B', 60) as v", [salon, j, colonnes]))[0], regler = async (j) => (await val("select public.b_reglages($1, $2, null, null, 60, 3) as v", [salon, j]))[0];
+  for (const j of [B, C]) await db.query("select public.b_pret($1, $2, true)", [salon, j]);
+  ok(await roles() === "false:Un false:Un" && (await lancerPar(B)).raison === "pas_hote" && (await regler(B)).raison === "pas_hote", "hôte présent : lui seul lance et règle → " + await roles());
+  await partir(); ok(await roles() === "true:Deux false:Deux", "hôte parti depuis 13 secondes : le premier arrivé des présents tient son rôle → " + await roles());
+  ok((await regler(C)).raison === "pas_hote" && (await regler(B)).ok && (await lancerPar(C)).raison === "pas_hote", "il choisit les manches et la durée ; les autres non");
+  await voir(A); ok(await roles() === "false:Un false:Un" && (await lancerPar(B)).raison === "pas_hote", "l'hôte revient : son rôle aussi → " + await roles());
+  await partir(); const sans = await lancerPar(B); ok(sans.ok && (await voir(C)).manche.numero === 1, "sans l'hôte, la partie démarre " + JSON.stringify(sans));
+  await db.query("update public.bac_membres set vu_le = now() - interval '1 minute' where salon = $1", [salon]); ok((await val("select public._bac_hote($1) as v", [salon]))[0] === A, "plus personne : le rôle reste à l'hôte");
   console.log(`\nPetit bac (navigateur et base) : ${total} vérifications, ${echecs ? echecs + " ÉCHEC(S)" : "tout passe"}.`); process.exit(echecs ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

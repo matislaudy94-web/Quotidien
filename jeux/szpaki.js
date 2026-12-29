@@ -174,7 +174,7 @@
     main: e.s === "donne" ? N.aff.main.concat(suivants.filter(x => N.rg(x.j) === 0).map(x => x.c)).sort((a, b) => a - b) : null });
   // sur : réponse à une carte jouée, à une manche demandée, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirTableSz(g, sur) {
-    const el = $("ecran-szpaki");
+    const el = $("ecran-szpaki"); lienVivant(tableSz);
     if (!g || !g.existe) {
       SZX.oublierSalon(profilDefi(), tableSz.code); arreterSz(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="sz-retour">Retour à Szpaki</button></div></div>`;
@@ -288,6 +288,7 @@
   }
   function chronoSz() {
     const P = partieSz, z = $("sz-chrono"); if (!P || !P.table || !z) return;
+    if (tableSz) veillerLien(tableSz, P.E.phase === "jeu", "sz-msg");
     const montre = P.delai <= 3600 && P.E.phase !== "fin" && P.ouvert && !P.anim; z.classList.toggle("hidden", !montre); if (!montre) return;
     const r = resteSz(), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 10000);
     // À zéro, c'est le serveur qui joue la carte (ou donne la manche suivante) : on lui demande tout de suite.

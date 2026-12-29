@@ -1828,7 +1828,7 @@
   .pk-vol { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; }
   /* Les commandes. */
   .pk-barre { position: relative; flex: none; margin: 0 -14px; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#2b1119, #14060b); box-shadow: 0 -1.5px 0 var(--or-sombre), 0 -10px 24px rgba(0, 0, 0, .45); z-index: 8; }
-  .pk-dit { min-height: 21px; margin: 0 0 7px; text-align: center; color: #fbeacb; font-size: 14.5px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pk-dit b { color: var(--or-clair); }
+  .pk-dit { min-height: 21px; margin: 0 0 7px; text-align: center; color: #fbeacb; font-size: 14.5px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pk-dit.lien-perdu { white-space: normal; font-size: 12.5px; } .pk-dit b { color: var(--or-clair); }
   .pk-gestes { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 8px; min-height: 54px; } .pk-gestes.un { grid-template-columns: 1fr; } .pk-gestes.deux { grid-template-columns: 1fr 1.6fr; }
   .pk-b { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 54px; padding: 4px 6px; border: 0; border-radius: 13px; color: #fff; font-family: var(--text); font-size: 15.5px; font-weight: 800; line-height: 1.15; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; background: linear-gradient(#5a4148, #37242b); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), 0 3px 0 #150a0e; }
   .pk-b small { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: .95; } .pk-b:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .15), 0 1px 0 #150a0e; } .pk-b:disabled { opacity: .4; cursor: default; }
@@ -3179,6 +3179,21 @@
   function rythmeSonde(enJeu) {
     majDirect(); const S = salonAffiche(), direct = DIRECT.connecte(); if (!enJeu) return direct ? 2500 : 1500;
     return S && S.moi && S.moi() ? 2000 : direct ? 1000 : 700;
+  }
+
+  // Partie entre amis : plus de nouvelles du serveur depuis 8 secondes, on le dit dans la ligne d'information du jeu, sinon
+  // l'écran paraît figé. D : la table ouverte ; enJeu : une partie est en cours ; id : la ligne. À appeler à chaque battement
+  // du chrono ; lienVivant, à chaque état reçu, remet ce qui était écrit. Au sortir d'une veille, le compte repart : les
+  // 8 secondes sont celles d'un écran allumé. (Quiz éclair, Coup de crayon et Où ça ? ont la leur, écrite avant.)
+  const LIEN_PERDU = "Connexion perdue : ça reprend dès son retour.";
+  function veillerLien(D, enJeu, id) {
+    const t = performance.now(); if (!enJeu || !D.nouvelle || t - (D.tic || t) > 2000) D.nouvelle = t; D.tic = t;
+    const el = $(id); if (!el || t - D.nouvelle < 8000 || el.textContent === LIEN_PERDU) return;
+    D.coupe = { el, avant: el.innerHTML, cache: el.classList.contains("hidden") }; el.textContent = LIEN_PERDU; el.classList.remove("hidden"); el.classList.add("lien-perdu");
+  }
+  function lienVivant(D) {
+    if (!D) return; D.nouvelle = performance.now(); const c = D.coupe; if (!c) return; D.coupe = null; c.el.classList.remove("lien-perdu");
+    if (c.el.textContent === LIEN_PERDU) { c.el.innerHTML = c.avant; c.el.classList.toggle("hidden", c.cache); }
   }
 
   // Score d'un joueur, en grand à côté de son nom ; score final, en très grand (l : [{ nom, v, gagne }]).

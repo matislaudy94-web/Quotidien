@@ -117,7 +117,7 @@
   }
   // sur : réponse à un lancer, à une case notée, à un abandon ou à une revanche ; elle fait foi, même si le téléphone affichait autre chose.
   function recevoirTableYm(g, sur) {
-    const el = $("ecran-yams");
+    const el = $("ecran-yams"); lienVivant(tableYm);
     if (!g || !g.existe) {
       YMX.oublierSalon(profilDefi(), tableYm.code); arreterYm(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="ym-retour">Retour au yams</button></div></div>`;
@@ -264,6 +264,7 @@
   }
   function chronoYm() {
     const P = partieYm, z = $("ym-chrono"); if (!P || P.mode !== "table" || !z) return;
+    if (tableYm) veillerLien(tableYm, P.gagnant == null, "ym-msg");
     const montre = P.delai <= 3600 && P.gagnant == null && P.tour != null && P.ouvert; z.classList.toggle("hidden", !montre); if (!montre) return;
     const r = resteYm(), txt = tempsP4(r); if (z.textContent !== txt) z.textContent = txt; z.classList.toggle("urgent", r < 10000);
     // À zéro, c'est le serveur qui joue le tour : on lui demande tout de suite.

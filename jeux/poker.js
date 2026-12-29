@@ -334,6 +334,7 @@
   function jouerPk(a, m) { const P = partiePk; P.relance = null; if (P.mode === "solo") return avancerSoloPk(PKX.agir(P.E, 0, a, m)); return envoyerPk("pk_jouer", { p_n: P.A.n, p_action: a, p_montant: m }); }
   // L'anneau du temps autour de celui qui doit parler.
   function tictacPk() {
+    if (tablePk && partiePk && partiePk.mode === "table") veillerLien(tablePk, partiePk.A.champion == null, "pk-dit");
     const P = partiePk, A = P && P.A; if (!P || !$("pk-scene") || A.tour < 0) return; const s = document.querySelector(A.tour === basePk(P) ? "#pk-moi .pk-anneau" : `#pk-s${A.tour} .pk-anneau`); if (!s) return;
     const ms = P.limite != null && !P.anim ? Math.max(0, P.limite - performance.now()) : null; s.style.setProperty("--t", ms == null ? 1 : Math.min(1, ms / 30000)); s.style.setProperty("--ton", ms != null && ms < 8000 ? "#ff6b5c" : "#ffd76a");
     if (ms === 0 && Date.now() - forcePk > 1200) { forcePk = Date.now(); rafraichirTablePk(); }
@@ -377,7 +378,7 @@
     if (tablePk === D && ecranCourant === "poker" && n === (D.actions | 0)) recevoirTablePk(g);   // sinon : un geste est passé entre-temps, cet état est périmé
   }
   function recevoirTablePk(g) {
-    const el = $("ecran-poker"), D = tablePk; if (!D) return;
+    const el = $("ecran-poker"), D = tablePk; if (!D) return; lienVivant(D);
     if (!g || !g.existe) {
       PKX.oublierSalon(profilDefi(), D.code); arreterPk(); barreBac(false); el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="pk-retour">Retour au poker</button></div></div>`;
       $("pk-retour").addEventListener("click", () => ouvrirPoker()); return;

@@ -215,7 +215,7 @@
     recevoirSalonDc(g);
   }
   function recevoirSalonDc(g) {
-    const el = $("ecran-cartes"), code = salonDc.code;
+    const el = $("ecran-cartes"), code = salonDc.code; lienVivant(salonDc);
     if (!g || !g.existe) {
       arreterCartes(); DCX.oublierSalon(profilDefi(), code); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Table introuvable</h2><p>Ce lien ou ce code ne correspond à aucune table. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="dc-retour">Retour à Ultimo</button></div></div>`;
@@ -684,6 +684,7 @@
   }
   function majTempsDc() {
     const P = partieDc, z = $("dc-temps"); if (!P || !z || P.mode !== "salon") return;
+    if (salonDc) veillerLien(salonDc, P.cible.gagnant == null, "dc-msg");
     const aMoi = P.cible.gagnant == null && P.moi === P.cible.tour && !P.anim && !(P.moi != null && P.sieges[P.moi].auto);
     z.classList.toggle("hidden", !aMoi);
     if (aMoi) { const reste = Date.parse(P.limite) - (Date.now() + decalageDc); $("dc-jauge").style.width = Math.max(0, Math.min(100, reste / 300)) + "%"; z.classList.toggle("urgent", reste < 8000); }

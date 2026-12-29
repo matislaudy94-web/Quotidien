@@ -115,7 +115,7 @@
     if (duelPc === D && ecranCourant === "couleur") recevoirDuelPc(g);
   }
   function recevoirDuelPc(g) {
-    const el = $("ecran-couleur");
+    const el = $("ecran-couleur"); lienVivant(duelPc);
     if (!g || !g.existe) {
       PCX.oublierSalon(profilDefi(), duelPc.code); arreterPc(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Course introuvable</h2><p>Ce lien ou ce code ne correspond à aucune course. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="pc-retour">Retour à Passe-couleur</button></div></div>`;
@@ -260,6 +260,7 @@
   function imagePc(J, t) {
     const dt = Math.min(.1, Math.max(0, (t - J.vu) / 1000)); J.vu = t;
     if (J.mode === "duel" && !J.clos) {
+      if (duelPc) veillerLien(duelPc, true, "pc-sous");
       if (J.phase === "decompte") { const r = (J.departA - t) / 1000; if (r <= 0) { J.phase = "jeu"; annoncePc(J, "Partez !", 900); effetCh("tour"); } else { const n = String(Math.ceil(r)); if (J.sig.dec !== n) { J.sig.dec = n; annoncePc(J, "Départ dans " + n); effetCh("pas"); } } }
       else if (J.phase === "jeu" && t >= J.finA) { J.phase = "attente"; annoncePc(J, "Temps écoulé !"); annoncerPc(J); }
       if (J.phase !== "decompte" && t - J.envoiLe > 700) annoncerPc(J);

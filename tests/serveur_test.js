@@ -46,6 +46,8 @@ const bacCommence = (x, l) => { const n = bacNorme(x), k = String(l || "").toLow
 // « Même mot » (fonction SQL _bac_meme) : la règle de bac.js elle-même ; tests/test_bac_sql.js vérifie que le SQL donne pareil.
 const bacMeme = (() => { const window = {}; require("vm").runInNewContext(require("fs").readFileSync(require("path").join(__dirname, "..", "bac.js"), "utf8"), { window, localStorage: { getItem: () => null, setItem() {} } }); return window.QuotidienBac.meme; })();
 const bacSalon = (code) => db.bac_salons.find(x => x.code === String(code == null ? "" : code).toUpperCase().trim());
+// Qui tient le rôle de l'hôte (reproduit sql/2026-12-29_petit_bac_hote_absent.sql) : l'hôte s'il est là, sinon le premier arrivé des présents.
+const bacHote = (s) => { const l = db.bac_membres.filter(x => x.salon === s.code && maintenant().getTime() - t(x.vu_le) < 12000).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le)); return l.length && !l.some(x => x.joueur === s.hote) ? l[0].joueur : s.hote; };
 const bacDerniere = (code) => db.bac_manches.filter(m => m.salon === code).sort((a, b) => b.numero - a.numero)[0];
 function bacPhase(m) { const now = maintenant().getTime();
   if (m.close_le) return "terminee"; if (now < t(m.demarre_le)) return "compte_a_rebours"; if (now < t(m.fin_le)) return "jeu";
@@ -291,7 +293,7 @@ const F = {
   b_pret({ p_code, p_joueur, p_pret }) { const s = bacSalon(p_code), j = String(p_joueur || "").slice(0, 24), mb = s && db.bac_membres.find(x => x.salon === s.code && x.joueur === j);
     if (!mb) return { ok: false, raison: "pas_membre" }; mb.pret = !!p_pret; mb.vu_le = maintenant().toISOString(); return { ok: true, pret: !!p_pret }; },
   b_lancer({ p_code, p_joueur, p_categories, p_lettres, p_duree }) { const s = bacSalon(p_code); if (!s) return { ok: false, raison: "inconnu" };
-    const j = String(p_joueur || "").slice(0, 24); if (s.hote !== j) return { ok: false, raison: "pas_hote" };
+    const j = String(p_joueur || "").slice(0, 24); if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" };
     if (t(s.expire_le) <= maintenant().getTime()) return { ok: false, raison: "ferme" };
     if (db.bac_membres.filter(x => x.salon === s.code).length < 2) return { ok: false, raison: "seul" };
     const m = bacDerniere(s.code); if (m && bacPhase(m) === "a_clore") bacCloturer(m);
@@ -343,8 +345,8 @@ const F = {
       else { const th = propre(p_theme); if (!th) return { ok: false, raison: "theme" };
         themes = themes.filter(x => x !== th);
         if (p_actif == null || p_actif) { if (themes.length >= 8) return { ok: false, raison: "trop_de_themes" }; themes.push(th); } } }
-    if (p_duree != null) { if (s.hote !== j) return { ok: false, raison: "pas_hote" }; if (![60, 90, 120].includes(p_duree)) return { ok: false, raison: "duree" }; duree = p_duree; }
-    if (p_manches != null) { if (s.hote !== j) return { ok: false, raison: "pas_hote" }; if (![3, 5, 7, 10].includes(p_manches)) return { ok: false, raison: "manches" }; manches = p_manches; }
+    if (p_duree != null) { if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![60, 90, 120].includes(p_duree)) return { ok: false, raison: "duree" }; duree = p_duree; }
+    if (p_manches != null) { if (bacHote(s) !== j) return { ok: false, raison: "pas_hote" }; if (![3, 5, 7, 10].includes(p_manches)) return { ok: false, raison: "manches" }; manches = p_manches; }
     s.themes = themes; s.duree_s = duree; s.nb_manches = manches; return { ok: true, reglages: { themes: themes.slice(), duree, manches } }; },
   b_etat({ p_code, p_joueur }) { const s = bacSalon(p_code); if (!s) return { existe: false };
     const now = maintenant(), j = String(p_joueur || "").slice(0, 24), ms = db.bac_membres.filter(x => x.salon === s.code).sort((a, b) => t(a.rejoint_le) - t(b.rejoint_le) || a.pseudo.localeCompare(b.pseudo));
@@ -377,10 +379,10 @@ const F = {
         temps += Math.max(0, Math.min(t(r.maj_le) - t(mm.demarre_le), t(mm.fin_le) - t(mm.demarre_le))) / 1000; }
       return Object.assign({ pseudo: mb.pseudo, moi: mb.joueur === j, points, manches, victoires }, baseSansTemps ? {} : { temps: Math.round(temps * 10) / 10 }); })
       .sort((a, b) => b.points - a.points || (baseSansTemps ? 0 : (a.manches === 0) - (b.manches === 0) || a.temps - b.temps) || b.victoires - a.victoires || a.pseudo.localeCompare(b.pseudo));
-    return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: s.hote === j,
+    return { existe: true, code: s.code, nom: s.nom, ouvert: t(s.expire_le) > now.getTime(), max_membres: s.max_membres, maintenant: now.toISOString(), membre: !!moi, hote: bacHote(s) === j,
       reglages: { themes: s.themes.slice(), duree: s.duree_s, manches: s.nb_manches },
       partie: !s.partie || !m || m.numero < debut ? null : { nb, manche: m.numero - debut + 1, finie: ph === "terminee" && !suiteFinale },
-      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === s.hote, moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000, pret: !!x.pret }, x)), manche,
+      membres: ms.map(x => avecAvatar({ pseudo: x.pseudo, hote: x.joueur === bacHote(s), moi: x.joueur === j, en_ligne: now.getTime() - t(x.vu_le) < 12000, pret: !!x.pret }, x)), manche,
       manches_jouees: closes.length, lettres_jouees: db.bac_manches.filter(x => x.salon === s.code).sort((a, b) => a.numero - b.numero).map(x => x.lettre).join(""), general }; },
   a_sessions({ code }) { admin(code); return db.sessions.slice().reverse(); },
   a_creer_session({ code, p_nom, p_calendrier }) { admin(code); db.sessions.forEach(s => s.active = false); const s = { id: "S" + nid(), nom: p_nom, calendrier: p_calendrier, active: true, created_at: new Date().toISOString() }; db.sessions.push(s); return { id: s.id }; },

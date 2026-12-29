@@ -100,7 +100,7 @@
     if (salonFx === D && ecranCourant === "semblant" && n === (D.actions | 0)) recevoirSalonFx(g);
   }
   function recevoirSalonFx(g) {
-    const el = $("ecran-semblant"), D = salonFx; if (!D) return;
+    const el = $("ecran-semblant"), D = salonFx; if (!D) return; lienVivant(D);
     if (!g || !g.existe) {
       FXX.oublierSalon(profilDefi(), D.code); arreterFx(); barreBac(false);
       el.innerHTML = `<div class="panel"><h2>Salon introuvable</h2><p>Ce lien ou ce code ne correspond à aucun salon. Vérifie qu'il a été copié en entier.</p><div class="actions-fin"><button class="btn primary btn-large" id="fx-retour">Retour à Faux-semblant</button></div></div>`;
@@ -135,6 +135,7 @@
   // demande qui fait avancer la partie.
   function tictacFx() {
     const D = salonFx; if (!D || ecranCourant !== "semblant") return;
+    veillerLien(D, mancheFxEnCours(), "fx-info");
     const t = $("fx-reste"); if (D.limite == null || !t) return;
     const ms = Math.max(0, D.limite - performance.now()), s = Math.ceil(ms / 1000);
     if (s !== secFx || t.textContent !== String(s)) { secFx = s; t.textContent = s; }
@@ -291,7 +292,7 @@
   // Mon mot : caché, un toucher le montre quelques secondes. Le Sans-Mot voit la même carte : rien ne le trahit de loin.
   function rendreMotFx(m) {
     const D = salonFx, vu = !!D.motVu, z = $("fx-mot-zone");
-    if (!m.je_joue) return void majZoneFx("fx-mot-zone", `<p class="fx-info" style="margin-top:0">Tu regardes cette manche. Tu joues à la prochaine.</p>`);
+    if (!m.je_joue) return void majZoneFx("fx-mot-zone", `<p class="fx-info" style="margin-top:0">Tu regardes cette manche. Tu joues à la prochaine${m.numero < m.nb ? "" : " partie"}.</p>`);
     const texte = m.sans_mot ? "Tu es le Sans-Mot" : esc(m.mot);
     if (majZoneFx("fx-mot-zone", `<button type="button" class="fx-mot${vu ? " vu" : ""}${m.phase === "mots" || (m.phase === "parole" && m.tour === 1) ? " grand" : ""}" id="fx-mot" aria-pressed="${vu}"><span class="ico" aria-hidden="true">${vu ? "🙈" : "👁️"}</span><span class="txt"><small>${vu ? "Touche pour cacher" : "Ton mot est caché"}</small><b id="fx-mot-texte">${vu ? texte : "Touche pour voir"}</b>${vu && m.sans_mot ? `<small>Fais semblant de connaître le mot.</small>` : ""}</span></button>`)) {
       const b = $("fx-mot"); b.addEventListener("click", () => { D.motVu = !D.motVu; clearTimeout(minuterieMotFx); if (D.motVu) minuterieMotFx = setTimeout(cacherMotFx, 8000); if (etatSalonFx && etatSalonFx.manche) rendreMotFx(etatSalonFx.manche); $("fx-mot").focus({ preventScroll: true }); });
@@ -359,7 +360,7 @@
     const place = (x) => { const k = (m.ordre || []).indexOf(x.siege); return x.sorti != null ? 100 + x.siege : k < 0 ? 50 + x.siege : k; };
     const l = g.membres.filter(x => x.joue).sort((a, b) => place(a) - place(b)), spect = g.membres.filter(x => !x.joue && x.en_ligne);
     const etat = (x) => x.sorti != null ? `<span class="role r${x.role}">${FXX.ROLES[x.role].nom}</span>` : m.phase === "indices" && m.courant === x.siege ? "à son tour" : m.phase === "vote" ? (x.a_vote ? "a voté ✓" : "réfléchit") : m.phase === "discussion" && x.pret ? "prêt ✓" : !x.en_ligne && !x.moi ? "absent" : "";
-    majZoneFx("fx-joueurs", `<div class="panel"><h2>${m.indices.length ? "Les indices" : "Les joueurs"}</h2><ul class="fx-liste" id="fx-liste">${l.map(x => `<li class="${x.sorti != null ? "sorti" : m.phase === "indices" && m.courant === x.siege ? "parle" : ""}" data-pseudo="${esc(x.pseudo)}"><span class="av">${dessinFx(g, x, 40)}</span><span class="qui"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b>${htmlIndicesFx(m, x)}</span><span class="fx-etat">${etat(x)}</span></li>`).join("")}</ul>${spect.length ? `<p class="small" style="margin:8px 0 0">${listeFx(spect.map(x => x.moi ? "Tu" : esc(x.pseudo)))} ${spect.length > 1 ? "regardent" : spect[0].moi ? "regardes" : "regarde"} et ${spect.length > 1 ? "joueront" : spect[0].moi ? "joueras" : "jouera"} la manche suivante.</p>` : ""}</div>`);
+    majZoneFx("fx-joueurs", `<div class="panel"><h2>${m.indices.length ? "Les indices" : "Les joueurs"}</h2><ul class="fx-liste" id="fx-liste">${l.map(x => `<li class="${x.sorti != null ? "sorti" : m.phase === "indices" && m.courant === x.siege ? "parle" : ""}" data-pseudo="${esc(x.pseudo)}"><span class="av">${dessinFx(g, x, 40)}</span><span class="qui"><b>${esc(x.pseudo)}${x.moi ? " (toi)" : ""}</b>${htmlIndicesFx(m, x)}</span><span class="fx-etat">${etat(x)}</span></li>`).join("")}</ul>${spect.length ? `<p class="small" style="margin:8px 0 0">${listeFx(spect.map(x => x.moi ? "Tu" : esc(x.pseudo)))} ${spect.length > 1 ? "regardent" : spect[0].moi ? "regardes" : "regarde"} et ${spect.length > 1 ? "joueront" : spect[0].moi ? "joueras" : "jouera"} la ${m.numero < m.nb ? "manche suivante" : "prochaine partie"}.</p>` : ""}</div>`);
   }
 
   // ---------- La discussion de la manche ----------

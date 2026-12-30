@@ -412,6 +412,11 @@
   .cd-txt { flex: 1; min-width: 0; line-height: 1.2; }
   .cd-txt b { display: block; font-family: var(--title); font-size: 16.5px; }
   .cd-txt small { display: block; font-size: 12.8px; font-weight: 800; color: var(--ink-soft); }
+  /* Les cases du mot mystère : des « ? » à deviner, puis le dernier essai avec ses couleurs. Elles rétrécissent pour 7 lettres. */
+  .cd-cases { --c: max(16px, min(26px, calc((min(100vw, var(--col)) - 218px) / var(--n) - 4px))); display: flex; gap: 4px; margin: 5px 0 3px; }
+  .cd-cases .my-case { flex: none; border-radius: 7px; font-size: calc(var(--c) * .56); }
+  .cd-cases .my-case.vide { padding: 0; margin: 0; background: #f1e7d0; box-shadow: inset 0 0 0 2px var(--cream-edge); color: #6f6284; }
+  .cd-cases .my-case.my-m { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--sel), 0 2px 0 var(--sel-edge); } .cd-cases .my-case.my-b { box-shadow: 0 2px 0 var(--c1e); }
   .cd-serie { font-family: var(--body, inherit); font-weight: 800; font-size: 12.5px; white-space: nowrap; }
   .carte-jour .cd-ligne .btn { box-sizing: border-box; flex: none; width: 96px; min-height: 44px; margin: 0; padding: 0 6px; font-size: 14.5px; }
   .carte-jour .cd-ligne .btn.cd-gros { flex: 1 0 100%; min-height: 52px; font-size: 17px; }
@@ -424,7 +429,7 @@
   .carte-defis.finie { padding: 9px 14px 10px; } .carte-defis.finie::before { width: 90px; height: 90px; top: -45px; right: -45px; } .carte-defis.finie .cd-tete, .carte-defis.finie:not(.ouverte) .cd-ligne { display: none; }
   .carte-defis.finie .cj-prochaine { margin: -5px 0 0 53px; } .carte-defis.finie .cj-prochaine:has(.compte) { margin: 8px 0 0; }
   @media (prefers-reduced-motion: reduce) { .cd-fini .fl { transition: none; } }
-  @media (max-width: 360px) { .accueil-promesse { font-size: 18px; } .cd-zone { gap: 9px; flex-basis: 130px; } .cd-ico { width: 38px; height: 38px; } .cd-txt b { font-size: 15.5px; } .carte-jour .cd-ligne .btn { width: 86px; font-size: 13.8px; } }
+  @media (max-width: 360px) { .accueil-promesse { font-size: 18px; } .cd-zone { gap: 9px; flex-basis: 130px; } .cd-ico { width: 38px; height: 38px; } .cd-txt b { font-size: 15.5px; } #carte-mystere .cd-ico:has(+ .cd-txt .cd-cases) { display: none; } .cd-cases { --c: max(16px, min(26px, calc((100vw - 146px) / var(--n) - 4px))); } .carte-jour .cd-ligne .btn { width: 86px; font-size: 13.8px; } }
   .cj-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
   .cj-txt b { font-family: var(--title); font-size: 17px; }
   .cj-txt span { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
@@ -5633,8 +5638,9 @@
   function rendreDefiMystere(vert) {
     const el = $("carte-mystere"), prof = profilDefi(), iso = jourParis(), M = MY.motDuJour(iso), pj = MY.partieDuJour(prof, iso), s = MY.serieActuelle(MY.lire(prof), iso);
     const fait = !!(pj && pj.fini), n = pj ? pj.essais.length : 0, libre = fait ? MY.libreEnCours(prof) : null, dernier = n ? pj.essais[n - 1] : "";
-    const detail = fait ? (pj.gagne ? `Trouvé en ${pluriel(n, "essai")}` : "Raté, nouveau mot demain") : n ? `Essai ${n + 1} sur ${MY.ESSAIS}` : `${M.longueur} lettres à deviner`;
-    el.innerHTML = htmlDefiJour({ ico: ICO_MYSTERE, etat: fait ? (pj.gagne ? "ok" : "rate") : "", titre: "Le mot mystère", serie: s, detail,
+    const detail = fait ? (pj.gagne ? `Trouvé en ${pluriel(n, "essai")}` : "Raté, nouveau mot demain") : n ? `Essai ${n + 1} sur ${MY.ESSAIS}` : "", note = dernier ? MY.noter(dernier, pj.mot) : "";
+    const cases = fait ? "" : `<span class="cd-cases" style="--n:${M.longueur}" aria-hidden="true">${Array.from({ length: M.longueur }, (_, i) => dernier ? `<span class="my-case my-${note[i]}">${dernier[i]}</span>` : `<span class="my-case vide">?</span>`).join("")}</span>`;
+    el.innerHTML = htmlDefiJour({ ico: ICO_MYSTERE, etat: fait ? (pj.gagne ? "ok" : "rate") : "", titre: "Le mot mystère", serie: s, detail: cases + detail,
       ouvrir: fait ? { id: "btn-mystere-resultat", label: `Mot mystère du jour. ${detail}. Voir mon résultat` } : { id: "btn-mystere-fiche", label: `Le mot mystère du jour, ${M.longueur} lettres${dernier ? `. Ton dernier essai : ${dernier}` : ""}. Voir les règles et mes statistiques` },
       bouton: fait ? { id: "btn-mystere", txt: libre && libre.essais.length ? "Reprendre" : "Mot libre" }
         : { id: "btn-mystere", vert, txt: n ? "Reprendre" : "Deviner", label: `${n ? `Reprendre le mot mystère du jour, essai ${n + 1} sur ${MY.ESSAIS}` : `Deviner le mot mystère du jour : ${M.longueur} lettres, ${MY.ESSAIS} essais`}${s ? `. Série : ${pluriel(s, "jour")}` : ""}` } });

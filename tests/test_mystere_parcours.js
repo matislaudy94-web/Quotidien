@@ -61,7 +61,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     const carte = await texte(page, "#carte-mystere");
     const place = await page.evaluate(() => { const y = (id) => document.getElementById(id).offsetTop; return y("carte-jour") < y("carte-mystere") && y("carte-mystere") < y("mini-jeux") && !document.querySelector("#mini-jeux #carte-mystere"); });
     ok(await page.locator("#carte-mystere").isVisible() && /Le mot mystère/i.test(carte) && place, "ligne « Le mot mystère » juste sous la grille du jour, au-dessus des tuiles");
-    ok(new RegExp(`${L} lettres à deviner`).test(carte) && (await texte(page, "#btn-mystere")) === "Deviner" && await page.locator("#carte-mystere .cd-serie").count() === 0, `la ligne annonce ${L} lettres et « Deviner », sans série ni score tant qu'on n'a pas joué`);
+    ok(await page.locator("#carte-mystere .cd-cases .my-case.vide").count() === L && (await texte(page, "#btn-mystere")) === "Deviner" && await page.locator("#carte-mystere .cd-serie").count() === 0, `la ligne montre ${L} cases « ? » et « Deviner », sans série ni score tant qu'on n'a pas joué`);
     ok(await page.locator("#btn-mystere").getAttribute("aria-label") === `Deviner le mot mystère du jour : ${L} lettres, 6 essais` && await page.locator("#btn-mystere.primary").count() === 0 && await page.locator("#btn-jouer.primary").count() === 1, "le bouton se lit « Deviner le mot mystère du jour : n lettres, 6 essais » ; le seul bouton vert reste celui de la grille du jour");
     ok(await page.evaluate(() => [...document.querySelectorAll("#btn-mystere, #btn-mystere-fiche")].every(b => b.getBoundingClientRect().height >= 44)), "bouton et reste de la carte : au moins 44 px de haut");
     ok(dico === 0 && await page.evaluate(() => !window.QUOTIDIEN_MYSTERE_MOTS), "le dictionnaire (290 Ko) n'est pas téléchargé tant que le jeu n'est pas ouvert");
@@ -144,8 +144,8 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     ok(/Tu veux vraiment quitter/.test(await texte(page, "#dlg-quitter")) && /reprendre le mot du jour jusqu'à minuit/.test(await texte(page, "#dlg-quitter")), "« Tu veux vraiment quitter ? » : les essais sont gardés jusqu'à minuit");
     await page.click("#quitter-non"); ok(await page.locator("#my-clavier").isVisible(), "« Non » : la partie continue");
     await page.click("#ecran-mystere .btn-rouge"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    ok(/Essai 3 sur 6/.test(await texte(page, "#carte-mystere")) && (await page.getAttribute("#btn-mystere-fiche", "aria-label")).includes(e2) && (await texte(page, "#btn-mystere")) === "Reprendre" && await page.locator("#btn-mystere").getAttribute("aria-label") === "Reprendre le mot mystère du jour, essai 3 sur 6" && await page.locator("#nav-bas:not(.hidden)").count() === 1,
-      "retour à l'accueil : la ligne dit « Essai 3 sur 6 », bouton « Reprendre »");
+    ok(/Essai 3 sur 6/.test(await texte(page, "#carte-mystere")) && (await page.$$eval("#carte-mystere .cd-cases .my-case", c => c.map(x => x.textContent).join(""))) === e2 && await page.locator("#carte-mystere .cd-cases .vide").count() === 0 && (await page.getAttribute("#btn-mystere-fiche", "aria-label")).includes(e2) && (await texte(page, "#btn-mystere")) === "Reprendre" && await page.locator("#btn-mystere").getAttribute("aria-label") === "Reprendre le mot mystère du jour, essai 3 sur 6" && await page.locator("#nav-bas:not(.hidden)").count() === 1,
+      "retour à l'accueil : la ligne montre le dernier essai avec ses couleurs, « Essai 3 sur 6 », bouton « Reprendre »");
     ok(await page.locator('#parties-en-cours [data-partie="mystere"]').count() === 0, "le mot du jour n'est pas dans « Parties en cours » : il ne peut pas être supprimé pour recommencer");
     await page.reload(); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(300);
     await page.click("#btn-mystere-fiche"); await page.waitForSelector("#my-jour");
@@ -303,8 +303,8 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     // Le lendemain
     await cs.clock.setFixedTime(new Date("2027-01-06T08:00:00Z"));
     await ps.goto(`${BASE}/?demo=1`); await ps.waitForSelector("#carte-mystere"); await ps.waitForTimeout(300);
-    ok(/🔥 1/.test(await texte(ps, "#carte-mystere .cd-serie")) && /Série : 1 jour$/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")) && new RegExp(`${J6.mot.length} lettres à deviner`).test(await texte(ps, "#carte-mystere")) && await sansDebord(ps),
-      "le lendemain, la carte : " + J6.mot.length + " lettres à deviner, série de 1 jour, sans défilement horizontal");
+    ok(/🔥 1/.test(await texte(ps, "#carte-mystere .cd-serie")) && /Série : 1 jour$/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")) && await ps.locator("#carte-mystere .cd-cases .my-case.vide").count() === J6.mot.length && await sansDebord(ps),
+      "le lendemain, la carte : " + J6.mot.length + " cases « ? », série de 1 jour, sans défilement horizontal");
     await ps.screenshot({ path: path.join(CAPT, "my_11_carte_accueil_petit.png") });
     await ps.click("#btn-mystere-fiche"); await ps.waitForSelector("#my-jour");
     ok(new RegExp(`Aujourd'hui : ${J6.mot.length} lettres`).test(await texte(ps)) && await ps.locator("#my-jour-fait").count() === 0, "un nouveau mot du jour attend (" + J6.mot.length + " lettres), le résultat de la veille a laissé la place");

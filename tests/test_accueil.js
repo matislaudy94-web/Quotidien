@@ -48,7 +48,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     const promesse = (await page.locator("#accueil-promesse").innerText()).replace(/\s+/g, " ");
     ok(promesse === "Chaque jour, trois défis à résoudre. Et plus de 20 jeux, seul ou entre amis.", "nouveau joueur : une phrase dit ce qu'est Quotidien → " + promesse);
     const lignes = await page.$$eval("#carte-defis .cd-ligne:not(.hidden)", l => l.map(x => (x.querySelector(".cd-txt").innerText + " " + x.querySelector(".btn").innerText).replace(/\s+/g, " ").trim()));
-    ok(lignes.length === 3 && /^La grille du jour 16 mots, 4 groupes à retrouver Jouer maintenant$/.test(lignes[0]) && /^Le mot mystère [567] lettres à deviner Deviner$/.test(lignes[1]) && /^Le sudoku du jour Niveau (moyen|difficile) Jouer$/.test(lignes[2]) && /0\/3/.test(await page.locator("#cd-points").innerText()), "carte « Aujourd'hui », 0/3 : " + lignes.join(" | "));
+    ok(lignes.length === 3 && /^La grille du jour 16 mots, 4 groupes à retrouver Jouer maintenant$/.test(lignes[0]) && /^Le mot mystère (\? ){5,7}Deviner$/.test(lignes[1]) && /^Le sudoku du jour Niveau (moyen|difficile) Jouer$/.test(lignes[2]) && /0\/3/.test(await page.locator("#cd-points").innerText()), "carte « Aujourd'hui », 0/3 : " + lignes.join(" | "));
     const txt = async (id) => (await page.locator("#carte-" + id).innerText()).replace(/\s+/g, " ");
     ok(/Défi express 30 s au chrono/.test(await txt("defi")) && /Petits chevaux Seul ou entre amis/.test(await txt("chevaux")) && /Petit bac 2 à 6 joueurs/.test(await txt("bac")) && /Entraînement 0\/20 réussis/.test(await txt("entr")),
       "chaque tuile dit ce qu'est le jeu, sans faux score (dont les petits chevaux et le petit bac, absents de l'accueil avant)");
@@ -56,6 +56,12 @@ const ORDRE = Object.values(CATEGORIES).flat();
     // Depuis le 30/12/2026 : une carte pour les trois défis, puis trois jeux pour essayer, tout sur le premier écran.
     ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#defi-sudoku") && await bas(page, "#carte-defis") <= await haut(page, "#mini-jeux") && await haut(page, '[data-debut="puissance"]') < nav - 60,
       "les trois défis dans l'ordre, puis les jeux, visibles dès le premier écran (bas de la carte : " + await bas(page, "#carte-defis") + " px, haut des tuiles : " + await haut(page, '[data-debut="puissance"]') + " px, barre du bas : " + nav + " px)");
+    // Le nombre de cases suit le mot : 5, 6 ou 7 lettres, sur un grand comme sur un petit téléphone.
+    const vueCases = page.viewportSize(), tenues = [];
+    for (const larg of [390, 360, 320]) { await page.setViewportSize({ width: larg, height: 664 }); tenues.push(...await page.evaluate((larg) => [5, 6, 7].map(n => { const z = document.querySelector("#carte-mystere .cd-cases"), avant = [z.innerHTML, z.style.cssText]; z.style.setProperty("--n", n); z.innerHTML = '<span class="my-case vide">?</span>'.repeat(n);
+      const c = z.firstChild, d = z.lastChild.getBoundingClientRect(), b = document.querySelector("#btn-mystere").getBoundingClientRect(), r = [larg, n, c.offsetWidth, c.offsetHeight, d.right <= b.left && b.top < d.bottom]; [z.innerHTML, z.style.cssText] = avant; return r; }), larg)); }
+    await page.setViewportSize(vueCases);
+    ok(tenues.every(([, , l, h, cote]) => l === h && l >= 19 && cote), "mot mystère de 5, 6 ou 7 lettres : cases carrées et lisibles, « Deviner » reste à côté → " + JSON.stringify(tenues));
     ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "ligne du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
     const tailles = await page.$$eval("#mini-jeux .mini-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
     ok(tailles.length === 25 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (22 tuiles, 3 de « Joue seul ou entre amis ») : " + tailles.join(", "));

@@ -55,7 +55,7 @@ const centre = async (page, k) => { const r = await page.locator(`#mc-mot [data-
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(400);
     ok(await page.locator("#carte-caches").isVisible() && /Mots cachés/.test(await texte(page, "#carte-caches")) && /6 mots à débusquer/.test(await texte(page, "#carte-caches")), "tuile « Mots cachés · 6 mots à débusquer », sans score tant qu'on n'a pas joué");
     ok(await page.locator("#btn-caches").getAttribute("aria-label") === "Mots cachés : 6 mots à débusquer", "la tuile se lit « Mots cachés : 6 mots à débusquer »");
-    ok(await page.$$eval('[data-rangee="mots"] .mini-jeu', t => { const ids = t.map(x => x.id); return ids.indexOf("carte-caches") === ids.indexOf("carte-intrus") - 1 && ids.indexOf("carte-caches") >= 0; }), "sa tuile est dans la rangée « Jeux de mots », juste avant le mot intrus (ordre du 27/12/2026)");
+    ok(await page.$$eval('[data-rangee="mots"] .mini-jeu', t => { const ids = t.map(x => x.id); return ids.indexOf("carte-caches") === 0 && ids.indexOf("carte-expression") === 1; }), "sa tuile est dans la rangée « Jeux de mots », en tête, avant l'Expression mystère (ordre du 30/12/2026)");
     await page.screenshot({ path: path.join(CAPT, "mc_1_accueil.png"), fullPage: true });
     await page.click("#btn-caches"); await page.waitForSelector("#mc-go");
     let t = await texte(page);

@@ -56,6 +56,12 @@
   html, body { margin: 0; color: var(--light); font-family: var(--text); -webkit-text-size-adjust: 100%;
     background: radial-gradient(120% 80% at 50% 0%, var(--bg1) 0%, var(--bg2) 70%) fixed, var(--bg2); }
   body { min-height: 100vh; }
+  /* Heure et batterie de l'iPhone (30/12/2026). Depuis iOS 26, la page défile à travers cette zone, et l'iPhone ne la peint
+     que s'il trouve, collé en haut, un élément fixe, large et opaque : il en prend la couleur. Celui-ci ne se voit pas dans
+     la page (son fond n'est peint que sous un texte, et il n'en a pas) et laisse passer les touchers. Il lui faut plus de
+     10 px de haut, et être un vrai élément (« body::before » ne marche pas). Voir README, « Le haut de l'écran ». */
+  .haut-iphone { position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 40; pointer-events: none; background: none; background-color: var(--bg2); -webkit-background-clip: text; background-clip: text; }
+  body.casino > .haut-iphone { background-color: #0e0508; }
   /* Largeur de la page (24/12/2026). Téléphone : une colonne de 480 px au plus, comme avant. Tablette (iPad, tablettes
      Android, téléphone pliant ouvert) : la colonne s'élargit jusqu'à 720 px, pour que les plateaux, les grilles et les
      listes profitent de l'écran au lieu de rester à la taille d'un téléphone au milieu. Pendant un jeu, la largeur
@@ -2189,6 +2195,7 @@
 </style>
 </head>
 <body>
+<div class="haut-iphone" aria-hidden="true"></div>
 <main>
   <header>
     <h1 class="logo" aria-label="Quotidien"><span>Q</span><span>U</span><span>O</span><span>T</span><span>I</span><span>D</span><span>I</span><span>E</span><span>N</span></h1>

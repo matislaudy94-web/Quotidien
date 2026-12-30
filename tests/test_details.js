@@ -63,6 +63,27 @@ const JOUER = { bac: "#bac-creer", defi: "#defi-solo", chevaux: "#ch-solo", cart
       }, mots);
       ok(!m.hors.length && m.min >= 11 && m.fourchette >= (larg === 390 ? 14 : 12), `${larg} px : les ${mots.length} mots des grilles tiennent dans leur case, à 11 px au moins (FOURCHETTE : ${m.fourchette} px)`, m);
     }));
+    // Le haut de l'écran sur iPhone (30/12/2026). Chromium ne peint pas la barre d'état : on vérifie ce que l'iPhone demande
+    // (fixe, collé en haut, large, plus de 10 px, couleur opaque) et que le joueur ne voit rien et ne sent rien.
+    {
+      const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" })).newPage();
+      page.on("pageerror", e => erreurs.push(String(e)));
+      await page.addInitScript(() => localStorage.setItem("quotidien_regles_vues", "true"));
+      await page.goto(`${BASE}/?p=${liens[0].id}`); await page.waitForSelector("#btn-chevaux");
+      const mesure = () => page.evaluate(() => {
+        const e = document.querySelector("body > .haut-iphone"), s = getComputedStyle(e), r = e.getBoundingClientRect();
+        return { place: s.position === "fixed" && r.top === 0 && r.left === 0 && r.width >= innerWidth * .9 && r.height > 10, vu: s.display !== "none" && s.visibility === "visible" && s.opacity === "1", couleur: s.backgroundColor, page: getComputedStyle(document.body).backgroundColor, clip: s.webkitBackgroundClip || s.backgroundClip, touchers: s.pointerEvents };
+      });
+      for (const [nom, aller] of [["accueil défilé", async () => { await page.evaluate(() => scrollTo(0, 420)); }], ["petits chevaux", async () => { await page.click("#btn-chevaux"); await page.waitForSelector("#btn-quitter:visible"); }], ["poker (décor de casino)", async () => { await page.click("#btn-quitter"); await page.click("#btn-poker"); await page.waitForSelector("#ecran-poker:not(.hidden)"); await page.evaluate(() => document.body.classList.add("casino")); }]]) {
+        await aller(); await page.waitForTimeout(400);
+        const m = await mesure();
+        ok(m.place && m.vu && /^rgb\(/.test(m.couleur) && m.couleur === m.page && m.clip === "text" && m.touchers === "none", `${nom} : l'iPhone peut peindre la zone de l'heure de la couleur du fond (${m.couleur})`, m);
+        const zone = { x: 0, y: 0, width: 390, height: 40 }, avec = await page.screenshot({ clip: zone, animations: "disabled" });
+        await page.evaluate(() => { document.querySelector(".haut-iphone").style.display = "none"; }); const sans = await page.screenshot({ clip: zone, animations: "disabled" });
+        await page.evaluate(() => { document.querySelector(".haut-iphone").style.display = ""; });
+        ok(avec.equals(sans), `${nom} : rien ne se voit dans la page, au pixel près`);
+      }
+    }
     ok(!erreurs.length, "aucune erreur dans la page", erreurs);
   } finally { await browser.close(); srv.kill(); }
   console.log(echecs ? `\n${echecs} échec(s)` : "\nTout est bon."); process.exit(echecs ? 1 : 0);

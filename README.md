@@ -200,6 +200,14 @@ Chaque rangée se fait défiler au doigt. Elle va jusqu'aux bords de l'écran et
 - Aucun événement n'est ajouté : on ne mesure ni les défilements ni « Tout voir ». L'« ouverture » de chaque jeu, déjà tracée, permet de comparer avant et après.
 - « Objectifs en cours » et « Tes derniers résultats » sont toujours en bas de l'accueil, sous les rangées.
 
+## Le haut de l'écran sur iPhone (depuis le 30/12/2026)
+
+**Constat** (capture du fondateur) : en faisant défiler l'accueil, les textes passaient sous l'heure et la batterie et devenaient illisibles. Depuis iOS 26, la page défile à travers cette zone ; `theme-color` n'y change plus rien, et `env(safe-area-inset-top)` y vaut 0 pour une page installée comme la nôtre.
+
+**Correction** : l'iPhone peint cette zone d'une couleur unie s'il trouve, tout en haut, un élément fixe, large d'au moins 90 % de l'écran et opaque. `.haut-iphone` (premier élément de `index.html`, 11 px) sert à ça : il a la couleur du fond, ne se voit pas dans la page (`background-clip: text`) et laisse passer les touchers. Il doit rester un vrai élément, faire plus de 10 px de haut et ne pas devenir transparent. Sources : règles lues dans le code de WebKit et essais sur iPhone publiés par `joe-bell/skills` et `rexdotsh/ios-pwa-top-blur` (GitHub).
+
+**Limite** : aucun outil de test ici ne reproduit la barre d'état de l'iPhone. `tests/test_details.js` vérifie les conditions et l'absence de changement visible ; le résultat se confirme sur un vrai iPhone.
+
 ## Téléphones et tablettes (depuis le 24/12/2026)
 
 **Constat**, sur des captures des 18 écrans de jeu (grille du jour comprise) à six tailles d'écran : sur téléphone (360 × 640, 390 × 664, 430 × 860), tous les jeux tiennent, sans défilement de côté ; sur tablette (iPad debout 820 × 1106, couché 1180 × 746), **tout restait dans une colonne de 480 px au milieu de l'écran** : un plateau de dames de 450 px sur un écran de 820.

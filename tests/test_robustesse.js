@@ -354,7 +354,7 @@ const mesures = (page) => page.evaluate(() => ({
       await accueil(page, `${BASE}/?p=${P}`);
       ok(await page.locator("#btn-jouer").count() === 1 && errJs(page).length === 0, `localStorage ${nom} : la page démarre, accueil affiché, aucune erreur JavaScript ${errJs(page).join(" | ")}`);
       await page.click("#btn-jouer"); await page.waitForSelector(".tile");
-      if (await page.locator("#dlg-regles[open]").count()) { await page.click("#tuto-suiv"); await page.click("#tuto-suiv"); await page.click("#tuto-suiv"); }
+      if (await page.locator("#dlg-regles[open]").count()) await page.click("#tuto-jouer");
       await essaiFaux(page, G[0]); await jouerGroupes(page, G[0], [0, 1, 2, 3]);
       await page.waitForSelector("#fin:not(.hidden)");
       ok(await texte(page, "#resume h2") === "Bravo !" && errJs(page).length === 0, `localStorage ${nom} : la partie se joue jusqu'au bout sans erreur ${errJs(page).join(" | ")}`);

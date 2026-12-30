@@ -306,6 +306,17 @@
   .exemple-tuiles span.piege { background: var(--sel); color: #2b1300; box-shadow: 0 3px 0 var(--sel-edge); }
   .tuto .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
   .tuto .actions .btn { width: 100%; }
+  /* Petit téléphone : les boutons restent visibles pendant que les règles défilent (30/12/2026). */
+  .tuto > .actions { position: sticky; bottom: 0; background: var(--cream); margin: 14px -18px -20px !important; padding: 10px 18px 20px; }
+  .tuto .actions.tuto-depart { grid-template-columns: 1fr; }
+  .tuto-vies { display: flex; align-items: center; gap: 12px; }
+  .tuto-vies .dots { flex: none; }
+  .tuto .tuto-note { font-size: 13px !important; color: var(--ink-soft); }
+  /* Fin de la grille du jour : le rendez-vous du lendemain, en une ligne. */
+  .demain { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+  .demain > div { flex: 1; min-width: 0; font-family: var(--title); font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .demain small { display: block; font-family: var(--text); font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-top: 3px; letter-spacing: 0; }
+  .demain .btn { flex: none; width: auto; padding: 0 14px; min-height: 44px; font-size: 15px; }
   dialog { border: 0; border-radius: var(--r-l); padding: 0; max-width: 440px; width: calc(100% - 32px); background: var(--cream); color: var(--ink); box-shadow: 0 5px 0 var(--cream-edge); }
   dialog::backdrop { background: rgba(10,6,35,.65); }
   .dlg { padding: 20px 18px; } .dlg h2 { font-family: var(--title); margin: 0 0 10px; font-size: 22px; }
@@ -2280,7 +2291,7 @@
     <div class="retour" id="message" role="status" aria-live="polite"></div>
     <div class="status">
       <span class="bloc"><span>Groupes</span> <span class="prog" id="progression" aria-hidden="true"></span> <span class="nb" id="nb-groupes"></span></span>
-      <span class="bloc"><span>Erreurs</span> <span class="dots" id="points"></span></span>
+      <span class="bloc"><span>Vies</span> <span class="dots" id="points"></span></span>
     </div>
     <div class="ligne-outils">
       <span class="chrono" id="chrono" aria-label="Temps de réflexion" title="Temps de réflexion (en pause quand tu quittes la page)">⏱ 0:00</span>
@@ -2297,8 +2308,10 @@
   <section id="fin" class="hidden">
     <!-- Ordre de l'écran de fin : résultat, puis « Continue à jouer » (la grille bonus d'abord), puis la solution,
          l'XP gagnée, le partage et l'avis. Le rendez-vous du lendemain (#suite : série, compte à rebours,
-         notification) ne s'affiche ici que s'il n'y a pas de grille bonus à jouer ; sinon il vient après la dernière. -->
+         notification) ne s'affiche ici que s'il n'y a pas de grille bonus à jouer ; sinon il vient après la dernière,
+         et une seule ligne (#demain, 30/12/2026) annonce ici la grille du lendemain. -->
     <div class="panel" id="resume"></div>
+    <div class="panel demain hidden" id="demain"></div>
     <div class="panel" id="suite"></div>
     <div class="continuer hidden" id="continuer"></div>
     <div class="panel" id="solution"></div>
@@ -2353,6 +2366,19 @@
 <div class="discussion-flot" id="discussion-flot"><div class="discussion-apercu hidden" id="discussion-apercu" role="status"></div><button type="button" class="hidden" id="btn-discussion" aria-haspopup="dialog" aria-label="Discussion" title="Discussion">💬<span class="nb hidden" id="discussion-nb" aria-hidden="true"></span></button></div>
 
 <dialog id="dlg-regles"><div class="dlg tuto">
+  <!-- Étape 0 (30/12/2026) : la seule page qui s'ouvre d'elle-même, à la toute première partie. Les étapes 1 à 3 sont derrière le « ? ». -->
+  <div class="tuto-etape hidden" data-etape="0">
+    <h2>Comment jouer</h2>
+    <p class="regle-ligne">Retrouve les <b>4 groupes de 4 mots</b> qui ont un point commun.</p>
+    <div class="exemple" aria-label="Exemple : quatre mots qui forment un groupe">
+      <div class="exemple-tuiles"><span>LUNDI</span><span>MARDI</span><span>JEUDI</span><span>SAMEDI</span></div>
+      <div class="exemple-fleche" aria-hidden="true">↓</div>
+      <div class="exemple-groupe">Jours de la semaine</div>
+    </div>
+    <p class="regle-ligne" style="margin-top:12px">Touche 4 mots, puis <b>Valider</b>.</p>
+    <p class="regle-ligne tuto-vies"><span class="dots" id="tuto-coeurs" aria-hidden="true"></span><span><b>4 vies</b>, une par erreur.</span></p>
+    <p class="regle-ligne tuto-note">Toutes les règles sont derrière le « ? », en haut.</p>
+  </div>
   <div class="tuto-etape" data-etape="1">
     <div class="tuto-num">1 / 3</div>
     <h2>Le principe</h2>
@@ -2377,7 +2403,7 @@
   <div class="tuto-etape hidden" data-etape="3">
     <div class="tuto-num">3 / 3</div>
     <h2>Les erreurs</h2>
-    <p class="regle-ligne">Tu as droit à <b>4 erreurs</b>, représentées par des cœurs.</p>
+    <p class="regle-ligne">Tu as <b>4 vies</b>, représentées par des cœurs : une erreur en coûte une.</p>
     <div class="exemple" style="text-align:left">
       <p class="regle-ligne" style="margin:0 0 8px"><span class="bulle presque" style="display:inline-block;font-size:14px;padding:5px 12px">Presque ! 3 mots bons sur 4</span> = trois mots vont ensemble, un seul est à changer.</p>
       <p class="regle-ligne" style="margin:0 0 8px"><span class="bulle faux" style="display:inline-block;font-size:14px;padding:5px 12px">2 mots bons sur 4</span> = deux mots vont ensemble, deux sont à changer.</p>
@@ -2386,7 +2412,11 @@
     <p class="regle-ligne" style="margin-top:12px">Bloqué ? Le bouton <b>💡 Indice</b> met en évidence deux mots qui vont ensemble (il coûte un peu d'XP). Le chronomètre ⏱ mesure ton temps de réflexion, sans limite : prends ton temps.</p>
     <p class="regle-ligne">Au bout de 4 erreurs, la partie s'arrête. <b id="tuto-solution">La solution s'affiche à la fin, que tu aies réussi ou non</b>, avec les explications. Une nouvelle grille chaque jour.</p>
   </div>
-  <div class="actions" style="margin-top:14px">
+  <div class="actions tuto-depart hidden" id="tuto-depart">
+    <button class="btn primary" id="tuto-facile" type="button">Commencer par une grille facile</button>
+    <button class="btn" id="tuto-jouer" type="button">Jouer la grille du jour</button>
+  </div>
+  <div class="actions" id="tuto-pages">
     <button class="btn" id="tuto-prec" type="button">Précédent</button>
     <button class="btn primary" id="tuto-suiv" type="button">Suivant</button>
   </div>
@@ -2607,6 +2637,8 @@
   let grille = null;        // objet grille
   let etat = null;          // état de la partie
   let selection = [];
+  let etapeTuto = 1, premierPas = null; // page des règles affichée ; exercice choisi comme première grille facile
+  const reglesDepart = () => etapeTuto === 0 && $("dlg-regles").open;
   let groupeAnime = null; let coeurPerdu = false; let tuilesFausses = []; let fini = false; // seul le groupe qui vient d'être trouvé est animé
   // Mode entraînement : banque distincte du calendrier, sauvegardes distinctes, aucune trace dans les événements du test.
   const ENTR = window.QUOTIDIEN_ENTRAINEMENT || { chapitres: [], grilles: [] };
@@ -6538,7 +6570,7 @@
     if (!etat.fin && (etat.trouves.length === 4 || etat.erreurs >= MAX_ERREURS)) { afficherEcran("jeu"); terminer(etat.trouves.length === 4); return; }
     if (etat.fin) { afficherFin(); afficherEcran("jeu"); return; }
     const cleRegles = DEMO ? "quotidien_regles_vues_demo" : "quotidien_regles_vues";
-    if (!store.get(cleRegles)) { store.set(cleRegles, true); montrerEtape(1); $("dlg-regles").showModal(); journal("regles", { auto: true }); }
+    if (!store.get(cleRegles)) { store.set(cleRegles, true); montrerEtape(0); $("dlg-regles").showModal(); journal("regles", { auto: true }); }
     $("jeu").classList.remove("hidden"); $("fin").classList.add("hidden");
     afficherEcran("jeu");   // l'écran doit être visible avant de mesurer la largeur des cartes
     rendre();
@@ -6628,7 +6660,7 @@
       b.addEventListener("animationend", () => b.classList.remove("faux"), { once: true }); });
     tuilesFausses = [];
     const restantes = MAX_ERREURS - etat.erreurs;
-    $("points").setAttribute("aria-label", restantes + " erreurs restantes sur " + MAX_ERREURS);
+    $("points").setAttribute("aria-label", restantes + (restantes > 1 ? " vies restantes sur " : " vie restante sur ") + MAX_ERREURS);
     $("points").innerHTML = Array.from({ length: MAX_ERREURS }, (_, i) => svgCoeur(i >= restantes, i === restantes && coeurPerdu)).join("")
       + `<span class="nb" style="margin-left:3px">${restantes}</span>`;
     coeurPerdu = false;
@@ -6714,7 +6746,7 @@
   function tempsActifMs() { return (etat ? (etat.tempsActif || 0) : 0) + (chronoDepuis ? Date.now() - chronoDepuis : 0); }
   function formatChrono(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
   function chronoTic() { const c = $("chrono"); if (c) c.textContent = "⏱ " + formatChrono(tempsActifMs()); }
-  function chronoDemarrer() { if (!etat || etat.fin || chronoDepuis) return; chronoDepuis = Date.now(); clearInterval(minuterieChrono); minuterieChrono = setInterval(chronoTic, 1000); chronoTic(); }
+  function chronoDemarrer() { if (!etat || etat.fin || chronoDepuis || reglesDepart()) return; chronoDepuis = Date.now(); clearInterval(minuterieChrono); minuterieChrono = setInterval(chronoTic, 1000); chronoTic(); }
   function chronoPause() { if (!chronoDepuis) return; if (etat) etat.tempsActif = (etat.tempsActif || 0) + (Date.now() - chronoDepuis); chronoDepuis = null; clearInterval(minuterieChrono); sauver(); chronoTic(); }
   function dureeActiveS() { return etat ? Math.round(tempsActifMs() / 1000) : null; }
   document.addEventListener("visibilitychange", () => { if (document.hidden) chronoPause(); else if (ecranCourant === "jeu" && etat && !etat.fin && !$("jeu").classList.contains("hidden")) chronoDemarrer(); });
@@ -6990,6 +7022,7 @@
     $("jeu").classList.add("hidden");
     $("fin").classList.remove("hidden");
     if (mode === "entr") return afficherFinEntr();
+    document.querySelectorAll("#suite-entr").forEach(e => e.remove()); // suite d'un exercice fini juste avant, placée sous le résultat
     $("tagline").textContent = etat.gagne ? "Grille résolue." : "Grille terminée.";
     ["questionnaire-panel", "solution", "suite"].forEach(id => $(id).classList.remove("hidden"));
     // En démo, rien n'est envoyé : pas de questionnaire, et la suite est proposée tout de suite sous le résultat.
@@ -7033,12 +7066,23 @@
     if (DEMO) suite.innerHTML = `<h2>Prochaine grille</h2><p class="small">En mode démo, rien n'est enregistré.</p>`;
     else if (bonusActif() && prochainBonus()) { suite.innerHTML = ""; suite.classList.add("hidden"); }
     else rendreRendezVous(suite);
+    rendreDemain();
 
     if (etat.questionnaire) { $("questionnaire").classList.add("hidden"); $("merci").classList.remove("hidden"); }
     // Continuer à jouer tout de suite (21/12/2026), avant la solution et l'avis.
     // Avant, une seule proposition (l'entraînement) était tout en bas de l'écran, après le questionnaire : personne ne la voyait.
     blocContinuer($("continuer"), "Continue à jouer");
     simplifierFin();
+  }
+
+  // Une ligne sous le résultat, tant que le vrai rendez-vous attend la fin des grilles bonus (30/12/2026) : un nouveau
+  // joueur va rarement jusque-là, et rien ne lui disait qu'une autre grille l'attend le lendemain.
+  function rendreDemain() {
+    const el = $("demain"), prochaine = !DEMO && mode !== "entr" && participant && $("suite").classList.contains("hidden") ? prochaineDate() : null;
+    el.classList.toggle("hidden", !prochaine); if (!prochaine) { el.innerHTML = ""; return; }
+    const e = etatNotif("grille"), lendemain = minuitParis(prochaine) - Date.now() < 90000000;
+    el.innerHTML = `<div>${lendemain ? "Nouvelle grille demain" : "Prochaine grille le " + formatDate(prochaine)}<small>${e === "active" ? "🔔 Un message te le rappellera." : "Dès minuit, ici."}</small></div>`
+      + ((e === "possible" || e === "iphone") && !store.get("quotidien_notif_non") ? `<button class="btn btn-jaune" type="button" data-notif="grille">🔔 Me prévenir</button>` : "");
   }
 
   // ---------- « Rendez-vous demain » ----------
@@ -7105,8 +7149,8 @@
     const r = await NOTIF.activer(participant.id, joueurDefi(), genres), dit = r.ok ? "" : NOTIF_ECHEC[r.raison];
     // Activée depuis « Rendez-vous demain » : c'est aussi une demande de la prochaine grille. Depuis la fenêtre 🔊,
     // à un autre moment de la journée, ce n'est qu'un réglage.
-    const rdv = !!$("rdv-action") && !!$("rdv-action").offsetParent;
-    if (r.ok && genres.includes("grille") && rdv) noterDemande("notification");
+    const rdv = !!$("rdv-action") && !!$("rdv-action").offsetParent, demain = !!$("demain").offsetParent;
+    if (r.ok && genres.includes("grille") && (rdv || demain)) noterDemande("notification");
     majNotif(dit);
     if (!$("dlg-son").open && !rdv) toastNav(r.ok ? "🔔 C'est activé sur ce téléphone." : dit || "Les notifications sont bloquées : autorise-les dans les réglages du navigateur.");
   }
@@ -7116,7 +7160,7 @@
   }
   // Tout ce qui parle des notifications à l'écran, remis à jour ensemble.
   function majNotif(message) {
-    rendreReglageNotif(message); rendreActionRdv(message); rendreInviteNotif();
+    rendreReglageNotif(message); rendreActionRdv(message); rendreInviteNotif(); rendreDemain();
     if (ecranCourant === "amis" && amis.profil) rendreListeAmis();
     document.querySelectorAll(".notif-attente").forEach(z => { z.innerHTML = corpsAttente(); });
   }
@@ -7278,7 +7322,7 @@
     const G = ENTR.grilles, k = G.indexOf(grille), suivant = G[k + 1] || null;
     const meta = metaEntr()[grille.id] || {}, gagne = !!etat.gagne;
     deplierFin();
-    ["questionnaire-panel", "actions-demo", "continuer"].forEach(id => $(id).classList.add("hidden"));
+    ["questionnaire-panel", "actions-demo", "continuer", "demain"].forEach(id => $(id).classList.add("hidden"));
     $("nav-bas").classList.remove("hidden"); document.querySelector("main").classList.add("avec-nav"); rendreProfil();
     // Récompenses (affichées une seule fois, juste après la réussite)
     let rec = "";
@@ -7307,18 +7351,22 @@
     // Les choix de suite sont placés juste sous le résultat (sans défiler jusqu'aux explications).
     $("suite").classList.add("hidden"); $("suite").innerHTML = "";
     const suite = $("suite-entr");
+    // Première grille facile, choisie dans les règles : la suite naturelle est la grille du jour, pas l'exercice 2.
+    const versJour = premierPas === grille.id && !!sauvegardeJour && !!sauvegardeJour.grille && !(sauvegardeJour.etat && sauvegardeJour.etat.fin), allerJour = () => { premierPas = null; if (!verifierJour()) allerJouer(); };
+    const boutonJour = (cls) => `<button class="btn${cls} btn-large" id="entr-jour">Jouer la grille du jour</button>`;
     if (gagne) suite.innerHTML = `<div class="actions-fin">
-        ${suivant ? `<button class="btn primary btn-large" id="entr-suivant">Exercice suivant</button>` : `<button class="btn primary btn-large" id="entr-parcours">Voir la fin du parcours</button>`}
+        ${versJour ? boutonJour(" primary") : suivant ? `<button class="btn primary btn-large" id="entr-suivant">Exercice suivant</button>` : `<button class="btn primary btn-large" id="entr-parcours">Voir la fin du parcours</button>`}
         <div class="rang"><button class="btn" id="entr-revoir">Revoir les solutions</button><button class="btn" id="entr-parcours2">Retour à l'entraînement</button></div>
         <button class="lien-discret" data-ecran="accueil">Accueil</button></div>`;
     else suite.innerHTML = `<div class="actions-fin">
         <button class="btn primary btn-large" id="entr-reessayer">Réessayer${meta.solutionVue ? " (sans XP)" : ""}</button>
-        <button class="btn btn-large" id="entr-passer">${suivant ? "Passer à l'exercice suivant" : "Retour à l'entraînement"}</button>
+        ${versJour ? boutonJour("") : `<button class="btn btn-large" id="entr-passer">${suivant ? "Passer à l'exercice suivant" : "Retour à l'entraînement"}</button>`}
         <p class="small" style="text-align:center;margin:0">${meta.solutionVue ? "Solution consultée : une réussite de cet exercice ne rapportera pas d'XP." : "La solution et les explications s'affichent une fois l'exercice réussi. Passer ne rapporte pas d'XP : tu pourras revenir à cet exercice depuis le parcours."}</p>
         <button class="lien-discret" data-ecran="accueil">Accueil</button></div>`;
     const on = (id, f) => { const b = $(id); if (b) b.addEventListener("click", () => { b.disabled = true; f(); }); };
-    on("entr-suivant", () => ouvrirExercice(suivant.id));
-    if (gagne && suivant) ctaCollant($("entr-suivant"), `Exercice ${k + 2} débloqué`, chapitreDe(suivant).titre, "Suivant →", () => ouvrirExercice(suivant.id));
+    on("entr-suivant", () => ouvrirExercice(suivant.id)); on("entr-jour", allerJour);
+    if (gagne && versJour) ctaCollant($("entr-jour"), "La grille du jour t'attend", "16 mots, 4 groupes", "Jouer", allerJour);
+    else if (gagne && suivant) ctaCollant($("entr-suivant"), `Exercice ${k + 2} débloqué`, chapitreDe(suivant).titre, "Suivant →", () => ouvrirExercice(suivant.id));
     else if (!gagne) ctaCollant($("entr-reessayer"), "Exercice pas encore réussi", "Réessaie, ou passe à la suite", "Réessayer", nouvelleTentative);
     else cacherCta();
     on("entr-parcours", ouvrirEntrainement); on("entr-parcours2", ouvrirEntrainement);
@@ -7327,6 +7375,7 @@
     on("entr-passer", () => { if (!(metaEntr()[grille.id] || {}).reussi) majMetaEntr(grille.id, { passe: true }); journalEntr("passe", { tentative: etat.tentative });
       if (suivant) ouvrirExercice(suivant.id); else ouvrirEntrainement(); });
     // Grille bonus : la suite (grille suivante, autres jeux) juste sous le résultat, avant les explications.
+    if (versJour) $("suite").after(suite); // première grille facile : le chemin vers la grille du jour reste visible sans défiler
     if (grille.bonus) { $("suite").after(suite); finBonus(suite, gagne, meta); }
     brancherNav(suite);
   }
@@ -7390,16 +7439,26 @@
   });
   $("btn-recommencer").addEventListener("click", () => { etat = null; fini = false; lancerGrille(); });
   // Tutoriel : 3 étapes, boutons Précédent / Suivant, « Compris, je joue ! » à la fin.
-  let etapeTuto = 1;
+  // Étape 0 : la page courte de la première partie. Le chrono attend qu'elle soit fermée (chronoDemarrer).
   function montrerEtape(n) {
-    etapeTuto = Math.max(1, Math.min(3, n));
+    etapeTuto = n === 0 ? 0 : Math.max(1, Math.min(3, n));
+    $("tuto-depart").classList.toggle("hidden", etapeTuto !== 0); $("tuto-pages").classList.toggle("hidden", etapeTuto === 0);
+    if (etapeTuto === 0) {
+      // Une première grille difficile décourage : on propose le premier exercice, sauf si la grille ouverte est déjà facile.
+      const facile = mode === "jour" && !!grille && grille.niveau !== "facile" && entrainementActif() && !((metaEntr()[ENTR.grilles[0].id] || {}).reussi);
+      $("tuto-coeurs").innerHTML = Array.from({ length: MAX_ERREURS }, () => svgCoeur(false, false)).join("");
+      $("tuto-facile").classList.toggle("hidden", !facile); $("tuto-jouer").classList.toggle("primary", !facile);
+      $("tuto-jouer").textContent = facile ? "Jouer la grille du jour" : "C'est parti !";
+    }
     document.querySelectorAll(".tuto-etape").forEach(e => e.classList.toggle("hidden", +e.dataset.etape !== etapeTuto));
     $("tuto-prec").style.visibility = etapeTuto === 1 ? "hidden" : "visible";
     $("tuto-suiv").textContent = etapeTuto === 3 ? "Compris, je joue !" : "Suivant";
   }
   $("tuto-prec").addEventListener("click", () => montrerEtape(etapeTuto - 1));
   $("tuto-suiv").addEventListener("click", () => { if (etapeTuto === 3) $("dlg-regles").close(); else montrerEtape(etapeTuto + 1); });
-  $("dlg-regles").addEventListener("close", () => montrerEtape(1));
+  $("tuto-jouer").addEventListener("click", () => $("dlg-regles").close());
+  $("tuto-facile").addEventListener("click", () => { premierPas = ENTR.grilles[0].id; $("dlg-regles").close(); ouvrirExercice(premierPas); });
+  $("dlg-regles").addEventListener("close", () => { const depart = etapeTuto === 0; montrerEtape(1); if (depart && ecranCourant === "jeu" && !$("jeu").classList.contains("hidden")) chronoDemarrer(); });
   montrerEtape(1);
   $("btn-quitter").addEventListener("click", reculer);
   $("quitter-oui").addEventListener("click", () => { const f = suiteConfirmation; fermerConfirmation(); if (f) f(); });

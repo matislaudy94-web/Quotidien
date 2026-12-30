@@ -76,7 +76,10 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(!debord.page, "aucun défilement horizontal sur iPhone");
     ok(debord.cartes.length === 0, "aucun mot ne déborde de sa carte " + (debord.cartes.join(",") || ""));
     ok(await pa.locator("#dlg-regles[open]").count() === 1, "première visite : le tutoriel s'ouvre automatiquement");
-    ok((await pa.locator("#tuto-suiv").innerText()) === "Suivant" && (await pa.locator('.tuto-etape[data-etape="1"]:not(.hidden)').count()) === 1, "tutoriel : étape 1/3 affichée");
+    ok(await pa.locator('.tuto-etape[data-etape="0"]').isVisible() && await pa.locator(".tuto-etape:visible").count() === 1 && await pa.locator("#tuto-jouer").isVisible() && await pa.locator("#tuto-suiv").isHidden(), "première visite : une seule page de règles, avec le bouton pour jouer");
+    await pa.click("#tuto-jouer"); await pa.waitForSelector("#dlg-regles:not([open])", { state: "attached" });
+    await pa.getByRole("button", { name: "Règles" }).click(); await pa.waitForSelector("#dlg-regles[open]");
+    ok((await pa.locator("#tuto-suiv").innerText()) === "Suivant" && (await pa.locator('.tuto-etape[data-etape="1"]:not(.hidden)').count()) === 1 && await pa.locator("#tuto-jouer").isHidden(), "le « ? » ouvre les règles complètes : étape 1/3 affichée");
     await pa.click("#tuto-suiv"); await pa.click("#tuto-suiv");
     ok((await pa.locator("#tuto-suiv").innerText()).startsWith("Compris") && (await pa.locator('.tuto-etape[data-etape="3"]:not(.hidden)').count()) === 1, "tutoriel : étape 3/3, bouton « Compris »");
     await pa.click("#tuto-suiv"); await pa.waitForSelector("#dlg-regles:not([open])", { state: "attached" });
@@ -331,7 +334,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(appels === 1, "Réessayer pendant une requête en cours n'envoie pas de 2e requête (appels = " + appels + ")");
     liberer(); await navLente; await pl.waitForSelector("#btn-jouer", { timeout: 15000 }); await pl.click("#btn-jouer"); await pl.waitForSelector(".tile, #fin:not(.hidden)", { timeout: 15000 });
     ok(true, "la partie se charge quand le serveur répond enfin");
-    ok(await pl.locator("#dlg-regles[open]").count() === 0 && await pl.locator("#dlg-regles .exemple-tuiles span").count() === 12, "tutoriel : exemples visuels présents (3 étapes)");
+    ok(await pl.locator("#dlg-regles[open]").count() === 0 && await pl.locator("#dlg-regles .exemple-tuiles span").count() === 16, "tutoriel : exemples visuels présents (page de départ et 3 étapes)");
 
     console.log("7. Mode démo : rien n'est enregistré");
     const avant = (await db()).evenements.length;
@@ -344,7 +347,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pd.locator("#banniere-demo.hidden").count() === 1, "démo : le sélecteur de grille n'apparaît pas hors de l'accueil");
     await pd.click('#nav-bas [data-ecran="accueil"]'); await pd.waitForTimeout(200);
     await pd.click("#btn-jouer"); await pd.waitForSelector(".tile");
-    if (await pd.locator("#dlg-regles[open]").count()) { await pd.click("#tuto-suiv"); await pd.click("#tuto-suiv"); await pd.click("#tuto-suiv"); }
+    if (await pd.locator("#dlg-regles[open]").count()) await pd.click("#tuto-jouer");
     ok(await pd.getByRole("button", { name: "GUITARE", exact: true }).count() === 1, "la démo affiche la grille 1");
     await pd.locator(".tile").first().click(); await pd.waitForTimeout(300);
     ok((await db()).evenements.length === avant, "aucun événement enregistré en démo");
@@ -383,7 +386,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(await pa.locator("#nav-bas.hidden").count() === 1, "pendant la partie, la navigation basse s'efface (barre de jeu seule)");
     // Démo dans le même navigateur : progression séparée
     await aller(pa, `${BASE}/?demo=1&g=g1`); await pa.waitForSelector(".tile");
-    if (await pa.locator("#dlg-regles[open]").count()) { await pa.click("#tuto-suiv"); await pa.click("#tuto-suiv"); await pa.click("#tuto-suiv"); }
+    if (await pa.locator("#dlg-regles[open]").count()) await pa.click("#tuto-jouer");
     await jouer(pa, [0, 1, 2, 3], 0); await pa.click("#plus-details", { timeout: 10000 }); await pa.waitForSelector("#bloc-recompenses", { timeout: 10000 });
     const rec = (await pa.locator("#bloc-recompenses").innerText()).replace(/\s+/g, " ");
     ok(/\+185 XP/.test(rec) && /Niveau supérieur/.test(rec) && /Curieux/.test(rec), "démo g1 sans faute et rapide : +185 XP (75 + 30 + 50 + 3 badges) et passage au niveau 2 → " + rec.slice(0, 120));

@@ -502,6 +502,19 @@ Le fond n'est jamais dessiné pendant un geste : `planisphere.js` se charge auss
 
 **Limite.** Les tests vérifient que chaque son est déclenché au bon moment et que les niveaux enregistrés sont cohérents ; **le rendu à l'oreille (agrément des musiques, volume, stress du tic-tac) n'a pas été jugé par une écoute humaine** avant la mise en ligne : à écouter sur un vrai téléphone.
 
+## La première partie d'un inconnu (depuis le 30/12/2026)
+
+**Constat** (parcours joué de bout en bout avec un navigateur vierge, sur l'adresse nue) : trois pages de règles avant de jouer, la dernière plus haute que l'écran d'un petit téléphone ; une première grille souvent difficile ; un chrono qui comptait la lecture des règles ; « Erreurs 4 » dès le départ ; et rien, à la fin, qui annonce la grille du lendemain (« Rendez-vous demain » attend les trois grilles bonus).
+
+**Ce qui a changé**
+- **Une page de règles** à la première partie (étape 0 de `#dlg-regles`). Les trois pages complètes restent derrière le « ? », avec des boutons toujours visibles.
+- **« Commencer par une grille facile »**, en vert, si la grille ouverte n'est pas déjà facile : c'est l'exercice 1 de l'entraînement. Sa fin mène à la grille du jour, qui reste la même pour tout le monde. L'écran ne dit pas au joueur que la grille du jour est difficile (niveaux masqués depuis le 28/10/2026).
+- **Chrono** : il part à la fermeture de cette page (`reglesDepart`).
+- **« Vies »** remplace « Erreurs » à côté des cœurs.
+- **« Nouvelle grille demain »** (`#demain`), une ligne sous le résultat, gagné ou perdu, avec « Me prévenir » si l'appareil le permet. Le rendez-vous complet reste après la troisième grille bonus.
+
+Test : `tests/test_premiere_partie.js`.
+
 ## Fin de la grille du jour et notification (depuis le 22/12/2026)
 
 **Depuis le 28/12/2026, l'interrupteur `notification` de `config.js` est à `"tous"`** (décision du fondateur) : chaque joueur peut l'activer, personne ne l'a sans l'avoir demandée. Les notifications entre amis ont leur propre section, juste après.
@@ -1562,6 +1575,7 @@ Règle : aucune règle de comptabilisation ne change pendant un test. Tout chang
 | 28/10/2026 (avant tout test) | Bouton « ← » pour quitter une partie en cours (état conservé, reprise depuis l'accueil) ; tutoriel en 3 étapes à la première visite (remplace les règles ; même événement `regles` avec `auto: true`) ; en démo, grilles débloquées dans l'ordre et sélecteur limité à l'accueil. | Aucun compteur modifié. |
 | 28/10/2026 (avant tout test) | Écran d'accueil avant la grille (carte du jour + bouton « Jouer maintenant »), progression locale (XP, niveaux, objectifs, badges), nouvel événement `recompense`. | « A ouvert la page » = visite de l'accueil ; « a commencé » = premier mot touché (inchangé). Le produit testé inclut désormais la progression ; aucune récompense n'est liée au retour quotidien. |
 | 30/12/2026 | **Accueil : une phrase d'accueil, les trois défis du jour dans une seule carte, ordre des jeux revu** (voir « L'accueil en trois défis »). Le sudoku du jour se lance depuis l'accueil. | Aucun événement ajouté. Les ouvertures du sudoku et du mot mystère peuvent monter, celles des jeux mis en tête aussi : comparer avant et après cette date. |
+| 30/12/2026 | **Première partie d'un inconnu** : règles en une page, grille facile proposée d'abord, chrono arrêté pendant les règles, « Vies », grille du lendemain annoncée dès la fin (voir « La première partie d'un inconnu »). | Aucun événement ajouté. Des nouveaux peuvent finir l'exercice 1 sans commencer la grille du jour ; `demande_suivante` (via `notification`) peut arriver plus tôt ; `duree_s` d'une première partie ne compte plus la lecture des règles. |
 
 ## Tests effectués
 

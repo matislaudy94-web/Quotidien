@@ -213,6 +213,19 @@ const bonusDuJour = (iso) => {
     const demC = (await db()).evenements.filter(e => e.participant_id === C && e.type === "demande_suivante");
     ok(demC.length === 1 && !("via" in demC[0].donnees) && (await db()).notif_abonnements.filter(x => x.participant_id === C).length === 0, "ce bouton garde sa trace d'origine (« demande_suivante » sans « via »)");
 
+    console.log("6 bis. Dès la fin de la grille du jour : « Nouvelle grille demain » (30/12/2026)");
+    { const [{ id: F }, { id: H }] = await rpc("a_creer_participants", { code: "code-test", p_session: s.id, n: 2 });
+      const pf = await nouveau("iPhone 13", { permission: "default" }); // un iPhone où Quotidien est installé : la notification y est possible
+      await ouvrir(pf, `${BASE}/?p=${F}`); await pf.click("#btn-jouer"); await jouerGrille(pf, G[0]);
+      const bt = pf.locator('#demain [data-notif="grille"]');
+      ok(await bt.isVisible() && (await bt.boundingBox()).height >= 44 && await pf.evaluate(() => { const d = document.querySelector("#demain"); return d.scrollWidth <= d.clientWidth && d.offsetHeight < 100; }), "la ligne et son bouton « Me prévenir » tiennent sur un iPhone, 44 px au moins");
+      if (process.env.CAPTURES) await pf.screenshot({ path: path.join(process.env.CAPTURES, "pp_8_demain_notif.png") });
+      const pg = await nouveau("Pixel 7", { permission: "default" }); await ouvrir(pg, `${BASE}/?p=${H}`); await pg.click("#btn-jouer"); await jouerGrille(pg, G[0]);
+      await pg.evaluate(() => { window.__reponse = "granted"; }); await pg.click('#demain [data-notif="grille"]'); await pg.waitForFunction(() => /Un message te le rappellera/.test(document.querySelector("#demain").innerText)); await pg.waitForTimeout(400);
+      const dh = await db();
+      ok(await pg.locator("#demain [data-notif]").count() === 0 && dh.notif_abonnements.filter(x => x.participant_id === H).length === 1 && dh.evenements.filter(e => e.participant_id === H && e.type === "demande_suivante" && e.donnees.via === "notification").length === 1, "un toucher : notification activée, demande de la prochaine grille notée une fois, le bouton laisse la place à la confirmation");
+      await pf.context().close(); await pg.context().close(); }
+
     console.log("7. iPhone : installation sur l'écran d'accueil d'abord");
     const pi = await nouveau("iPhone 13", { permission: "default", sansPush: true });
     await pi.addInitScript(([id, j]) => localStorage.setItem("quotidien_bonus_" + id, JSON.stringify({ jour: j, faites: [1, 2, 3] })), [D, auj]);

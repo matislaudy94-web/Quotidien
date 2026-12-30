@@ -25,7 +25,7 @@ const JOUER = { bac: "#bac-creer", defi: "#defi-solo", chevaux: "#ch-solo", cart
       page.on("pageerror", e => erreurs.push(String(e)));
       await page.addInitScript(() => { localStorage.setItem("quotidien_regles_vues", "true"); localStorage.setItem("quotidien_regles_vues_demo", "true"); });
       const url = `${BASE}/?p=${liens[k].id}`; await page.goto(url); await page.waitForSelector("#mini-jeux [id^=btn-]");
-      const ids = await page.$$eval('#mini-jeux [id^="btn-"]', t => t.map(x => x.id.slice(4))), sansSigne = [], caches = [], codes = [], debords = [];
+      const ids = await page.$$eval('#mini-jeux .mini-zone[id^="btn-"]', t => t.map(x => x.id.slice(4))), sansSigne = [], caches = [], codes = [], debords = [];
       for (const id of ids) {
         await page.click("#btn-" + id); await page.waitForSelector("#btn-quitter:visible"); await page.waitForTimeout(450);
         const r = await page.evaluate((sel) => {

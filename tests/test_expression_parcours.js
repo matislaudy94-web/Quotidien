@@ -123,7 +123,7 @@ async function jouer(page, fautes = [], verif) {
 
     console.log("20. Aucun impact sur la grille du jour et les données du test");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#carte-jour");
-    ok(/À jouer/.test(await page.locator("#carte-jour").innerText()), "la grille du jour reste « À jouer »");
+    ok(/Jouer maintenant/.test(await page.locator("#carte-jour").innerText()), "la grille du jour reste « À jouer »");
     const ev = (await db()).evenements.filter(e => e.participant_id === A);
     ok(ev.filter(e => TYPES_TEST.includes(e.type)).length === 0, "aucun événement du test (pas de « recompense », « fin »…)");
     const mj = ev.filter(e => e.type === "minijeu" && e.donnees.jeu === "expression");

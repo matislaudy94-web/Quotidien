@@ -149,7 +149,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
     const a = await nouveau();
     await aller(a.page, `${BASE}/?p=${A}`, false);
     ok(a.appels.includes("q_grille") && !a.appels.includes("q_essai"), "au démarrage : q_grille appelée, aucun essai envoyé");
-    ok(/À jouer/.test(await a.page.locator("#carte-jour").innerText()) && !/difficile|Difficile/.test(await a.page.locator("#carte-jour").innerText()), "accueil : carte du jour « À jouer », niveau non affiché");
+    ok(/Jouer maintenant/.test(await a.page.locator("#carte-jour").innerText()) && !/difficile|Difficile/.test(await a.page.locator("#carte-jour").innerText()), "accueil : carte du jour « À jouer », niveau non affiché");
     await a.page.click("#btn-jouer"); await a.page.waitForSelector(".tile");
     const qg = jsonRecus(a, "q_grille")[0];
     const ordreA = await ordre(a.page);
@@ -234,7 +234,7 @@ const secrets = (g, indexGroupes) => indexGroupes.flatMap(i => [g.groupes[i].cat
 
     // Rechargement après la fin
     await aller(a.page, `${BASE}/?p=${A}`, false);
-    ok(/terminée/i.test(await a.page.locator("#carte-jour").innerText()) && /Mon résultat/.test(await a.page.locator("#btn-jouer").innerText()), "rechargement après la fin : carte « Grille du jour terminée », « Mon résultat »");
+    ok(/terminée/i.test(await a.page.locator("#carte-jour").innerText()) && /Mon résultat/.test(await a.page.locator("#btn-jouer").getAttribute("aria-label")), "rechargement après la fin : grille du jour « Terminée », bouton « Résultat »");
     await a.page.click("#btn-jouer"); await a.page.waitForSelector("#fin:not(.hidden)");
     ok(await a.page.locator("#resume h2").innerText() === "Bravo !" && await a.page.locator("#solution .expl").count() === 4, "rechargement après la fin : résultat et solution complète retrouvés");
     await a.page.waitForTimeout(300); ev = await evts(A);

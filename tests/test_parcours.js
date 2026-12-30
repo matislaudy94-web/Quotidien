@@ -109,7 +109,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/^\+\d+ XP de bonus : 1 objectif et \d badges?$/.test(xpA.bonus), "les bonus d'objectif et de badge sont annoncés à part : « " + xpA.bonus + " »");
     ok(/XP au total/.test(xpA.total) && nb(xpA.total) === nb(xpA.heros) + nb(xpA.bonus) && nb(xpA.total) === xpA.lignes.reduce((x, y) => x + y, 0), "détail : total = partie + bonus = somme des lignes (" + xpA.total + ")");
     await pa.click('#nav-bas [data-ecran="accueil"]');
-    ok((await pa.locator("#carte-jour").innerText()).includes("+50 XP") && await pa.locator("#carte-jour.compacte").count() === 1, "accueil : la carte du jour, réduite à une ligne une fois la grille faite, affiche le même chiffre que le résultat (+50 XP)");
+    ok((await pa.locator("#carte-jour").innerText()).includes("+50 XP") && await pa.locator('#carte-jour[data-etat="terminee"]').count() === 1, "accueil : la ligne de la grille du jour, cochée une fois faite, affiche le même chiffre que le résultat (+50 XP)");
     // Depuis le 22/12/2026 : un seul jeu mis en avant ; les tuiles de tous les jeux restent dessous, à leur place (voir test_accueil.js).
     ok(await pa.locator('#accueil-continuer:not(.hidden) .continuer-vedette [data-continuer]').count() === 1 && await pa.locator("#mini-jeux").isVisible()
       && await pa.evaluate(() => document.getElementById("accueil-continuer").getBoundingClientRect().bottom <= document.getElementById("mini-jeux").getBoundingClientRect().top), "accueil : « Continue à jouer » juste sous la carte du jour (un jeu mis en avant), puis les tuiles de tous les jeux");
@@ -233,7 +233,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(evB.some(e => e.donnees.action === "fin" && e.grille === gB.id), "grille bonus : événements « entrainement » marqués bonus 1, avec l'identifiant de la grille");
     await pb.click('#nav-bas [data-ecran="accueil"]');
     await pb.waitForSelector("#accueil-continuer:not(.hidden)");
-    ok(/Grille bonus 2\/3/.test(await pb.locator("#accueil-continuer .continuer-vedette").innerText()) && (await pb.locator("#carte-jour.compacte").count()) === 1, "retour à l'accueil : la grille bonus 2/3 est proposée, la carte du jour reste réduite");
+    ok(/Grille bonus 2\/3/.test(await pb.locator("#accueil-continuer .continuer-vedette").innerText()) && (await pb.locator('#carte-jour[data-etat="terminee"]').count()) === 1, "retour à l'accueil : la grille bonus 2/3 est proposée, la grille du jour reste cochée");
     // 3e grille bonus (les deux premières marquées faites) : fin de série, plus de bonus proposé.
     await pb.evaluate(([id, j]) => localStorage.setItem("quotidien_bonus_" + id, JSON.stringify({ jour: j, faites: [1, 2] })), [B, today]);
     await pb.reload(); await pb.waitForSelector('#accueil-continuer [data-continuer="bonus"]');
@@ -251,18 +251,16 @@ async function jouer(page, groupesAJouer, faux = 0) {
     await pb.waitForTimeout(400);
     const demB = (await db()).evenements.filter(e => e.participant_id === B && e.type === "demande_suivante");
     ok(demB.length === 1 && demB[0].grille === G[0].id && !("via" in demB[0].donnees) && (await pb.locator("#btn-demande").isDisabled()), "« Oui, je veux jouer la prochaine » depuis la fin des grilles bonus : demande enregistrée une fois, rattachée à la grille du jour (" + (demB[0] || {}).grille + ")");
-    // Depuis le 23/12/2026 (retour du fondateur) : toutes les grilles du jour faites, la carte du jour et « Continue à
-    // jouer » quittent l'accueil ; une ligne en bas de page garde le compte à rebours et « Mon résultat ».
-    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#accueil-jour-fini:not(.hidden)");
-    ok(await pb.locator("#carte-jour").isHidden() && await pb.locator("#accueil-continuer").isHidden() && await pb.locator("#accueil-continuer [data-continuer]").count() === 0 && await pb.locator("#mini-jeux").isVisible(),
-      "accueil, les 3 grilles bonus faites : plus de carte du jour ni de « Continue à jouer », les jeux restent");
-    const piedB = (await pb.locator("#accueil-jour-fini").innerText()).replace(/\s+/g, " ");
-    ok(/Grilles du jour terminées/.test(piedB) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(piedB) && await pb.locator("#accueil-jour-fini #btn-jouer").count() === 1 && await pb.locator("#btn-jouer").count() === 1
-      && await pb.evaluate(() => document.getElementById("accueil-jour-fini").getBoundingClientRect().top >= document.getElementById("accueil-objectifs").getBoundingClientRect().bottom),
-      "bas de l'accueil : « Grilles du jour terminées », compte à rebours et « Mon résultat » → " + piedB);
-    await pb.reload(); await pb.waitForSelector("#accueil-jour-fini:not(.hidden)");
-    ok(await pb.locator("#carte-jour").isHidden() && await pb.locator("#accueil-continuer").isHidden(), "après rechargement : l'accueil reste sans carte du jour");
-    await pb.click("#accueil-jour-fini #btn-jouer"); await pb.waitForSelector("#fin:not(.hidden)");
+    // Depuis le 30/12/2026 : les grilles faites, la carte « Aujourd'hui » reste tant que le mot mystère et le sudoku sont à
+    // jouer ; tout fait, elle se replie en une bande (voir test_accueil.js).
+    await pb.click('#nav-bas [data-ecran="accueil"]'); await pb.waitForSelector("#carte-defis:not(.hidden)");
+    ok(await pb.locator('#carte-jour[data-etat="terminee"]').isVisible() && await pb.locator("#accueil-continuer").isHidden() && await pb.locator("#accueil-continuer [data-continuer]").count() === 0 && await pb.locator("#mini-jeux").isVisible(),
+      "accueil, les 3 grilles bonus faites : la grille est cochée, plus de « Continue à jouer », les jeux restent");
+    const piedB = (await pb.locator("#carte-defis").innerText()).replace(/\s+/g, " ");
+    ok(/1\/3/.test(piedB) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(piedB) && await pb.locator("#btn-jouer").count() === 1 && await pb.locator("#carte-defis .btn.primary").count() === 1, "carte « Aujourd'hui » : 1 défi sur 3, compte à rebours, un seul bouton vert → " + piedB);
+    await pb.reload(); await pb.waitForSelector("#carte-defis:not(.hidden)");
+    ok(await pb.locator('#carte-jour[data-etat="terminee"]').count() === 1 && await pb.locator("#accueil-continuer").isHidden(), "après rechargement : la grille est toujours cochée");
+    await pb.click("#btn-jouer"); await pb.waitForSelector("#fin:not(.hidden)");
     ok(/Bravo|trouvé|groupes/i.test(await pb.locator("#resume").innerText()) && await pb.locator("#solution .group").count() === 4, "« Mon résultat » rouvre le résultat de la grille du jour, avec sa solution");
     await pb.click("#btn-quitter"); await pb.waitForSelector("#ecran-accueil:not(.hidden)");
 
@@ -360,7 +358,7 @@ async function jouer(page, groupesAJouer, faux = 0) {
     ok(/Niveau 1/i.test(txtXp) && /100 XP/.test(txtXp), "accueil de A : niveau 1, 100 XP → " + txtXp.replace(/\n/g, " | "));
     ok(/100 \/ 120 XP vers le niveau 2/.test(txtXp.replace(/\s+/g, " ")), "barre : 100 / 120 XP vers le niveau 2");
     const cj = (await pa.locator("#carte-jour").innerText()).replace(/\s+/g, " ");
-    ok(/À jouer/.test(cj) && /XP à gagner/.test(cj) && !/Moyen|Facile|Difficile|Jusqu'à/.test(cj), "jour 2 : carte du jour à jouer, SANS difficulté ni maximum d'XP (participant) → " + cj);
+    ok(/Jouer maintenant/.test(cj) && /16 mots, 4 groupes à retrouver/.test(cj) && !/Moyen|Facile|Difficile|Jusqu'à/.test(cj), "jour 2 : carte du jour à jouer, SANS difficulté ni maximum d'XP (participant) → " + cj);
     await aller(pa, `${BASE}/?p=${A}`, true); await pa.waitForSelector(".tile");
     await aller(pa, `${BASE}/?p=${A}`, false); await pa.waitForSelector("#carte-jour");
     const objs = await pa.locator("#accueil-objectifs .objectif").count();

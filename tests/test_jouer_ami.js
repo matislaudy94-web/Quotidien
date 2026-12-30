@@ -41,8 +41,8 @@ const messages = {};
     for (const [larg, haut, k] of [[390, 664, 0], [320, 568, 1]]) {
       const page = await nouveau(larg, haut); await page.goto(liens[k]); await page.waitForSelector("#btn-ami"); await page.evaluate(() => document.fonts.ready);
       const m = await page.evaluate(() => { const r = i => document.getElementById(i).getBoundingClientRect(); return { jouer: r("btn-jouer").bottom, jour: r("carte-jour").bottom, haut: r("btn-ami").top, bas: r("btn-ami").bottom, h: r("btn-ami").height, mot: r("carte-mystere").top, nav: r("nav-bas").top, large: document.documentElement.scrollWidth }; });
-      ok(m.haut >= m.jour && m.bas <= m.mot && m.h >= 44 && m.large <= larg && m.jouer <= m.nav && m.haut < m.nav - 40, `${larg} × ${haut} : la bande suit la grille du jour, se voit sans défiler, et « Jouer maintenant » reste visible`, m);
-      if (larg === 390) ok(m.bas <= m.nav, "390 px : la bande est entière au-dessus de la barre du bas", m);
+      ok(m.haut >= m.jour && m.haut >= m.mot && m.h >= 44 && m.large <= larg && m.jouer <= m.nav && m.haut < m.nav, `${larg} × ${haut} : « Inviter un ami » suit les défis du jour, se voit sans défiler, et « Jouer maintenant » reste visible`, m);
+      if (larg === 390) ok(m.bas <= m.nav, "390 px : l'invitation est entière au-dessus de la barre du bas", m);
       await capture(page, `accueil_${larg}`); await page.context().close();
     }
 

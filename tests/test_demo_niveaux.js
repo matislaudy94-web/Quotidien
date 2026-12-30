@@ -115,11 +115,11 @@ const ok = (c, m) => { console.log((c ? "  OK   " : "  ÉCHEC ") + m); if (!c) e
     await p.reload(); await p.waitForSelector("#carte-grilles [data-grille]");
     ok(await p.locator('#carte-grilles [data-grille="g4"]:not([disabled])').count() === 1 && await p.locator('#carte-grilles [data-grille="g5"][disabled]').count() === 1, "après rechargement : grille 4 ouverte, grille 5 verrouillée");
     ok(await p.locator("#carte-grilles .exo.reussi").count() === 3, "3 grilles marquées réussies ✓");
-    ok(/Grille 4/.test(await p.locator("#carte-jour h2").innerText()), "l'accueil propose directement la grille 4");
+    ok(/Grille 4/.test(await p.locator("#carte-jour .cd-txt b").innerText()), "l'accueil propose directement la grille 4");
     await p.goto(`${BASE}/?demo=1&g=g2`); await p.waitForSelector("#btn-suivante");
     ok(/Jouer la grille 3/.test(await p.locator("#btn-suivante").innerText()) && /Réussie/.test(await p.locator("#carte-jour").innerText()), "sur une grille déjà réussie : « Réussie ✓ » et « Jouer la grille 3 → »");
     await p.goto(`${BASE}/?demo=1&g=g9`); await p.waitForSelector("#carte-jour");
-    ok(!/Grille 9/.test(await p.locator("#carte-jour h2").innerText()), "une grille verrouillée demandée par l'adresse n'est pas ouverte");
+    ok(!/Grille 9/.test(await p.locator("#carte-jour .cd-txt b").innerText()), "une grille verrouillée demandée par l'adresse n'est pas ouverte");
     await p.goto(`${BASE}/?demo=1`); await p.waitForSelector("#carte-grilles [data-grille]");
     await p.screenshot({ path: path.join(CAPT, "demo_4_accueil_progression.png"), fullPage: true });
 

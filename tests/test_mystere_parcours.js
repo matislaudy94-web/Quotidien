@@ -60,8 +60,8 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(400);
     const carte = await texte(page, "#carte-mystere");
     const place = await page.evaluate(() => { const y = (id) => document.getElementById(id).offsetTop; return y("carte-jour") < y("carte-mystere") && y("carte-mystere") < y("mini-jeux") && !document.querySelector("#mini-jeux #carte-mystere"); });
-    ok(await page.locator("#carte-mystere").isVisible() && /Le mot mystère du jour/i.test(carte) && place, "carte « Le mot mystère du jour » juste sous la grille du jour, au-dessus des tuiles");
-    ok(await page.locator("#carte-mystere .cm-cases .my-case.vide").count() === L && (await texte(page, "#btn-mystere")) === "Deviner" && await page.locator("#carte-mystere .cm-serie").count() === 0, `la carte montre ${L} cases vides et « Deviner », sans série ni score tant qu'on n'a pas joué`);
+    ok(await page.locator("#carte-mystere").isVisible() && /Le mot mystère/i.test(carte) && place, "ligne « Le mot mystère » juste sous la grille du jour, au-dessus des tuiles");
+    ok(new RegExp(`${L} lettres à deviner`).test(carte) && (await texte(page, "#btn-mystere")) === "Deviner" && await page.locator("#carte-mystere .cd-serie").count() === 0, `la ligne annonce ${L} lettres et « Deviner », sans série ni score tant qu'on n'a pas joué`);
     ok(await page.locator("#btn-mystere").getAttribute("aria-label") === `Deviner le mot mystère du jour : ${L} lettres, 6 essais` && await page.locator("#btn-mystere.primary").count() === 0 && await page.locator("#btn-jouer.primary").count() === 1, "le bouton se lit « Deviner le mot mystère du jour : n lettres, 6 essais » ; le seul bouton vert reste celui de la grille du jour");
     ok(await page.evaluate(() => [...document.querySelectorAll("#btn-mystere, #btn-mystere-fiche")].every(b => b.getBoundingClientRect().height >= 44)), "bouton et reste de la carte : au moins 44 px de haut");
     ok(dico === 0 && await page.evaluate(() => !window.QUOTIDIEN_MYSTERE_MOTS), "le dictionnaire (290 Ko) n'est pas téléchargé tant que le jeu n'est pas ouvert");
@@ -144,8 +144,8 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     ok(/Tu veux vraiment quitter/.test(await texte(page, "#dlg-quitter")) && /reprendre le mot du jour jusqu'à minuit/.test(await texte(page, "#dlg-quitter")), "« Tu veux vraiment quitter ? » : les essais sont gardés jusqu'à minuit");
     await page.click("#quitter-non"); ok(await page.locator("#my-clavier").isVisible(), "« Non » : la partie continue");
     await page.click("#ecran-mystere .btn-rouge"); await page.click("#quitter-oui"); await page.waitForSelector("#ecran-accueil:not(.hidden)");
-    ok((await page.$$eval("#carte-mystere .cm-cases .my-case", c => c.map(x => x.textContent).join(""))) === e2 && (await texte(page, "#btn-mystere")) === "Reprendre" && await page.locator("#btn-mystere").getAttribute("aria-label") === "Reprendre le mot mystère du jour, essai 3 sur 6" && await page.locator("#nav-bas:not(.hidden)").count() === 1,
-      "retour à l'accueil : la carte montre le dernier essai avec ses marques et « Reprendre » (essai 3 sur 6)");
+    ok(/Essai 3 sur 6/.test(await texte(page, "#carte-mystere")) && (await page.getAttribute("#btn-mystere-fiche", "aria-label")).includes(e2) && (await texte(page, "#btn-mystere")) === "Reprendre" && await page.locator("#btn-mystere").getAttribute("aria-label") === "Reprendre le mot mystère du jour, essai 3 sur 6" && await page.locator("#nav-bas:not(.hidden)").count() === 1,
+      "retour à l'accueil : la ligne dit « Essai 3 sur 6 », bouton « Reprendre »");
     ok(await page.locator('#parties-en-cours [data-partie="mystere"]').count() === 0, "le mot du jour n'est pas dans « Parties en cours » : il ne peut pas être supprimé pour recommencer");
     await page.reload(); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(300);
     await page.click("#btn-mystere-fiche"); await page.waitForSelector("#my-jour");
@@ -185,7 +185,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     console.log("8. Le mot du jour ne se rejoue pas");
     await page.click('#my-fin [data-ecran="accueil"]'); await page.waitForSelector("#ecran-accueil:not(.hidden)");
     const faite = await texte(page, "#carte-mystere");
-    ok(await page.locator("#carte-mystere.compacte").count() === 1 && /Mot mystère trouvé/.test(faite) && /En 4 essais · 🔥 Série : 1 jour/.test(faite) && (await texte(page, "#btn-mystere")) === "Mot libre", "carte en une ligne : « Mot mystère trouvé · En 4 essais · Série : 1 jour », bouton « Mot libre »");
+    ok(await page.locator("#carte-mystere .cd-ico.ok").count() === 1 && /Le mot mystère 🔥 1/.test(faite) && /Trouvé en 4 essais/.test(faite) && (await texte(page, "#btn-mystere")) === "Mot libre", "ligne cochée : « Trouvé en 4 essais », série de 1 jour, bouton « Mot libre »");
     ok(/Mot mystère du jour · trouvé en 4 essais/.test(await texte(page, "#accueil-recents")), "« Tes derniers résultats » : mot mystère du jour, trouvé en 4 essais");
     await page.reload(); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(300);
     await page.click("#btn-mystere-resultat"); await page.waitForSelector("#my-jour-fait");
@@ -249,7 +249,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     ok(/1\/1 Mots du jour trouvés/i.test(sta) && /4,0 Essais en moyenne/i.test(sta) && /0 trouvé sans indice/i.test(sta) && /mots libres : 0\/1 trouvés/i.test(sta), "Statistiques : 1/1 mot du jour, 4,0 essais en moyenne, mots libres 0/1");
     ok(/0 Grilles terminées/i.test(sta), "statistiques de la grille du jour inchangées");
     await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#carte-jour");
-    ok(/À jouer/.test(await texte(page, "#carte-jour")), "la grille du jour reste « À jouer »");
+    ok(/Jouer maintenant/.test(await texte(page, "#carte-jour")), "la grille du jour reste « À jouer »");
     const ev = (await db()).evenements.filter(e => e.participant_id === A);
     ok(ev.filter(e => TYPES_TEST.includes(e.type)).length === 0, "aucun événement du test (ni « fin », ni « recompense »…)");
     const mj = ev.filter(e => e.type === "minijeu" && e.donnees.jeu === "mystere");
@@ -303,8 +303,8 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     // Le lendemain
     await cs.clock.setFixedTime(new Date("2027-01-06T08:00:00Z"));
     await ps.goto(`${BASE}/?demo=1`); await ps.waitForSelector("#carte-mystere"); await ps.waitForTimeout(300);
-    ok(/🔥 1/.test(await texte(ps, "#carte-mystere .cm-serie")) && /Série : 1 jour$/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")) && await ps.locator("#carte-mystere .cm-cases .my-case.vide").count() === J6.mot.length && await sansDebord(ps),
-      "le lendemain, la carte : " + J6.mot.length + " cases vides, série de 1 jour, sans défilement horizontal");
+    ok(/🔥 1/.test(await texte(ps, "#carte-mystere .cd-serie")) && /Série : 1 jour$/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")) && new RegExp(`${J6.mot.length} lettres à deviner`).test(await texte(ps, "#carte-mystere")) && await sansDebord(ps),
+      "le lendemain, la carte : " + J6.mot.length + " lettres à deviner, série de 1 jour, sans défilement horizontal");
     await ps.screenshot({ path: path.join(CAPT, "my_11_carte_accueil_petit.png") });
     await ps.click("#btn-mystere-fiche"); await ps.waitForSelector("#my-jour");
     ok(new RegExp(`Aujourd'hui : ${J6.mot.length} lettres`).test(await texte(ps)) && await ps.locator("#my-jour-fait").count() === 0, "un nouveau mot du jour attend (" + J6.mot.length + " lettres), le résultat de la veille a laissé la place");
@@ -318,7 +318,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     // Deux jours plus tard : un jour sauté
     await cs.clock.setFixedTime(new Date("2027-01-08T08:00:00Z"));
     await ps.goto(`${BASE}/?demo=1`); await ps.waitForSelector("#carte-mystere"); await ps.waitForTimeout(300);
-    ok(await ps.locator("#carte-mystere .cm-serie").count() === 0 && !/Série/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")), "un jour sauté : la carte ne parle plus de série");
+    ok(await ps.locator("#carte-mystere .cd-serie").count() === 0 && !/Série/.test(await ps.locator("#btn-mystere").getAttribute("aria-label")), "un jour sauté : la carte ne parle plus de série");
     await ps.click("#btn-mystere-fiche"); await ps.waitForSelector("#my-jour");
     ok(/pas de série en cours/i.test(await texte(ps, "#my-bilan")) && /2\/2 mots du jour trouvés · record : 2 jours de suite/i.test(await texte(ps, "#my-bilan")), "série retombée à zéro, record de 2 jours gardé");
     await ps.click("#my-jour"); await ps.waitForSelector("#my-clavier");
@@ -326,7 +326,7 @@ const memoire = (page, profil) => page.evaluate((k) => JSON.parse(localStorage.g
     await ps.waitForSelector("#my-fin");
     ok(/Raté !/.test(await texte(ps)) && (await ps.locator("#my-mot").innerText()) === J8.affiche && /Un nouveau mot t'attend demain/.test(await texte(ps)), "mot du jour raté : le mot est donné, rendez-vous demain");
     await ps.click('#my-fin [data-ecran="accueil"]'); await ps.waitForSelector("#ecran-accueil:not(.hidden)");
-    ok(/Mot mystère raté/.test(await texte(ps, "#carte-mystere")) && /Nouveau mot demain, dès minuit/.test(await texte(ps, "#carte-mystere")) && await sansDebord(ps), "carte : « Mot mystère raté · Nouveau mot demain, dès minuit »");
+    ok(/Raté, nouveau mot demain/.test(await texte(ps, "#carte-mystere")) && await ps.locator("#carte-mystere .cd-ico.rate").count() === 1 && await sansDebord(ps), "ligne : « Raté, nouveau mot demain »");
 
     console.log("14. Grand téléphone (430 × 932) : le clavier en bas, la grille au milieu");
     const { page: pg } = await nouveau({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: devices["iPhone 13"].userAgent });

@@ -145,7 +145,7 @@ const mesures = (page) => page.evaluate(() => ({
     // B : page ouverte sur l'accueil, pas encore jouée (téléphone posé, onglet resté ouvert).
     const pb = await ouvrir(B, [59, 0]);
     await accueil(pb, `${BASE}/?p=${B}`);
-    ok(/À jouer/.test(await texte(pb, "#carte-jour")), "23:59 : accueil, grille du jour « À jouer »");
+    ok(/Jouer maintenant/.test(await texte(pb, "#carte-jour")), "23:59 : accueil, grille du jour « À jouer »");
     // C : partie TERMINÉE avant minuit, compte à rebours affiché.
     const pc = await ouvrir(C, [58, 0]);
     await ouvrirPartie(pc, `${BASE}/?p=${C}`);
@@ -167,7 +167,7 @@ const mesures = (page) => page.evaluate(() => ({
     await pc.click("#btn-jouer-maintenant"); await pc.waitForSelector("#btn-jouer");
     const carteC = await texte(pc, "#carte-jour");
     await pc.click("#btn-jouer"); await pc.waitForSelector(".tile");
-    ok(/À jouer/.test(carteC) && estGrille(await plateau(pc), G[1]), "le bouton recharge la page : la grille du nouveau jour (g2) est proposée et jouable");
+    ok(/Jouer maintenant/.test(carteC) && estGrille(await plateau(pc), G[1]), "le bouton recharge la page : la grille du nouveau jour (g2) est proposée et jouable");
 
     // A : la partie de la veille, toujours à l'écran.
     ok(await pa.locator("#plateau .tile").count() === 12 && await pa.locator("#trouves .group").count() === 1 && await pa.locator("#jeu:not(.hidden)").count() === 1, "00:00:05, partie en cours : le plateau de la veille reste affiché, groupe trouvé conservé");
@@ -187,11 +187,11 @@ const mesures = (page) => page.evaluate(() => ({
     ok(/disponible/.test(suiteA) && !suiteA.includes(dateLongue(J2)), `écran de fin atteint après minuit : la grille du ${dateLongue(J1)} est proposée tout de suite (pas d'attente jusqu'au ${dateLongue(J2)}) → « ${suiteA.slice(0, 70)} »`);
     await pa.click("#btn-quitter"); await pa.waitForSelector("#ecran-accueil:not(.hidden)");
     const carteA = await texte(pa, "#carte-jour");
-    ok(/À jouer/.test(carteA) && !/Terminée|déjà joué/.test(carteA) && carteA.includes(dateLongue(J1)), `retour à l'accueil après minuit, sans rechargement manuel : la grille du ${dateLongue(J1)} est « À jouer » → « ${carteA.slice(0, 70)} »`);
+    ok(/Jouer maintenant/.test(carteA) && !/Terminée|déjà joué/.test(carteA), `retour à l'accueil après minuit, sans rechargement manuel : la grille du ${dateLongue(J1)} est « À jouer » → « ${carteA.slice(0, 70)} »`);
     await accueil(pa, `${BASE}/?p=${A}`);
     const carteA2 = await texte(pa, "#carte-jour");
     await pa.click("#btn-jouer"); await pa.waitForSelector(".tile");
-    ok(/À jouer/.test(carteA2) && estGrille(await plateau(pa), G[1]) && (await pa.evaluate((c) => JSON.parse(localStorage.getItem(c) || "[]").length, "quotidien_journal_" + A)) === 1, "après un rechargement manuel : nouvelle grille (g2) proposée et jouable, progression de la veille conservée (1 partie au journal)");
+    ok(/Jouer maintenant/.test(carteA2) && estGrille(await plateau(pa), G[1]) && (await pa.evaluate((c) => JSON.parse(localStorage.getItem(c) || "[]").length, "quotidien_journal_" + A)) === 1, "après un rechargement manuel : nouvelle grille (g2) proposée et jouable, progression de la veille conservée (1 partie au journal)");
 
     // B : onglet resté ouvert sur l'accueil, rouvert le lendemain matin (08:00) sans rechargement.
     await pb.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => window.__cache === true }); window.__cache = true; document.dispatchEvent(new Event("visibilitychange")); });
@@ -277,7 +277,7 @@ const mesures = (page) => page.evaluate(() => ({
     ok(errJs(page).length === 0, "… sans erreur JavaScript " + errJs(page).join(" | "));
     await page.unroute("**/rest/v1/**");
     await page.click("#erreur button"); await page.waitForSelector("#btn-jouer");
-    ok(/À jouer/.test(await texte(page, "#carte-jour")), "le réseau revient : « Réessayer » charge l'accueil");
+    ok(/Jouer maintenant/.test(await texte(page, "#carte-jour")), "le réseau revient : « Réessayer » charge l'accueil");
     ok((await db()).participants.filter(p => p.groupe === "organique").length === 0, "aucun participant fantôme créé pendant les tentatives");
     // b) Vrai hors-ligne au tout premier chargement : rien n'est servi, c'est la page d'erreur du navigateur.
     const x = await nouveau(appareil); await x.ctx.setOffline(true);

@@ -136,6 +136,19 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 - **24 heures** sans y toucher : la partie est abandonnée (effacée à l'ouverture suivante). Salon de petits chevaux : 24 heures sans aucun coup, et l'hôte peut « Supprimer la partie » (`sql/2026-12-22_parties_abandonnees.sql`, appliqué le 22/12/2026, migration `amis_petits_chevaux_10_parties_abandonnees`).
 - **Grille du jour** : un seul essai, donc pas de suppression ; elle se reprend jusqu'à minuit. Défi et petit bac en solo : chronométrés, quitter les arrête.
 
+## L'accueil en trois défis (depuis le 30/12/2026)
+
+**Pourquoi.** Rien, sur le premier écran, ne disait ce qu'est Quotidien, et trois appels s'y mélangeaient (la grille, « Jouer avec un ami », le mot mystère). Le sudoku du jour, lui, était caché derrière sa tuile, tout en bas. L'application s'adresse maintenant aussi à des inconnus : il faut comprendre en quelques secondes. Le fondateur a choisi sur maquettes la version qui **garde les rangées de jeux**. Cette section l'emporte sur ce que disent les deux suivantes de la carte du jour, de celle du mot mystère et du bas de page.
+
+- **La phrase d'accueil** (`accueil-promesse`) : « Chaque jour, trois défis à résoudre. Et plus de 20 jeux, seul ou entre amis. » Les nombres sont comptés sur les jeux ouverts. Elle disparaît au premier XP, au premier défi fait ou au premier jeu ouvert.
+- **« Aujourd'hui »** (`carte-defis`) : une seule carte, une ligne par défi (`carte-jour`, `carte-mystere`, `defi-sudoku`), un compteur 0/3 et **un seul bouton vert**, qui avance : la grille, puis le mot mystère, puis le sudoku. Le compteur est un repère, il ne rapporte rien. Toucher le reste d'une ligne ouvre l'écran du jeu. Les quatre lignes de règles sont parties : la fenêtre des règles s'ouvre seule à la première grille, et le « ? » les garde. Le sudoku du jour se lance d'un geste et n'entre pas dans « Tes jeux ».
+- **Tout est fait** (demande du fondateur : « il faudrait que ça s'enlève ») : la carte se replie en une bande de 78 px, « ✓ Défis du jour terminés », avec le temps qui reste avant la prochaine grille, et les jeux remontent. Un toucher rouvre les résultats et le mot libre. La ligne du bas de page (`accueil-jour-fini`) n'existe plus. S'il reste une grille bonus, « Continue à jouer » la propose juste dessous.
+- **« Objectifs en cours »** quitte l'accueil quand tous les objectifs sont réalisés (ils restent dans Progression).
+- **« Joue seul ou entre amis »** : nouveau nom de « Pour commencer », avec « Inviter un ami » à droite du titre. La bande « Jouer avec un ami » revient dès qu'un jeu a été ouvert ou qu'un ami est en ligne.
+- **Ordre des jeux dans les rangées** (demande du fondateur : les plus pertinents en tête) : d'abord ceux que tout le monde connaît et qui se jouent seul tout de suite. Mots : Mots cachés, Petit bac. Plateau : Échecs, Puissance 4. Cartes : Poker, Szpaki. Autres : Quiz éclair, Où ça ?. C'est un choix de bon sens, pas une mesure : six joueurs seulement avaient ouvert un jeu dans les quatorze jours d'avant.
+
+**À vérifier plus tard** : rien ne prouve encore que cet accueil fait revenir davantage. Aucun événement n'est ajouté ; les ouvertures du mot mystère et du sudoku, déjà tracées, se comparent avant et après le 30/12/2026.
+
 ## L'accueil (depuis le 22/12/2026)
 
 **Pourquoi.** Trois constats, faits sur des captures d'un iPhone 13 (premier écran : 664 px de haut, dont 60 pour la barre du bas) :
@@ -165,12 +178,12 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 **Pourquoi.** Avec seize jeux, la grille à plat « Tous les jeux » ne se lisait plus (aucun ordre, huit rangées) et s'allongeait à chaque nouveau jeu. Demande du fondateur : des catégories, qu'on fait défiler au doigt de gauche à droite, une page par catégorie, et de la place pour les jeux à venir.
 
 **Ce qui a changé sur l'accueil.** « Tous les jeux » est remplacé par **une rangée par catégorie** :
-- **Jeux de mots** : Petit bac, Défi express, Expression mystère, Mots cachés, Le mot intrus, Faux-semblant, Entraînement ;
-- **Jeux de plateau** : Puissance 4, Petits chevaux, Échecs, Bataille navale, Dames ;
+- **Jeux de mots** : Mots cachés, Petit bac, Défi express, Expression mystère, Le mot intrus, Faux-semblant, Entraînement ;
+- **Jeux de plateau** : Échecs, Puissance 4, Petits chevaux, Dames, Bataille navale ;
 - **Jeux de cartes** : Poker, Szpaki, Ultimo, Bataille ;
-- **Autres jeux** : Quiz éclair, Où ça ?, Sudoku, Yams, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
+- **Autres jeux** : Quiz éclair, Où ça ?, Yams, Sudoku, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
 
-Depuis le 27/12/2026, **les plus joués viennent d'abord** dans chaque rangée (demande du fondateur), d'après les ouvertures relevées ce jour-là dans la base ; à égalité ou presque (une ouverture d'écart), le jeu le plus connu.
+Du 27 au 30/12/2026, **les plus joués venaient d'abord** dans chaque rangée (ordre revu le 30/12/2026, voir « L'accueil en trois défis »), d'après les ouvertures relevées ce jour-là dans la base ; à égalité ou presque (une ouverture d'écart), le jeu le plus connu.
 
 Chaque rangée se fait défiler au doigt. Elle va jusqu'aux bords de l'écran et la largeur des tuiles est calculée pour qu'**une tuile soit toujours coupée à droite** (deux tuiles et demie visibles sur un téléphone) : c'est ce qui montre qu'il y a une suite. À la souris (ordinateur), une fine barre de défilement apparaît. Les tuiles gardent leurs identifiants (`carte-…`, `btn-…`) et leurs couleurs ; la deuxième ligne dit toujours du vrai (record, partie en cours), sinon à combien le jeu se joue, sous une seule forme : « Seul ou à deux », « Seul ou jusqu'à 4 », « 2 à 6 joueurs ».
 
@@ -178,7 +191,7 @@ Chaque rangée se fait défiler au doigt. Elle va jusqu'aux bords de l'écran et
 
 **« Tes jeux »** : en première rangée, les **quatre derniers jeux ouverts** sur cet appareil, le plus récent d'abord, en raccourcis sur **une seule ligne** : le titre à gauche, les jeux à sa droite (icône et nom, 50 px de haut), à faire défiler jusqu'au bord de l'écran. Tant qu'aucun jeu n'a été ouvert, « Pour commencer » est à sa place (voir ci-dessous). Les jeux sont notés à l'ouverture de leur écran, d'où qu'on vienne (tuile, onglet Amis, partie en cours), dans `quotidien_jeux_recents` sur l'appareil ; rien n'est envoyé au serveur. C'est la réponse à la limite notée plus haut (« le jeu préféré d'un joueur n'est pas forcément en premier ») : les rangées des catégories, elles, gardent leur place fixe.
 
-**« Pour commencer »** (29/12/2026) : un nouveau joueur ne sait pas lequel des 22 jeux choisir. Tant qu'il n'en a ouvert aucun, la première rangée lui en propose trois, entiers à l'écran : Puissance 4, Petits chevaux et Quiz éclair (`POUR_COMMENCER` dans `index.html`), choisis parce qu'ils se lancent seul tout de suite et se jouent aussi entre amis. Au premier jeu ouvert, quel qu'il soit, « Tes jeux » la remplace. Ces trois jeux restent aussi dans leur catégorie, qui ne bouge pas. De même, **la bande du niveau n'apparaît qu'avec les premiers XP** : « Niveau 1, 0 XP » n'apprend rien à un nouveau joueur, et la grille du jour remonte d'autant. Pour un joueur qui a déjà des XP et des jeux ouverts, l'accueil est inchangé.
+**« Pour commencer »** (29/12/2026 ; « Joue seul ou entre amis » depuis le 30/12/2026) : un nouveau joueur ne sait pas lequel des 22 jeux choisir. Tant qu'il n'en a ouvert aucun, la première rangée lui en propose trois, entiers à l'écran : Puissance 4, Petits chevaux et Quiz éclair (`POUR_COMMENCER` dans `index.html`), choisis parce qu'ils se lancent seul tout de suite et se jouent aussi entre amis. Au premier jeu ouvert, quel qu'il soit, « Tes jeux » la remplace. Ces trois jeux restent aussi dans leur catégorie, qui ne bouge pas. De même, **la bande du niveau n'apparaît qu'avec les premiers XP** : « Niveau 1, 0 XP » n'apprend rien à un nouveau joueur, et la grille du jour remonte d'autant. Pour un joueur qui a déjà des XP et des jeux ouverts, l'accueil est inchangé.
 
 **Mesuré** (iPhone 13, le 24/12/2026) : nouveau joueur, haut de la première rangée de tuiles à 545 px (la carte du mot mystère, entière, finit juste au-dessus) ; joueur qui revient, la rangée « Tes jeux » tient en entier sur le premier écran (de 507 à 557 px ; de 547 à 597 px quand la carte du jour affiche encore ses quatre lignes de règles ; barre du bas à 604 px). L'accueil n'est pas plus court qu'avant (quatre rangées de 100 px au lieu de huit de 56 px), mais il ne s'allongera plus avec les prochains jeux.
 
@@ -1538,6 +1551,7 @@ Règle : aucune règle de comptabilisation ne change pendant un test. Tout chang
 | 28/10/2026 (avant tout test) | Indice (2 mots d'un même groupe, 1 par grille + 1 après 2 erreurs, −15 XP) : nouvel événement `indice`, champ `indices` dans `fin`. Chronomètre de temps actif : `duree_s` = temps actif (pauses exclues), `duree_brute_s` ajouté. | Le temps médian de réflexion de l'admin exclut désormais les pauses. Le nombre d'indices par grille devient une mesure de difficulté. |
 | 28/10/2026 (avant tout test) | Bouton « ← » pour quitter une partie en cours (état conservé, reprise depuis l'accueil) ; tutoriel en 3 étapes à la première visite (remplace les règles ; même événement `regles` avec `auto: true`) ; en démo, grilles débloquées dans l'ordre et sélecteur limité à l'accueil. | Aucun compteur modifié. |
 | 28/10/2026 (avant tout test) | Écran d'accueil avant la grille (carte du jour + bouton « Jouer maintenant »), progression locale (XP, niveaux, objectifs, badges), nouvel événement `recompense`. | « A ouvert la page » = visite de l'accueil ; « a commencé » = premier mot touché (inchangé). Le produit testé inclut désormais la progression ; aucune récompense n'est liée au retour quotidien. |
+| 30/12/2026 | **Accueil : une phrase d'accueil, les trois défis du jour dans une seule carte, ordre des jeux revu** (voir « L'accueil en trois défis »). Le sudoku du jour se lance depuis l'accueil. | Aucun événement ajouté. Les ouvertures du sudoku et du mot mystère peuvent monter, celles des jeux mis en tête aussi : comparer avant et après cette date. |
 
 ## Tests effectués
 

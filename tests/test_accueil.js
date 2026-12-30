@@ -13,7 +13,7 @@ const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg);
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 // Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
-const CATEGORIES = { mots: ["bac", "defi", "expression", "caches", "intrus", "semblant", "entr"], plateau: ["puissance", "chevaux", "echecs", "navale", "dames"], cartes: ["poker", "szpaki", "cartes", "bataille"], autres: ["quiz", "lieux", "sudoku", "yams", "couleur", "crayon"] };
+const CATEGORIES = { mots: ["caches", "bac", "defi", "expression", "intrus", "semblant", "entr"], plateau: ["echecs", "puissance", "chevaux", "dames", "navale"], cartes: ["poker", "szpaki", "cartes", "bataille"], autres: ["quiz", "lieux", "yams", "sudoku", "couleur", "crayon"] };
 const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {
@@ -45,28 +45,24 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
     ok((await tuiles(page)).join() === ORDRE.join(), "seize tuiles, une par jeu ouvert, dans l'ordre : " + (await tuiles(page)).join(", "));
     ok(await page.locator("#btn-jouer.primary").count() === 1 && await page.locator("#mini-jeux .primary").count() === 0, "le seul bouton vert reste celui de la grille du jour");
-    ok(/Une nouvelle grille chaque jour/.test(await page.locator("#carte-jour").innerText()) && /une seule solution/.test(await page.locator("#carte-jour").innerText()), "première visite : la carte du jour explique les règles en entier");
+    const promesse = (await page.locator("#accueil-promesse").innerText()).replace(/\s+/g, " ");
+    ok(promesse === "Chaque jour, trois défis à résoudre. Et plus de 20 jeux, seul ou entre amis.", "nouveau joueur : une phrase dit ce qu'est Quotidien → " + promesse);
+    const lignes = await page.$$eval("#carte-defis .cd-ligne:not(.hidden)", l => l.map(x => (x.querySelector(".cd-txt").innerText + " " + x.querySelector(".btn").innerText).replace(/\s+/g, " ").trim()));
+    ok(lignes.length === 3 && /^La grille du jour 16 mots, 4 groupes à retrouver Jouer maintenant$/.test(lignes[0]) && /^Le mot mystère [567] lettres à deviner Deviner$/.test(lignes[1]) && /^Le sudoku du jour Niveau (moyen|difficile) Jouer$/.test(lignes[2]) && /0\/3/.test(await page.locator("#cd-points").innerText()), "carte « Aujourd'hui », 0/3 : " + lignes.join(" | "));
     const txt = async (id) => (await page.locator("#carte-" + id).innerText()).replace(/\s+/g, " ");
     ok(/Défi express 30 s au chrono/.test(await txt("defi")) && /Petits chevaux Seul ou entre amis/.test(await txt("chevaux")) && /Petit bac 2 à 6 joueurs/.test(await txt("bac")) && /Entraînement 0\/20 réussis/.test(await txt("entr")),
       "chaque tuile dit ce qu'est le jeu, sans faux score (dont les petits chevaux et le petit bac, absents de l'accueil avant)");
     const nav = await haut(page, "#nav-bas");
-    // 29/12/2026 : un mot de 7 lettres faisait passer « Deviner » à la ligne (les cases vides prenaient la marge de « .vide »).
-    const cases = await page.evaluate(() => [5, 6, 7].map(n => { const z = document.querySelector("#carte-mystere .cm-cases"), avant = [z.innerHTML, z.style.cssText]; z.style.setProperty("--n", n); z.innerHTML = '<span class="my-case vide">?</span>'.repeat(n);
-      const c = z.firstChild, b = document.querySelector("#btn-mystere").getBoundingClientRect(), g = document.querySelector("#btn-mystere-fiche").getBoundingClientRect(), r = [n, c.offsetWidth, c.offsetHeight, b.left >= g.right && b.top < g.bottom]; [z.innerHTML, z.style.cssText] = avant; return r; }));
-    ok(cases.every(([, l, h, cote]) => l === h && l >= 22 && cote), "mot mystère de 5, 6 ou 7 lettres : cases carrées, « Deviner » reste à côté", cases);
-    // Depuis le 23/12/2026, le mot mystère du jour a sa carte entre la grille du jour et les tuiles : à la première visite,
-    // les deux rendez-vous du jour tiennent en entier sur le premier écran et les tuiles commencent juste dessous.
-    // Depuis le 28/12/2026, « Jouer avec un ami » passe entre les deux (68 px) : dans Safari avec ses barres (664 px), les
-    // cartes tiennent toujours et les tuiles commencent sous la barre du bas ; en plein écran (844 px), elles se voient.
-    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#mini-jeux") && await bas(page, "#carte-mystere") <= nav && await haut(page, '[data-debut="puissance"]') < nav + 60 && await haut(page, "#carte-ami") >= await bas(page, "#carte-jour") && await bas(page, "#carte-ami") <= await haut(page, "#carte-mystere"),
-      "grille du jour, « Jouer avec un ami » puis mot mystère du jour, entiers sur le premier écran ; les tuiles commencent juste dessous (bas de la carte du mot : " + await bas(page, "#carte-mystere") + " px, haut des tuiles : " + await haut(page, '[data-debut="puissance"]') + " px, barre du bas : " + nav + " px)");
-    ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "carte du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
+    // Depuis le 30/12/2026 : une carte pour les trois défis, puis trois jeux pour essayer, tout sur le premier écran.
+    ok(await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#defi-sudoku") && await bas(page, "#carte-defis") <= await haut(page, "#mini-jeux") && await haut(page, '[data-debut="puissance"]') < nav - 60,
+      "les trois défis dans l'ordre, puis les jeux, visibles dès le premier écran (bas de la carte : " + await bas(page, "#carte-defis") + " px, haut des tuiles : " + await haut(page, '[data-debut="puissance"]') + " px, barre du bas : " + nav + " px)");
+    ok(await page.locator("#carte-mystere #btn-mystere:not(.primary)").count() === 1 && await page.$$eval("#btn-mystere, #btn-mystere-fiche", b => b.every(x => x.getBoundingClientRect().height >= 44)), "ligne du mot mystère : un bouton « Deviner » (pas vert tant que la grille reste à jouer), zones tactiles d'au moins 44 px");
     const tailles = await page.$$eval("#mini-jeux .mini-zone", b => b.map(x => Math.round(Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height))));
-    ok(tailles.length === 25 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (22 tuiles, 3 de « Pour commencer ») : " + tailles.join(", "));
-    // 29/12/2026 : pour un nouveau joueur, pas de « Niveau 1, 0 XP » et trois jeux « Pour commencer » avant les catégories.
-    ok(await page.locator("#carte-xp").isHidden() && await page.evaluate(() => [...document.querySelectorAll("#ecran-accueil > *")].find(e => e.offsetHeight).id) === "carte-jour", "0 XP : pas de bande de niveau, la grille du jour est tout en haut");
-    const debut = await page.$$eval("#mini-jeux .rangee:first-child", r => ({ id: r[0].dataset.rangee, titre: r[0].querySelector("h2").innerText, tout: !!r[0].querySelector(".rangee-tout"), jeux: [...r[0].querySelectorAll(".mini-jeu")].map(t => t.dataset.debut + " : " + t.querySelector(".chiffre").innerText), dedans: [...r[0].querySelectorAll(".mini-jeu")].every(t => { const c = t.getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth; }) }));
-    ok(debut.id === "debut" && debut.titre === "Pour commencer" && !debut.tout && debut.dedans && debut.jeux.join(" | ") === "puissance : Seul ou à deux | chevaux : Seul ou entre amis | quiz : Seul ou jusqu'à 12", "« Pour commencer » en première rangée : trois jeux jouables seul, entiers à l'écran → " + debut.jeux.join(" | "));
+    ok(tailles.length === 25 && tailles.every(t => t >= 44), "zones tactiles d'au moins 44 px (22 tuiles, 3 de « Joue seul ou entre amis ») : " + tailles.join(", "));
+    // 29/12/2026 : pour un nouveau joueur, pas de « Niveau 1, 0 XP » et trois jeux « Joue seul ou entre amis » avant les catégories.
+    ok(await page.locator("#carte-xp").isHidden() && await page.evaluate(() => [...document.querySelectorAll("#ecran-accueil > *")].find(e => e.offsetHeight).id) === "accueil-promesse", "0 XP : pas de bande de niveau, la phrase d'accueil est tout en haut");
+    const debut = await page.$$eval("#mini-jeux .rangee:first-child", r => ({ id: r[0].dataset.rangee, titre: r[0].querySelector("h2").innerText, tout: !!r[0].querySelector("[data-categorie]"), jeux: [...r[0].querySelectorAll(".mini-jeu")].map(t => t.dataset.debut + " : " + t.querySelector(".chiffre").innerText), dedans: [...r[0].querySelectorAll(".mini-jeu")].every(t => { const c = t.getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth; }) }));
+    ok(debut.id === "debut" && debut.titre === "Joue seul ou entre amis" && /^Inviter un ami/.test(await page.locator("#debut-ami #btn-ami").innerText()) && await page.locator("#carte-ami").isHidden() && !debut.tout && debut.dedans && debut.jeux.join(" | ") === "puissance : Seul ou à deux | chevaux : Seul ou entre amis | quiz : Seul ou jusqu'à 12", "« Joue seul ou entre amis » en première rangée, avec « Inviter un ami » : trois jeux jouables seul, entiers à l'écran → " + debut.jeux.join(" | "));
     const vue1 = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
     ok(await bas(page, '[data-rangee="debut"] .rangee-piste .mini-jeu') <= await haut(page, "#nav-bas"), "appli ouverte depuis l'icône (844 px) : les trois jeux se voient en entier sans défiler (bas : " + await bas(page, '[data-rangee="debut"] .rangee-piste .mini-jeu') + " px, barre : " + await haut(page, "#nav-bas") + " px)");
     await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(200);
@@ -77,8 +73,14 @@ const ORDRE = Object.values(CATEGORIES).flat();
     for (const [id, ecran] of [["puissance", "puissance"], ["chevaux", "chevaux"], ["quiz", "quiz"]]) {
       await pn.evaluate(() => localStorage.removeItem("quotidien_jeux_recents")); await pn.reload(); await pn.waitForSelector('[data-rangee="debut"]');
       await pn.click(`[data-debut="${id}"] button`); await pn.waitForSelector(`#ecran-${ecran}:not(.hidden)`); await pn.click("#btn-quitter"); await pn.waitForSelector("#ecran-accueil:not(.hidden)");
-      ok(await pn.locator('[data-rangee="debut"]').count() === 0 && await pn.locator(`#mini-jeux .rangee:first-child[data-rangee="recents"] [data-recent="${id}"]`).count() === 1, `« Pour commencer » : ${id} s'ouvre ; au retour, « Tes jeux » a pris la place`);
+      ok(await pn.locator('[data-rangee="debut"]').count() === 0 && await pn.locator(`#mini-jeux .rangee:first-child[data-rangee="recents"] [data-recent="${id}"]`).count() === 1, `« Joue seul ou entre amis » : ${id} s'ouvre ; au retour, « Tes jeux » a pris la place`);
     }
+    ok(await pn.locator("#accueil-promesse").isHidden() && await pn.locator("#carte-ami #btn-ami").isVisible(), "un jeu ouvert : la phrase d'accueil s'en va, « Jouer avec un ami » reprend sa bande");
+    // Le sudoku du jour se lance d'un geste et n'entre pas dans « Tes jeux » : il a déjà sa ligne.
+    await pn.evaluate(() => localStorage.removeItem("quotidien_jeux_recents")); await pn.reload(); await pn.waitForSelector("#btn-sudoku-jour");
+    await pn.click("#btn-sudoku-jour"); await pn.waitForSelector("#sk-jeu"); const nomSk = await pn.locator("#sk-jeu .mode-badge").innerText();
+    await pn.click("#ecran-sudoku .btn-rouge"); await pn.waitForTimeout(300); if (await pn.locator("#quitter-oui").isVisible()) await pn.click("#quitter-oui"); await pn.waitForSelector("#ecran-accueil:not(.hidden)");
+    ok(/Sudoku du jour/i.test(nomSk) && await pn.locator('[data-rangee="debut"]').count() === 1, "« Le sudoku du jour » : un geste et la grille est là ; au retour, les trois jeux proposés n'ont pas bougé");
     await pn.context().close();
 
     console.log("2. Chaque tuile ouvre son jeu, le bouton « retour » ramène à l'accueil");
@@ -136,7 +138,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     ok(await page.locator("#accueil-continuer .continuer-vedette").count() === 1 && await page.locator("#accueil-continuer [data-continuer]").count() === 1 && await page.locator("#accueil-continuer .continuer-autres").count() === 0,
       "« Continue à jouer » : un seul jeu mis en avant (" + (await page.locator("#accueil-continuer .continuer-vedette h3").innerText()) + ")");
     ok((await tuiles(page)).join() === ORDRE.join(), "les seize tuiles sont toujours là, dans le même ordre");
-    ok(await bas(page, "#carte-jour") <= await haut(page, "#accueil-continuer") && await bas(page, "#accueil-continuer") <= await haut(page, "#mini-jeux"), "ordre de la page : carte du jour, jeu mis en avant, tous les jeux");
+    ok(await bas(page, "#carte-defis") <= await haut(page, "#accueil-continuer") && await bas(page, "#accueil-continuer") <= await haut(page, "#mini-jeux"), "ordre de la page : carte du jour, jeu mis en avant, tous les jeux");
     ok(await page.locator("#btn-mystere.primary").count() === 1 && await page.locator("#ecran-accueil .btn.primary").count() === 1 && await bas(page, "#carte-jour") <= await haut(page, "#carte-mystere") && await bas(page, "#carte-mystere") <= await haut(page, "#accueil-continuer") && await page.locator('#accueil-continuer [data-continuer="mystere"]').count() === 0,
       "grille faite : le bouton vert passe au mot mystère du jour, dont la carte reste sous celle de la grille ; « Continue à jouer » ne le répète pas");
     await page.screenshot({ path: path.join(CAPT, "accueil_3_grille_faite.png"), fullPage: true });
@@ -145,23 +147,28 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await page.evaluate(() => window.scrollTo(0, 0)); const hautTuilesAvant = await haut(page, "#mini-jeux");
     await page.evaluate((pid) => localStorage.setItem("quotidien_bonus_" + pid, JSON.stringify({ jour: new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), faites: [1, 2] })), A);
     await page.click('#nav-bas [data-ecran="amis"]'); await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-continuer:not(.hidden)");
-    ok(/Grille bonus 3\/3/.test(await page.locator("#accueil-continuer .continuer-vedette").innerText()) && await page.locator("#carte-jour.compacte").isVisible() && await page.locator("#accueil-jour-fini").isHidden(),
-      "il reste une grille bonus : la carte du jour et « Grille bonus 3/3 » sont toujours là");
+    ok(/Grille bonus 3\/3/.test(await page.locator("#accueil-continuer .continuer-vedette").innerText()) && await page.locator('#carte-jour[data-etat="terminee"]').isVisible() && /1\/3/.test(await page.locator("#cd-points").innerText()),
+      "il reste une grille bonus : la grille du jour est cochée (1/3) et « Grille bonus 3/3 » est proposée");
     await page.evaluate((pid) => localStorage.setItem("quotidien_bonus_" + pid, JSON.stringify({ jour: new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), faites: [1, 2, 3] })), A);
-    await page.click('#nav-bas [data-ecran="amis"]'); await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-jour-fini:not(.hidden)"); await page.waitForTimeout(400); await page.evaluate(() => window.scrollTo(0, 0));
-    ok(await page.locator("#carte-jour").isHidden() && await page.locator("#accueil-continuer").isHidden() && await page.locator("#accueil-continuer [data-continuer]").count() === 0,
-      "les 3 grilles bonus faites : plus de carte « Grille du jour terminée » ni de « Continue à jouer » sur l'accueil");
-    ok((await tuiles(page)).join() === ORDRE.join() && await haut(page, "#mini-jeux") < hautTuilesAvant && await bas(page, "#carte-xp") <= await haut(page, "#mini-jeux"),
-      "toutes les tuiles remontent sous la bande du niveau (haut des jeux : " + hautTuilesAvant + " px avant, " + await haut(page, "#mini-jeux") + " px après)");
-    const pied = (await page.locator("#accueil-jour-fini").innerText()).replace(/\s+/g, " ");
-    ok(/Grilles du jour terminées/.test(pied) && /Prochaine grille dans \d+ h \d{2} min \d{2} s/.test(pied) && /Mon résultat/.test(pied) && await haut(page, "#accueil-jour-fini") >= await bas(page, "#accueil-objectifs"),
-      "tout en bas de la page, une ligne : « " + pied + " »");
-    ok(await page.locator("#btn-jouer").count() === 1 && await page.locator("#compte-accueil").count() === 1 && (await page.locator("#btn-jouer").boundingBox()).height >= 44, "un seul bouton « Mon résultat » et un seul compte à rebours dans la page, zone tactile de 44 px");
+    await page.click('#nav-bas [data-ecran="amis"]'); await page.click('#nav-bas [data-ecran="accueil"]'); await page.waitForSelector("#accueil-continuer", { state: "hidden" }); await page.waitForTimeout(400);
+    ok(await page.locator("#carte-jour").isVisible() && await page.locator("#cd-fini").isHidden(), "les 3 grilles bonus faites, mot mystère et sudoku à jouer : plus de « Continue à jouer », la carte reste");
+    ok(await page.locator("#btn-jouer").count() === 1 && await page.locator("#compte-accueil").count() === 1 && (await page.locator("#btn-jouer").boundingBox()).height >= 44, "un seul bouton de résultat et un seul compte à rebours dans la page, zone tactile de 44 px");
+    // Le mot mystère, puis le sudoku : le bouton vert avance, puis la carte se replie en une bande (demande du fondateur, 30/12/2026).
+    await page.evaluate(() => { const p = profilDefi(), iso = jourParis(), P = MY.nouvellePartie("jour", MY.motDuJour(iso), iso); P.essais = [P.mot]; P.fini = P.gagne = true; MY.garder(p, P); ouvrirAccueil(); });
+    ok(/2\/3/.test(await page.locator("#cd-points").innerText()) && await page.locator("#btn-sudoku-jour.primary").count() === 1 && await page.locator("#ecran-accueil .btn.primary").count() === 1, "mot mystère fait : 2/3, le bouton vert passe au sudoku");
+    const hautAvantFini = await haut(page, "#mini-jeux");
+    await page.evaluate(() => { const P = SKX.nouvellePartie("jour", SKX.duJour(jourParis())); P.cases = SKX.solution(P); P.fini = true; P.duree_s = 312; SKX.garder(profilDefi(), P); ouvrirAccueil(); scrollTo(0, 0); }); await page.waitForTimeout(300);
+    const bande = (await page.locator("#carte-defis").innerText()).replace(/\s+/g, " ").trim();
+    ok(/^✓ Défis du jour terminés › Prochaine grille dans \d+ h \d{2} min \d{2} s$/.test(bande) && await page.locator("#carte-jour, #carte-mystere, #defi-sudoku").first().isHidden() && await page.locator("#ecran-accueil .btn.primary").count() === 0, "tout est fait : la carte se replie en une bande → « " + bande + " »");
+    ok((await tuiles(page)).join() === ORDRE.join() && await haut(page, "#mini-jeux") < hautAvantFini - 150 && await bas(page, "#carte-defis") - await haut(page, "#carte-defis") <= 90, "les jeux remontent (haut des jeux : " + hautAvantFini + " px avant, " + await haut(page, "#mini-jeux") + " px après)");
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "pas de défilement horizontal");
     await page.screenshot({ path: path.join(CAPT, "accueil_3b_grilles_finies.png"), fullPage: true });
-    await page.click("#btn-jouer"); await page.waitForSelector("#fin:not(.hidden)");
-    ok(await page.locator("#solution .group").count() === 4, "« Mon résultat » rouvre le résultat de la grille du jour");
-    await page.click("#btn-quitter"); await page.waitForSelector("#accueil-jour-fini:not(.hidden)");
+    await page.click("#cd-fini"); const ouverte = (await page.locator("#carte-defis").innerText()).replace(/\s+/g, " ");
+    ok(await page.getAttribute("#cd-fini", "aria-expanded") === "true" && /La grille du jour.*Résultat.*Trouvé en 1 essai.*Mot libre.*Réussi en 5 min 12.*Résultat/.test(ouverte), "un toucher rouvre les trois résultats et le mot libre → " + ouverte);
+    await page.click("#cd-fini"); ok(await page.locator("#btn-jouer").isHidden() && await page.getAttribute("#cd-fini", "aria-expanded") === "false", "un second toucher les referme");
+    await page.click("#cd-fini"); await page.click("#btn-jouer"); await page.waitForSelector("#fin:not(.hidden)");
+    ok(await page.locator("#solution .group").count() === 4, "« Résultat » rouvre le résultat de la grille du jour");
+    await page.click("#btn-quitter"); await page.waitForSelector("#cd-fini:not(.hidden)");
 
     console.log("7. Le lendemain : le joueur connaît la grille, les jeux remontent");
     const hautAvant = 580; // haut de la première tuile pour un nouveau joueur (mesuré à l'étape 1, rappelé ici pour le message)
@@ -169,7 +176,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await page.clock.install({ time: new Date(Date.now() + 86400000) });
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour"); await page.waitForTimeout(500);
     const cj = (await page.locator("#carte-jour").innerText()).replace(/\s+/g, " ");
-    ok(/À jouer/.test(cj) && /16 mots, 4 groupes à retrouver, 4 erreurs permises\./.test(cj) && !/Une nouvelle grille chaque jour|une seule solution/.test(cj), "carte du jour : les règles tiennent en une ligne → " + cj);
+    ok(/16 mots, 4 groupes à retrouver/.test(cj) && /Jouer maintenant/.test(cj) && /0\/3/.test(await page.locator("#cd-points").innerText()) && await page.locator("#cd-fini").isHidden() && await page.locator("#accueil-promesse").isHidden(), "le lendemain : la carte se rouvre, trois nouveaux défis, plus de phrase d'accueil → " + cj);
     // Depuis le 24/12/2026, la première rangée est « Tes jeux » (ce joueur a ouvert des jeux à l'étape 2). Mesurée en plein
     // écran (844 px) depuis que « Jouer avec un ami » est au-dessus : à 664 px, elle est juste sous la barre du bas.
     const taille = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
@@ -178,7 +185,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
     await page.click("#btn-jouer"); await page.waitForSelector(".tile");
     await page.locator(".tile").first().click(); await page.waitForTimeout(300);
     await page.goto(`${BASE}/?p=${A}`); await page.waitForSelector("#carte-jour");
-    ok(/Ta partie t'attend/.test(await page.locator("#carte-jour").innerText()) && /Reprendre la partie/.test(await page.locator("#btn-jouer").innerText()), "partie laissée en cours : « Ta partie t'attend », bouton « Reprendre la partie »");
+    ok(/ta partie t'attend/.test(await page.locator("#carte-jour").innerText()) && /Reprendre la partie/.test(await page.locator("#btn-jouer").innerText()), "partie laissée en cours : « En cours : ta partie t'attend », bouton « Reprendre la partie »");
     await fetch(BASE + "/__test/decaler?jours=0");
 
     console.log("8. Parties en cours : les tuiles le disent");
@@ -212,7 +219,7 @@ const ORDRE = Object.values(CATEGORIES).flat();
       "écran d'un jeu : l'en-tête (logo, retour, son, personnage) tient sans débordement, boutons d'au moins 44 px");
     await fetch(BASE + "/__test/interrupteurs?chevaux=aucun&bac=aucun&amis=aucun&defi=aucun&puissance=aucun&cartes=aucun&echecs=aucun&navale=aucun&dames=aucun&couleur=aucun&yams=aucun&szpaki=aucun&bataille=aucun&semblant=aucun&crayon=aucun&quiz=aucun&lieux=aucun&poker=aucun&sudoku=aucun");
     await ps.goto(`${BASE}/?p=${C}`); await ps.waitForSelector("#carte-jour"); await ps.waitForTimeout(400);
-    ok((await tuiles(ps)).join() === "expression,caches,intrus,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
+    ok((await tuiles(ps)).join() === "caches,expression,intrus,entr", "jeux à plusieurs et Défi éteints : quatre tuiles (" + (await tuiles(ps)).join(", ") + ")");
     const ongletsRestants = await ps.$$eval("#nav-bas button:not(.hidden)", b => b.map(x => x.dataset.ecran));
     ok(ongletsRestants.join() === "accueil,progression", "sans jeu à plusieurs ni liste d'amis : deux onglets (" + ongletsRestants.join(", ") + ")");
     await fetch(BASE + "/__test/interrupteurs");
@@ -230,12 +237,12 @@ const ORDRE = Object.values(CATEGORIES).flat();
     const { page: pc } = await nouveau();
     await pc.goto(`${BASE}/?p=${D}`); await pc.waitForSelector("#carte-jour"); await pc.waitForTimeout(500);
     const rangees = await pc.$$eval("#mini-jeux .rangee", r => r.map(x => x.dataset.rangee + ":" + [...x.querySelectorAll(".mini-jeu")].map(t => t.id.replace("carte-", "")).join("+")));
-    ok(rangees.shift() === "debut:++", "nouveau joueur : « Pour commencer » passe avant les catégories");
+    ok(rangees.shift() === "debut:++", "nouveau joueur : « Joue seul ou entre amis » passe avant les catégories");
     ok(rangees.join(" | ") === Object.entries(CATEGORIES).map(([c, l]) => c + ":" + l.join("+")).join(" | "), "nouveau joueur : quatre rangées (mots, plateau, cartes, autres), pas de « Tes jeux » → " + rangees.join(" | "));
-    ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Pour commencer,Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Pour commencer, Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
+    ok((await pc.$$eval("#mini-jeux .rangee-tete h2", h => h.map(x => x.innerText))).join() === "Joue seul ou entre amis,Jeux de mots,Jeux de plateau,Jeux de cartes,Autres jeux", "titres des rangées : Joue seul ou entre amis, Jeux de mots, Jeux de plateau, Jeux de cartes, Autres jeux");
     const coupe = await pc.evaluate(() => { const p = document.querySelector('[data-rangee="mots"] .rangee-piste'), t = p.querySelectorAll(".mini-jeu")[2].getBoundingClientRect(); return { defile: p.scrollWidth > p.clientWidth + 20, gauche: Math.round(t.left), droite: Math.round(t.right), ecran: innerWidth }; });
     ok(coupe.defile && coupe.gauche < coupe.ecran - 40 && coupe.droite > coupe.ecran + 20, `la rangée se fait défiler au doigt et la troisième tuile est coupée au bord (de ${coupe.gauche} à ${coupe.droite} px, écran de ${coupe.ecran} px) : on voit qu'il y a une suite`);
-    ok(await pc.locator(".rangee-tout").count() === 4 && await pc.$$eval(".rangee-tout", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (les quatre ont trois jeux ou plus), zone tactile de 44 px");
+    ok(await pc.locator(".rangee-tout[data-categorie]").count() === 4 && await pc.$$eval(".rangee-tout[data-categorie]", b => b.every(x => x.getBoundingClientRect().height >= 44)), "« Tout voir » sur les rangées qui dépassent l'écran (les quatre ont trois jeux ou plus), zone tactile de 44 px");
     ok(await pc.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "les rangées défilent sans faire défiler la page de côté");
     await pc.click('[data-categorie="mots"]'); await pc.waitForSelector("#ecran-categorie:not(.hidden)");
     const page7 = await pc.$$eval("#ecran-categorie .mini-jeu", t => t.map(x => x.dataset.jeu));

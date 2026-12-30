@@ -13,7 +13,7 @@ const ok = (cond, msg) => { console.log((cond ? "  OK   " : "  ÉCHEC ") + msg);
 const db = async () => (await fetch(BASE + "/__test/db")).json();
 const rpc = async (nom, params) => (await fetch(`${BASE}/rest/v1/rpc/${nom}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(params) })).json();
 // Depuis le 24/12/2026, les jeux sont rangés par catégorie : jeux de mots, de plateau, de cartes, autres jeux.
-const CATEGORIES = { mots: ["caches", "bac", "defi", "expression", "intrus", "semblant", "entr"], plateau: ["echecs", "puissance", "chevaux", "dames", "navale"], cartes: ["poker", "szpaki", "cartes", "bataille"], autres: ["quiz", "lieux", "yams", "sudoku", "couleur", "crayon"] };
+const CATEGORIES = { mots: ["caches", "expression", "defi", "bac", "intrus", "semblant", "entr"], plateau: ["chevaux", "echecs", "dames", "puissance", "navale"], cartes: ["cartes", "poker", "bataille", "szpaki"], autres: ["quiz", "sudoku", "yams", "lieux", "couleur", "crayon"] };
 const ORDRE = Object.values(CATEGORIES).flat();
 
 (async () => {

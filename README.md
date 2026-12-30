@@ -145,7 +145,7 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 - **Tout est fait** (demande du fondateur : « il faudrait que ça s'enlève ») : la carte se replie en une bande de 78 px, « ✓ Défis du jour terminés », avec le temps qui reste avant la prochaine grille, et les jeux remontent. Un toucher rouvre les résultats et le mot libre. La ligne du bas de page (`accueil-jour-fini`) n'existe plus. S'il reste une grille bonus, « Continue à jouer » la propose juste dessous.
 - **« Objectifs en cours »** quitte l'accueil quand tous les objectifs sont réalisés (ils restent dans Progression).
 - **« Joue seul ou entre amis »** : nouveau nom de « Pour commencer », avec « Inviter un ami » à droite du titre. La bande « Jouer avec un ami » revient dès qu'un jeu a été ouvert ou qu'un ami est en ligne.
-- **Ordre des jeux dans les rangées** (demande du fondateur : les plus pertinents en tête) : d'abord ceux que tout le monde connaît et qui se jouent seul tout de suite. Mots : Mots cachés, Petit bac. Plateau : Échecs, Puissance 4. Cartes : Poker, Szpaki. Autres : Quiz éclair, Où ça ?. C'est un choix de bon sens, pas une mesure : six joueurs seulement avaient ouvert un jeu dans les quatorze jours d'avant.
+- **Ordre des jeux dans les rangées** (demande du fondateur : « juste sur ce qui peut le plus fonctionner », **pas** sur les parties jouées ici, six joueurs seulement). Deux critères : la popularité du genre auprès du grand public, puis le fait de pouvoir y jouer seul tout de suite (un inconnu arrive sans ami). Repères relevés le 30/12/2026, installations Android dans le monde (estimations de PlayStore Radar et d'AppBrain) : petits chevaux (Ludo King 1,6 milliard), échecs (343 et 160 millions), dames (160 et 150 millions), une application de Puissance 4 (12 millions), Uno (313 millions, même famille qu'Ultimo), Trivia Crack (269 millions), sudoku (128 et 112 millions), mots cachés (trois applications à 118 millions), yams (23 et 14 millions). En France : dames jouées par 64 % des Français et échecs par 36 % (BVA, 2015), Puissance 4 et Yams parmi les dix jeux de société les plus cherchés (Solitaire.net, 2024). **Limites** : chiffres mondiaux, tirés par l'Inde pour les petits chevaux, et rien trouvé de chiffré pour Expression mystère, Défi express, Le mot intrus, Où ça ?, Passe-couleur ni Szpaki, placés au jugement. Le Petit bac, très connu, passe après trois jeux de mots qui se jouent seul, car il faut être deux. À revoir avec de vrais inconnus.
 
 **À vérifier plus tard** : rien ne prouve encore que cet accueil fait revenir davantage. Aucun événement n'est ajouté ; les ouvertures du mot mystère et du sudoku, déjà tracées, se comparent avant et après le 30/12/2026.
 
@@ -178,10 +178,10 @@ Barre du bas : **Accueil · Amis · Progression**. (Du 21/12 au 22/12/2026 : Acc
 **Pourquoi.** Avec seize jeux, la grille à plat « Tous les jeux » ne se lisait plus (aucun ordre, huit rangées) et s'allongeait à chaque nouveau jeu. Demande du fondateur : des catégories, qu'on fait défiler au doigt de gauche à droite, une page par catégorie, et de la place pour les jeux à venir.
 
 **Ce qui a changé sur l'accueil.** « Tous les jeux » est remplacé par **une rangée par catégorie** :
-- **Jeux de mots** : Mots cachés, Petit bac, Défi express, Expression mystère, Le mot intrus, Faux-semblant, Entraînement ;
-- **Jeux de plateau** : Échecs, Puissance 4, Petits chevaux, Dames, Bataille navale ;
-- **Jeux de cartes** : Poker, Szpaki, Ultimo, Bataille ;
-- **Autres jeux** : Quiz éclair, Où ça ?, Yams, Sudoku, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
+- **Jeux de mots** : Mots cachés, Expression mystère, Défi express, Petit bac, Le mot intrus, Faux-semblant, Entraînement ;
+- **Jeux de plateau** : Petits chevaux, Échecs, Dames, Puissance 4, Bataille navale ;
+- **Jeux de cartes** : Ultimo, Poker, Bataille, Szpaki ;
+- **Autres jeux** : Quiz éclair, Sudoku, Yams, Où ça ?, Passe-couleur, Coup de crayon, **et tout jeu qu'aucune liste ne nomme** : un nouveau jeu apparaît donc tout seul sur l'accueil, sans rien toucher d'autre. Pour le ranger ailleurs, ajouter son identifiant à la liste voulue dans `CATEGORIES` (`index.html`).
 
 Du 27 au 30/12/2026, **les plus joués venaient d'abord** dans chaque rangée (ordre revu le 30/12/2026, voir « L'accueil en trois défis »), d'après les ouvertures relevées ce jour-là dans la base ; à égalité ou presque (une ouverture d'écart), le jeu le plus connu.
 
